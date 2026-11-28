@@ -1,5 +1,7 @@
 # Trace: results.tex lines 319-518, numeric tokens against source
 
+Dispatcher note (2026-11-28, after the agy review): the "2 s discarded" rows (357, 438) are checkable: the T8 verdict files record `discard_s` 2.0 (for example `results/laminar_e2/t8_dflat_n4000_s1_T8_verdict.json:8`). The "highest of 59" at 478 is produced by `scripts/e2_depth_placement.py:52-54, 63-64`. Rows are not rewritten.
+
 numeric tokens found: 459; rows: 459
 
 Verdicts: PASS 442; DEFECT 0; UNKNOWN 17.

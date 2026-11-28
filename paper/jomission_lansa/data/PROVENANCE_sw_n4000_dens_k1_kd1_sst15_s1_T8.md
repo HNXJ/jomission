@@ -7,7 +7,7 @@ Status legend: observed = checked by hash, by reading a source in this record, o
 | Item | Path | sha256 | Status |
 |---|---|---|---|
 | Run record | results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json | a17869ecf68c41790821010e8779cccff0fa5e3783cb08807c9c0678393d34f0 | observed; manifest line 211 |
-| Sample arrays | results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.npz | b46bffb77e27048159681077cd8dd605781b038faae3d29f3a7a7fd43e83b152 | observed; 3738611 bytes, 22 members; untracked by git; not in manifest; present only in the parent working copy |
+| Sample arrays | results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.npz | b46bffb77e27048159681077cd8dd605781b038faae3d29f3a7a7fd43e83b152 | observed; 3738611 bytes, 22 members; stored with Git LFS in this branch; manifest line 268 |
 | Details JSON, used | results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json | 9b4f66ec4f3376f740df9f4d3f4a09146f3983c4c9aa7ff3d99c9510f02a9ca0 | observed; manifest line 212; reproduced byte-exact by the producer at 536c401 (section 2) |
 | Details Markdown, used | not tracked in this branch | 4decaaa8f760c3b045cfc479ec8bd07a32b5bf2a774c92145a95569e62ad5483 | observed; reproduced byte-exact by the producer at 536c401 (section 2); not in manifest |
 | Details JSON, rejected | committed at 21b2697 | e3a7b697ac8d0a67901b03d7b8272f743a8600b81429547006dd20da122c2041 (git blob d9d2d078...) | observed; CRLF on 1075 lines; not reproduced by the producers at 536c401 or 21b2697; replaced in this branch by the used copy |
@@ -46,5 +46,5 @@ The manifest entries for this record were set in commit 536c401 (observed: commi
 |---|---|---|
 | O1 | The producer at 21b2697 writes JSON sha b57ef68d..., not the manifest JSON sha 9b4f66ec.... Rerunning the producer at 21b2697 fails the manifest. The notes line differs: the manifest JSON predates the owner ruling of 2026-11-24 on the JaxFNE minimum version; the 21b2697 JSON carries it. Repair options: keep the used JSON (current state), or update the manifest to the 21b2697 JSON. | Owner |
 | O2 | The sample arrays were not regenerated. A regeneration needs JaxFNE 0.5.9 and the 5992eb7 runner; the original run host was a Mac (observed from the run record). The reproduction in section 2 uses the stored arrays, so it shows equivalence for the JSON's content, not that the arrays come from a fresh run. | Engineering |
-| O3 | The sample arrays are untracked and absent from the manifest. Storage decision pending. | Owner |
+| O3 | Resolved by owner decision on 2026-11-28: the sample arrays are stored with Git LFS and listed at manifest line 268. | Owner |
 | O4 | The used Markdown (4decaaa8...) is not tracked in this branch. The Markdown tracked at 21b2697 (7e2a515a...) belongs to the rejected pair and is not in the manifest. | Engineering |

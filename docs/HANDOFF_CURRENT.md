@@ -9,6 +9,8 @@ Startup (AGENTS.md): run `python scripts/project_check.py`, read
 only the artifacts it names, follow `jomission-gate-runner`. This page is for
 routing and contradictions.
 
+Latest handout (seal of `dev`, 2026-11-28): `docs/HANDOFF_2026-11-28.md`.
+
 ## Verify first
 
 ```bash

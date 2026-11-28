@@ -146,9 +146,9 @@ primary alpha-beta 10--30 Hz and gamma 50--150 Hz. The LANSA-style bands 8--30 a
 
 \subsection{Shared scorer}
 
-\textbf{Metrics.} After the 2 s discard the summed RWS signal of each unit (shortened by the 6 ms RWS delay) is cut into complete 1 s windows: five in an 8 s run and nine in a 12 s run, the final partial second dropped (the jackknife SE uses these windows); the cross-spectra
+\textbf{Metrics.} After the 2 s discard the summed RWS signal of each unit (shortened by the 6 ms RWS delay) is averaged to 1 ms bins and cut into complete 1 s windows: five in an 8 s run and nine in a 12 s run, the final partial second dropped (the jackknife SE uses these windows). Each window is demeaned and multitapered with three Slepian tapers at a 2 Hz half-bandwidth, so the time-half-bandwidth product is 2. The cross-spectra
 of the units, weighted by the Gaussian contact kernel, give power per contact at 1--150 Hz (1 Hz bins), averaged over
-windows. The relative-power map divides each frequency's power by its maximum over the 21 contacts, as for LANSA.
+windows. The shared scorer uses the sum over E cells, not the mean per E cell. The relative-power map divides each frequency's power by its maximum over the 21 contacts, as for LANSA.
 $r_\text{proto}$ is the Pearson correlation over contacts between the model and the observed 11-area map, averaged
 over the 150 frequencies. $r_{ab}$ and $r_{gm}$ are Pearson correlations over contacts of the band-mean relative-power
 profiles (10--30 and 50--150 Hz) against the observed ones. \texttt{crossing\_2se}: the alpha-beta minus gamma profile
@@ -180,7 +180,7 @@ is not a hold-out.
 \subsection{Readout ceilings}
 
 Ceilings are the similarity of the observed map with a coherent and an incoherent model map at $\sigma = 0.15$
-(\rec{R5}, rounded to three decimals as in seal \rec{S4}).
+(\rec{R5}, rounded to three decimals as in seal \rec{S4}). The band names are \emph{image}, the primary pair with alpha-beta 10--30 Hz and gamma 50--150 Hz, and \emph{manuscript}, the LANSA-style pair with 8--30 Hz and 31--150 Hz.
 
 \begin{table}[tbp]
 \centering

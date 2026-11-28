@@ -1,2 +1,7 @@
 results/laminar_e1b/*_counts.npy filter=lfs diff=lfs merge=lfs -text
 results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.npz filter=lfs diff=lfs merge=lfs -text
+results/laminar_e2/t8_ref_n4000_s1_T8.npz filter=lfs diff=lfs merge=lfs -text
+results/laminar_e2/t8_ref_n4000_s2_T8.npz filter=lfs diff=lfs merge=lfs -text
+results/laminar_e2/t8_ref_n4000_s3_T8.npz filter=lfs diff=lfs merge=lfs -text
+results/laminar_e2/lfs_n4000_s2_T8.npz filter=lfs diff=lfs merge=lfs -text
+results/laminar_e2/lfs_n4000_s3_T8.npz filter=lfs diff=lfs merge=lfs -text

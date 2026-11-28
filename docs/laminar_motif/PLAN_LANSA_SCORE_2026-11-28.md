@@ -116,3 +116,7 @@ Accepted: prune the closed items; split Lane A into A1a, A1b and A2; move the Fi
 claim-calibration items get proposals, not edits; the `T5` label collided with `methods.tex:293`, so the rescore is T6.
 Not accepted: the SST to SOM rewrite at `methods.tex:88,271-272,283-287` and `results.tex:67` (the model class is SST);
 the critic's reading that the Fig S1 PNG text is confirmed was checked by viewing the file and is confirmed.
+
+## Disclosure: commit order (added after independent review, REVISE D1)
+
+This plan first committed at `a68be53` (15:08). The lane edits `d4419ab` (14:40) and `3a7dcc2` (14:42), and the trace receipts `a785f7f` (14:53) and `8bdcbfd` (15:00), were committed before it. The scopes and gate criteria above were therefore written after the work they govern. The independent reviewer checked that the rubric and its gates were not changed on this branch: the rubric commit is `6f0e51c` (2026-11-19), which predates all of this work. No threshold on this branch is changed after a result that it classifies.

@@ -32,7 +32,7 @@ cd paper/jomission_lansa && latexmk -pdf -interaction=nonstopmode -outdir=/tmp/b
 cd ../.. && python scripts/check_confirmed_runs.py                                                       # expect rc 0
 ```
 
-`python scripts/project_check.py` (AGENTS.md startup gate) has not been run on this branch. Run it first.
+`python scripts/project_check.py` (AGENTS.md startup gate) was run on 2026-11-28 in an isolated venv with jaxfne 0.5.8 and this clone installed editable. Six of seven checks pass. The tier-0 suite has one failure, `tests/test_harness_guards.py::test_results_coverage_registered`, which passes on `dev` at `ec21df7`. See the seal status below.
 
 ## Open, owner-held
 
@@ -62,3 +62,13 @@ cd ../.. && python scripts/check_confirmed_runs.py                              
 - Do not edit owner-held wording or decisions (O1 to O4) without the owner.
 - Commit exact paths. Push only `_temp_*` branches; never `main`. No force push.
 - Hedge only with "consistent with" (house ruling 2026-11-12). No parentheses in running manuscript text.
+
+## Seal status (2026-11-28)
+
+Target, Hamm 2026-11-28: a perfect seal leaves three branches, `main` == `dev`, `gh-pages` if it exists, and nothing else. Every other branch is merged into `dev` and deleted.
+
+- Now: `dev` == `main` == `ec21df7` on GitHub. `gh-pages` is not on the remote.
+- LANSA branch `aa868ca`: 27 commits ahead of `dev`, 0 behind. A fast-forward to `dev` is clean.
+- Blocker for `dev`: 198 tracked result JSONs are neither in `manifests/sealed_artifacts.json` nor named in `manifests/lineage_registry.json`. 175 are under `results/laminar_e2`, 23 under `results/viz`. The rule is `jomission/harness/validate.py`, function `results_coverage`. The tier-0 test passes on `dev` and fails on this branch. Owner decision: register the files, change the rule, or keep the records off the tracked tree. An agent does not weaken the gate.
+- Other remote branches, none merged into `dev`, with their unique commits: `_temp_apply_skills` 1, `_temp_checkpoint_2026-11-11` 3, `_temp_jomission_v2_crosswalk` 2, `_temp_lane_b_hygiene` 2, `_temp_lansa_r2_scored_20261126` 9, `_temp_plasticity_boat` 1, `_temp_subprojects_handoff` 6. These are other sessions' work. Each needs its own review and gates before it can merge.
+- Next check, in order: the owner decision above; then the tier-0 suite run through the background suite lock; then the fast-forward of `dev` to the LANSA SHA; then `main` to the SHA Hamm names, since approvals are per SHA; then deletion of merged temporary branches.

@@ -21,6 +21,8 @@ engine-status.md
 *.npy
 *.h5
 *.zarr
+# exception: the 27 LANSA E1b count arrays, stored with Git LFS (see .gitattributes; the manifest verifies them)
+!results/laminar_e1b/*_counts.npy
 
 # WS-AUTH-1 arm results: 16.5 MB each, ~1.39M lines each, essentially all per-group series.
 # Untracked 2026-09-19 at the reviewer's request. History is NOT rewritten, so each remains

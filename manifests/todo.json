@@ -1666,7 +1666,7 @@
        ],
        "downstream_unlock": [],
        "delivered": {
-        "verdict": "PROMOTED",
+        "verdict": "PROMOTED 2026-11-03 per the migration record; row BLOCKED by OPEN-04, closing not accepted",
         "result": "results/jaxfne_058_migration.json",
         "summary": "jaxfne 0.5.8 promoted to execution authority (2026-11-03); canonical edge list identical to the 0.4.25 baseline on all 15 fields; config hash 4574a15519ee8c33 to 05f3d334451c53d2 (metadata-only drift). Tier 1 has 2 failures recorded as unknowns in the migration record (UnicodeDecodeError on sealed results/v21b_vectors.json, pre-existing on 0.4.25)",
         "receipts": [

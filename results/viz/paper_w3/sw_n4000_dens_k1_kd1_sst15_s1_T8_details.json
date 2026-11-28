@@ -993,14 +993,14 @@
    "name": "RWS delay",
    "value": 6.0,
    "unit": "ms",
-   "source": "e2_motif_figure.py RWS_DELAY_MS; origin not verified"
+   "source": "Mazzoni et al. 2015 (e2_motif_figure.py; plan section 0)"
   },
   {
    "group": "analysis",
    "name": "RWS alpha",
    "value": 1.65,
    "unit": "",
-   "source": "e2_motif_figure.py RWS_ALPHA; origin not verified"
+   "source": "Mazzoni et al. 2015 (e2_motif_figure.py; plan section 0)"
   },
   {
    "group": "analysis",
@@ -1066,7 +1066,7 @@
   }
  ],
  "notes": [
-  "Exploratory, unsealed E2 run (run JSON experiment). The recorded JaxFNE version is 0.5.9; Owner ruling 2026-11-24: 0.5.8 is the minimum admissible version; this run is outside E0 and E1b and is not covered by that ruling.",
+  "Exploratory, unsealed E2 run (run JSON experiment). The recorded JaxFNE version is 0.5.9; PLAN_LANSA_E2.md section 0 and OPEN-37 name 0.5.8 as the project authority.",
   "Raster: sampled cells only (200 E, 50 PV and 50 SOM per module, a random sample by run_e2_stack.py).",
   "Module N is the sum of the recorded cell counts; the run JSON has no N key.",
   "Local p and the inter-module edges are as recorded; the inter-module autapse rule is not checked here.",

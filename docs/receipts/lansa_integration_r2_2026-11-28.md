@@ -38,5 +38,14 @@ no integration, publication or scientific acceptance. `dev` and `main` are not t
 
 ## Review
 
-The first full-manuscript review is run on the candidate commit, read-only. Its findings and the fixes are recorded in the
-commit message of the final commit on this branch.
+Full-manuscript review of `10698bb` (fresh reviewer, read-only): REVISE, 3 majors and 2 minors. Fixed in the next commit:
+- major: `351f6048` had been restored in Methods (the T8 item). Removed. The T8 item now cites the run records (cowork tree).
+- major: the weight-run caption in `results.tex` said "event delivery" (missed in round 2). Removed.
+- major: Methods said "dense" for runs with no delivery field (the event-route comparison and the reference reruns). Now "default route".
+- minor: the T8 reference event claim cited D9 (which holds only a null field). Now cites the run records, cowork tree; \rec{D9}.
+- minor: the duplicated "seeds 1–3 at 8 s" sentence in the T8 results opening. Replaced by a pointer to the tables.
+The reviewer's other checks passed: abstract against body numbers (0.19–0.31, 0.38→0.72, 59 of 1,330, 7 of 11, 0.32–0.47
+against 0.83–0.86, 24–26 Hz); dominance wording (no untraced comparative claim left); Fig S1 label (no k_d selection
+claim in the text); line 480 md5; latexmk 0 errors, 0 undefined, 0 LaTeX warnings.
+
+Re-review of the changed lines: pending on the fix commit.

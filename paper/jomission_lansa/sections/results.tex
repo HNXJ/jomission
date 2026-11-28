@@ -122,7 +122,7 @@ fast mode at M over a misplaced one. In the stack the LFP spectra peaked at 43, 
 seed means; \rec{R4}), and these are not compared with the isolated module's 46, 34 and 27 Hz, which use a different estimator, so no shift is attributed to coupling,
 density scaling, network size or the 15 ms SST$\to$E decay. The isolated module (26--47 Hz at $\rho \leq 2$; 24--26 Hz at $\rho = 4$ in E1b arm B) peaks below the
 scored band. And raising M's power alone does not close the gap: scaling M's spectrum by up to $10^4$ never brought
-mid-depth relative gamma to 0.85, because once M dominates, the map at those contacts tends to the squared kernel
+mid-depth relative gamma to 0.85, because as M's spectrum grows, the map at those contacts tends to the squared kernel
 of a source at 0, $e^{-z^2/\sigma^2}$, whose mean over the five contacts from $-0.2$ to 0 is 0.615 at $\sigma =
 0.15$ (derived). Readout geometry, the third account, is examined below.
 
@@ -269,7 +269,7 @@ ranges are over its three seeds. Records \rec{R3}, \rec{R7}; per-level tables in
 \textit{Middle-unit weights.} Because every within-unit rule shared one weight across units, we scaled one to four
 rules in chosen units, starting from $B = 1.41$ (seed 1, 8 s; each setting chosen by hand after the previous
 result; Table~\ref{tab:weights}, Fig.~\ref{fig:weights}). Raising M's E$\to$E
-weight 1.68-fold lifted $r_{gm}$ to 0.64, but M's alpha-beta then dominated the column: with the E$\to$SST weight
+weight 1.68-fold lifted $r_{gm}$ to 0.64, but M's alpha-beta then exceeded D's: with the E$\to$SST weight
 also halved in S and M, 10--30 Hz power at M was 12.9 times that at D, and the crossing
 broke. Doubling M's E$\to$E weight alone ran away in a 2 s smoke run; its rate is not in tracked data. Adding M's PV$\to$E weight returned
 the alpha-beta peak to D and restored the crossing ($r_{ab}$ 0.92 at 1.5-fold) but, against 0.53 without it, lowered $r_{gm}$ to 0.50 (M/S 50--150 Hz ratio 0.25). The most even setting, PV$\to$E 1.25-fold, gave the crossing, $r_{ab}$ 0.78, $r_{gm}$
@@ -316,7 +316,7 @@ Fig.~\ref{fig:scorer}.}
 \label{fig:weights}
 \end{figure}
 
-\subsection{Density and SST/PV changes have opposing effects: the dominant unit moves with the input}
+\subsection{Density and SST/PV changes (T8)}
 
 The reference column changes density and SST/PV ratio together across depth, so the runs above do not separate
 them. We rebuilt the reference with one construction rule changed at a time, at fixed total cell count
@@ -324,14 +324,14 @@ them. We rebuilt the reference with one construction rule changed at a time, at 
 and D exchanged), SST/PV flat (0.79 in every unit, the geometric mean of the ramp) and SST/PV reversed (2, 1, 0.25
 from S to D), each on seeds 1--3 at 8 s (Methods).
 
-The two kinds of change had opposite effects (Fig.~\ref{fig:t8}). With density flattened or permuted, the deep
-unit held the larger share of relative power (over the summed unit auto-spectra, 1--150 Hz); with the SST/PV ramp flattened or reversed, the superficial unit did. The reference is also dominated by S, so the change is in which unit dominates rather than in whether one does. The band correlations followed that unit's depth (Table~\ref{tab:t8}).
+The two kinds of change act on different band correlations (Fig.~\ref{fig:t8}; Table~\ref{tab:t8}).
+Each change was run on seeds 1--3 at 8 s.
 The ratio changes turned the alpha-beta correlation from 0.83--0.86 to $-0.74$ for reversed and $-0.72$ for flat on
 every seed; the flat control raised $r_{gm}$ to 0.51, the reversed control, at 0.49, had no consistent difference. The density
 changes turned the gamma correlation from 0.14--0.41 to $-0.83$ (flat) and $-0.85$ (permuted) and the whole-map
 correlation from 0.21--0.40 to $-0.37$ and $-0.44$, while $r_{ab}$ stayed at 0.84 with flat density and fell to
-0.70--0.71 with permuted density. The unchanged $r_{ab}$ with flat density comes from deep dominance at all low
-frequencies, not from a preserved alpha-beta generator, so $r_{ab}$ is not band-specific. No change raised
+0.70--0.71 with permuted density. The unchanged $r_{ab}$ with flat density is not evidence of a preserved alpha-beta
+generator, so $r_{ab}$ is not band-specific. No change raised
 mid-depth relative gamma (reference 0.23--0.26, controls 0.04--0.23), no run passed the scorer, and the band
 crossing seen on reference seeds 1 and 3 appeared in no control run.
 
@@ -342,9 +342,9 @@ the permuted-density and both ratio controls (mean differences 0.13, 1.56 and 1.
 from flat density (0.004). For $r_{gm}$ the reversed-ratio control was higher than the reference on all three seeds
 but by less than the rule's bound (mean difference $-0.1776$ against a bound of 0.1778); for mid-depth gamma, against the density-flat control, the reference was higher on all three seeds (mean difference 0.056 against a bound of 0.046; seed 3 difference 0.013). The reference reruns equalled the earlier reference runs bitwise (\rec{D9}).
 
-The dominant unit is not the one with the highest E rate: with permuted density the deep unit fired at 0.45--0.51
+Unit rates in the controls (\rec{D8}): with permuted density the deep unit fired at 0.45--0.51
 Hz against 1.05--1.11 Hz superficially, and with the ratio changes the superficial unit fired at 0.38--0.47 Hz, the
-lowest of the three (\rec{D8}); which property sets dominance is not identified here. Each control also changes
+lowest of the three. Each control also changes
 more than its named quantity: density changes alter unit sizes, in-degrees and the inhibitory counts that follow
 E:I, ratio changes alter the SST$\to$E in-degree, and all change unit rates. The controls therefore test these
 construction rules, not density or SST/PV apart from their consequences. We infer that the reference's frequency
@@ -355,8 +355,8 @@ split needs a balance between units that each control breaks; the controls do no
 \IfFileExists{../../results/viz/t8/V3_t8_atlas.png}{\includegraphics[width=\linewidth]{../../results/viz/t8/V3_t8_atlas.png}}{\pendingbox{T8 atlas}}
 \caption{Density and SST/PV changes: seed-mean relative-power maps (power divided by its maximum over depth at each
 frequency; seeds 1--3, 8 s, 2 s discarded) of the reference and the four modified columns, beside the observed
-11-area mean (A). Panel titles give the seed means of $r_{ab}$, $r_{gm}$ and $r_\text{proto}$. In B the
-alpha-beta maximum lies in M and D and the gamma maximum in S; in C and D the deep unit holds at least half the relative power at most frequencies, in E and F the superficial unit does. Per-condition
+11-area mean (A). Panel titles give the seed means of $r_{ab}$, $r_{gm}$ and $r_\text{proto}$. 
+Per-condition
 architecture and 1 s rasters: \rec{R11}.}
 \label{fig:t8}
 \end{figure}

@@ -38,7 +38,7 @@ D only. \texttt{w}$RUX$: rule $R$'s weight in unit $U$ times $X$ (\texttt{ee} E$
 \texttt{ep} E$\to$PV, \texttt{pe} PV$\to$E). The reference is \texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15};
 Tables~S1--S4 give its counts, edges and parameters with sources.
 
-\textbf{Software.} All runs use JaxFNE with $dt = 0.1$ ms. Each run record names its JaxFNE version, and all records except E0 and E1 also name their jomission commit; the family table with the records behind each statement is \texttt{docs/receipts/lansa\_jaxfne\_families\_2026-11-28.md}. E0 and E1 ran on 0.5.9 side installs; their records have no event-delivery field. The $N = 4000$ seed-1 reference ran on a 0.5.9 side install; its record has no delivery field. The ladder (seeds 1--3 at $N = 1000$ and $2000$, seeds 2--3 at $N = 4000$) and the T1 axis-1 and axis-2 runs ran on 0.5.8; none of their records marks event delivery (four axis-2 records read \texttt{default}). The T1 axis-3 runs, the T1 confirmation runs and the O38 runs ran on 0.5.9 with event delivery. The T1 reference level mixes versions: seed 1 on 0.5.9, seeds 2 and 3 on 0.5.8; any statistic pooled over it states the mix. Under the owner rulings of 2026-11-24 and 2026-11-25, 0.5.8 is the minimum admissible JaxFNE version, not an exact pin, and each ruling admits only the families it names. The T8 controls, the weight runs and the sweep runs at 0.5.9 are outside both rulings and are reported as exploratory. A result on one version is not evidence for a result on another, and no cross-version equivalence is assumed.
+\textbf{Software.} All runs use JaxFNE with $dt = 0.1$ ms. Each run record names its JaxFNE version, and all records except E0 and E1 also name their jomission commit; the family table with the records behind each statement is \texttt{docs/receipts/lansa\_jaxfne\_families\_2026-11-28.md}. E0 and E1 ran on 0.5.9 side installs; their records have no event-delivery field. The $N = 4000$ seed-1 reference ran on a 0.5.9 side install; its record has no delivery field, and its commit's run script set no delivery option. The ladder (seeds 1--3 at $N = 1000$ and $2000$, seeds 2--3 at $N = 4000$) and the T1 axis-1 and axis-2 runs ran on 0.5.8; none of their records marks event delivery (four axis-2 records read \texttt{default}). The T1 axis-3 runs, the T1 confirmation runs and the O38 runs ran on 0.5.9 with event delivery. The T1 reference level mixes versions: seed 1 on 0.5.9, seeds 2 and 3 on 0.5.8; any statistic pooled over it states the mix. Under the owner rulings of 2026-11-24 and 2026-11-25, 0.5.8 is the minimum admissible JaxFNE version, not an exact pin, and each ruling admits only the families it names. The T8 controls, the weight runs and the sweep runs at 0.5.9 are outside both rulings and are reported as exploratory. A result on one version is not evidence for a result on another, and no cross-version equivalence is assumed.
 Exact-version reproducibility is required for each run; agreement between versions is observed on the stated stacks only. Spike trajectories depend on the compiled executable, so bitwise equality here means
 equality within one software environment. Re-running E0 seed 1 under jax 0.10.1 matched the original per-step
 counts to step 8087 and then diverged (peak frequency 33.0 against 34.0 Hz; \rec{D12}); under a fixed jax 0.10.2 environment,
@@ -53,14 +53,14 @@ Every code and seal file the paper cites is tracked in the project repository, a
 at the commits in Table~\ref{tab:records}.
 
 \textbf{Event-driven delivery.} The event route computes AdEx synaptic input only from presynaptic cells that
-spiked in the step. It was compared with the dense route on all 22 saved output arrays in two layouts: one 8 s T1
+spiked in the step. The default route is JaxFNE's delivery when no event option is set. It was compared with the dense route on all 22 saved output arrays in two layouts: one 8 s T1
 run (\texttt{kd1p41}, seed 1; 248\,116 spikes, equal edge tables) and the three T8 reference runs
 (\texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seeds 1--3; \rec{D9}). The event runs used JaxFNE 0.5.9 at
-the commits in their run records (see Software); the dense runs they were compared with used 0.5.8, except reference seed 1 (0.5.9 side install). All
+the commits in their run records (see Software); the comparison runs (no delivery field) used 0.5.8, except reference seed 1 (0.5.9 side install, whose commit set no delivery option). All
 arrays were bitwise equal; as a negative control reported in \rec{N1}~\S5, a different layout differed in 21 of 22
-arrays. One timed pair on one machine took 140 s against 1387 s dense (9.9-fold;
-\rec{N1}~\S5); the speed-up is specific to that configuration. T1 axis 3, the confirmation, the weight runs and
-T8 used this route; the ladder and T1 axes 1--2 used the dense route. Runs on other layouts and at 12 s rely
+arrays. One timed pair on one machine took 140 s against 1387 s on the default route (9.9-fold;
+\rec{N1}~\S5); the speed-up is specific to that configuration. T1 axis 3 and the confirmation runs used this route (their records name it), and the T8 reference runs used it (\rec{D9});
+the weight runs' delivery is not recorded in this checkout; the ladder and T1 axes 1--2 name no delivery mode. Runs on other layouts and at 12 s rely
 on these checks; equality was not shown for them.
 
 \subsection{Single-module tests E0 and E1}
@@ -298,7 +298,7 @@ and lateral offset $\in \{0, 0.25, 0.5\}$. Estimands: contrast $M$ and $r_\text{
 
 \item[T8 density and SST/PV controls] (seal \rec{S7}, committed and pushed before the first run). Five arms on the
 reference layout (\texttt{dens}, \texttt{k1}, \texttt{kd1}, \texttt{sst15}, $N = 4000$), seeds 1--3, 8 s, 2 s
-discarded, event delivery, JaxFNE 0.5.9: the reference; density flat (no \texttt{dens}, no \texttt{kd}: 4000 E
+discarded; the reference runs (\texttt{t8\_ref}) used event delivery at JaxFNE 0.5.9 (commit 351f6048; \rec{D9}), and the delivery of the four control arms is not recorded in this checkout; density flat (no \texttt{dens}, no \texttt{kd}: 4000 E
 cells and one in-degree rule per unit); density permuted (\texttt{densr}: S and D densities exchanged for size
 and in-degree); SST/PV flat (\texttt{rhof}0.794 in every unit, keeping each unit's PV+SST total); SST/PV reversed
 (\texttt{rhor}: 2, 1, 0.25 from S to D). Built sizes per arm are in \rec{R11}. Estimand per control and outcome:

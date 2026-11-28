@@ -1,5 +1,7 @@
 # LANSA score cycle disposition, 2026-11-28
 
+Superseded in part by `docs/receipts/lansa_integration_r2_2026-11-28.md` (rulings of round 2: T8 provenance, dominance wording, regeneration stop).
+
 Base: `ddaca3c` on `_temp_lansa_score_2026-11-28`. Changes are uncommitted until the commit named in the state file. Not
 merged into `dev` or `main`. Rubric score stays UNKNOWN, capped at 89 (M2, M3, M4, M5 not re-verified).
 

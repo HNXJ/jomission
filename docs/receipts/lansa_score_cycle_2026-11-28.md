@@ -43,16 +43,17 @@ Later commits (this v2 and the gate receipt) change only `docs/`.
 - `docs/receipts/lansa_trace_results_p1_2026-11-28.md`: lines 1-318. 697 rows: PASS 606, DEFECT 0, UNKNOWN 91; 24 gaps.
 - `docs/receipts/lansa_trace_results_p2_2026-11-28.md`: lines 319-518. 459 rows: PASS 442, DEFECT 0, UNKNOWN 17.
 
-Corrected PASS caveat (v1 was wrong): in p1, 44 to 45 PASS rows check a verdict tag label, not a result: 35 run-tag
-rows and 9 verdict-tag seed rows (my grep for "tag" gives 45; the difference is one row I did not classify). The 35
-literal-constant rows are already UNKNOWN, not PASS; my v1 claim that they were PASS was wrong. The text of discussion,
-methods, supplement and tables is not traced, so M3 stays UNKNOWN.
+Corrected PASS caveat (v1 was wrong): in p1, 45 PASS rows contain "tag": 35 run-tag rows, 9 verdict-tag seed rows and
+one tag-derived count (p1 line 613). These check a label, not a result. The 35 literal-constant rows are already UNKNOWN,
+not PASS; my v1 claim that they were PASS was wrong. The text of discussion, methods, supplement and tables is not
+traced, so M3 stays UNKNOWN.
 
 Errors in the p1 receipt, found in review and recorded here (the receipt itself is not rewritten):
 - Rows 179 (`0.32`, `0.47`) say "B = 1 deep-21 level". The records say B = 1.41 (see item 8).
-- Rows 190, 398 and 790 say `results/viz/paper_w7/band_scatter.json` is absent. It is on disk and hashed
-  (`sources_sha256.txt:138`).
-- 10 UNKNOWN rows are script errors (`expr error`, rows 187-188, 193-194, 213-214, 264, 428-430), not missing sources.
+- The rows at p1 lines 404 and 796 (both results.tex line 190) say `results/viz/paper_w7/band_scatter.json` is absent.
+  It is on disk and hashed (`sources_sha256.txt:138`).
+- Six rows (p1 lines 193-194, 199-200, 219-220) are script errors ("invalid literal"), not missing sources. The review
+  also flagged p1 lines 270 and 434-436; not checked here.
 
 ## Open items for Hamm
 
@@ -66,7 +67,7 @@ Errors in the p1 receipt, found in review and recorded here (the receipt itself 
 | 6 | "87-100% of frequencies" | results.tex:328 only | No tracked source: `t8_summary.json` has no dominance field. Source or cut |
 | 7 | Claim rewrites: results.tex:131-132, 333-334, 398; discussion.tex:49-50 (offset 0.5 omitted) | `docs/receipts/lansa_claim_proposals_2026-11-28.md` covers results.tex only; the discussion item is not yet written | Two alternatives each; not applied |
 | 8 | r_ab 0.32-0.47 with B = 1.41 and 21 ms, results.tex:179 and :182 | records `results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8.json` (layout `kd1p41_sst15_sstd21`, kd 1.41, sstd 21) and their verdicts (r_ab 0.3200, 0.4728, 0.3765); `scripts/check_confirmed_runs.py` checks these runs | Resolved in the repo; v1 said no such run exists, and that was wrong. Only the p1 label (item in the p1 errors above) is wrong. Hamm may still want the prose to name the layout |
-| 9 | CSD values at results.tex lines 494-510 (0.979, 108 troughs, rank 9); 1-150 Hz spectra behind 328; "1 s rasters" at 360; 0.828 at 431 | p2 receipt OPEN rows | No output on disk for the CSD and spectra values; wording needs a record. (v1 also listed "2 s discarded" and "highest of 59": both are on disk, `t8_*_verdict.json` `discard_s` 2.0 and `scripts/e2_depth_placement.py:52-54, 63-64`; removed) |
+| 9 | CSD values at results.tex lines 494-510 (0.979, 108 troughs, rank 9); 1-150 Hz spectra behind 328; "1 s rasters" at 360; 0.828 at 431 | p2 receipt OPEN rows | No output on disk for the CSD and spectra values; wording needs a record. (v1 also listed "2 s discarded" and "highest of 59". The first is on disk: the 12 T8 control verdicts record `discard_s` 2.0. The second is produced by `scripts/e2_depth_placement.py:52-54, 63-64`, but the list of 59 placements is not stored; it stays unresolved as a record gap) |
 | 10 | Unasked contrasts and hedges | methods.tex:78 ("would oscillate"), :125 ("would not"); discussion.tex:33-34; introduction.tex:16, :18; supplement.tex:15-16 | Counterfactual and predictive "would" is Hamm's wording; the supplement contrast removes a stated number if cut |
 | 11 | Per-cell map not described in Methods | Fig S3 uses it; methods.tex has no description | Add a sentence, once Hamm confirms the wording |
 | 12 | refs.bib:103 "branch dev"; refs.bib:111 "[CHECK]" | refs.bib | Needs a stable record (commit or tag) for the repository and for JaxFNE 0.5.8 |
@@ -75,8 +76,9 @@ Errors in the p1 receipt, found in review and recorded here (the receipt itself 
 | 15 | Parentheses in running text (about 140 in results.tex) | results.tex | Dedicated pass |
 | 16 | Full-draft fresh review (M5) | none this cycle | Scope needs Hamm; the critic here reviews the plan and the report only |
 | 17 | `dev` and `main` | origin | `dev` at `303cf0c` carries a "WIP (tier-0 pending)" commit (`20ff5e3`) and a gate-blocker note (`793f8f4`); `main` needs the SHA Hamm names |
-| 18 | Methods line 43 says T1 axes 1-2 are 0.5.8 and T8 reference runs are unlisted | methods.tex:43 | Same conflict as item 1; the T8 reference record (`sw_*` seed 1 at 0.5.9) is not covered by the ruling's text and needs Hamm |
+| 18 | Scope of the ruling for the T8 reference records | `docs/AUTHORITY_RULING_2026-11-25_JAXFNE059.md:24` admits the `sw_n4000_dens_k1_kd1_sst15_*` T1 reference records; `:40` excludes T8 records (`t8_ref_*` and the T8 controls, `paper/jomission_lansa/data/t8_engine_check.json:3-4`) | Methods line 43 says T8 controls are outside the ruling, which matches. Whether the T8 reference numbers (results 243-260) may be cited as 0.5.9 is Hamm's call; item 1 covers the T1 conflict |
 | 19 | theta = 90 degrees with no outcome in Results | results.tex:487-494 | Needs a result, not an edit; the Methods line for theta = 90 (methods.tex:298) has no matching Results sentence |
+| 20 | M4 coverage: every source the text cites must be in the hash manifest, or the text must say it is unavailable | paper/jomission_lansa/quality_rubric.md:21; the manifest has 268 entries | Agent work, not an owner item: list the cited files and check each one against the manifest. Until then M4 is UNKNOWN |
 
 ## Review of v1 (agy neon, `gemini-4-neon-high`, read only, 2026-11-28)
 
@@ -93,6 +95,12 @@ The review returned REVISE with six majors. Each was checked against the repo:
 
 Minor findings also confirmed: the edit count (now seven and one, not five and one); `kd` is not "kernel density"; the
 sha command path (now from the repo root); the plan's stale names (below); the item-5 line number.
+
+Re-review of v2 (agy neon, read only, 2026-11-28): REVISE, two majors, both fixed in this version. (a) The OPEN-72
+numbering did not match items 1-19 (item 17 and an M4 entry); fixed, and M4 is now item 20. (b) Item 18 said the
+ruling does not cover the `sw_*` records; the ruling admits them (`:24`) and excludes the T8 records (`:40`); fixed.
+The re-review also confirmed the p1 tag and literal counts, the B = 1.41 records, the selection-run tag and discard_s.
+Its minor findings on the p1 line numbers were fixed in the p1 note and the report.
 
 ## Plan corrections
 

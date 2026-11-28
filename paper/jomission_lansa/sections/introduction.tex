@@ -21,10 +21,10 @@ population currents to the recorded field.
 For the first link, interneuron classes differ in their connectivity and in the rhythms they support
 \citep{Tremblay2016}. Feedback inhibition from fast interneurons supports gamma in excitatory-inhibitory networks
 \citep{Borgers2003}, and driving parvalbumin, or PV, cells generates or amplifies gamma in mouse cortex
-\citep{Cardin2009,Sohal2009}; somatostatin, or SOM, cells also contribute to visually induced gamma in mouse V1
-\citep{Veit2017}. Conductance-based network and mean-field models with PV and SOM interneurons assign the two
+\citep{Cardin2009,Sohal2009}; somatostatin (SST) cells also contribute to visually induced gamma in mouse V1
+\citep{Veit2017}. Conductance-based network and mean-field models with PV and SST interneurons assign the two
 classes distinct roles in gamma oscillations and network stability \citep{Tahvili2025,Tahvili2026}; we call the
-excitatory/PV/SOM module of these papers CAMINOS. Its cells follow the AdEx model, an adaptive exponential integrate-and-fire
+excitatory/PV/SST module of these papers CAMINOS. Its cells follow the AdEx model, an adaptive exponential integrate-and-fire
 model \citep{Brette2005}.
 
 For the second link, the LFP is a weighted sum of transmembrane currents filtered by the volume conductor
@@ -35,11 +35,11 @@ across layers \citep{Herrera2026}. Whether this account carries over to primate 
 above mid-layer 4, and whether the primate densities alone can set the map, are open.
 
 We built a three-unit model that links the primate densities to the spectra: three CAMINOS units at superficial,
-middle and deep depths, sized by the LANSA densities, with a SOM/PV ratio rising with depth, read out by a kernel
+middle and deep depths, sized by the LANSA densities, with a SST/PV ratio rising with depth, read out by a kernel
 probe and scored against the observed map by one pre-registered rule. We ask whether this density-informed column
 reproduces the motif and, where it fails, what it lacks. The column places alpha-beta deep on its first seeds but
 leaves gamma weak between $-0.2$ and 0 of cortical thickness; network size, pre-registered tuning and some hand-chosen
-weight changes trade gamma against alpha-beta without closing the gap. Changing the density profile or the SOM/PV
+weight changes trade gamma against alpha-beta without closing the gap. Changing the density profile or the SST/PV
 ramp one at a time has opposite effects, handing the map to the deep or the superficial unit at most frequencies,
 without isolating a band-specific mechanism. A simulation-free analysis shows that the readout itself can meet the
 gamma depth criterion without inter-unit coherence, which places the failure in the circuit's spectra under this observation model, while moving

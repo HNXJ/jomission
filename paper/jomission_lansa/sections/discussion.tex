@@ -1,6 +1,6 @@
 \section{Discussion}
 
-A column sized from LANSA cell densities, with an imposed SOM/PV ramp, placed alpha-beta in its deep half on its
+A column sized from LANSA cell densities, with an imposed SST/PV ramp, placed alpha-beta in its deep half on its
 first seeds but left relative gamma just above mid-L4 at 0.19--0.31 with $\sigma = 0.15$ against 0.85 observed, 22--36\% of it, across the twelve ladder and confirmation runs; the reference alone gave 0.23--0.26. No run
 passed the scorer. The setting selected by the pre-registered search and rerun on fresh seeds never reached the
 reference's deep alpha-beta, at 0.32--0.47 on its own selection seeds against the reference's 0.83--0.86, nor on
@@ -10,13 +10,13 @@ satisfied the joint criterion; the hand-chosen middle-unit weight settings, run 
 search selected on whole-map similarity, and its deep-unit decay level of 21 ms reached
 $r_{gm}$ 0.48--0.50 there, still below 0.6, and kept only $r_{ab}$ 0.32--0.47 on its selection seeds.
 
-The negative result is specific. It holds for this three-unit E/PV/SOM column with density-scaled sizes and
-in-degrees, the declared SOM/PV ramp, the tested SOM$\to$E kinetics and network sizes, and stationary drive. It does
+The negative result is specific. It holds for this three-unit E/PV/SST column with density-scaled sizes and
+in-degrees, the declared SST/PV ramp, the tested SST$\to$E kinetics and network sizes, and stationary drive. It does
 not show that density-based or CAMINOS-based models in general cannot produce the motif, and it does not test the
 PV$\to$E kinetics that the model of \citet{Herrera2026} implicates in layer-4 gamma, as its abstract reports. It
-shows that densities and SOM
+shows that densities and SST
 kinetics alone were not sufficient here. The controls show that the reference map is fragile to either
-construction input, in opposite directions: changing the SOM/PV ramp handed the map to the superficial unit and
+construction input, in opposite directions: changing the SST/PV ramp handed the map to the superficial unit and
 changing the density profile handed it to the deep unit. Neither moved a single band, so the controls do not
 identify a band-specific mechanism for either input, and both change sizes, in-degrees and rates along with the
 named quantity. The ramp was declared and runs against the measured CB/PV profile, so the model's deep alpha-beta
@@ -46,7 +46,7 @@ filtering does not, and is unvalidated for this model and for the macaque LFP. O
 the spatial ones. The kernel width and unit depths both change the band correlations, and across kernel widths mid-depth relative gamma stayed between 0.10 and 0.62. The same readout can meet the gamma depth criterion without coherence, so we infer that the readout control
 implicates model spectra but does not exclude observation-model effects, and it says nothing
 observation-independent about cortical generators. The readout is
-also a confound: moving only the three unit depths raised $r_\text{proto}$ from 0.38 at the unmoved depths, a placement that fails the $r_{gm}$ threshold, to 0.72, the highest of the 59 of 1,330 placements that met both band thresholds on the selection run, and the spectral-shift null was not
+also a confound: moving only the three unit depths raised $r_\text{proto}$ from 0.38 at the unmoved depths, a placement that fails the $r_{gm}$ threshold, to 0.72, the highest of the 59 of 1,330 placements that met both band thresholds on the selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} (commit \texttt{5992eb7}, unsealed), and the spectral-shift null was not
 rejected, and at lateral offsets 0 and 0.25 probe tilt changed the laminar contrast metric without raising $r_\text{proto}$. We infer that a similarity score
 between a model map and a recorded map is weak evidence of shared generators unless it beats the spectrum-shift null on the same geometry, since the identical-unit control depends only on geometry.
 
@@ -54,12 +54,12 @@ between a model map and a recorded map is weak evidence of shared generators unl
 drive, whereas the observed maps come from peri-stimulus windows in which layers receive different, timed
 inputs, so the mismatch is consistent with a contribution of drive as well as circuit. The LFP proxy omits the external drive current, so the readout sees drive only through recurrent activity. The column has three units, so depth
 resolution comes from the readout kernel. LANSA densities are relative per marker, so they set
-depth profiles and give no ratios across types, and calbindin is not a specific SOM marker. The SOM/PV ramp was declared,
+depth profiles and give no ratios across types, and calbindin is not a specific SST marker. The SST/PV ramp was declared,
 not measured, and the controls separate it from the density profile only at three seeds per condition, without
 correction across outcomes. VIP cells are absent because the AdEx kernel has no VIP type. The pre-registered tests
-of E/I balance, SOM/PV scaling and PV or SOM silencing, listed in Table~\ref{tab:notrun}, were not run. The target map is the
+of E/I balance, SST/PV scaling and PV or SST silencing, listed in Table~\ref{tab:notrun}, were not run. The target map is the
 LANSA mean; the motif's generality is itself disputed \citep{Mackey2026}, and our conclusions are conditional on
-that target. \citet{Herrera2026} report that SOM cells shape low-frequency power in a mouse V1 model, which is consistent
-with the deep alpha-beta of our SOM-rich D unit, but we know that only from their abstract, and species, cell types
+that target. \citet{Herrera2026} report that SST cells shape low-frequency power in a mouse V1 model, which is consistent
+with the deep alpha-beta of our SST-rich D unit, but we know that only from their abstract, and species, cell types
 and drive differ, so the correspondence is
 qualitative.

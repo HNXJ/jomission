@@ -2,11 +2,11 @@ numeric tokens found: 721; rows: 697
 
 # Trace: numeric tokens in results.tex lines 1-318 (lane A, part 1)
 
-Dispatcher corrections (2026-11-28, after the agy review; the rows above are not rewritten):
+Dispatcher corrections (2026-11-28, after the agy review; the rows below are not rewritten):
 - 44 to 45 PASS rows check a verdict tag label, not a result (35 run-tag rows, 9 verdict-tag seed rows). The 35 literal-constant rows are UNKNOWN, not PASS.
 - Rows 179 say "B = 1 deep-21 level". The records are B = 1.41: `results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8.json` (layout `kd1p41_sst15_sstd21`), verdicts r_ab 0.3200, 0.4728, 0.3765.
 - The rows at p1 lines 404 and 796 (both results.tex line 190) say `results/viz/paper_w7/band_scatter.json` is absent. It is on disk and hashed at `paper/jomission_lansa/data/sources_sha256.txt:138`.
-- Six rows (p1 lines 193-194, 199-200, 219-220) carry "invalid literal" in the source column: script errors, not missing sources. The agy review also flagged p1 lines 270 and 434-436; not checked here.
+- Six rows (p1 lines 193-194, 199-200, 219-220) carry "invalid literal" in the value-in-source column: script errors, not missing sources. The agy review also flagged p1 lines 270 and 434-436; not checked here.
 
 Clone: /home/hamm/workspace/dev/lansa-lane-A at aa868ca (detached). Text: paper/jomission_lansa/sections/results.tex. Each row is one token, matched in order to its spec entry (line, token text checked); values read from the repo file named at run time. Verdict: PASS = text equals source rounded to the text's decimals (ROUND_HALF_UP); DEFECT = not equal, both values shown; UNKNOWN = no source key, or two keys both match. `derived` in the source column = recomputed from keyed source values; `doc` = a repo document line. Not-a-result tokens are gaps under OPEN.
 

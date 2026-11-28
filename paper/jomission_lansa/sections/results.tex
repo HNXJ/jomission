@@ -128,8 +128,8 @@ of a source at 0, $e^{-z^2/\sigma^2}$, whose mean over the five contacts from $-
 
 The kernel width $\sigma$ is assumed, so we rescored the same 12 runs at four widths (Table~\ref{tab:sigma}). The
 gamma depth correlation depends on it ($r_{gm} \geq 0.6$ in 9 of 12 runs at $\sigma = 0.20$, 11 of 12 at 0.25;
-these are not passes, because the scorer's nulls and ceilings were computed at 0.15), but the mid-depth deficit
-does not: relative gamma at $-0.2$ to 0 stayed between 0.10 and 0.62 against 0.85 observed. We therefore treat the
+these are not passes, because the scorer's nulls and ceilings were computed at 0.15), and the mid-depth deficit
+persists at every width: relative gamma at $-0.2$ to 0 rose from 0.10--0.19 at $\sigma = 0.10$ to 0.44--0.62 at 0.25, against 0.85 observed. We therefore treat the
 weak mid-depth gamma, not the failed $r_{gm}$ threshold, as the primary result.
 
 \begin{table}[tbp]
@@ -475,7 +475,7 @@ the SD is descriptive. Record \rec{D4}.}
 \end{table}
 
 \textit{Geometry.} Holding each run's unit spectra fixed and moving only the readout depths (1,330 placements)
-raised $r_\text{proto}$ from 0.38 at the unmoved depths (which fails the $r_{gm}$ threshold) to 0.720, the highest of the 59 of 1,330 placements that met both band thresholds on the selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} (commit \texttt{5992eb7}, unsealed), and the selected depths (S $-0.25$, M $-0.05$, D
+raised $r_\text{proto}$ from 0.38 at the unmoved depths (which fails the $r_{gm}$ threshold) to 0.720 at the selected depths, out of 1,330 placements, 59 of which met both band thresholds on the selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} (commit \texttt{5992eb7}, unsealed), and the selected depths (S $-0.25$, M $-0.05$, D
 0.20) gave $r_{gm}$ 0.64--0.84 on the 8 other ladder runs, though $r_{ab}$ reached 0.6 on only one of them
 (\rec{N1}~\S7). % UNRESOLVED: the ladder figures above come from depth_placement.json (untracked, exploratory); not independently verified.
 We infer that a geometry-only account is not excluded. When each unit's spectral shape was circularly shifted in

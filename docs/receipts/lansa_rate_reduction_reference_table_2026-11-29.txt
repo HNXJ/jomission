@@ -1,0 +1,41 @@
+layout e2_3unit_n4000_dens_k1_kd1_sst15 mods {'n': 4000.0, 'dens': 1.0, 'k': 1.0, 'kd': 1.0, 'sst': 15.0}
+sizes {'S': {'E': 5785, 'PV': 868, 'SOM': 217}, 'M': {'E': 3668, 'PV': 344, 'SOM': 344}, 'D': {'E': 2547, 'PV': 159, 'SOM': 319}}
+total cells 14251
+E+PV targets 13371
+
+LOCAL (within unit): K = expected in-degree per target cell; J = K * weight (nS)
+unit S: p_local=0.14000  N_E=5785 N_PV=868 N_SOM=217
+   E<-E (AMPA)                    K=   809.88  w= 2.000  J=  1619.76 nS
+   E<-PV (GABA)                   K=   121.52  w= 5.000  J=   607.59 nS
+   E<-SOM (GABA_sst, tau 15 ms)   K=    30.38  w= 2.667  J=    81.01 nS
+   PV<-E (AMPA)                   K=   809.88  w= 3.000  J=  2429.64 nS
+   PV<-PV (GABA)                  K=   121.52  w= 5.000  J=   607.59 nS
+   PV<-SOM (GABA)                 K=    30.38  w= 5.000  J=   151.90 nS
+   SOM<-E (AMPA)                  K=   809.88  w= 3.000  J=  2429.64 nS
+unit M: p_local=0.14000  N_E=3668 N_PV=344 N_SOM=344
+   E<-E (AMPA)                    K=   513.52  w= 2.000  J=  1027.04 nS
+   E<-PV (GABA)                   K=    48.16  w= 5.000  J=   240.80 nS
+   E<-SOM (GABA_sst, tau 15 ms)   K=    48.16  w= 2.667  J=   128.43 nS
+   PV<-E (AMPA)                   K=   513.52  w= 3.000  J=  1540.56 nS
+   PV<-PV (GABA)                  K=    48.16  w= 5.000  J=   240.80 nS
+   PV<-SOM (GABA)                 K=    48.16  w= 5.000  J=   240.80 nS
+   SOM<-E (AMPA)                  K=   513.52  w= 3.000  J=  1540.56 nS
+unit D: p_local=0.14001  N_E=2547 N_PV=159 N_SOM=319
+   E<-E (AMPA)                    K=   356.60  w= 2.000  J=   713.20 nS
+   E<-PV (GABA)                   K=    22.26  w= 5.000  J=   111.31 nS
+   E<-SOM (GABA_sst, tau 15 ms)   K=    44.66  w= 2.667  J=   119.10 nS
+   PV<-E (AMPA)                   K=   356.60  w= 3.000  J=  1069.80 nS
+   PV<-PV (GABA)                  K=    22.26  w= 5.000  J=   111.31 nS
+   PV<-SOM (GABA)                 K=    44.66  w= 5.000  J=   223.31 nS
+   SOM<-E (AMPA)                  K=   356.60  w= 3.000  J=  1069.80 nS
+
+INTER-UNIT (adjacent units, AMPA): p = 2*K_INTER/n_nb(target)/N_E(source)
+   S->M: p=0.01383  K=80.00  J(to E)=160.0 nS  J(to PV, SOM)=240.0 nS
+   M->S: p=0.04362  K=160.00  J(to E)=320.0 nS  J(to PV, SOM)=480.0 nS
+   M->D: p=0.04362  K=160.00  J(to E)=320.0 nS  J(to PV, SOM)=480.0 nS
+   D->M: p=0.03141  K=80.00  J(to E)=160.0 nS  J(to PV, SOM)=240.0 nS
+
+EXTERNAL (E and PV cells): sources=560 rate=4 Hz weight=2.5 nS
+   lambda per step = 0.2240 ; mean conductance = 11.20 nS (Euler, AMPA decay 0.9500)
+
+Euler per-step decay: AMPA 0.950000  GABA 0.987500  gaba_sst(15 ms) 0.993333

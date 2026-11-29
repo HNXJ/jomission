@@ -1,307 +1,455 @@
-# LANSA rate-level reduction: specification (DRAFT for scientific review)
+# LANSA rate-level reduction: specification, revision 3 (DRAFT, NOT READY TO FREEZE)
 
-Status: design only. No simulation, no JaxFNE run, no manuscript edit, no new mechanistic claim. Thresholds marked
-PROPOSED are not frozen; the owner or reviewer confirms or replaces them before any run, and this file is committed
-and pushed before that run (seal). Engineering checkpoint: `bc5ab98`. `V2_LOCAL_OPERATION = FAIL` (project_check
-output) is a separate scientific failure and is not affected by this spec.
-Authority: owner decision 2026-11-29 (specification and review only).
-Scope: the reference layout of the manuscript, `e2_3unit_n4000_dens_k1_kd1_sst15`. The 21-bin ladder is out of scope.
+Status: design only. No simulation, no JaxFNE construct or simulate call, no manuscript edit, no mechanistic claim.
+Revision 3 fixes the defects found by the revision-2 reviews (receipt `docs/receipts/lansa_rate_reduction_inputs_2026-11-29.md`,
+section "Review of revision 2"). Open items are listed in §14 with their owner or reviewer. Thresholds are CANDIDATES and are
+not frozen. Freezing needs (i) the decisions in §12, (ii) a non-writer scientific review of this revision, (iii) a committed
+pre-run seal.
+Rulings in force (`docs/receipts/lansa_rate_reduction_rulings_2026-11-29.md`): D1 = R-noise with R-mean as mandatory baseline;
+D2 = network-level empirical response first, single-cell cross-check; no simulation authorized; D-1 approved (OPEN-80).
+Engineering checkpoint `bc5ab98`. `V2_LOCAL_OPERATION = FAIL` is a separate scientific failure, not affected here.
+Scope: the manuscript reference `e2_3unit_n4000_dens_k1_kd1_sst15` (`paper/jomission_lansa/sections/methods.tex:38`).
 
-Every constant in §1 was read from the source named in it. Derived numbers are marked "derived" and are computed from
-those constants by the code path named; none is measured.
+Notation. Time step dt = 0.1 ms. z⁻¹ = exp(−iωdt). Populations P = (unit, type), types E, PV, SOM; nine in total.
+p_P(t) = per-step spike probability of P (dimensionless; rate = p/dt). Units: mV, nS, pA, ms.
 
 ---
 
 ## 1. Reference system (source facts)
 
-Sources: `jomission/laminar/caminos_stack.py` (`layout`, `build_config`, `lfp_weights`); `jomission/laminar/caminos_e0.py`
-(`RULES`, receptors, `drive_spec`); `scripts/run_e2_stack.py` (run, recorded keys, proxy); `scripts/e2_motif_figure.py`
-(`rws`, `cross_spectra`, `probe_power`, `SIGMA`); `scripts/e2_scorer.py` (`unit_spectra`); `jomission/laminar/caminos_analysis.py`
-(peak estimator); JaxFNE v0.5.8: `jaxfne/emitters_adex.py` (`ADEX_CELL_TYPE_DEFAULTS`, `adex_step`, `simulate_adex` step
-order), `jaxfne/_construct_adex.py` (drive, `ext_lambda`).
+Sources as in revision 2 (`caminos_stack.py`, `caminos_e0.py`, `run_e2_stack.py`, `e2_motif_figure.py`, `e2_scorer.py`,
+`caminos_analysis.py`; JaxFNE tag v0.5.8 via `/mnt/e/repos/jaxfne`, verify venv byte-identical for the adex files).
+Connectivity table: `docs/receipts/lansa_rate_reduction_reference_table.py` → `..._table_2026-11-29.txt`.
 
-### 1.1 Cell model (JaxFNE v0.5.8, Table 1 values; Euler integration, dt 0.1 ms)
+### 1.1 Cell model (JaxFNE defaults; Euler, dt = 0.1 ms)
 
-| type | C pF | gL nS | EL mV | VT mV | Δ mV | Vreset mV | a nS | b pA | τw ms | Tref ms | spike threshold VT+5Δ |
+| type | C pF | gL nS | EL mV | VT mV | Δ mV | Vreset mV | a nS | b pA | τw ms | Tref | threshold VT+5Δ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| E | 200 | 10 | −65 | −50 | 2.0 | −65 | 4 | 50 | 500 | 5 | −40 mV |
-| PV | 200 | 10 | −65 | −50 | 0.5 | −65 | 0 | 0 | 500 | 5 | −47.5 mV |
-| SOM | 200 | 10 | −55 | −50 | 2.0 | −65 | 4 | 80 | 500 | 5 | −40 mV |
+| E | 200 | 10 | −65 | −50 | 2.0 | −65 | 4 | 50 | 500 | 5 ms (50 steps) | −40 mV |
+| PV | 200 | 10 | −65 | −50 | 0.5 | −65 | 0 | 0 | 500 | 5 ms | −47.5 mV |
+| SOM | 200 | 10 | −55 | −50 | 2.0 | −65 | 4 | 80 | 500 | 5 ms | −40 mV |
 
-Membrane: C dV/dt = −gL(V−EL) + gL·Δ·exp((V−VT)/Δ) − w + Σ_r g_r(E_r − V).
-Adaptation: dw/dt = (a(V−EL) − w)/τw per step; on spike V → Vreset, w → w + b, refractory Tref.
-PV has no adaptation. E and SOM have adaptation with τw = 500 ms.
+Each spike sets V = Vreset for the next 50 steps (refractory) and w += b. A cell that spikes is inactive for the following 50 steps,
+so the inactive fraction is exactly r̄ = 50·p̄ in stationarity (derived: refractory periods do not overlap).
 
-### 1.2 Synapses
+### 1.2 Reference layout (derived by the script)
 
-Conductance update per step (JaxFNE docstring, step 3): g ← g·(1 − dt/τ_r) + Σ |w| (arrivals). Arrivals are delayed by
-d = 2 ms (20 steps) on every edge, including inter-unit and external edges.
+| unit | depth | N_E | N_PV | N_SOM | ρ = N_SOM/N_PV | local p | local in-degree from E |
+|---|---|---|---|---|---|---|---|
+| S | −0.4 | 5785 | 868 | 217 | 0.25 | 0.14000 | 809.9 |
+| M | 0.0 | 3668 | 344 | 344 | 1.0 | 0.14000 | 513.5 |
+| D | 0.3 | 2547 | 159 | 319 | 2.0 | 0.14001 | 356.6 |
 
-| receptor | τ ms | E_r mV | used by |
-|---|---|---|---|
-| AMPA | 2 | 0 | E→E, E→PV, E→SOM, inter-unit E, external |
-| GABA | 8 | −80 | PV→E, PV→PV, SOM→PV |
-| GABA_sst | 15 (`sst15`) | −80 | SOM→E only; weight scaled by 8/15 |
+Total 14251 cells; E+PV = 13371. The local in-degree from E is 560 × relative density (kd1), not 560.
 
-Intra-unit rules (per unit, `RULES`; p = p_loc, §1.3):
+### 1.3 Connectivity and weights (K = expected in-degree per target cell; J = K·w in nS)
 
-| rule | pre→post | receptor | weight nS |
-|---|---|---|---|
-| e_e | E→E | AMPA | 2.0 |
-| e_pv | E→PV | AMPA | 3.0 |
-| e_sst | E→SOM | AMPA | 3.0 |
-| pv_e | PV→E | GABA | 5.0 |
-| pv_pv | PV→PV | GABA | 5.0 |
-| sst_e | SOM→E | GABA_sst | 5.0 × 8/15 = 2.67 |
-| sst_pv | SOM→PV | GABA | 5.0 |
+Local (within unit). SOM→E is GABA_sst (τ = 15 ms) with weight 5 × 8/15 = 2.667 nS (charge preserved, `caminos_stack.py:322-328`).
 
-Absent: PV→SOM, SOM→SOM, and any external input to SOM. Consequence (derived from `RULES` and the drive's target
-list): SOM cells receive only AMPA from E (local and inter-unit) and no inhibition.
+| target ← source | receptor (τ) | w nS | S: K / J | M: K / J | D: K / J |
+|---|---|---|---|---|---|
+| E ← E | AMPA (2 ms) | 2.0 | 809.9 / 1619.8 | 513.5 / 1027.0 | 356.6 / 713.2 |
+| E ← PV | GABA (8) | 5.0 | 121.5 / 607.6 | 48.2 / 240.8 | 22.3 / 111.3 |
+| E ← SOM | GABA_sst (15) | 2.667 | 30.4 / 81.0 | 48.2 / 128.4 | 44.7 / 119.1 |
+| PV ← E | AMPA | 3.0 | 809.9 / 2429.6 | 513.5 / 1540.6 | 356.6 / 1069.8 |
+| PV ← PV | GABA | 5.0 | 121.5 / 607.6 | 48.2 / 240.8 | 22.3 / 111.3 |
+| PV ← SOM | GABA | 5.0 | 30.4 / 151.9 | 48.2 / 240.8 | 44.7 / 223.3 |
+| SOM ← E | AMPA | 3.0 | 809.9 / 2429.6 | 513.5 / 1540.6 | 356.6 / 1069.8 |
 
-Inter-unit (adjacent units, E source; weights 2.0 nS to E, 3.0 nS to PV and SOM; AMPA): p(a→b) = 2·K_INTER/n_nb(b)/N_E(a),
-K_INTER = 80, n_nb = 1 for an end unit, 2 for M. Derived: p(S→M) = 0.01383, p(D→M) = 0.03141, p(M→S) = p(M→D) = 0.04362.
-Every unit's E cells receive 160 inter-unit E inputs in total (S: 160 from M; M: 80 from S and 80 from D; D: 160 from M).
+Self-connections are excluded by default (`connectivity.py:946`), so the realized in-degree is K = p(N−1); the difference is at most
+0.6% (D, PV←PV). Absent: PV→SOM, SOM→SOM, external input to SOM.
 
-### 1.3 Sizes and in-degrees (`layout`, reference mods n4000, dens, k1, kd1, sst15)
+Inter-unit (adjacent only; AMPA; p = 2·K_INTER/n_nb(target)/N_E(source), K_INTER = 80):
 
-| unit | depth rel. L4 | N_E | N_PV | N_SOM | ρ = N_SOM/N_PV | local p |
-|---|---|---|---|---|---|---|
-| S | −0.4 | 5785 | 868 | 217 | 0.25 | 0.14 |
-| M | 0.0 | 3668 | 344 | 344 | 1.0 | 0.14 |
-| D | 0.3 | 2547 | 159 | 319 | 2.0 | 0.14001 |
+| source → target | p | K | J to E nS | J to PV, SOM nS |
+|---|---|---|---|---|
+| S → M | 0.01383 | 80 | 160 | 240 |
+| D → M | 0.03141 | 80 | 160 | 240 |
+| M → S | 0.04362 | 160 | 320 | 480 |
+| M → D | 0.04362 | 160 | 320 | 480 |
 
-Total 14251 cells. Local p is K_E·(density/mean density)/N_E per unit (`local_p`, kd1), so the local in-degree from E
-differs by unit. Derived in-degrees onto each E cell of a unit: from local E 810 (S), 514 (M), 357 (D); from PV
-0.14·N_PV = 121.5, 48.2, 22.3; from SOM 0.14·N_SOM = 30.4, 48.2, 44.7; from neighbour E 160 (§1.2); external 560 Poisson
-sources. Local in-degree from SOM onto E is 0.14·N_SOM, not the rule's full weight. For the SOM→E conductance, see §1.2.
+### 1.4 External drive
 
-### 1.4 Drive
+560 Poisson sources per E and PV cell (all units), 4 Hz, AMPA 2.5 nS, delay 20 steps. Per-step count mean λ = 0.224
+(= 0.056 per Hz of rate change); mean conductance 2.5·0.224/0.05 = 11.2 nS. Counts are Poisson (`emitters_adex.py:904`), so
+Var(count) = λ. Realized targets are the cells labelled E or PV (`_construct_adex.py:950-952`). No SOM target, no direct current.
 
-External: 560 private Poisson sources per E and PV cell (`drive_spec(0.07, seed)`: n_sources = round(0.07·8000) = 560),
-4 Hz each, AMPA weight 2.5 nS, delay 2 ms, `target_cell_types` E and PV. Per step the mean count is
-λ = 560·4·0.1e-3 = 0.224 (JaxFNE `_construct_adex.py:958`). Derived mean external conductance per E or PV cell:
-g_ext = λ·2.5 nS / (1 − 0.95) = 11.2 nS (gL = 10 nS). No DC current in this layout (no `ipv` or `isom` token). The
-realized target set is not verified; see D-9.
+### 1.5 Discrete dynamics (per step, JaxFNE Euler, `emitters_adex.py:829-919`)
 
-### 1.5 Observation (what the data report)
+(a) arrivals from sources at t − 20; (b) g(t) = d_r g(t−1) + arrivals, d_r = 1 − dt/τ_r (0.95, 0.9875, 0.993333), external counts
+drawn at t − 20 added to AMPA after the decay; (c) I = Σ_r g_r(E_r − V); (d) Euler V and w update, threshold, reset, w += b,
+refractory. Effective τ_eff = −dt/ln d_r: 1.9496, 7.9499, 14.9499 ms.
 
-Recorded by `run_e2_stack.py`: per-block spike counts; `g_nS`, the recurrent conductance summed over the E cells of each
-unit, one column per (unit, receptor), with the exponential filter `exp(−dt/τ)` and the 2 ms delay; rasters of 200 E,
-50 PV and 50 SOM cells per unit. Not recorded: V, w, per-cell conductances, and the external drive.
+### 1.6 Observation chain (as recorded)
 
-RWS readout (`e2_motif_figure.rws`, from the saved `g_nS`): per unit, with d_RWS = 6 ms,
-y_u(t) = Σ_{AMPA cols} |g·(−65 − E_r)| − 1.65·Σ_{GABA cols} |g·(−65 − E_r)|, the GABA term evaluated at t + 6 ms
-(`ia[:-d] − α·ig[d:]`). Because g ≥ 0 and the driving force has fixed sign per receptor, |·| is inert, so y is
-linear in g. Coefficients: 65 for AMPA, 15 for GABA and GABA_sst. α = 1.65 and the 6 ms delay are marked "origin not
-verified" in the code (`scripts/e2_motif_figure.py:49`).
+- Recorded: block counts per step; `g_nS` and `lfp_pA` (post-hoc proxies); raster samples. Not recorded: simulator g, w, external
+  counts. `V_m` is returned by the public API but not saved by the run.
+- g_nS: X = spikes @ W over recurrent edges onto the E cells of each unit (a sum over cells, so it scales with N_E), delayed 20
+  steps, exponential filter exp(−dt/τ) (`run_e2_stack.py:83-93`). It is not the simulator conductance (D-2).
+- RWS (`e2_motif_figure.py:70-74`): y_u(t) = 65·g_{u,AMPA}(t) − 1.65·15·g_{u,GABA}(t + 60 steps). The absolute value is inert
+  (g ≥ 0), so y is linear. The 6 ms advance is a post-hoc transform of the recorded series (ruling P0), not a circuit delay.
+- 1 kHz series: mean of 10 consecutive steps, a boxcar with −3.6% at 150 Hz, −0.4% at 50 Hz, and a 4.5-step lag. The sampled
+  series aliases content above 500 Hz; the prediction is computed through the same sampling, so the aliasing is included.
+- Spectra: 1 s non-overlapping windows; DPSS NW = 2, K = 3; demeaned per window (`e2_motif_figure.py:79-85`). The scorer's
+  sum-over-cells row weights a unit's amplitude by N_E and its power by N_E² (measured S:M:D = 33.5M : 13.5M : 6.5M in the
+  review, per-unit power).
+- Depth map: P_c(f) = Re Σ_uv K_cu K_cv S_uv(f), σ = 0.15 (code: "assumption"), 21 contacts; R_c = P_c / max_c′ P_c′.
+- Rate-peak estimator (`caminos_analysis.spectral_peak`): search band 20–80 Hz only. It cannot evaluate a peak above 80 Hz (§6).
 
-Spectra (`cross_spectra`, `unit_spectra`): 1 kHz bins (mean of 10 steps); discard 2 s; 1 s windows; per window demean;
-DPSS with NW = 2 (K = 3 tapers).
+### 1.7 Discrepancies
 
-Depth map: P_c(f) = Σ_{u,v} K_{cu} S_{uv}(f) K_{cv}, with K_{cu} = exp(−(z_c − z_u)²/(2σ²)), σ = 0.15 (code marks it an
-assumption), 21 probes at z_c = −0.6 … 0.4, z_u the unit depths. Band profiles are normalised by the maximum over depth
-per frequency. Verdict bands ("image"): α 10–30 Hz, γ 50–150 Hz.
-
-Rate peak (`caminos_analysis.spectral_peak`, different estimator): Welch, 1 s Hann, 50% overlap; aperiodic fit 10–150 Hz;
-peak search 20–80 Hz; excluded ±8 Hz; oscillation call if peak excess ≥ 4 and f_pk not within 2 Hz of 20 or 80 Hz.
-
-### 1.6 Discrepancies found while reading
-
-- D-1. The manuscript Methods defines H(ω) = (iωI − J)^{-1} (`paper/jomission_lansa/sections/methods.tex:73`). That form
-  omits the 2 ms delay on every edge (§1.2). It holds only for a delay-free J. Not edited here; amend in the next
-  manuscript cycle.
-- D-2. The proxy filter is exp(−dt/τ) (`run_e2_stack.py`), but the simulator uses 1 − dt/τ (JaxFNE docstring: 0.951229 vs
-  0.95 per step for AMPA). The observable is defined as the recorded proxy; the reduction must use that filter for C.
-- D-3. The RWS GABA term is evaluated 6 ms after the AMPA term. Phase statements must state this sign and alignment.
-- D-4. The recorded g excludes the external drive, so the readout sees the drive only through recurrent activity.
-- D-5. Two estimators are in use: Welch Hann for rate peaks, DPSS for the LFP map. A falsifier must use the estimator of
-  its own observable.
-- D-6. V and w are not recorded, so the operating-point mean membrane and adaptation cannot be read from existing records.
-- D-7. The reference seeds mix JaxFNE 0.5.9 and 0.5.8 (manuscript Software paragraph). A reduction calibrated on one
-  version is not evidence for the other.
-- D-8. The record of `model.simulate` may or may not return V (`_model_simulate.py` uses `record_v=True` in other paths).
-  UNKNOWN until checked.
-- D-9. The realized Poisson target set (E and PV) is declared in `drive_spec`; the run path is not verified against it.
+- D-1. Manuscript `methods.tex:73`: H(ω) = (iωI − J)^{-1} omits the 2 ms delay. Approved defect (OPEN-80). Its use is only as an
+  explicitly labelled approximation; the effect on the predicted modes is reported (§8 F4).
+- D-2. Proxy vs simulator: AMPA DC gain ratio 1.0252 (+2.5%); shot-noise variance ratio 1.0246 (+2.5%). The variance ratio 1.0508 is
+  the squared DC gain and applies to slow signals only. Both numbers are used where stated.
+- D-3. The GABA term of the RWS observable is advanced by 6 ms (§2.5, offline).
+- D-4. The proxy excludes external drive; the observable sees the drive only through recurrent spikes.
+- D-5. Two estimators (Welch-Hann for rate peaks; DPSS for the LFP map). A falsifier names the estimator of its observable.
+- D-6. Per-cell V is available (`V_m`, 4.56 GB). Per-cell w, per-cell conductance and external counts are not available.
+- D-7. Version. Reference receipt: JaxFNE 0.5.9. Verify venv: 0.5.8, adex files byte-identical to v0.5.8. The manuscript states
+  the T8 reference runs used 351f6048 (version string 0.5.9) with event delivery and the T1 reference level mixes 0.5.9 and 0.5.8
+  (`methods.tex:41, :58`). One version must be fixed for reduction runs (§12.2).
+- D-8. The scorer's N_E weighting (§1.6).
+- D-9. Resolved: realized targets are the E and PV cells (`_construct_adex.py:950-952`).
+- D-10. The 1 kHz sampling adds a 0.45 ms lag and −3.6% at 150 Hz (§1.6).
+- D-11. Euler τ_eff differs from nominal (§1.5).
+- D-12. Revision 1 used the default layout. Corrected in revision 2 and confirmed here.
+- D-13. The RWS constants 6 ms and 1.65: the generating code says "origin not verified" (`e2_motif_figure.py:49`); the receipt
+  `docs/receipts/lansa_integration_r3_2026-11-28.md` gives no check. Methods text cites a check (reviewer finding; to confirm).
+- D-14. Event delivery: `paper/jomission_lansa/data/t8_engine_check.json` and `docs/receipts/lansa_jaxfne_families_2026-11-28.md:45-49`
+  record the T8 reference seeds 1–3 (event delivery, 0.5.9) bitwise equal on 22 of 22 arrays to the default route. This is shown
+  for the unperturbed reference only; it is not shown for list-route or scheduled runs.
+- D-15. Source checkout `/mnt/e/repos/jaxfne` is at dev 8ab264ee (version 0.5.9); the cited tag is v0.5.8.
 
 ---
 
 ## 2. Reduction
 
-### 2.1 Level (decision D1)
+### 2.1 States
 
-- R-mean: deterministic mean-field. States are conductance means and adaptation means; rates are Φ of those means.
-- R-noise: adds fluctuation dependence (input variance per receptor) to Φ. Required unless the comparison in §5 shows R-mean
-  reproduces the spiking mean rates and linear responses.
+Per unit: E has V̄, w, and conductance means g_AMPA, g_GABA, g_GABA_sst; PV has V̄ and g_AMPA, g_GABA; SOM has V̄, w, g_AMPA. Per population
+P the open-loop response depends only on its own input (§2.4).
 
-Recommendation (reviewer to confirm): R-noise. The operating point is noise-driven (sparse Bernoulli wiring, Poisson
-drive), so a mean-only closure is expected to fail.
+### 2.2 Input
 
-### 2.2 State per unit u (dimension 8)
+Injected channels b_k(ω) (known, §5): direct currents (pA) on PV and SOM (ipv, isom); external-rate modulation on E and PV
+(b_P = (0 − V̄_P)·2.5·0.056·F_A(z) z^{−20} per Hz, F_A(z) = 1/(1 − d_A z⁻¹)). The total input to P is
+u_P = b_P + (G p)_P, with G from §2.3. Units: pA.
 
-x_u = (g_{E,A}, g_{E,G}, g_{E,Gs}, g_{P,A}, g_{P,G}, g_{S,A}, w_E, w_S),
-where g_{p,r} is the mean conductance (nS) of receptor r on population p (P = PV, S = SOM) and w_p the mean adaptation
-(pA) of E and SOM. Total dimension 24 for the three units.
+### 2.3 Loop operator (derived)
 
-### 2.3 Dynamics (ν in spikes/ms; the conductance and adaptation equations are the reduction's)
+G_PQ(z) = (E_r(Q,P) − V̄_P) · J_PQ · z^{−20}/(1 − d_r z⁻¹), r = AMPA for Q ∈ E, GABA or GABA_sst otherwise; J from §1.3.
+Units: pA per unit probability. Zero blocks: SOM←PV, SOM←SOM. Inter-unit blocks nonzero for adjacent units only.
 
-- Conductance: dg_{p,r}/dt = −g_{p,r}/τ_r + Σ_q K_{pr←q} · ν_q(t − d), with K = (in-degree × weight) in nS, d = 2 ms.
-  Inputs from neighbour units and from the external source enter with the same delay. External: ν_ext = 4 Hz per source,
-  K_ext = 560 · 2.5 nS.
-- Adaptation: dw_p/dt = (a_p(V̄_p − EL_p) − w_p)/τw + b_p·ν_p, for p = E, S.
-- Rates: ν_p = Φ_p(x_u), the stationary rate of one cell of type p under mean input x_u (plus fluctuation terms under R-noise).
-  Φ_p has no closed form here (exponential term, refractory period, conductance input). It is estimated numerically (§4).
-- V̄_p: the stationary mean membrane potential from the current balance of the mean conductances and w_p. Its linearisation
-  is part of Φ_p.
+### 2.4 Open-loop population operator H_P (derived; κ_P unknown)
 
-### 2.4 Delayed linear form (replaces the delay-free H of D-1)
+Definitions: κ_P = ∂p_P(t)/∂V_c,P(t), where V_c is the candidate potential before reset (`emitters_adex.py:209-210`). The reset is
+first order: E[V(t)] = V_c − p(V_c − Vreset), so δV(t) = β_P δV_c(t), β_P = 1 − R_P κ_P, R_P = V_thr,P − Vreset (25 mV for E and SOM,
+17.5 mV for PV, §1.1). Let c = 1 − dt/τ_w, q = z⁻¹, and α_P = 1 − (dt/C)[gL + ḡ_P − gL exp((V̄_P − VT)/Δ)], with ḡ_P the total
+mean conductance (§4), including external AMPA for E and PV.
 
-Let δν be the deviation of rates, and H_p(s) the transfer from conductance input to rate of population p, including its
-membrane and adaptation dynamics (estimated, §4). Receptor filters are F_r(s) = 1/(s + 1/τ_r), with s in 1/ms.
-Then
+δV_c(z)(1 − α_Pβ_P q) = (dt/C)δu_P − (dt/C) q δw; δw(z)(1 − c q) = [a_P β_P (dt/τ_w) q + b_P κ_P] δV_c(z).
 
-- δg(s) = Λ(s) · K · e^{−sd} · δν(s), with Λ(s) = diag over (p, r) of F_r(s);
-- δν(s) = H(s) · δg(s).
+Result: δp_P(z) = H_P(z) δu_P(z), with
 
-The closed-loop operator is M(s) = H(s) · Λ(s) · K · e^{−sd}, and the modes are the complex s with
+H_P(q) = κ_P (dt/C)(1 − c q) / D_P(q), D_P(q) = (1 − α_Pβ_P q)(1 − c q) + (dt/C) q [a_P β_P (dt/τ_w) q + b_P κ_P].
 
-  det(I − M(s)) = 0.
+PV (a = b = 0): H_PV = κ_PV (dt/C)/(1 − α_PVβ_PV q). Setting β = 1 recovers the no-reset form. The algebra was checked on a
+toy system against the recursion (algebra check, §13). Validity: the first-order reset is adequate while R_P κ_P is small
+relative to the leak rate; the reviewer found Rκ = 0.0125 against a leak of 0.025 for κ = 5 × 10⁻⁴ mV⁻¹ (assumed). Then the reset
+is not negligible, so it is included. A second-order check is a validation item.
 
-Frequency f = Im(s)·1000/(2π) Hz; decay rate Re(s) in s⁻¹; damping ζ = −Re(s)/|s|. The manuscript's J-eigenvalue
-construction is a special case without the e^{−sd} factor and is not used for the reference.
+Held fixed in open loop: the mean conductances ḡ_P (operating point), the external mean, the direct current. Not held fixed: V, w, the
+spike response, the reset.
 
-Adaptation implies a slow mode. Derived: with adaptation as the only slow process, Re(s) ≈ −1/τw = −2 s⁻¹ (τw = 500 ms).
-That mode lies outside the scored bands; it can still enter the 10–30 Hz estimates.
+Identification does not require κ_P separately: the network estimator (§5) identifies H_P(ω) directly. κ_P enters only the
+single-cell cross-check and the closure criteria.
 
-### 2.5 Observation
+### 2.5 Observation operator (derived)
 
-Observation is linear in g (§1.5), so C is a fixed matrix on the conductance states. Per unit u, the RWS readout in
-frequency domain is Y_u(s) = 65·g_{E,A}(s) − 1.65·15·Σ_{GABA cols} g_{E,r}(s) · e^{+6 ms · s}, with recurrent g only
-(D-4) and the proxy filter (D-2). The depth map is the kernel K of §1.5 applied to Y.
+Let Y_u(z) be the recorded-series observable of §1.6: Ŷ_c(ω) = Σ_uv K_cu K_cv S_uv(ω), S the spectrum of the sampled 1 kHz series
+y_u(t) = 65·ĝ_{u,AMPA}(t) − 24.75·ĝ_{u,GABA}(t + 60), with ĝ_{u,r} = N_E,u · F^proxy_r(z)·Σ_Q J_PQ p_Q (N_E weighting from the
+sum over cells; F^proxy_r = z^{−20}/(1 − e^{−dt/τ_r} z⁻¹)). The boxcar and the 1 kHz sampling are part of the operator.
+Y maps p to the observed series and is linear. The external drive enters the observable only through p (D-4).
 
----
+### 2.6 Closed loop and population identity
 
-## 3. Operating point
+Closed loop (R-mean), p = H(b + G p) ⇒ p = (I − HG)^{−1} H b.
 
-- Definition: the stationary (or statistically stationary) state x*, ν*, w*, V̄* of the reference configuration, one JaxFNE
-  version (D-7), one seed per estimate.
-- Estimation: time averages over [2 s, T] (the 2 s discard equals 4 τw, as in the analysis). Rates per population from the
-  recorded counts. Conductance means from `g_nS` onto E cells only. V̄* and w* require a recording path (D-6, D-8).
-- Stationarity (PROPOSED): rates in four consecutive windows of equal length differ from their mean by ≤ 10%. Otherwise: stop.
-- Closure check (PROPOSED): Φ_p(x*) equals ν*_p within 15% for each population. Otherwise: stop (S1).
+Per-population identity (replaces the revision-2 inversion, which was not valid as the primary estimator): for every population P,
 
----
+p_P = H_P u_P, with u_P = b_P + (G p)_P,
 
-## 4. Linear response: estimation
+and all nine p_Q are measured. So each H_P(ω) is determined by its own row given G. The inversion H = (T⁻¹ + G)⁻¹ needs a full-rank
+T and is not needed. The diagonality of H (§2.4) and the exactness of G are tested by over-identification (§5).
 
-- Perturbation: a sinusoidal modulation of the external rate of E and PV, given as a per-step schedule
-  (`simulate_adex`, `ext_lambda` as a `[n_steps]` or `[n_steps, M]` array; per-unit groups via `ext_target_groups`). Amplitude
-  ε ≤ 5% of λ (PROPOSED); frequencies 2–200 Hz, log-spaced (PROPOSED).
-- Precondition: the layout path (`Simulation(poisson_drive=…)`, constant rate) and the schedule path must be shown to give
-  the same baseline statistics. UNKNOWN until checked.
-- Estimator (preferred): with the modulation as known input U(ω), H(ω) = X(ω)/U(ω), with X the population rates or receptor
-  conductances. Averaged over ≥ 3 noise seeds (PROPOSED). The spread across seeds bounds finite-size bias.
-- Noise: S_ξ estimated from the unmodulated runs. Needed for the peak statistic in §5.
-- Linearity test (S2): H at ε and 2ε must agree to within 20% (PROPOSED).
-- Decision D2: estimate H_p from the network (preferred for the first pass, no single-cell approximation) or from
-  single-cell numerics (cross-check). Network-estimated H is calibrated on the same network it predicts, so validation
-  must use held-out seeds and held-out perturbation families (§6).
+### 2.7 Noise: R-noise and the variance term
 
----
+Per post cell and receptor (independent presynaptic Bernoulli spikes, derived):
+Var A_P,r = Σ_Q K_PQ w_PQ² p_Q(1 − p_Q); Var g_P,r = Var A_P,r/(1 − d_r²).
+External: Var(2.5·count) = 6.25·λ per step; Var g_ext = 6.25λ/(1 − d_A²).
 
-## 5. Eigenmodes and observability
+Closure validity (B6): presynaptic pairs correlated with coefficient ρ give Var A = K w² p(1−p)[1 + (K−1)ρ]. The independence closure
+holds only if ρ ≪ 1/(K−1) (1.24·10⁻³ for S E←E; 1.95·10⁻³ for M; 2.81·10⁻³ for D). Within-cell correlation is not modelled. ρ is unknown
+and is measurable from the raster sample (§12.5); the closure is not validated until it is.
 
-- Roots of det(I − M(s)) = 0 for Im(s) in [0, 2π·200 Hz], found by argument-principle counting, Newton continuation from a grid,
-  and rational fitting of H(s) for analytic continuation. The fit is validated on held-out frequencies.
-- Participation of population p in unit u for mode k: P_{k,(u,p)} = |ψ_{k,(u,p)} φ_{k,(u,p)}| / Σ, with right and left eigenvectors
-  ψ_k, φ_k of the linearised loop.
-- Observability: O_k = |Y ψ_k| (§2.5). A mode is visible in the observable if its predicted peak excess, computed by the same
-  estimator and noise S_ξ as the data (§1.5), is ≥ 4 (the existing threshold, reused).
-- Resolution: the Lorentzian half-width is |Re s|·1000/(2π) Hz. The 2 Hz multitaper half-bandwidth sets the resolution of the
-  LFP map; the rate estimator resolves 1 Hz.
+Current variance σ²_P = Σ_r (E_r − V̄_P)² Var g_P,r.
+
+R-noise model: δp_P = H_P δu_P + Hσ_P δσ²_P, Hσ_P = ∂p_P/∂σ²_P (static; units prob/pA²), with
+
+δσ²_P = Σ_Q S_PQ(z) δp_Q + S^ext_P(z) δλ_P, S_PQ(z) = Σ_r (E_r − V̄_P)² K_PQ w_PQ² (1 − 2p̄_Q) z^{−20}/(1 − d_r² z⁻¹) (units pA² per prob).
+
+Closed loop (R-noise): M(z) = I − H(z) G(z) − Hσ S(z); dimensionless. (Revision 2 added a dimensionless term to H·N; corrected here.)
+A frequency-dependent Hσ(z) is allowed by the same form; the static Hσ is an assumption to be tested.
+
+Nested models: R-mean (Hσ = 0) is the mandatory baseline; R-noise is admitted only if it beats R-mean on held-out families (§7).
+
+### 2.8 Adaptation
+
+Adaptation has an uncoupled timescale 1/τ_w = 2 s⁻¹. The reduction does not claim a mode at −1/τ_w; slow modes are roots of det M = 0.
 
 ---
 
-## 6. Validation
+## 3. Identification (corrected; §2.6 identity)
 
-- Calibration: network seeds 1–3 (reference seeds; D-7 applies).
-- Held-out: at least 3 new seeds (new connectivity draws, same layout; PROPOSED). Not used for H or G.
-- Held-out perturbation families (not in calibration):
-  - P-H1: external modulation of E only (calibration used E and PV together).
-  - P-H2: external modulation of unit M only (inter-unit path).
-  - P-H3: SOM-targeted constant current (`isomUV` token; SOM is driven by no external input in the layout).
-  - P-R (rate-matched control for P-H3): the same current plus an external-rate change that holds the E rates within 5% of
-    baseline (PROPOSED). The layout grammar has no E-rate token; adding one needs its own seal.
-- Metrics: complex gain error |H_pred/H_meas − 1| and phase error (degrees), per unit, population and band, from 5 to 150 Hz;
-  and the error of the predicted RWS spectrum in the depth map.
-- Pass (PROPOSED): median gain error ≤ 25% and phase error ≤ 30° over 20–80 Hz, across all held-out families. Any family
-  failing: S3.
-- Independence: a run the reduction did not see, on a seed it did not see, with a family it was not fitted on. Calibration
-  on the same run is not validation.
+Channels, reference layout (verified in source; reviewer-confirmed):
 
----
+| channel | route | static | time-varying |
+|---|---|---|---|
+| shared E+PV external rate | run path: scalar `rate_hz` (`run_e2_stack.py:67`) | yes | no |
+| E-only or PV-only external rate | JaxFNE 0.5.9 list entries with `rate_schedule_hz` | yes | yes (0.5.9 only) |
+| per-unit external rate | not on the run path (no unit selector); direct kernel call with `ext_lambda` [n_steps, M] | yes | yes (direct call only) |
+| ipv (PV), isom (SOM), per unit | layout tokens (`caminos_stack.py:209-225`) | yes | direct kernel call with `I_ext` [n_steps, N] (`emitters_adex.py:811-820`), not on the run path |
+| E direct current | no layout token; builder acceptance of cell type E unknown | unknown | unknown |
+| SOM external rate | builder accepts SOM targets (`_construct_adex.py:900-910`); changes the operating point | yes | 0.5.9 list entries |
+| grouped static rates (0.5.8) | need G | — | not possible: gcd(560, 13371) = 1 |
 
-## 7. Falsifiers
+Consequences:
+- Under the row identity (§2.6), one channel that drives E or PV identifies all nine H_P, because SOM receives E input through G.
+  The revision-2 claim that H_SOM(ω) is not identifiable is withdrawn.
+- Precision, not identifiability, limits SOM: u_SOM = G p_E is measured with the same noise as p_E. The precision is to be computed
+  from the replicate floor (§5, §11).
+- Over-identification and the diagonality test need at least two channels with different response patterns (E-only and PV-only
+  on 0.5.9; or the direct-call SOM current).
+- R-noise: the row system Y_P = H_P r_P + Hσ_P s_P (r_P = u_P, s_P = S-input) is identified per row if [r_P s_P] has rank 2. The
+  reviewer found this full rank for E and PV with the E-only and PV-only channels (condition 2.7·10² to 1.9·10⁴) and collinear for
+  SOM (rows proportional, because SOM has a single AMPA input). So Hσ_SOM is not identified with the current channels, and
+  Hσ_E, Hσ_PV are identified only with two channels.
 
-Each falsifier has a result fixed before the run.
-
-- F1 (existing peaks): for each unit, the predicted rate and RWS spectral peaks, with the §1.5 estimators applied to the
-  predicted spectrum, must match the measured peaks of the reference records: |Δf| ≤ 2 Hz and presence or absence in both
-  (PROPOSED). The measured peak values are not read in this phase (UNKNOWN); reading them is the first step of the run.
-- F2 (50–150 Hz mode): the reduction must predict a root with f in 50–150 Hz and peak excess ≥ 4 in the predicted spectrum,
-  if and only if the spiking spectrum shows one with the same estimator. A disagreement in either direction rejects any
-  gamma attribution to a mode.
-- F3 (decomposition, §8): the ablations must change the predicted mode set as the subsystem claim says, and the spiking
-  ablations (rate-matched) must show the same change.
-- F4 (delay): compare the delay-free and delayed mode sets. If a mode in 20–150 Hz moves by more than the F1 tolerance when
-  the delay is included, the delay-free form (D-1) is refuted for this network.
+Options for the owner (§12.1): (1) 0.5.9 E-only and PV-only schedules on the run path (realizable now; identifies H_E, H_PV and,
+via G, H_SOM; needs a version decision, §12.2); (2) a direct kernel call with a time-varying SOM current (no model change; needs its
+own receipt); (3) SOM external rate (changes the operating point).
 
 ---
 
-## 8. The decomposition hypothesis (a hypothesis to test, not an assumption)
+## 4. Operating point
 
-Not assumed: that the E–PV loop alone generates the 50–150 Hz activity and the E–SOM loop alone generates the 10–30 Hz
-activity. The test:
-
-- Compute the modes of (a) the full coupled reduction; (b) the E–PV subsystem (SOM feedback removed: sst_e and sst_pv set to
-  zero); (c) the E–SOM subsystem (PV feedback removed: pv_e and pv_pv set to zero).
-- Decomposition is supported only if a subsystem reproduces a full-system mode (|Δf| ≤ 2 Hz, |Δζ| ≤ 0.1, PROPOSED) with
-  observability O_k comparable to the full mode, and the full modes are not reproduced by either subsystem alone (if they are,
-  the decomposition is not needed).
-- Spiking analogues: rate-matched ablations (pv_e = 0; sst_e = 0), each with E rates held within 5% of baseline. These are
-  new runs and not part of this phase.
-- The single-seed hand-chosen weight runs in the manuscript are hypothesis sources only.
-
----
-
-## 9. Stopping rules
-
-Any one of these ends the mechanistic interpretation. None is overridden by a good fit elsewhere.
-
-- S1 Operating point: not stationary (§3), or the closure check fails.
-- S2 Linearity: H at ε and 2ε differ by more than 20%.
-- S3 Held-out prediction: any held-out family fails the §6 pass criteria.
-- S4 Peaks: any F1 mismatch, or F2 disagreement.
-- S5 Observability: a predicted mode with peak excess < 4 is claimed as present in the data, or a data peak is unexplained by
-  any predicted mode with observability.
-- S6 Version: the reduction calibrated on one JaxFNE version fails on the other.
-- S7 Identifiability: H fitted on different calibration seeds differs by more than 20% (PROPOSED).
-
-Pass path: only if S1–S7 pass and F1–F4 hold, the reduction may be called a local approximation around the stated operating
-point. Even then it does not establish a mechanism. It supports the hypothesis in §8 as something to discriminate.
+Estimated from the calibration seeds only (§7):
+- p̄_P: from block counts, 2 s discard (4τ_w).
+- ḡ_P,AMPA = Σ_Q J_PQ p̄_Q/(1 − d_A) + 11.2 nS for E and PV (the external term was missing in revision 2; reviewer B2: 26–44% of
+  the AMPA conductance). ḡ_P,GABA = Σ_Q J_PQ p̄_Q/(1 − d_GABA) (no external term).
+- V̄_P: from `V_m` averaged over active steps only (the candidate potential used in α_P and in the reversal factors). Refractory
+  steps clamp to Vreset and are excluded (reviewer m6: 15% at 30 Hz).
+- w̄_P (E and SOM): w̄ = a[(1 − r̄)(V̄_P,act − EL) + r̄(Vreset − EL)] + b τ_w p̄_P/dt, with r̄ = 50 p̄_P (exact, §1.1). w is not
+  recorded (D-6); the closure value is checked when a recording change is made (§12.3).
+- Stationarity: difference of first and second half windows within 2 standard errors (SE from the autocorrelation time). Candidate.
+- Closure (S1): Φ_P(ḡ, V̄, w̄) reproduces p̄_P within the replicate spread. Φ_P is numerical (no closed form).
 
 ---
 
-## 10. Decisions for the owner and reviewer (ranked)
+## 5. Estimator and validation of the transfer functions
 
-1. D1: reduction level, R-mean or R-noise (§2.1). Recommended: R-noise.
-2. D2: transfer-function estimator, network or single-cell (§4). Recommended: network first, with held-out validation.
-3. Thresholds marked PROPOSED (§3–§9): confirm or replace before any run.
-4. Recording: V and w per population. Check whether `model.simulate` returns V with `record_v` (D-6, D-8); otherwise a new run path.
-5. Rate-matched control: a new E-rate modifier needs its own seal (§6).
-6. JaxFNE version for all new runs: a single version (D-7). 0.5.8 is the minimum admitted version (manuscript Software).
-7. Confirm D-1 for the manuscript's next cycle: the Methods formula must carry the delay.
+- Estimator (IV form, per population P, per frequency ω): the known modulation s_k(ω) of channel k is the instrument.
+  Ĥ_P(ω) = Σ_k p_P,k(ω) s_k(ω)* / Σ_k u_P,k(ω) s_k(ω)*, with u_P,k = b_P,k + (G p_k)_P. Equivalent to the cross-spectral ratio
+  S_{p_P, s}/S_{u_P, s}. The injection is exogenous, so the regressor's noise does not bias the estimate; the SOM case uses s from
+  an E-driving channel.
+- Over-identification: with ≥ 2 channels, Ĥ_P from each channel must agree within the replicate floor (S7). Disagreement falsifies
+  the diagonality of H or the exactness of G.
+- Injection: modulation amplitude ε ≤ 5% (candidate); frequencies 2–200 Hz, log-spaced; with replicate seeds. The modulation is
+  binned exactly as the observation (1 kHz) or its 0.45 ms lag is calibrated first (D-10).
+- Linearity: Ĥ at ε and 2ε must agree within the replicate spread (S2).
+- Replicates: ≥ 10 independent seeds for the replicate floor (§7, §11), because a 3-seed SD is too noisy (reviewer M4: a χ² range of
+  0.52× to 6.29× at n = 3, against 0.69× to 1.83× at n = 10).
+- Cross-check (D2, independent): single-cell numerics for κ_P and the closure. Not run here.
 
-## 11. Not in scope
+---
 
-No simulation or run; no manuscript edit; no change to the Methods formula; no claim about the motif; no change to any
-acceptance criterion or gate; no reading of reference peak values (that is the first step of a later run, not this phase).
+## 6. Eigenmodes and observability
+
+- Characteristic equation: det M(z) = 0, M(z) = I − H(G + Hσ S) (R-mean: Hσ = 0). H_P rational in z⁻¹ (fit to the estimated H_P(ω) on the
+  unit circle, validated on held-out frequencies).
+- Completeness by construction: write the closed loop as a finite linear state-space system (states: V_c, w per unit; conductances;
+  delay buffers of 20 steps for spike and external sources). Its eigenvalues are the roots of det M(z) = 0 for the rational H, with
+  z = 0 eigenvalues from the nilpotent delay part excluded. Reviewer probe: 213 states; the nonzero eigenvalues satisfy
+  σ_min(M)/σ_max(M) ≤ 1.7·10⁻¹⁰. The state dimension is recomputed in code.
+- Root region: all of the plane. Roots with |z| > 1 are reported; a root with |z| > 1 at the estimated operating point is an instability
+  and stops the interpretation (S-rule, §10).
+- Participation and observability from the eigenvectors of the realization: right eigenvector ψ_k (population composition), left
+  eigenvector φ_k. Excitation by channel k: φ_kᴴ H b_k. Observation: Y ψ_k (§2.5). Residue near z_k: ψ_k(φ_kᴴ H u)/[φ_kᴴ M′(z_k) ψ_k (z − z_k)],
+  with M′ the derivative of M; the residue form was checked on the toy system (algebra check 6). A mode yields a peak only if the
+  product of excitation and observation exceeds the noise floor of the same estimator.
+- Peak estimator above 20–80 Hz: the rate-peak estimator cannot evaluate 80–150 Hz (reviewer F3). A separate estimator is fixed here
+  before any data are read: the same definition as `spectral_peak` with search band 5–150 Hz, applied identically to the predicted and
+  the measured RWS spectrum; presence = peak excess ≥ 4 (existing constant, reused). The 20–80 Hz rate estimator is kept for rate
+  peaks only.
+- Noise floor S_ξ: from the R-mean closure of §2.7 (predicted), or from the calibration seeds. Not from the scored held-out record.
+- Resolution: Lorentzian half width |Re s_k|·1000/(2π) Hz; the DPSS half bandwidth (2 Hz) limits separation of neighbouring modes.
+
+---
+
+## 7. Validation
+
+- Calibration seeds: at least 10 seeds of the reference configuration (replicates; they supply the floor and the calibration fit).
+  Note: the reference records for seeds 1–3 (`results/laminar_e2/{sw_n4000_dens_k1_kd1_sst15_s1, lfs_n4000_s2, lfs_n4000_s3,
+  t8_ref_n4000_s1..s3}_T8.json`) are calibration seeds and cannot score held-out predictions (reviewer F5).
+- Held-out seeds: at least 5 seeds disjoint from calibration (candidate). Held-out OP is not used: predictions use the calibration OP
+  (S1 tests the closure instead).
+- Calibration channel: the shared E+PV channel only. Held-out families, each scored separately:
+  - H-E: E-only external modulation (0.5.9 schedule);
+  - H-PV: PV-only external modulation (0.5.9 schedule);
+  - H-SOM: SOM current (direct kernel call), if §12.1 option 2 is chosen; otherwise not evaluated, and that is recorded as UNKNOWN.
+- Metrics: the predicted closed-loop response p̂ = (I − HG)^{−1} H b for each held-out family, compared with the measured response
+  p_meas computed from the held-out run's rates and injection (not from a fitted H). Gain error |p̂/p_meas − 1| and phase error per
+  population and band (5–150 Hz).
+- Failure criterion (replaces the revision-2 pooled rule): a family fails if the fraction of (population, band) cells with error
+  within k × floor is below 0.9. k is set by Monte Carlo on the calibration null, so that an exact model passes with probability ≥ 0.95
+  (leave-one-seed-out, replicate against replicate). The floor is the replicate SD over ≥ 10 seeds. Candidate.
+- R-noise admission: R-noise passes only if its held-out failure fraction is lower than R-mean's by more than the replicate floor. If
+  not admitted, the report states R-mean and marks R-noise "not admitted". If a population is not identified for R-noise (Hσ_SOM), the
+  report marks it UNKNOWN, not passed.
+
+---
+
+## 8. Falsifiers
+
+Each is fixed before the run; an unevaluated falsifier is UNKNOWN and stops interpretation (§10).
+
+- F1 (existing peaks): per unit, predicted and measured presence and frequency of peaks in 5–150 Hz (§6 estimator), on held-out seeds.
+  Frequency match within 2 Hz (candidate); presence agreement required.
+- F2 (50–150 Hz mode): predicted presence of a mode in 50–150 Hz agrees with measured presence (§6 estimator) on held-out seeds.
+  Disagreement in either direction rejects any gamma attribution to a mode.
+- F3 (decomposition, §9): the predicted mode-frequency and damping changes of comparisons A→B and A→C agree within the replicate floor, in
+  both sign and band. Sign and band are defined as the signs of Δf and Δ Re s and the band in which they lie (5–20, 20–80, 80–150 Hz).
+- F4 (delay effect; report, not pass/fail): the change in predicted modes when the delay is omitted, i.e. the effect of the
+  manuscript's delay-free form on the reference. Reported in any case; the manuscript correction (OPEN-80) is approved regardless.
+- F5 (observation, deterministic positive control): feed the recorded block counts through the §2.5 operator and compare with the
+  recorded RWS series computed from g_nS. They must agree to numerical precision. This tests the observation chain, not the dynamics.
+
+---
+
+## 9. Subsystem test (matched operating points)
+
+Hypothesis (not assumed): the E–PV loop generates the 50–150 Hz activity; the E–SOM loop generates the 10–30 Hz activity.
+- A (full): modes at the full operating point.
+- B (structural, mathematical): in M(z), zero the blocks G_E←PV, G_PV←PV (PV feedback) or G_E←SOM, G_PV←SOM (SOM feedback). H, V̄, ḡ, w̄ held at
+  the full operating point. Change in modes = structural contribution.
+- C (physical, rate-matched spiking ablation): the same blocks removed in the spiking model with the w-token weight modifiers, which exist
+  for every unit and rule: `wpeS0`, `wpeM0`, `wpeD0` (PV→E), `wppS0`, `wppM0`, `wppD0` (PV→PV), `wseS0`, `wseM0`, `wseD0` and
+  `wspS0`, `wspM0`, `wspD0` (SOM→E and SOM→PV; `caminos_stack.py:88-103`). E, PV and SOM rates are held within 5% of baseline by a
+  static change of the external rate (the 0.5.9 static channel). The ablation is a new run, not part of this phase.
+- Matched tuple reported for each ablation: E, PV and SOM rates, V̄, ḡ, w̄. A condition not met is reported as not matched.
+- Interpretation: A − B = structural contribution; B − C = operating-point shift. Decomposition supported only if a subsystem in B
+  reproduces a mode of A and C agrees with B within the replicate floor. Otherwise the ablation changes the operating point in a way the
+  reduction does not capture.
+
+---
+
+## 10. Stopping rules
+
+Any one ends the mechanistic interpretation. A rule that is not evaluated counts as a stop (UNKNOWN).
+- S1 Operating point: not stationary, or closure fails (§4).
+- S2 Linearity: Ĥ at ε and 2ε differ beyond the replicate spread.
+- S3 Held-out: any family in §7 fails, or is not evaluated, or is not admitted for a claim made.
+- S4 Peaks: any F1 mismatch or F2 disagreement.
+- S5 Observation: F5 fails.
+- S6 Version: calibration on one JaxFNE version and the held-out check on another disagree, or the reference recursion differs across
+  versions (D-7). Not evaluated if only one version is used; then S6 is UNKNOWN and stops the claim of cross-version validity only.
+- S7 Diagonality and exactness of G: over-identified estimates from two channels disagree beyond the replicate floor (§5). Floor
+  defined as the replicate SD of Ĥ_P.
+- S8 Identification: a claim about a population or channel not identified by §3.
+- S9 Instability: a root with |z| > 1 at the estimated operating point (§6).
+- S10 Root search incomplete: the state-space eigenvalues disagree with the rational-H root search, or the realization is not built.
+- S11 Closure of the independence assumption: ρ not measured or ρ ≥ 1/(K−1) for the populations involved (§2.7).
+
+Pass path: only if S1–S11 pass and F1, F2, F3, F5 hold (F4 is reported), the reduction may be called a local approximation around the
+stated operating point. That establishes no mechanism. It supports the decomposition hypothesis as a candidate to discriminate.
+
+---
+
+## 11. Threshold candidates (none frozen)
+
+| criterion | candidate | calibration (independent of LANSA outcomes) |
+|---|---|---|
+| stationarity | half-window difference within 2 SE | autocorrelation time of replicate rates |
+| closure | Φ_P reproduces p̄_P within the replicate spread | replicate seeds |
+| injection amplitude | ε ≤ 5% | linearity sweep on replicates |
+| linearity | Ĥ(ε) vs Ĥ(2ε) within the replicate spread | same sweep |
+| gain / phase | error within k × floor, k from Monte Carlo (§7) | replicate SD over ≥ 10 seeds |
+| family coverage | fraction ≥ 0.9 | leave-one-seed-out null, replicate against replicate |
+| peak frequency | within 2 Hz | estimator resolution and peak SE on replicates |
+| rate matching | within 5% | replicate SE of rates |
+| mode matching | f and ζ matched by continuation in a control parameter | eigenvalue-crossing tests on the realization |
+| closure ρ | ρ ≪ 1/(K−1) | pairwise correlation in the raster sample |
+
+The held-out data never set a threshold. Thresholds come from replicate spread and the estimator's own noise, fixed before any
+held-out prediction is scored.
+
+---
+
+## 12. Decisions for the owner and reviewer (ranked)
+
+1. Identification route (§3): option 1 (0.5.9 E-only and PV-only schedules on the run path, recommended first; identifies all nine H_P
+   under the row identity), option 2 (direct kernel call for a SOM current; needs a receipt), or option 3 (SOM external rate; shifts the
+   operating point).
+2. One JaxFNE version and event-delivery mode for every reduction run, including the reference (D-7, D-14, D-15). S6 cannot be evaluated
+   otherwise.
+3. Recording for the operating point: w̄ (public API does not return it; §4) and external counts (needed for an exogenous noise
+   instrument; §5). Each is a change with its own receipt.
+4. R-noise: admitted for E and PV on two channels; Hσ_SOM unidentified (§3). Decide whether R-noise is tested for E and PV only.
+5. Closure ρ: measure from the raster sample before using the independence closure (S11).
+6. Seeds: ≥ 10 calibration seeds and ≥ 5 held-out seeds (§5, §7).
+7. Manuscript cycle for D-1 (OPEN-80): replace the delay-free formula or label it an approximation, with a non-writer review. The
+   OPEN-80 row cites §1.7 (corrected).
+8. Commission the non-writer scientific review of this revision (the owner's item 4). The review of record is not done here.
+9. Freeze thresholds (§11) after 6–8 and the review.
+
+---
+
+## 13. Verification record (for traceability)
+
+- Algebra on a toy system (7 checks; negative controls fail as designed): closed-loop identity; time-domain recursion; single-cell
+  closed form (with the spike term at V_c, §2.4); boxcar; root set and companion eigenvalues; residue formula; variance identities.
+  Scripts are in the session scratch, not the repository (recorded in the review receipt).
+- Reviews of revision 2: `docs/receipts/lansa_rate_reduction_inputs_2026-11-29.md`, section "Review of revision 2".
+- Connectivity table reproducible from `docs/receipts/lansa_rate_reduction_reference_table.py`.
+
+## 14. Open items and dispositions
+
+| finding | disposition in rev 3 |
+|---|---|
+| math F1 (SOM identifiability) | fixed: §2.6, §3 |
+| math F2 (noise units) | fixed: §2.7 |
+| math F3 (R-noise and identity) | fixed: §2.6 and §7; identity restricted to R-mean for the inversion, replaced by the row identity |
+| math F4 (root region, completeness) | fixed: §6 (state-space realization) |
+| math m1 (κ convention, reset) | fixed: §2.4 |
+| math m2–m10 | m2, m3, m5, m6, m7, m8, m9 fixed; m4 (§1.6 windows, alias) in §1.6 and §5; m10 (OPEN-80 section) fixed in `docs/OPEN.md` (§1.7) |
+| methods F1 (route via direct kernel call) | fixed: §3 |
+| methods F2 (noise units) | fixed: §2.7 |
+| methods F3 (sealed estimator above 80 Hz) | fixed: §6 |
+| methods F4 (replicate floors, n = 3) | fixed: §5, §7, §11 |
+| methods F5 (leakage, in-sample scoring, S_ξ) | fixed: §6, §7 |
+| methods F6 (silent bypass of rules) | fixed: §10 |
+| methods F7 (§9 comparison not like-for-like) | fixed: §9 (PV blocks aligned) |
+| critic B1 (reset) | fixed: §2.4 |
+| critic B2 (ḡ external term) | fixed: §4 |
+| critic B3 (per-population identity) | fixed: §2.6, §5 |
+| critic B4 (per-unit channel) | fixed: §3 (not on the run path) |
+| critic B5 (D-2 number) | fixed: D-2 |
+| critic B6 (noise closure validity) | fixed: §2.7 and S11 |
+| critic M2 (aliasing) | fixed: §1.6 |
+| critic M3 (continuous form for F4) | fixed: F4 reports the delay-free effect; no continuous form needed |
+| critic M5 (C matches E only) | fixed: §9 |
+| critic M6 (RWS origin) | D-13 |
+| critic M7 (version pin) | D-15 |
+| open: thresholds, seeds, route, version, recording | §12 |
+| open: non-writer review of rev 3 | §12.8 |

@@ -39,6 +39,36 @@ such a generator above layer 4 as well. That test needs its own seal and is not 
 circuit puts 17--19\% of its gamma power in M with real-part source coherences of at most 0.27, while the readout's constrained
 optimum puts 49\% there with coherent sources.
 
+\textbf{A dynamical interpretation of the spectrolaminar motif.} The motif need not arise from continuously sustained gamma and alpha-beta oscillators localized to separate layers. It may instead reflect the long-window spectral expression of transient, spatially overlapping network modes with different frequencies, damping rates and source geometries. The observed depth-frequency structure is then set jointly by recurrent circuit dynamics, by the statistics of their excitation, and by the projection of transmembrane currents onto the recording contacts. A candidate circuit mechanism is the separation between fast excitatory–PV feedback and slower excitatory–SST interaction with dendritic integration. Perisomatic inhibition supports rapid recurrent interaction. SST-mediated inhibition of pyramidal dendrites adds a pathway with its own synaptic and dendritic filtering, through which superficial dendritic input can modulate deep somatic output. The frequency and damping of the resulting modes depend on the full recurrent coupling, not on interneuron identity or cell size alone (Methods, Linear-response framework).
+
+\textbf{Depth dependence and observation.} The depth dependence follows from both mode expression and observation geometry. Superficial gamma power could reflect stronger excitation or readout of fast recurrent modes, and deep alpha-beta power could reflect slower feedback with dendritic integration and cross-laminar interaction. These are not independent generators. The same pyramidal populations can take part in several modes, and their transmembrane currents reach several depths. An apparent superficial or deep spectral maximum therefore does not uniquely localize its generator. A mode can add appreciable spectral power over a long recording while its activity is intermittent or weakly damped rather than continuously oscillatory.
+
+\textbf{Predictions.} The framework predicts that perturbing PV-mediated feedback should preferentially change the frequency, damping or excitation of fast modes. Changing SST-to-dendrite coupling or dendritic filtering should change slower modes and their cross-laminar expression. The relative spectral profile can also change with input statistics and observation geometry at fixed anatomical connectivity. Testing these predictions needs rate-matched perturbations, controls for overall inhibitory strength, and separate tests of circuit dynamics and field projection (Table~\ref{tab:tests}).
+
+\begin{table}[h]
+\centering
+\caption{Candidate perturbations and their predicted effects. Rows 2 and 3 need apical compartments that the present model does not contain.}
+\label{tab:tests}
+\begin{tabular}{lll}
+\toprule
+Perturbation & Mechanistic prediction & Essential control \\
+\midrule
+PV$\to$E strength or kinetics & fast-mode frequency or damping changes & match E firing rate and overall inhibitory drive \\
+SST$\to$apical coupling & slow-mode expression or deep alpha/beta changes & compare with equivalent somatic inhibition \\
+Dendritic filtering & slow-mode phase and spatial projection change & hold recurrent synaptic parameters fixed \\
+Cross-laminar coupling & mode localization and coherence change & disconnect pathways without changing local circuits \\
+Input temporal statistics & modal occupancy and spectral expression change & identical circuit and observation operator \\
+Readout geometry & recorded motif changes without necessarily changing circuit modes & fixed source trajectories \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Limits of the present model.} The present model has three units (S, M, D), each with E, PV and SST populations of point AdEx cells. It has no apical compartments, so it cannot test the proposed dendritic pathway. Its SST-to-E coupling is an effective population interaction with a tunable decay, not a demonstrated dendritic mechanism. The tested configurations, with constant Poisson drive, did not reproduce the joint motif criterion. The framework is therefore a hypothesis for mechanistic discrimination, not an explanation established by the present simulations.
+
+The first computational step is a rate-level reduction of one CAMINOS unit, followed by Jacobian and eigenmode analysis. That would show whether the reduction has fast and slow modes, how strongly they are damped, and whether the missing gamma shape is a dynamics problem or a projection problem. This reduction is not part of the present work.
+
+\textbf{Scientific distinction.} A slow SST-to-dendrite pathway is not sufficient by itself to generate alpha/beta. Feedback gain, effective delay, phase and damping must place the loop in the right regime, and deep pyramidal size alone does not imply a slower or more stable oscillation. The hypothesis matters because these quantities can be calculated and perturbed independently.
+
 \textbf{The readout.} The RWS-kernel readout is not a calibrated potential. It approximates the quasi-static
 volume-conductor solution with a current-based proxy whose form is the RWS construction \citep{Mazzoni2015}, combined with an assumed separable depth kernel; its fit claims are not verified here. A spectral gain common
 to all units and depths cancels in the per-frequency normalization described in Methods; receptor- and unit-dependent

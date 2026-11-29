@@ -249,7 +249,7 @@ No file was mutated for this design.
 ## 8. Risks & Non-Goals
 
 - Large `tau_0_ms` (1000–1500 ms) yields E `tau_i` 125–187 s — slower than any inter-trial interval, so H integrates across many trials as intended, but transient response to a single deviant (AXAB) will be attenuated (smaller |H-1| per trial, see 0.032→0.0023 mean). Phenotype must be assessed across accumulation, not single-trial H amplitude.
-- Do not compensate by raising `alpha/gamma/K_ctrl` — that would move fixed points and violate rate-only guarantee and potentially breach stability (verified stable envelope at K_ctrl=0.15, gamma=0.5).
+- Do not compensate by raising `alpha/gamma/K_ctrl` — that would move fixed points and violate rate-only guarantee and potentially breach stability (reported stable envelope; independent verification pending, at K_ctrl=0.15, gamma=0.5) [UNVERIFIED 2026-11-29: no run receipt with SHA, config or seed in the repo].
 - Node vs population locality confusion must be avoided: `tau_0_ms` does nothing for population Theta; `controller_tau_*` does nothing for node H. Mixing consumes dead keys.
 - ×3 remains a valid **control** for a minimal perturbation experiment, but not for exposure-scale learning.
 

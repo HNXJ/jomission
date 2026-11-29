@@ -26,6 +26,7 @@ Candidate `5b4bb4d` on `_temp_lansa_score_2026-11-28`: local commits, not pushed
 | `sha256sum -c paper/jomission_lansa/data/sources_sha256.txt` | rc 0; 269 entries, all OK | run from repo root |
 | tier-0 (33 files from `manifests/test_tiers.json`), clone at `5b4bb4d`, suite lock | 3 failed, 258 passed, 29.70 s, rc 1 | `<scratch>/tier0_5b4bb4d.log` |
 | `project_check` | last run at `be1634b`: FAIL on the editable install (environment) and tier-0 3 failed, 258 passed; not re-run at `5b4bb4d` | `<scratch>/project_check_be1634b.log` |
+| editable reinstall (owner-approved), then tier-0 and `project_check` in the LANSA checkout at `aa9db5b` (a docs-only commit on `5b4bb4d`) | tier-0 2 failed, 259 passed, 37.2 s, rc 1; `project_check` FAIL on tier-0 only (editable check PASS) | `<scratch>/tier0_reinstall_aa9db5b.log`, `<scratch>/project_check_reinstall_aa9db5b.log` |
 
 Tier-0 history, same list: `05fb7a9` 4 failed, 257 passed; `7d26a50` 4 failed, 257 passed; `be1634b` 3 failed, 258 passed; `569c1dd` 3 failed, 258 passed; `5b4bb4d` 3 failed, 258 passed. The failing set at `be1634b` onward is the same three tests. `test_results_coverage_registered` was red at `7d26a50` and passes from `be1634b`, shown by `pytest` on that test id.
 
@@ -51,7 +52,7 @@ Writer's checks (not independent): T8 numbers, labels and bounds against `data/t
 
 ## Open
 
-1. Stale editable install in `jomission_verify_r2`: reinstall for this checkout into the shared venv, or a new venv. Blocks a green `project_check`.
+1. Resolved at `aa9db5b`: the editable jomission in `jomission_verify_r2` points at `/home/hamm/workspace/dev/jomission-lansa` (reinstall approved by the owner; `pip install --no-deps -e`). The environment test passes there. Clones of other checkouts fail that test by design, because the editable install names one checkout.
 3. OPEN-70 dashboard pair: pre-existing on `dev`; blocks a green tier-0 on `dev` until its fix lands.
 4. Owner confirmation of the three registry records in `be1634b` (records only; can be removed).
 5. `main` at `baeda24`: preserved provisionally; authorization unresolved (`lansa_main_authorization_2026-11-28.md`).
@@ -61,4 +62,4 @@ Writer's checks (not independent): T8 numbers, labels and bounds against `data/t
 
 ## Integration
 
-Blocked. `dev` and `main` are not advanced. Integration needs item 1 resolved, a green tier-0 (item 2), and a `project_check` run at the final SHA. Review of the manuscript changes is closed at `5b4bb4d` (ACCEPT).
+Blocked. `dev` and `main` are not advanced. Integration needs a green tier-0 (item 2: the two OPEN-70 dashboard tests) and a green `project_check` at the final SHA. Review of the manuscript changes is closed at `5b4bb4d` (ACCEPT).

@@ -10,7 +10,7 @@ Method: `git grep -n -E "UNVERIFIED|CONFLICT"` over tracked files, excluding `do
 |---|---|
 | Claim-marker lines | 7 |
 | Lines whose claim a receipt verifies | 0 |
-| Lines verified against an untracked copy (not in repo) | 1 (PROJECT_HANDOFF.md:34, 72 of 72 cells) |
+| Lines verified against an untracked copy (not in repo) | 1 (PROJECT_HANDOFF.md:34, 72 of 72 numeric cells) |
 | Closing check (decisions P12) | **not met**; item 28 stays 1 |
 
 The packet (`docs/ocma_pree/cycle1_decisions_2026-11-29.md`, P12) listed five lines. This audit adds two (rows 6 and 7).
@@ -20,8 +20,8 @@ The packet (`docs/ocma_pree/cycle1_decisions_2026-11-29.md`, P12) listed five li
 | # | Line | Marker and claim | Source searched | Result | Status |
 |---|---|---|---|---|---|
 | 1 | `docs/PROJECT_HANDOFF.md:4` | UNVERIFIED: publication readiness 42/100 | `git log --all -S "42/100"`; `git grep -i "publication readiness"` | String introduced in `0ff2118`. No scorer and no criteria in any tracked file | UNVERIFIED stands |
-| 2 | `docs/PROJECT_HANDOFF.md:34` | UNVERIFIED: `results/phase_c_recurrent_gain_sweep_results.json` not in repo | `git log --all`: no history. Archive copy at `/mnt/e/archive/unsaved_2026-10-26/E_jomission/untracked/results/phase_c_recurrent_gain_sweep_results.json`, sha256 `5915f5d9e04d8175957bfa1448add0b468c25183d4e76a8dbe71c36198a8af17` | Table rows 1.0 to 32.0 match the archive JSON on 72 of 72 cells (`docs/receipts/check_phase_c_handoff_table.py`, `CHECKED cells=72 rows=6 mismatches=0`) | Not in repo. Verified against the untracked copy only. Owner: import the copy, or accept it as the receipt |
-| 3 | `docs/FACTOR_ISOLATION_SEMANTIC.md:76` | UNVERIFIED: `external_drive_examples.npz` under `results/rf_rate_factorial/` | `.npz` is gitignored (`.gitignore:20`). No `.npz` in the tree, in history, or on disk (`/mnt/d/jomission`, `/mnt/e`, `/home/hamm/workspace`). The rf JSON files exist only in `21b2697` (WIP), which is on `origin/_temp_checkpoint_2026-11-11` and not in `HEAD` | UNVERIFIED stands. The marker's "not in repo" is true for `HEAD` but not for that remote branch | UNVERIFIED stands. The marker wording needs a correction (owner) |
+| 2 | `docs/PROJECT_HANDOFF.md:34` | UNVERIFIED: `results/phase_c_recurrent_gain_sweep_results.json` not in repo | `git log --all`: no history. Archive copy at `/mnt/e/archive/unsaved_2026-10-26/E_jomission/untracked/results/phase_c_recurrent_gain_sweep_results.json`, sha256 `5915f5d9e04d8175957bfa1448add0b468c25183d4e76a8dbe71c36198a8af17` | Table rows 1.0 to 32.0 match the archive JSON on 72 of 72 numeric cells (6 rows × 12 numeric columns; the Stability column is text and is not compared; the checker also asserts the table's g_R set equals the JSON keys) (`docs/receipts/check_phase_c_handoff_table.py`, `CHECKED cells=72 rows=6 mismatches=0`) | Not in repo. Verified against the untracked copy only. Owner: import the copy, or accept it as the receipt |
+| 3 | `docs/FACTOR_ISOLATION_SEMANTIC.md:76` | UNVERIFIED: `external_drive_examples.npz` under `results/rf_rate_factorial/` | `.npz` is gitignored (`.gitignore:20`). No `external_drive_examples.npz` in the tree, in history, or on disk (`/mnt/d/jomission`, `/mnt/e`, `/home/hamm/workspace`). Six other `.npz` files are tracked (Git LFS, `results/laminar_e2/`), so the ignore rule does not cover every `.npz`. The rf JSON files exist only in `21b2697` (WIP), which is on `origin/_temp_checkpoint_2026-11-11` and not in `HEAD` | UNVERIFIED stands. The marker's "not in repo" is true for `HEAD` but not for that remote branch | UNVERIFIED stands. The marker wording needs a correction (owner) |
 | 4 | `docs/PLASTICITY_RATE_INTERVENTION_DESIGN.md:170` | CONFLICT: x100 H std 0.006 | Tracked files: no H-std value 0.006 or 0.0103 as H std. Archive JSON, by field name: none. The value 0.0103 in `plasticity_100s_extension_results.json` and `plasticity_30s_bridge_results.json` is a VIP→E `mean_w0` weight, not an H std | No source for either value | CONFLICT stands |
 | 5 | `docs/PLASTICITY_RATE_INTERVENTION_DESIGN.md:228` | CONFLICT: x100 0.0103; x1 0.024 | As row 4 | No source for either value | CONFLICT stands. The note cites lines 168 and 226; the lines are now 170 and 228 (stale cross-references) |
 | 6 | `docs/subprojects/fixation-sailor/REVIEW.md:13` | UNVERIFIED: source SHA the V0 regression ran on | The boat `HANDOFF.md` status "Not run or not examined" | No receipt gives the SHA | UNVERIFIED stands |
@@ -64,7 +64,7 @@ Recommendations; the owner decides.
 |---|---|---|
 | JXF-1 | Fixation sailor / boat engine API. Pinned `jaxfne==0.5.8` lacks `SailorConfig`, `sailor_step`, `sailor_decode`. Tag `v0.5.9` (commit `e0160dfc`) lacks them too. They exist only on an untagged branch `_temp_crazy_sailor_m0m1_b` at `fdb19c9a` (`jaxfne/paradigm.py`). The next release must tag them or the boat stays on a branch | `docs/subprojects/fixation-sailor/REVIEW.md:13` |
 | JXF-2 | OPEN-13, todo row `JAXFNE-058-PROMOTION`, is BLOCKED by OPEN-04 (resealed registry entries). Its tier-1 run on 0.5.8 failed (2 failed), so it is not accepted | `docs/OPEN.md:41` |
-| JXF-3 | Item 46 wording (P20): the pin is 0.5.8, while rulings 2026-11-24 and 2026-11-25 admit 0.5.9 for named families. The next release sets the pin | `docs/ocma_pree/cycle1_decisions_2026-11-29.md` |
+| JXF-3 | Item 46 wording (P21): the pin is 0.5.8, while rulings 2026-11-24 and 2026-11-25 admit 0.5.9 for named families. The next release sets the pin | `docs/ocma_pree/cycle1_decisions_2026-11-29.md` |
 | JXF-4 | Item 42, per-key comparison with the 0.4.25 baseline: needs tree `d3eaa4f` and jaxfne 0.4.25, which are not on this host. An environment item, not a release item | `docs/ocma_pree/cycle1_lane_c_results_2026-11-29.md` |
 
 ## Commands

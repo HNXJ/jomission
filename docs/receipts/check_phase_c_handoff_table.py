@@ -43,6 +43,7 @@ def main():
     print(f"json keys={len(data)} table rows={len(rows)}")
     n_cells = 0
     mismatches = []
+    seen = set()
     for ln in rows:
         cells = [c.strip() for c in ln.strip().strip("|").split("|")]
         if len(cells) != 14:
@@ -53,6 +54,7 @@ def main():
         if entry is None:
             mismatches.append(f"g_R {gr} not in JSON")
             continue
+        seen.add(gr)
         for i, (key, dec) in enumerate(COLS):
             cell = cells[1 + i]
             nums = re.findall(r"[+-]?\d+(?:\.\d+)?", cell)
@@ -64,6 +66,8 @@ def main():
             n_cells += 1
             if got != want:
                 mismatches.append(f"g_R {gr} {key}: table {got} vs JSON {want} (raw {entry[key]})")
+    if seen != set(data):
+        mismatches.append(f"table g_R {sorted(seen)} != JSON keys {sorted(data)}")
     print(f"CHECKED cells={n_cells} rows={len(rows)} mismatches={len(mismatches)}")
     for m in mismatches:
         print("MISMATCH", m)

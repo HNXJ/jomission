@@ -1,6 +1,6 @@
 # LANSA integration r4: seven rulings, 2026-11-28
 
-Branch `_temp_lansa_score_2026-11-28`. Base `fb58ca3` (pushed). `origin/dev` is `5ccf779`, already an ancestor of the branch through `ed387a3`; no new `dev` commits to merge. `dev` and `main` were not advanced. Rubric UNKNOWN, cap 89.
+Branch `_temp_lansa_score_2026-11-28`. Base `fb58ca3` (pushed). `origin/dev` is `5ccf779`, already an ancestor of the branch through `ed387a3`; no new `dev` commits to merge. `dev` and `main` were not advanced. Rubric UNKNOWN, cap 89. The gates section below is as of r4; the gates of record for the candidate are in `lansa_integration_r5_2026-11-28.md` (SHA-bound).
 
 ## Ruling outcomes
 

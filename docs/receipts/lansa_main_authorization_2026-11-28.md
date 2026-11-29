@@ -40,3 +40,10 @@ Ruling 1 (owner): preserve the current ref; investigate who advanced it, under w
 ## Owner question
 
 Did you approve `baeda24` as the SHA for `main`, and did you approve the bypass of the pull-request rule for it? If not, the push needs review. No automatic action is taken.
+
+## Owner answer and ruling (2026-11-28)
+
+- Answer to the owner question: **Not approved.** The owner did not approve `baeda24` as the `main` SHA, and did not approve the bypass of the pull-request rule for it.
+- Ruling (owner, 2026-11-28): "Keep `baeda24` as the current `main` SHA provisionally. Do not reset, replace, or advance `main`." It is a preservation ruling, not retrospective authorization of the earlier `main` push. The authorization history stays unresolved; this section records it separately from the audit facts above.
+- Status: `main` is preserved at `baeda24` provisionally. The push is not authorized. Nothing in this receipt changes the ref history or the audit facts above.
+- Constraint: no advance of `main` or `dev` until the outstanding gates pass and independent review passes (`docs/receipts/lansa_integration_r4_2026-11-28.md`).

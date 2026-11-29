@@ -3,7 +3,7 @@
 \subsection{Model}
 
 The model is a three-unit stack (S, M, D) of AdEx populations E, PV and SST per unit (CAMINOS;
-\rec{C1}). Cell and synapse parameters come from the JaxFNE \texttt{PORT\_SPEC}
+\rec{C1}). The committed figures still print SOM for this population, and the \texttt{PORT\_SPEC} parameter rows of the T8 table keep the source's SOM name; the text and other tables print SST until the figures are regenerated. Cell and synapse parameters come from the JaxFNE \texttt{PORT\_SPEC}
 tables of the published module \citep{Tahvili2025,Tahvili2026}; PING is the gamma mechanism assumed for the E--PV
 loop \citep{Borgers2003}.
 
@@ -55,8 +55,7 @@ at the commits in Table~\ref{tab:records}.
 \textbf{Event-driven delivery.} The event route computes AdEx synaptic input only from presynaptic cells that
 spiked in the step. The default route is JaxFNE's delivery when no event option is set. It was compared with the default route on all 22 saved output arrays in two layouts: one 8 s T1
 run (\texttt{kd1p41}, seed 1; 248\,116 spikes, equal edge tables) and the three T8 reference runs
-(\texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seeds 1--3; \rec{D9}). The event runs used JaxFNE 0.5.9 at
-the commits in their run records (see Software); the comparison runs (no delivery field) used 0.5.8, except reference seed 1 (0.5.9 side install, whose commit set no delivery option). All
+(\texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seeds 1--3; \rec{D9}). The event runs used JaxFNE version 0.5.9; the T8 reference runs name commit 351f6048 for it, and the v0.5.9 tag (commit e0160dfc) has no delivery guard, so the version string alone does not identify the event code (see Software); the comparison runs (no delivery field) used 0.5.8, except reference seed 1 (0.5.9 side install, whose commit set no delivery option). All
 arrays were bitwise equal; as a negative control reported in \rec{N1}~\S5, a different layout differed in 21 of 22
 arrays. One timed pair on one machine took 140 s against 1387 s on the default route (9.9-fold;
 \rec{N1}~\S5); the speed-up is specific to that configuration. T1 axis 3 and the confirmation runs used this route (their records name it), and the T8 reference runs requested it (their three records in \texttt{results/laminar\_e2} name \texttt{edge\_delivery} = \texttt{event}, the requested mode; \rec{D9});
@@ -298,7 +297,7 @@ and lateral offset $\in \{0, 0.25, 0.5\}$. Estimands: contrast $M$ and $r_\text{
 
 \item[T8 density and SST/PV controls] (seal \rec{S7}, committed and pushed before the first run). Five arms on the
 reference layout (\texttt{dens}, \texttt{k1}, \texttt{kd1}, \texttt{sst15}, $N = 4000$), seeds 1--3, 8 s, 2 s
-discarded; the reference runs (\texttt{t8\_ref}) requested event delivery at JaxFNE 0.5.9 (their records in \texttt{results/laminar\_e2} name the requested mode; their jomission tree was dirty, \texttt{git\_dirty} true; JaxFNE 0.5.9 refuses event delivery on other routes; \rec{D9}), and the delivery mode of the four control arms is UNKNOWN in this checkout; density flat (no \texttt{dens}, no \texttt{kd}: 4000 E
+discarded; the reference runs (\texttt{t8\_ref}) requested event delivery at JaxFNE 351f6048 (version string 0.5.9; their records in \texttt{results/laminar\_e2} name the requested mode; their jomission tree was dirty, \texttt{git\_dirty} true; JaxFNE 351f6048 refuses event delivery on other routes; \rec{D9}), and the delivery mode of the four control arms is UNKNOWN in this checkout; density flat (no \texttt{dens}, no \texttt{kd}: 4000 E
 cells and one in-degree rule per unit); density permuted (\texttt{densr}: S and D densities exchanged for size
 and in-degree); SST/PV flat (\texttt{rhof}0.794 in every unit, keeping each unit's PV+SST total); SST/PV reversed
 (\texttt{rhor}: 2, 1, 0.25 from S to D). Built sizes per arm are in \rec{R11}. Estimand per control and outcome:

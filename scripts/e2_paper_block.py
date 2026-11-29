@@ -331,7 +331,7 @@ def to_markdown(det: dict) -> str:
             "| rule | pre to post | module or pair | Q (nS) | weight (nS) | mechanism | edges |",
             "|---|---|---|---|---|---|---|"]
     for r in det["rules"]:
-        out.append(f"| {r['rule']} | {r['pre']} to {r['post']} | {r['module']} | {_fmt(r['Q_nS'])} | "
+        out.append(f"| {r['rule']} | {DISP[r['pre']]} to {DISP[r['post']]} | {r['module']} | {_fmt(r['Q_nS'])} | "
                    f"{r['weight_nS']:.4g} | {r['mechanism']} | {r['edges']:,} |")
     out += ["", "## Parameters", "", "| group | parameter | value | unit | source |", "|---|---|---|---|---|"]
     for p in det["parameters"]:

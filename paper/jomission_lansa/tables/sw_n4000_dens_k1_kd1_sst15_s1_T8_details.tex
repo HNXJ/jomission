@@ -5,7 +5,7 @@
 \caption{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8: Modules.}
 \begin{tabular}{lllllll}
 \toprule
-\textbf{module} & \textbf{depth rel. L4} & \textbf{rho} & \textbf{N\_E} & \textbf{N\_PV} & \textbf{N\_SOM} & \textbf{N} \\
+\textbf{module} & \textbf{depth rel. L4} & \textbf{rho} & \textbf{N\_E} & \textbf{N\_PV} & \textbf{N\_SST} & \textbf{N} \\
 \midrule
 S & $-$0.4 & 0.25 & 5,785 & 868 & 217 & 6,870 \\
 M & +0.0 & 1 & 3,668 & 344 & 344 & 4,356 \\
@@ -131,15 +131,15 @@ synapse & tau\_I (GABA) & 8 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 synapse & E\_rev E (AMPA) & 0 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 synapse & E\_rev I (GABA) & -80 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 synapse & Q E$\to$E & 2 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-synapse & Q E$\to$PV, E$\to$SOM & 3 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-synapse & Q PV$\to$E, PV$\to$PV, SOM$\to$E, SOM$\to$PV & 5 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-synapse & Q PV$\to$SOM, SOM$\to$SOM & 0 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) (absent in the reference model) \\
+synapse & Q E$\to$PV, E$\to$SST & 3 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+synapse & Q PV$\to$E, PV$\to$PV, SST$\to$E, SST$\to$PV & 5 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+synapse & Q PV$\to$SST, SST$\to$SST & 0 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) (absent in the reference model) \\
 drive & Q external $\to$ E, PV & 2.5 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 drive & external sources per E and PV cell & 560 & count & PORT\_SPEC (Tahvili, Vinck, di Volo) (round(p NE), p 0.07; per-cell sources are the port's assumption) \\
 drive & external rate per source & 4 & Hz & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-drive & external drive to SOM & none &  & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+drive & external drive to SST & none &  & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 network & dt & 0.1 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) (Brian2 Euler dt; caminos\_e0 DT\_MS) \\
-network & N\_E, N\_PV, N\_SOM (reference) & 8000, 750, 750 & count & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+network & N\_E, N\_PV, N\_SST (reference) & 8000, 750, 750 & count & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 network & within-module p (CAMINOS) & 0.07 &  & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 network & K\_E = N\_E p (E inputs per cell) & 560 & count & PORT\_SPEC (Tahvili, Vinck, di Volo) (caminos\_stack.K\_E) \\
 network & K\_INTER (inter-module E inputs per cell per neighbour) & 80 & count & agent choice (caminos\_stack.K\_INTER; the code comment cites owner ruling 2026-11-09 for p 0.01 of 8000) \\
@@ -149,17 +149,17 @@ network & inter-module p & null: K\_INTER based &  & run JSON p\_inter; caminos\
 network & within-module p (S) & 0.139997 &  & derived: K\_E/N\_E x (density/mean density)\textasciicircum{}kd (caminos\_stack.local\_p); kd agent choice \\
 network & within-module p (M) & 0.14 &  & derived: K\_E/N\_E x (density/mean density)\textasciicircum{}kd (caminos\_stack.local\_p); kd agent choice \\
 network & within-module p (D) & 0.140008 &  & derived: K\_E/N\_E x (density/mean density)\textasciicircum{}kd (caminos\_stack.local\_p); kd agent choice \\
-synapse & SOM$\to$E tau (S) & 15 & ms & agent choice (sst modifier) \\
-synapse & SOM$\to$E weight (S) & 2.66667 & nS & derived: Q\_INH x TAU\_I/tau (caminos\_stack.build\_config); tau agent choice \\
-synapse & SOM$\to$E tau (M) & 15 & ms & agent choice (sst modifier) \\
-synapse & SOM$\to$E weight (M) & 2.66667 & nS & derived: Q\_INH x TAU\_I/tau (caminos\_stack.build\_config); tau agent choice \\
-synapse & SOM$\to$E tau (D) & 15 & ms & agent choice (sst modifier) \\
-synapse & SOM$\to$E weight (D) & 2.66667 & nS & derived: Q\_INH x TAU\_I/tau (caminos\_stack.build\_config); tau agent choice \\
-module & rho = N\_SOM/N\_PV (S) & 0.25 &  & owner ruling 2026-11-09 (caminos\_stack.RHO comment); rho 1 = PORT\_SPEC 750/750 \\
+synapse & SST$\to$E tau (S) & 15 & ms & agent choice (sst modifier) \\
+synapse & SST$\to$E weight (S) & 2.66667 & nS & derived: Q\_INH x TAU\_I/tau (caminos\_stack.build\_config); tau agent choice \\
+synapse & SST$\to$E tau (M) & 15 & ms & agent choice (sst modifier) \\
+synapse & SST$\to$E weight (M) & 2.66667 & nS & derived: Q\_INH x TAU\_I/tau (caminos\_stack.build\_config); tau agent choice \\
+synapse & SST$\to$E tau (D) & 15 & ms & agent choice (sst modifier) \\
+synapse & SST$\to$E weight (D) & 2.66667 & nS & derived: Q\_INH x TAU\_I/tau (caminos\_stack.build\_config); tau agent choice \\
+module & rho = N\_SST/N\_PV (S) & 0.25 &  & owner ruling 2026-11-09 (caminos\_stack.RHO comment); rho 1 = PORT\_SPEC 750/750 \\
 module & depth rel L4 (S) & -0.4 &  & agent choice (caminos\_stack.layout) \\
-module & rho = N\_SOM/N\_PV (M) & 1 &  & owner ruling 2026-11-09 (caminos\_stack.RHO comment); rho 1 = PORT\_SPEC 750/750 \\
+module & rho = N\_SST/N\_PV (M) & 1 &  & owner ruling 2026-11-09 (caminos\_stack.RHO comment); rho 1 = PORT\_SPEC 750/750 \\
 module & depth rel L4 (M) & 0 &  & agent choice (caminos\_stack.layout) \\
-module & rho = N\_SOM/N\_PV (D) & 2 &  & owner ruling 2026-11-09 (caminos\_stack.RHO comment); rho 1 = PORT\_SPEC 750/750 \\
+module & rho = N\_SST/N\_PV (D) & 2 &  & owner ruling 2026-11-09 (caminos\_stack.RHO comment); rho 1 = PORT\_SPEC 750/750 \\
 module & depth rel L4 (D) & 0.3 &  & agent choice (caminos\_stack.layout) \\
 module & MODULE\_BINS (S) & -0.6 to -0.2 (9 bins) &  & agent choice (caminos\_stack.MODULE\_BINS on lansa\_density\_X.json bins) \\
 module & MODULE\_BINS (M) & -0.15 to 0.15 (7 bins) &  & agent choice (caminos\_stack.MODULE\_BINS on lansa\_density\_X.json bins) \\
@@ -167,13 +167,13 @@ module & MODULE\_BINS (D) & 0.2 to 0.4 (5 bins) &  & agent choice (caminos\_stac
 modifier & n (mean E cells per module) & 4000 & count & agent choice (layout modifier n) \\
 modifier & dens (E cells proportional to LANSA density) & on &  & agent choice (layout modifier dens) \\
 modifier & kd (local in-degree exponent) & 1 &  & agent choice (layout modifier kd) \\
-modifier & sst (SOM$\to$E decay, all modules) & 15 & ms & agent choice (layout modifier sst) \\
+modifier & sst (SST$\to$E decay, all modules) & 15 & ms & agent choice (layout modifier sst) \\
 analysis & sigma (probe Gaussian, relative depth) & 0.15 &  & agent choice (e2\_motif\_figure.SIGMA) \\
 analysis & V\_ref (current proxy) & -65 & mV & agent choice (e2\_motif\_figure.V\_REF\_MV) \\
 analysis & discard & 2 & s & PLAN\_LANSA\_E2.md, C6 (2 s discarded) \\
 analysis & multitaper half-bandwidth (smoothing) & 2 & Hz & e2\_motif\_figure.SMOOTH\_HZ (as the published analysis) \\
-analysis & RWS delay & 6 & ms & Mazzoni et al. 2015 (e2\_motif\_figure.py; plan section 0) \\
-analysis & RWS alpha & 1.65 &  & Mazzoni et al. 2015 (e2\_motif\_figure.py; plan section 0) \\
+analysis & RWS delay & 6 & ms & e2\_motif\_figure.py RWS\_DELAY\_MS; origin not verified \\
+analysis & RWS alpha & 1.65 &  & e2\_motif\_figure.py RWS\_ALPHA; origin not verified \\
 analysis & bands alpha-beta / gamma & 10-30 / 50-150 & Hz & owner ruling 2026-11-09 (PLAN\_LANSA\_E2.md, Owner rulings) \\
 analysis & probe contacts & 21 at -0.6 to 0.4 rel. L4 &  & LANSA bin centres (lansa\_density\_X.json axes; e2\_motif\_figure.CHANNELS) \\
 \end{longtable}}
@@ -181,8 +181,8 @@ analysis & probe contacts & 21 at -0.6 to 0.4 rel. L4 &  & LANSA bin centres (la
 \paragraph{Notes to the sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8 tables.}
 {\small\begin{itemize}
 \item Total N = 14,251.
-\item Exploratory, unsealed E2 run (run JSON experiment). The recorded JaxFNE version is 0.5.9; Owner ruling 2026-11-24: 0.5.8 is the minimum admissible version; this run is outside E0 and E1b and is not covered by that ruling.
-\item Raster: sampled cells only (200 E, 50 PV and 50 SOM per module, a random sample by run\_e2\_stack.py).
+\item Exploratory, unsealed E2 run (run JSON experiment). The recorded JaxFNE version is 0.5.9. Used here as a reference level. The 2026-11-24 ruling sets 0.5.8 as the minimum and does not cover 0.5.9 outside E0 and E1b. The 2026-11-25 ruling names the sw records as the T1 reference level and states that T8 records are not covered; whether this T8-tagged run falls under that admission is unresolved. Its event-delivery comparison is not an authority ruling.
+\item Raster: sampled cells only (200 E, 50 PV and 50 SST per module, a random sample by run\_e2\_stack.py).
 \item Module N is the sum of the recorded cell counts; the run JSON has no N key.
 \item Local p and the inter-module edges are as recorded; the inter-module autapse rule is not checked here.
 \item Run JSON has no git\_dirty, jaxfne\_source key (written by later runner versions); reported as not recorded.

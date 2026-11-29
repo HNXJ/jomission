@@ -39,6 +39,7 @@ AGENT = "agent choice"
 OWNER_BANDS = "owner ruling 2026-11-09 (PLAN_LANSA_E2.md, Owner rulings)"
 MISSING = "not recorded in run JSON"
 POPS = ("E", "PV", "SOM")
+DISP = {"E": "E", "PV": "PV", "SOM": "SST"}  # display name per cell type; the data key stays SOM
 RULE_KEY = {"E": "e", "PV": "pv", "SOM": "sst"}  # rule-name stem of each cell type (caminos_e0.RULES)
 P_LOCAL_NAME = "within-module p ({})"
 # PORT_SPEC Table 1 (E, PV, SOM). Same values as tests/test_caminos_e0.py TABLE1 and as the JaxFNE 0.5.9
@@ -169,16 +170,16 @@ def parameter_rows(rec: dict) -> list[dict]:
         _param("synapse", "E_rev E (AMPA)", c0.REV_E_MV, "mV", PORT),
         _param("synapse", "E_rev I (GABA)", c0.REV_I_MV, "mV", PORT),
         _param("synapse", "Q E->E", c0.Q_E_E, "nS", PORT),
-        _param("synapse", "Q E->PV, E->SOM", c0.Q_E_INH, "nS", PORT),
-        _param("synapse", "Q PV->E, PV->PV, SOM->E, SOM->PV", c0.Q_INH, "nS", PORT),
-        _param("synapse", "Q PV->SOM, SOM->SOM", 0.0, "nS", PORT + " (absent in the reference model)"),
+        _param("synapse", "Q E->PV, E->SST", c0.Q_E_INH, "nS", PORT),
+        _param("synapse", "Q PV->E, PV->PV, SST->E, SST->PV", c0.Q_INH, "nS", PORT),
+        _param("synapse", "Q PV->SST, SST->SST", 0.0, "nS", PORT + " (absent in the reference model)"),
         _param("drive", "Q external -> E, PV", c0.Q_EXT, "nS", PORT),
         _param("drive", "external sources per E and PV cell", c0.ext_source_count(0.07), "count",
                PORT + " (round(p NE), p 0.07; per-cell sources are the port's assumption)"),
         _param("drive", "external rate per source", c0.EXT_RATE_HZ, "Hz", PORT),
-        _param("drive", "external drive to SOM", "none", "", PORT),
+        _param("drive", "external drive to SST", "none", "", PORT),
         _param("network", "dt", c0.DT_MS, "ms", PORT + " (Brian2 Euler dt; caminos_e0 DT_MS)"),
-        _param("network", "N_E, N_PV, N_SOM (reference)", f"{c0.NE}, {c0.NPV}, {c0.NSST}", "count",
+        _param("network", "N_E, N_PV, N_SST (reference)", f"{c0.NE}, {c0.NPV}, {c0.NSST}", "count",
                PORT),
         _param("network", "within-module p (CAMINOS)", cs.P_LOCAL, "", PORT),
         _param("network", "K_E = N_E p (E inputs per cell)", cs.K_E, "count", PORT + " (caminos_stack.K_E)"),
@@ -199,13 +200,13 @@ def parameter_rows(rec: dict) -> list[dict]:
                            "derived: K_E/N_E x (density/mean density)^kd (caminos_stack.local_p); kd " + AGENT))
     for m in units:
         t = tau[m]
-        rows.append(_param("synapse", f"SOM->E tau ({m})", "CAMINOS 8 ms" if t is None else t, "ms",
+        rows.append(_param("synapse", f"SST->E tau ({m})", "CAMINOS 8 ms" if t is None else t, "ms",
                            f"{AGENT} (sst modifier)"))
         w = c0.Q_INH if t is None else c0.Q_INH * c0.TAU_I_MS / t
-        rows.append(_param("synapse", f"SOM->E weight ({m})", w, "nS",
+        rows.append(_param("synapse", f"SST->E weight ({m})", w, "nS",
                            f"derived: Q_INH x TAU_I/tau (caminos_stack.build_config); tau {AGENT}"))
     for m in units:
-        rows.append(_param("module", f"rho = N_SOM/N_PV ({m})", float(rec["rho"][m]), "",
+        rows.append(_param("module", f"rho = N_SST/N_PV ({m})", float(rec["rho"][m]), "",
                            "owner ruling 2026-11-09 (caminos_stack.RHO comment); rho 1 = PORT_SPEC 750/750"))
         rows.append(_param("module", f"depth rel L4 ({m})", float(rec["depth_rel_L4"][m]), "",
                            f"{AGENT} (caminos_stack.layout)"))
@@ -222,7 +223,7 @@ def parameter_rows(rec: dict) -> list[dict]:
                f"{AGENT} (layout modifier dens)"),
         _param("modifier", "kd (local in-degree exponent)", mods.get("kd", "off"), "",
                f"{AGENT} (layout modifier kd)"),
-        _param("modifier", "sst (SOM->E decay, all modules)", mods.get("sst", "not set"), "ms",
+        _param("modifier", "sst (SST->E decay, all modules)", mods.get("sst", "not set"), "ms",
                f"{AGENT} (layout modifier sst)"),
         _param("analysis", "sigma (probe Gaussian, relative depth)", mf.SIGMA, "",
                f"{AGENT} (e2_motif_figure.SIGMA)"),
@@ -268,9 +269,9 @@ def run_rows(rec: dict) -> list[dict]:
 def _notes(rec: dict) -> list[str]:
     notes = [
         "Exploratory, unsealed E2 run (run JSON experiment). The recorded JaxFNE version is "
-        f"{rec['jaxfne_version']}; Owner ruling 2026-11-24: 0.5.8 is the minimum admissible version; this run is outside E0 and E1b and is not covered by that ruling.",
+        f"{rec['jaxfne_version']}. Used here as a reference level. The 2026-11-24 ruling sets 0.5.8 as the minimum and does not cover 0.5.9 outside E0 and E1b. The 2026-11-25 ruling names the sw records as the T1 reference level and states that T8 records are not covered; whether this T8-tagged run falls under that admission is unresolved. Its event-delivery comparison is not an authority ruling.",
         f"Raster: sampled cells only ({RASTER_SAMPLE['E']} E, {RASTER_SAMPLE['PV']} PV and "
-        f"{RASTER_SAMPLE['SOM']} SOM per module, a random sample by run_e2_stack.py).",
+        f"{RASTER_SAMPLE['SOM']} SST per module, a random sample by run_e2_stack.py).",
         "Module N is the sum of the recorded cell counts; the run JSON has no N key.",
         "Local p and the inter-module edges are as recorded; the inter-module autapse rule is not checked here.",
     ]
@@ -321,7 +322,7 @@ def to_markdown(det: dict) -> str:
            "Source labels: `" + PORT + "` (values from caminos_e0 or the port spec), `" + AGENT
            + "` (set by a modifier or this project), or a named derivation.", "",
            "## Modules", "",
-           "| module | depth rel. L4 | rho | N_E | N_PV | N_SOM | N |", "|---|---|---|---|---|---|---|"]
+           "| module | depth rel. L4 | rho | N_E | N_PV | N_SST | N |", "|---|---|---|---|---|---|---|"]
     for m in det["modules"]:
         out.append(f"| {m['name']} | {_sgn(m['depth_rel_L4'])} | {m['rho']:g} | {m['N_E']:,} | {m['N_PV']:,} | "
                    f"{m['N_SOM']:,} | {m['N']:,} |")
@@ -379,7 +380,7 @@ def draw_v0(det: dict, path: Path) -> None:
                  "SOM": (x0 + 1.75, yc - 0.3, mod["N_SOM"])}
         for pop, (px, py, n) in nodes.items():
             ax.add_patch(Circle((px, py), 0.12, color=TYPE_COLOR[pop], zorder=3))
-            ax.text(px, py, pop, color="white", fontsize=6.9 if pop == "SOM" else TEXT_PT, ha="center",
+            ax.text(px, py, DISP[pop], color="white", fontsize=6.9 if pop == "SOM" else TEXT_PT, ha="center",
                     va="center", zorder=4, weight="bold")
             if pop == "E":  # the E<->PV and E<->SOM arcs leave E on the right and below; the label goes above
                 ax.text(px, py + 0.2, f"N {n:,}", fontsize=TEXT_PT, va="center", ha="center")
@@ -395,7 +396,7 @@ def draw_v0(det: dict, path: Path) -> None:
         for pre, post in (("E", "E"), ("E", "PV"), ("E", "SOM"), ("PV", "E"), ("PV", "PV"), ("SOM", "E"),
                           ("SOM", "PV")):
             r = rules[f"{RULE_KEY[pre]}_{RULE_KEY[post]}_{m}"]
-            lines.append(f"{pre} to {post}: {r['weight_nS']:.3g} nS, {r['edges']:,}")
+            lines.append(f"{DISP[pre]} to {DISP[post]}: {r['weight_nS']:.3g} nS, {r['edges']:,}")
         for i, line in enumerate(lines):
             ax.text(x0 + 3.05, yc + 0.28 - i * 0.115, line, fontsize=TEXT_PT, va="center")
     for i in range(len(mods) - 1):
@@ -403,18 +404,18 @@ def draw_v0(det: dict, path: Path) -> None:
         y_mid = (centres[i] + centres[i + 1]) / 2
         for j, (src, dst) in enumerate(((a, b), (b, a))):
             parts = [f"{src} to {dst}:"] + [
-                f"E to {post} {det['edges'][f'x_{src}_{dst}_e_{post.lower()}']:,}" for post in POPS]
+                f"E to {DISP[post]} {det['edges'][f'x_{src}_{dst}_e_{post.lower()}']:,}" for post in POPS]
             ax.text(x0 + 0.2, y_mid + (0.1 if j == 0 else -0.1), "   ".join(parts), fontsize=TEXT_PT, va="center")
     pv = {p["name"]: p["value"] for p in det["parameters"]}
     foot = [
         f"Synapses: conductance based; tau_E {c0.TAU_E_MS:g} ms, tau_I {c0.TAU_I_MS:g} ms, E_rev {c0.REV_E_MV:g} and "
         f"{c0.REV_I_MV:g} mV, delay {c0.DELAY_MS:g} ms ({PORT}).",
         f"External: {c0.ext_source_count(0.07)} private {c0.EXT_RATE_HZ:g} Hz Poisson sources per E and PV cell, "
-        f"{c0.Q_EXT:g} nS; SOM undriven ({PORT}).",
+        f"{c0.Q_EXT:g} nS; SST undriven ({PORT}).",
         "Within-module p: " + ", ".join(f"{m['name']} {_fmt(pv[P_LOCAL_NAME.format(m['name'])])}" for m in mods)
         + f" (kd: {AGENT}).",
         f"Every value, its source and the edge counts: {det['tag']}_details.md.",
-        "Arcs: E<->PV and E<->SOM loops; all rules and counts are in the text column.",
+        "Arcs: E<->PV and E<->SST loops; all rules and counts are in the text column.",
     ]
     for i, line in enumerate(foot):
         ax.text(x0, 1.05 - i * 0.2, line, fontsize=TEXT_PT, va="center")
@@ -532,7 +533,7 @@ def draw_block(rec: dict, arrays: dict[str, np.ndarray], proto: np.ndarray, disc
     axA.set_xticks([t_lo, (t_lo + t_hi) / 2, t_hi])
     axA.set_xlabel("Time (s); sampled cells", fontsize=LABEL_PT)
     handles = [Line2D([], [], ls="", marker="|", ms=5, color=TYPE_COLOR[p]) for p in POPS]
-    axA.legend(handles, list(POPS), loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, frameon=False,
+    axA.legend(handles, [DISP[p] for p in POPS], loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, frameon=False,
                handletextpad=0.2, columnspacing=0.8, borderaxespad=0.1)
     _tidy(axA)
 

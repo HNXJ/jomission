@@ -703,21 +703,21 @@
   },
   {
    "group": "synapse",
-   "name": "Q E->PV, E->SOM",
+   "name": "Q E->PV, E->SST",
    "value": 3.0,
    "unit": "nS",
    "source": "PORT_SPEC (Tahvili, Vinck, di Volo)"
   },
   {
    "group": "synapse",
-   "name": "Q PV->E, PV->PV, SOM->E, SOM->PV",
+   "name": "Q PV->E, PV->PV, SST->E, SST->PV",
    "value": 5.0,
    "unit": "nS",
    "source": "PORT_SPEC (Tahvili, Vinck, di Volo)"
   },
   {
    "group": "synapse",
-   "name": "Q PV->SOM, SOM->SOM",
+   "name": "Q PV->SST, SST->SST",
    "value": 0.0,
    "unit": "nS",
    "source": "PORT_SPEC (Tahvili, Vinck, di Volo) (absent in the reference model)"
@@ -745,7 +745,7 @@
   },
   {
    "group": "drive",
-   "name": "external drive to SOM",
+   "name": "external drive to SST",
    "value": "none",
    "unit": "",
    "source": "PORT_SPEC (Tahvili, Vinck, di Volo)"
@@ -759,7 +759,7 @@
   },
   {
    "group": "network",
-   "name": "N_E, N_PV, N_SOM (reference)",
+   "name": "N_E, N_PV, N_SST (reference)",
    "value": "8000, 750, 750",
    "unit": "count",
    "source": "PORT_SPEC (Tahvili, Vinck, di Volo)"
@@ -829,49 +829,49 @@
   },
   {
    "group": "synapse",
-   "name": "SOM->E tau (S)",
+   "name": "SST->E tau (S)",
    "value": 15.0,
    "unit": "ms",
    "source": "agent choice (sst modifier)"
   },
   {
    "group": "synapse",
-   "name": "SOM->E weight (S)",
+   "name": "SST->E weight (S)",
    "value": 2.6666666666666665,
    "unit": "nS",
    "source": "derived: Q_INH x TAU_I/tau (caminos_stack.build_config); tau agent choice"
   },
   {
    "group": "synapse",
-   "name": "SOM->E tau (M)",
+   "name": "SST->E tau (M)",
    "value": 15.0,
    "unit": "ms",
    "source": "agent choice (sst modifier)"
   },
   {
    "group": "synapse",
-   "name": "SOM->E weight (M)",
+   "name": "SST->E weight (M)",
    "value": 2.6666666666666665,
    "unit": "nS",
    "source": "derived: Q_INH x TAU_I/tau (caminos_stack.build_config); tau agent choice"
   },
   {
    "group": "synapse",
-   "name": "SOM->E tau (D)",
+   "name": "SST->E tau (D)",
    "value": 15.0,
    "unit": "ms",
    "source": "agent choice (sst modifier)"
   },
   {
    "group": "synapse",
-   "name": "SOM->E weight (D)",
+   "name": "SST->E weight (D)",
    "value": 2.6666666666666665,
    "unit": "nS",
    "source": "derived: Q_INH x TAU_I/tau (caminos_stack.build_config); tau agent choice"
   },
   {
    "group": "module",
-   "name": "rho = N_SOM/N_PV (S)",
+   "name": "rho = N_SST/N_PV (S)",
    "value": 0.25,
    "unit": "",
    "source": "owner ruling 2026-11-09 (caminos_stack.RHO comment); rho 1 = PORT_SPEC 750/750"
@@ -885,7 +885,7 @@
   },
   {
    "group": "module",
-   "name": "rho = N_SOM/N_PV (M)",
+   "name": "rho = N_SST/N_PV (M)",
    "value": 1.0,
    "unit": "",
    "source": "owner ruling 2026-11-09 (caminos_stack.RHO comment); rho 1 = PORT_SPEC 750/750"
@@ -899,7 +899,7 @@
   },
   {
    "group": "module",
-   "name": "rho = N_SOM/N_PV (D)",
+   "name": "rho = N_SST/N_PV (D)",
    "value": 2.0,
    "unit": "",
    "source": "owner ruling 2026-11-09 (caminos_stack.RHO comment); rho 1 = PORT_SPEC 750/750"
@@ -955,7 +955,7 @@
   },
   {
    "group": "modifier",
-   "name": "sst (SOM->E decay, all modules)",
+   "name": "sst (SST->E decay, all modules)",
    "value": 15.0,
    "unit": "ms",
    "source": "agent choice (layout modifier sst)"
@@ -993,14 +993,14 @@
    "name": "RWS delay",
    "value": 6.0,
    "unit": "ms",
-   "source": "Mazzoni et al. 2015 (e2_motif_figure.py; plan section 0)"
+   "source": "e2_motif_figure.py RWS_DELAY_MS; origin not verified"
   },
   {
    "group": "analysis",
    "name": "RWS alpha",
    "value": 1.65,
    "unit": "",
-   "source": "Mazzoni et al. 2015 (e2_motif_figure.py; plan section 0)"
+   "source": "e2_motif_figure.py RWS_ALPHA; origin not verified"
   },
   {
    "group": "analysis",
@@ -1066,8 +1066,8 @@
   }
  ],
  "notes": [
-  "Exploratory, unsealed E2 run (run JSON experiment). The recorded JaxFNE version is 0.5.9; PLAN_LANSA_E2.md section 0 and OPEN-37 name 0.5.8 as the project authority.",
-  "Raster: sampled cells only (200 E, 50 PV and 50 SOM per module, a random sample by run_e2_stack.py).",
+  "Exploratory, unsealed E2 run (run JSON experiment). The recorded JaxFNE version is 0.5.9. Used here as a reference level. The 2026-11-24 ruling sets 0.5.8 as the minimum and does not cover 0.5.9 outside E0 and E1b. The 2026-11-25 ruling names the sw records as the T1 reference level and states that T8 records are not covered; whether this T8-tagged run falls under that admission is unresolved. Its event-delivery comparison is not an authority ruling.",
+  "Raster: sampled cells only (200 E, 50 PV and 50 SST per module, a random sample by run_e2_stack.py).",
   "Module N is the sum of the recorded cell counts; the run JSON has no N key.",
   "Local p and the inter-module edges are as recorded; the inter-module autapse rule is not checked here.",
   "Run JSON has no git_dirty, jaxfne_source key (written by later runner versions); reported as not recorded.",

@@ -25,11 +25,11 @@ Totals in this checkout: 0.5.9 = 90; 0.5.8 = 44; `event` = 68 (all 0.5.9). Disti
 114 records that carry one; all present in this repository (`git cat-file -e`). The 20 E0 and E1 records have a null
 `git_sha`.
 
-## Not in this checkout
+## Not in this checkout, or not recorded here
 
-- The T8 reference event runs `t8_ref_n4000_s{1,2,3}_T8.json` and their `.npz` files, and the ladder `lfs_n4000_s2/3`
-  `.npz` files. They are in the cowork tree (`/mnt/d/cowork/jomission/results/laminar_e2`, git HEAD `21b2697`, a WIP
-  checkpoint marked unverified). The repo holds only their verdicts and the `sw_n4000_dens_k1_kd1_sst15_s1_T8.npz`.
+- The T8 reference event runs `t8_ref_n4000_s{1,2,3}_T8.{json,log,npz}` and the ladder `lfs_n4000_s{2,3}_T8.npz` files
+  are tracked in this checkout since `465149d` (`.npz` via Git LFS). Their source tree is the cowork tree
+  (`/mnt/d/cowork/jomission/results/laminar_e2`, git HEAD `21b2697`, a WIP checkpoint marked unverified).
 - The manuscript's earlier Software paragraph gave 98 event-delivery 0.5.9 records, 51 of them "in the cowork tree" at
   JaxFNE commit `351f6048`, and 32 distinct jomission commits. This checkout has 68 event-delivery 0.5.9 records and 20
   distinct commits. Those counts were removed from Methods and are not restored.

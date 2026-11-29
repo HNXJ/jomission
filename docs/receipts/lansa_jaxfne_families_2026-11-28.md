@@ -54,13 +54,12 @@ Two different runs were both called "the reference" in the T8 text.
    the event option. It ran on the JaxFNE default route of its build.
 
 JaxFNE history (`/mnt/d/repos/jaxfne`):
-- Tag `v0.5.9` resolves to `e621eff7`. At that tag there is no `edge_delivery` option, and
-  `RuntimeConfig.recurrent_backend` defaults to `"dense"` (`jaxfne/_runtime_config.py:82`). The tag's version string is `0.5.9`.
+- Tag `v0.5.9` is the annotated tag object `e621eff7`; the commit it tags is `e0160dfc` (`git rev-parse v0.5.9^{commit}`). At that commit there is no `edge_delivery` option, and
+  `RuntimeConfig.recurrent_backend` defaults to `"dense"` (`jaxfne/_runtime_config.py:82`). The tagged commit's version string is `0.5.9`.
 - `edge_delivery` was first added in `74c31ce2` (2026-11-09) and is still defined at `351f6048` with default
   `"all_edges"` and values `"all_edges"` or `"event"` (`jaxfne/_runtime_config.py:85`).
 - No commit sets the default to `"event"` (`git log -G'edge_delivery: str = "event"'` is empty).
-- The tag `v0.5.9` is an ancestor of `351f6048`. Methods previously cited the tag as `e0160dfc`; the tag resolves to
-  `e621eff7`. That sentence was removed.
+- The tagged commit `e0160dfc` is an ancestor of `351f6048`. Methods names the tagged commit as `e0160dfc`.
 
 Residual gap: the sw record's JaxFNE build (`jaxfne-0.5.9-site` on the Mac) has no recorded commit. Whether that build
 is the tag or a later commit is not verified. Either way the default is not the event option, because no commit sets

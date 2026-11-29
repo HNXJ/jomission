@@ -1,6 +1,6 @@
 # Claim-marker audit, item 28 (P12), 2026-11-29
 
-Tree: `a9bc15b` on `_temp_lansa_score_2026-11-28`; parent `8ed25f8` = `origin/dev`. Read-only audit; no claim, marker or score was changed.
+Tree: `dc71abf` on `_temp_lansa_score_2026-11-28`, HEAD when the checker ran. The commits from `a9bc15b` to `dc71abf` change only `docs/receipts/` and `docs/ocma_pree/`, so the audited files are as at `a9bc15b`. `8ed25f8` was `origin/dev` until `dc71abf` was pushed. Read-only audit; no claim, marker or score was changed.
 
 Method: `git grep -n -E "UNVERIFIED|CONFLICT"` over tracked files, excluding `docs/OPEN.md` and `docs/review/UNVERIFIED_INVENTORY_2026-11-14.md`. Each hit is classed below. Each claim-marker line was checked against its source in git history (all refs), the tree, and the untracked archive named in OPEN-08.
 
@@ -62,10 +62,10 @@ Recommendations; the owner decides.
 
 | ID | Item | Evidence |
 |---|---|---|
-| JXF-1 | Fixation sailor / boat engine API. Pinned `jaxfne==0.5.8` lacks `SailorConfig`, `sailor_step`, `sailor_decode`. Tag `v0.5.9` (commit `e0160dfc`) lacks them too. They exist only on an untagged branch `_temp_crazy_sailor_m0m1_b` at `fdb19c9a` (`jaxfne/paradigm.py`). The next release must tag them or the boat stays on a branch | `docs/subprojects/fixation-sailor/REVIEW.md:13` |
-| JXF-2 | OPEN-13, todo row `JAXFNE-058-PROMOTION`, is BLOCKED by OPEN-04 (resealed registry entries). Its tier-1 run on 0.5.8 failed (2 failed), so it is not accepted | `docs/OPEN.md:41` |
-| JXF-3 | Item 46 wording (P21): the pin is 0.5.8, while rulings 2026-11-24 and 2026-11-25 admit 0.5.9 for named families. The next release sets the pin | `docs/ocma_pree/cycle1_decisions_2026-11-29.md` |
-| JXF-4 | Item 42, per-key comparison with the 0.4.25 baseline: needs tree `d3eaa4f` and jaxfne 0.4.25, which are not on this host. An environment item, not a release item | `docs/ocma_pree/cycle1_lane_c_results_2026-11-29.md` |
+| JXF-1 | Fixation sailor / boat engine API. `SailorConfig`, `sailor_step`, `sailor_decode` are absent at release tags `v0.5.8` (`11957afa`) and `v0.5.9` (`e0160dfc`). They exist on branch `_temp_crazy_sailor_m0m1_b` (tip `2c24df29`, contains `fdb19c9a`, `jaxfne/paradigm.py`). The only tag containing `fdb19c9a` is `archive/solmind-0510-plans-20261120`. The next release must tag them or the boat stays on a branch | `docs/subprojects/fixation-sailor/REVIEW.md:13`; `git -C /mnt/e/repos/jaxfne grep -l SailorConfig v0.5.9 --` (no output) |
+| JXF-2 | OPEN-13, todo row `JAXFNE-058-PROMOTION`, is BLOCKED by OPEN-04 (resealed registry entries). Its tier-1 run on 0.5.8 failed (2 failed: `test_v21b_seal_consistent`, `test_isi_rule_sealed`; UnicodeDecodeError on sealed `results/v21b_vectors.json`), so it is not accepted. The same two failures are recorded on 0.4.25 | `docs/OPEN.md:41`; `results/jaxfne_058_migration.json` `tier_receipts.tier1_non_simulating` |
+| JXF-3 | Item 46 wording (P21): `pyproject.toml:18` pins `jaxfne==0.5.8`, while rulings 2026-11-24 and 2026-11-25 admit 0.5.9 for named families. Moving the pin is an owner decision on item 46, not a JaxFNE release item | `pyproject.toml:18`; `docs/ocma_pree/cycle1_decisions_2026-11-29.md` |
+| JXF-4 | Item 42, per-key comparison with the 0.4.25 baseline, not run. Tag `v0.4.25` (`d76c0088`) exists in `/mnt/e/repos/jaxfne`; no venv under `~/.venvs` has jaxfne 0.4.25 installed. Commit `d3eaa4f` (jomission) is present on this host. An environment step (install the tag into a venv), not a release item | `docs/ocma_pree/cycle1_lane_c_results_2026-11-29.md` row 42 |
 
 ## Commands
 

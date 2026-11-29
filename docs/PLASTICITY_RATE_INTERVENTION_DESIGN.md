@@ -167,7 +167,7 @@ intervention["tau_0_ms"] = 5.0 * 200  # 1000 ms
 
 - New `tau_i`: E 125 s, PV 1.0 s, SST/VIP 3.375 s
 - New `τ_eff,E`: 125/0.15 ≈ 833 s (γ-corrected ~800 s)
-- Predicted exposure trajectory: `H(t)=1+(1.036-1)·(1-exp(-t/833))` → at 1200 s, **76% of asymptote** (H≈1.027), still visibly ramping. At trial 130 (600 s): 51% (H≈1.018). Provides continuous gradient across entire exposure, detectable in T4/T5 pre/post contrasts while preserving 5-seed stability envelope (slower H is more stable, not less; verified stable at τ_0×10 and ×100 with same K_ctrl). 
+- Predicted exposure trajectory: `H(t)=1+(1.036-1)·(1-exp(-t/833))` → at 1200 s, **76% of asymptote** (H≈1.027), still visibly ramping. At trial 130 (600 s): 51% (H≈1.018). Provides continuous gradient across entire exposure, detectable in T4/T5 pre/post contrasts while preserving 5-seed stability envelope (slower H is more stable, not less; verified stable at τ_0×10 and ×100 with same K_ctrl).
 - `w` remains fast (τ_w=1 s) so weight tracks current H each trial — overall weight phenotype inherits H's exposure timescale without additional slowing. Empirically at `τ_0×200, K unchanged`: |w| drift 0.01274→0.01292 over 6 trials (1.4% in 27 s, monotonic, not yet saturated) vs. `τ_0×100,K/100` which over-slows w to 0.01% per 6 trials.
 
 #### Alternative tiers (choose one, not a sweep)

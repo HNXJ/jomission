@@ -66,17 +66,17 @@ on these checks; equality was not shown for them.
 
 This framework is a mechanistic hypothesis, not a fit to the simulations. The CAMINOS network is spiking (AdEx cells with conductance synapses, see Model), so the linearization below applies to a rate-level reduction of its population dynamics, with state $\mathbf x$ holding population rates and synaptic gating variables. No such reduction is implemented or fitted here, and no eigenvalue of the CAMINOS network is computed. Around an operating point,
 \begin{equation}
-\delta\dot{\mathbf x}(t)=J\,\delta\mathbf x(t)+B\,\xi(t), \qquad \mathbf y(t)=C\,\delta\mathbf x(t),
+\delta\dot{\mathbf x}(t)=J\,\delta\mathbf x(t)+G\,\xi(t), \qquad \mathbf y(t)=C\,\delta\mathbf x(t),
 \end{equation}
-where $J$ is the Jacobian of the reduction, $B\xi$ the stochastic drive, and $C$ the observation operator that maps population fluctuations into the measured signal. For stationary fluctuations with input cross-spectral density $S_\xi(\omega)$,
+where $J$ is the Jacobian of the reduction, $G\xi$ the stochastic drive, and $C$ the observation operator that maps population fluctuations into the measured signal. For stationary fluctuations with input cross-spectral density $S_\xi(\omega)$,
 \begin{equation}
-S_y(\omega)=C\,(i\omega I-J)^{-1}B\,S_\xi(\omega)\,B^{\ast}(-i\omega I-J^{\mathsf T})^{-1}C^{\mathsf T}.
+S_x(\omega)=H(\omega)\,G\,S_\xi(\omega)\,G^{\ast}H(\omega)^{\ast}, \qquad S_y(\omega)=C\,S_x(\omega)\,C^{\ast}, \qquad H(\omega)=(i\omega I-J)^{-1}.
 \end{equation}
-The observed spectrum therefore depends jointly on the circuit modes, on how the input excites them, and on the observation operator. Each eigenvalue $\lambda_k=-\alpha_k+i\omega_k$ of $J$ gives a mode with decay rate $\alpha_k$ and frequency $\omega_k/2\pi$. A weakly damped mode produces a spectral peak under stochastic drive without being a self-sustained oscillation. The depth-frequency map is
+The observed spectrum therefore depends jointly on the circuit modes, on how the input excites them, and on the observation operator. Each eigenvalue $\lambda_k=-\alpha_k+i\omega_k$ of $J$ gives a mode with decay rate $\alpha_k$ and frequency $\omega_k/2\pi$. Here $S_x$ is the state spectral density, $H$ the transfer matrix and $S_y$ the observed spectrum. For a stable $J$ (all $\mathrm{Re}\,\lambda_k<0$), a weakly damped mode produces a spectral peak near $\omega_k$ under stochastic drive without being a self-sustained oscillation. For non-normal $J$ the peak can shift away from $\omega_k$. The depth-frequency map is
 \begin{equation}
-S(z,\omega)=\mathbf c(z)\,S_x(\omega)\,\mathbf c(z)^{\ast},
+S(z,\omega)=\mathbf w(z)\,S_x(\omega)\,\mathbf w(z)^{\ast},
 \end{equation}
-where $\mathbf c(z)$ (a row vector) is the depth-dependent source/readout coupling. Cross-population coherence terms are retained. The timescale hypothesis concerns effective loop timescales, $\tau^{\mathrm{eff}}_{\mathrm{PV}}<\tau^{\mathrm{eff}}_{\mathrm{SST}}$, which are not intrinsic time constants of PV or SST cells. Fast perisomatic E–PV feedback would favour gamma-range modes. Slower SST-mediated feedback would favour alpha/beta-range modes only if its gain, delay and phase place the loop in that regime.
+where $\mathbf w(z)$ (a row vector) is the depth-dependent source/readout coupling. Cross-population coherence terms are retained. The timescale hypothesis concerns effective loop timescales, $\tau^{\mathrm{eff}}_{\mathrm{PV}}<\tau^{\mathrm{eff}}_{\mathrm{SST}}$, which are not intrinsic time constants of PV or SST cells. Fast perisomatic E–PV feedback would favour gamma-range modes. Slower SST-mediated feedback would favour alpha/beta-range modes only if its gain, delay and phase place the loop in that regime.
 
 \subsection{Single-module tests E0 and E1}
 

@@ -1,7 +1,7 @@
-# LANSA rate-level reduction: specification, revision 5 (DRAFT, NOT READY TO FREEZE)
+# LANSA rate-level reduction: specification, revision 6 (DRAFT, NOT READY TO FREEZE)
 
-Revision 5 applies the independent review of revision 4 (two reviewers, 2026-11-29, both REVISE; workflow `wg5siezol`; findings
-M1, m1–m4, R4-SRC-1–4; dispositions in §14). The age-invariance finding (M1) makes the refractory factor an approximation.
+Revision 6 applies the review of revision 5 (workflow `wzr0in0iu`: REVISE, R5-1–R5-8; dispositions in §14). Revision 5 applied the
+review of revision 4 (`wg5siezol`: M1, m1–m4, R4-SRC-1–4). The age-invariance finding (M1) makes the refractory factor an approximation.
 
 Revision 4 applies the revision-3 review (reviewer agent `a50f942f7deb9147a`, 2026-11-29, verdict REVISE, 11 findings). Each finding
 was verified against source by an independent workflow (`wf_fa32e39b-986`, 11 verifiers): all 11 PARTIAL; the confirmed
@@ -128,7 +128,7 @@ refractory. Effective τ_eff = −dt/ln d_r: 1.9496, 7.9499, 14.9499 ms.
 - D-14. Event delivery: `paper/jomission_lansa/data/t8_engine_check.json` and `docs/receipts/lansa_jaxfne_families_2026-11-28.md:45-49`
   record the T8 reference seeds 1–3 (event delivery, 0.5.9) bitwise equal on 22 of 22 arrays to the default route. This is shown
   for the unperturbed reference only; it is not shown for list-route or scheduled runs.
-- D-15. Source checkout `/mnt/e/repos/jaxfne` is at dev HEAD 62802086 (R4-SRC-4; the earlier 8ab264ee is its ancestor). The cited
+- D-15. Source checkout `/mnt/e/repos/jaxfne` was read at dev HEAD f990d42c on 2026-11-29 (R5-8; 62802086 and 8ab264ee are its ancestors; the checkout moves). The cited
   source is the v0.5.8 tag, 11957afa4a25749b42ed52bcb16779fc624c9c56.
 - D-16. Refractory feedback is missing from H_P (§2.4). Under the age-invariance assumption (A-age, §2.4; review M1) the
   linearization adds 1/(1 + p̄_act S(q)) (F1). It is an approximation, not an exact linearization.
@@ -139,10 +139,10 @@ refractory. Effective τ_eff = −dt/ln d_r: 1.9496, 7.9499, 14.9499 ms.
 - D-21. Line citations in this spec are JaxFNE v0.5.8 (adex_step at line 160 in v0.5.8, 223 at v0.5.9 HEAD: offset 63). Several
   verifier "pointer errors" checked v0.5.9 numbers and are not errors (F2, F4). Version stated per citation where it differs.
 - D-22. A static single-type external rate is realizable in v0.5.8 through the single mapping. A time-varying single-type rate
-  needs 0.5.9 `rate_schedule_hz` in a mapping entry. Simultaneous multi-type rates need 0.5.9 list entries (§3; F5; R4-SRC-1).
+  needs 0.5.9 `rate_schedule_hz` in a mapping entry. Simultaneous multi-type rates need 0.5.9 list entries (§3; V5; R4-SRC-1).
 - D-23. A held-out family with two or more list entries uses per-entry PRNG streams, so its external noise stream differs from
   calibration; one entry uses the mapping route with the same key and seed, but draws keyed by position over the family's own target count, so
-  the per-cell draws differ from calibration (§7; F11; R4-SRC-2).
+  per-cell draws coincide with calibration only for the first 5785 positions (the S-E block). Cell order is unit-major, then by type (`caminos_stack.py:275-282`), and targets are taken in index order (v0.5.8 `_construct_adex.py:950-952`), so later positions draw other cells (§7; F11; R4-SRC-2; R5-1).
 
 ---
 
@@ -173,29 +173,31 @@ candidate distribution (F2, unconditional form: ∂_m E[spike(V_c + m)] = p + κ
 17.5 mV for PV, §1.1). Let c = 1 − dt/τ_w, q = z⁻¹, and α_P = 1 − (dt/C)[gL + ḡ_P − gL exp((V̄_P − VT)/Δ)], with ḡ_P the total
 mean conductance (§4), including external AMPA for E and PV.
 
-δV_c(z)(1 − α_Pβ_P q) = (dt/C)δu_P − (dt/C) q δw; δw(z)(1 − c q) = [a_P β_P (dt/τ_w) q + b_P κ_P] δV_c(z).
+δV_c(z)(1 − α_Pβ_P q) = (dt/C)δu_P − (dt/C) q δw; δw(z)(1 − c q) = [a_P β_P (dt/τ_w) q + b_P κ_act,P] δV_c(z).
 
 Result: δp_P(z) = H_P(z) δu_P(z), with
 
-H_P(q) = κ_P (dt/C)(1 − c q) / D_P(q), D_P(q) = (1 − α_Pβ_P q)(1 − c q) + (dt/C) q [a_P β_P (dt/τ_w) q + b_P κ_P].
+H_P(q) = κ_P (dt/C)(1 − c q) / D_P(q), D_P(q) = (1 − α_Pβ_P q)(1 − c q) + (dt/C) q [a_P β_P (dt/τ_w) q + b_P κ_act,P].
+Convention (R5-2): the numerator carries κ_P = (1 − r̄)κ_act,P, the unconditional derivative, because refractory cells emit no spikes; every
+κ inside β_P, D_P and the w-equation is the active-cell derivative κ_act,P, because V and w are active-cell means (§4).
 
 PV (a = b = 0): H_PV = κ_PV (dt/C)/(1 − α_PVβ_PV q). Setting β = 1 recovers the no-reset form.
 
-Refractory feedback (revision 4; F1, checked on `adex_step` (probe `f2`: refractory identity, 0 mismatches over 2000 cells × 4000 steps; probe `f1` is a Bernoulli toy and checks only the algebra with constant p_act); and the DC
+Refractory feedback (revision 4; F1, checked on `adex_step` (probe `f2`: refractory identity, 0 mismatches over 2000 cells × 20000 steps; probe `f1` is a Bernoulli toy and checks only the algebra with constant p_act); and the DC
 derivative equals (1 − r̄)² κ_act to 10⁻¹¹). With p̄_act = p̄/(1 − 50p̄) and S(q) = Σ_{k=1}^{50} q^k = q(1 − q⁵⁰)/(1 − q), the
-linearized spike probability of P is δp_P = H_P(q) δu_P(q)/(1 + p̄_act,P S(q)), with κ_P the unconditional derivative of §2.4 above and κ_act,P = κ_P/(1 − r̄) the active-cell derivative.
+linearized spike probability of P is δp_P = H_P(q) δu_P(q)/(1 + p̄_act,P S(q)), with κ_P the unconditional derivative of §2.4 (the numerator; κ_P = (1 − r̄)κ_act,P) and κ_act,P the active-cell derivative used elsewhere in H_P.
 Full open-loop operator: H_P^full(q) = H_P(q)/(1 + p̄_act,P S(q)).
 A-age (review M1, observed by probe `f6`): the hazard of an active cell depends on its age since the last spike. Under external
-drive at 34 Hz with adaptation off, hazard/p_act is 0 for ages 51–100 steps, about 0.01 at 100–150, and about 4 by 500 steps; ages
+drive at 34 Hz with adaptation off, hazard/p_act is 0 for ages 51–100 steps, about 0.01 at 100–150, 0.33 at 150–200, 3.6 at 300–499 and 4.5 at 500–999 steps; ages
 51–150 hold 40% of active cell-steps and almost no spikes. A single κ_act for all ages is therefore an assumption, and H_P^full is
 an approximation. The age-resolved (renewal) linearization is the general form under a renewal description of the cell; it is not derived here. Falsifier F6 (§8) tests A-age
 before any closure claim that depends on it. Size: |1 + p̄_act S| gives a modulus factor 0.867 at 30 Hz,
 0.956 at 80 Hz and 1.040 at 150 Hz; the DC factor is 1 − r̄ = 0.85 at 30 Hz, so the total DC of dp/dp_act is (1 − r̄)² = 0.7225 (review m4). The factor is frequency dependent and not a scalar.
 It adds 50 delay states per population (450 in total), so §6's state count changes. Refractory terms in the w channel are not
 included (open item, §14). The algebra was checked on a
-toy system against the recursion (algebra check, §13). Validity: the first-order reset is adequate while R_P κ_P is small
+toy system against the recursion (algebra check, §13). Validity: the first-order reset is adequate while R_P κ_act,P is small
 small for the first-order expansion. Rκ = 0.0125 for κ = 5 × 10⁻⁴ mV⁻¹ (assumed). Rκ is dimensionless and is not compared with a
-rate; the leak rate is g_L/C = 0.05 ms⁻¹ (review m2). The second-order size is a validation item. Then the reset
+rate. Then the reset
 is not negligible, so it is included. A second-order check is a validation item.
 
 α_P caveat (F3): α_P is the drift linearization at the mean potential, exact for σ_V → 0. For Gaussian subthreshold V with
@@ -270,7 +272,7 @@ Channels, reference layout (verified in source; reviewer-confirmed):
 |---|---|---|---|
 | shared E+PV external rate | run path: scalar `rate_hz` (`run_e2_stack.py:67`) | yes | no |
 | E-only or PV-only rate, one type per simulation | static: 0.5.8 and 0.5.9 single `poisson_drive` mapping, scalar `rate_hz`, `target_cell_types=[type]` (v0.5.8 `_construct_adex.py:900-910, 950-958`); time-varying: 0.5.9 mapping entry with `rate_schedule_hz` (`_construct_adex.py:1263-1267, 1300-1306`; derived from code, not run; R4-SRC-1) | yes | 0.5.9 only |
-| simultaneous multi-type rates (§9 C) | JaxFNE 0.5.9 list entries (`extm_`); refused in v0.5.8 (`adex_external_drive_kwargs`, `:863-867`; F5) | yes | not needed |
+| simultaneous multi-type rates (§9 C) | JaxFNE 0.5.9 list entries (`extm_`); refused in v0.5.8 (`adex_external_drive_kwargs`, `:863-867`; V5) | yes | not needed here: no family or ablation in this spec drives several types with time-varying rates |
 | per-unit external rate | not on the run path (no unit selector); direct kernel call with `ext_lambda` [n_steps, M] | yes | yes (direct call only) |
 | ipv (PV), isom (SOM), per unit | layout tokens (`caminos_stack.py:209-225`) | yes | direct kernel call with `I_ext` [n_steps, N] (`emitters_adex.py:811-820`), not on the run path |
 | E direct current | no layout token (`caminos_stack.py:215` hard-codes PV, SOM); builder accepts E by code reading (`_adex_triple_drive_pA` has no cell-type filter; derived, no build run) | not on run path | direct kernel call only (needs its own receipt) |
@@ -362,7 +364,7 @@ the open-loop realization of H and the closed loop (checked in code; not assumed
   t8_ref_n4000_s1..s3}_T8.json`) are calibration seeds and cannot score held-out predictions (reviewer F5).
 - Held-out seeds: at least 5 seeds disjoint from calibration (candidate). Held-out OP is not used: predictions use the calibration OP
   (S1 tests the closure instead). Each held-out family fixes its JaxFNE route and entry count before scoring: one nonzero-rate
-  list entry is the mapping route (same key and seed as calibration, but position-keyed draws, not the same per-cell draws, R4-SRC-2); two or more entries use per-entry PRNG streams (D-23) and need a
+  mapping entry, or a one-entry list that delegates to it, is the mapping route (same key and seed as calibration; draws are keyed by position, so only the S-E block coincides per cell, R4-SRC-2, R5-1); two or more entries use per-entry PRNG streams (D-23) and need a
   statistical reference check on the unperturbed reference (acceptance: per-population rate and spectrum agreement within the replicate floor, fixed before the run).
 - Calibration channel: the shared E+PV channel only. Held-out families, each scored separately:
   - H-E: E-only external modulation (one-type mapping entry with `rate_schedule_hz`, 0.5.9);
@@ -394,7 +396,7 @@ Each is fixed before the run; an unevaluated falsifier is UNKNOWN and stops inte
   manuscript's delay-free form on the reference. Reported in any case; the manuscript correction (OPEN-80) is approved regardless.
 - F5 (observation, deterministic positive control): feed the recorded block counts through the §2.5 operator and compare with the
   recorded RWS series computed from g_nS. They must agree to numerical precision. This tests the observation chain, not the dynamics.
-- F6 (age invariance, review M1; before freezing): linear response of an AdEx population (real `adex_step`, about 30 Hz,
+- F6 (age invariance, review M1; before freezing): linear response of an AdEx population (real `adex_step`, about 34 Hz,
   sinusoidal input modulation) against H_P^full(ω), with the age-resolved hazard reported. Disagreement beyond the replicate
   floor rejects the age-invariant form; then the age-resolved linearization is required before any closure claim.
 
@@ -501,9 +503,12 @@ held-out prediction is scored.
   repo; the cited numbers come from the verifier runs). Review probes (revision 5; reviewers of workflow `wg5siezol`): `f6_age_hazard_probe.py`
   (A-age, real `adex_step`), `f2_adex_identity_probe.py` (refractory identity on `adex_step`), `f4_sensitivity_probe.py` (onset-window
   sensitivity), `d23_shape_probe.py` (position-keyed draws, D-23; run with jomission058 python, jax 0.10.2, CPU: prefix agreement
-  12000/12000, not the same per-cell draws by construction).
+  12000/12000 by position; the per-cell identity holds only for the S-E block, R5-1).
 
 ## 14. Open items and dispositions
+
+Labels: F1–F11 in §1.7, §2–§7 and below are the revision-3 verifier findings (workflow `wf_fa32e39b-986`), V5 is the verifier F5
+of that workflow. F1–F6 in §8 are falsifiers. R3-, R4-, R5- are review findings (workflows `wg5siezol` and `wzr0in0iu`).
 
 | finding | disposition in rev 3 |
 |---|---|
@@ -554,4 +559,12 @@ held-out prediction is scored.
 | R4-SRC-2 position-keyed draws | fixed: same key and seed, not the same per-cell draws; statistical reference check with an acceptance rule | §7, D-23 |
 | R4-SRC-3 grouped rates | fixed: contiguous index blocks, not types | §3 |
 | R4-SRC-4 checkout | fixed: HEAD 62802086; cited source is the v0.5.8 tag 11957afa | D-15 |
-| open: second independent review of rev 5 | §12.8 |
+| R5-1 D-23 per-cell draws | confirmed by reading `neuron_rows` and the v0.5.8 target loop: only the S-E block (positions 0–5784) coincides per cell | §7, D-23 |
+| R5-2 κ convention in H_P | fixed: numerator κ_P = (1 − r̄)κ_act; β, D_P and the w-equation use κ_act | §2.4 |
+| R5-3 f2 step count | fixed: 20000 steps | §2.4 |
+| R5-4 A-age bins; F6 rate | fixed: bins 3.6 (300–499), 4.5 (500–999); F6 about 34 Hz | §2.4, §8 |
+| R5-5 "not needed"; "list entry" wording | fixed: reason given; §7 uses mapping entry | §3, §7 |
+| R5-6 validity clause | fixed: dangling leak clause and duplicate sentence removed | §2.4 |
+| R5-7 label collisions | legend added; route finding renamed V5 | §14, §3, D-22 |
+| R5-8 checkout HEAD | fixed: dated f990d42c read 2026-11-29 | D-15 |
+| open: second independent review of rev 6 | §12.8 |

@@ -1,0 +1,7 @@
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+keys: ['V', 'V_mV', 'g', 'ref', 'spikes', 'w']
+spikes shape (4000, 200) V shape (4000, 200)
+(1) schedule == scalar: spikes True  V max|diff| 0.0
+(2) seed 1 vs 2 spikes differ: True  total spikes 2587 2599
+(3) zero rate total spikes: 0
+(4) population mean rate at reference external drive: 32.337 Hz (N=200, 4000 steps)

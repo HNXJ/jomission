@@ -58,8 +58,8 @@ $N = 4000$.}
 \IfFileExists{../../results/viz/t1/V3_sst_n4000_atlas.png}{\includegraphics[width=0.85\linewidth]{../../results/viz/t1/V3_sst_n4000_atlas.png}}{\pendingbox{sst atlas}}\\[0.3em]
 \IfFileExists{../../results/viz/t1/V3_sstd_n4000_atlas.png}{\includegraphics[width=0.85\linewidth]{../../results/viz/t1/V3_sstd_n4000_atlas.png}}{\pendingbox{sstd atlas}}
 \caption{T1 maps per level. The first panel, labeled PROTO, is the observed area-mean map; each other panel is the mean, over the seeds named in its title, of relative-power maps at one level; titles give
-seed means of $r_\text{proto}$, printed as r, $r_{ab}$, printed as ab, and $r_{gm}$, printed as gm. Top: local in-degree exponent $B$ on the \texttt{kd} axis, set out in Methods; middle: SST$\to$E decay in ms
-in all units; bottom: SST$\to$E decay in ms in the deep unit only. $N = 4000$; depth is relative to mid-L4 in relative depth units; the label ref marks each axis's reference level; the reference levels are kd 1, sst 15 and sstd 15, from \texttt{scripts/e2\_select.py:25}. The same scores for every run are in Fig.~\ref{fig:scatter}.}
+seed means of $r_\text{proto}$, $r_{ab}$ and $r_{gm}$, printed as r, ab and gm. Top: local in-degree exponent $B$ on the \texttt{kd} axis, set out in Methods; middle: SST$\to$E decay in ms
+in all units; bottom: SST$\to$E decay in ms in the deep unit only. $N = 4000$; depth is relative to mid-L4 in relative depth units; the label ref marks each axis's reference level: kd 1, sst 15 and sstd 15, from \texttt{scripts/e2\_select.py:25}. The same scores for every run are in Fig.~\ref{fig:scatter}.}
 \label{fig:t1}
 \end{figure}
 
@@ -73,7 +73,7 @@ Test & Manipulation & Seal & Status \\
 T2 & every GABA weight $\times g$, $g \in \{0.25,\ldots,4\}$ & \rec{S5} & sealed, not run \\
 T3 & every unit's $N_\text{SST}/N_\text{PV} \times s$, $s \in \{0.25,\ldots,4\}$ & \rec{S5} & sealed, not run \\
 T4 & PV or SST silencing and $+50$ pA stimulation per unit & \rec{S6} & sealed, not run \\
-T5 & VIP population & none & deferred (AdEx has no VIP) \\
+T5 & VIP population & none & deferred, AdEx has no VIP \\
 \bottomrule
 \end{tabular}
 \caption{Sealed or planned tests not run for this report; seals are listed in Table~\ref{tab:records}.}
@@ -83,7 +83,7 @@ T5 & VIP population & none & deferred (AdEx has no VIP) \\
 {\scriptsize
 \renewcommand{\arraystretch}{0.96}
 \begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
-\caption{Records cited in the text. Every record path below is in the project repository, with its PNG figures for R10 to R12
+\caption{Records cited in the text. Every record path is in the project repository, with its PNG figures for R10 to R12
 \citep{Jomission}; D6 hashes them, and Data availability states their
 availability. R13's receipts and result are tracked; its count arrays, the \texttt{*.npy} files, are
 stored with Git LFS and hashed in D6. Each run uses the JaxFNE version named in its record, 0.5.8 or 0.5.9 \citep{JaxFNE}.}
@@ -140,8 +140,8 @@ S3 & finite-size ladder L-FS (1d91096) & \path{docs/laminar_motif/SEAL_LFS.md} \
 S4 & T1 fine-tune (e78fdcf) & \path{docs/laminar_motif/SEAL_T1.md} \\
 S5 & T2, T3 (e17f6c1) & \path{docs/laminar_motif/SEAL_T2_T3.md} \\
 S6 & T4 (c87b408) & \path{docs/laminar_motif/SEAL_T4.md} \\
-S7 & T8 density and SST/PV controls (8aa14d5; final 6dc8a38) & \path{docs/laminar_motif/SEAL_T8.md} \\
-S8 & E1b band floor and fixed-PV arm (first added 37393ff; sealed 4c99e05) & \path{docs/laminar_motif/E1B_SEAL.md} \\
+S7 & T8 density and SST/PV controls, 8aa14d5 and final 6dc8a38 & \path{docs/laminar_motif/SEAL_T8.md} \\
+S8 & E1b band floor and fixed-PV arm, first added 37393ff and sealed 4c99e05 & \path{docs/laminar_motif/E1B_SEAL.md} \\
 \multicolumn{3}{@{}l}{\textit{Derived data, version-controlled}} \\
 D1 & mid-depth relative gamma per run & \path{paper/jomission_lansa/data/mid_gamma.json} \\
 D2 & cross terms and kernel width & \path{paper/jomission_lansa/data/readout_sensitivity.json} \\
@@ -155,7 +155,7 @@ D9 & T8 engine check & \path{paper/jomission_lansa/data/t8_engine_check.json} \\
 D10 & joint constraint, known-answer and independent bounds & \path{paper/jomission_lansa/data/readout_joint_check.json} \\
 D11 & E0 and E1 re-run in a fixed environment & \path{docs/laminar_motif/OPEN51_A1_RESULT_2026-11-19.md} \\
 D12 & E0 seed 1 re-run under jax 0.10.1 & \path{docs/laminar_motif/OPEN51_RERUN_RESULT_2026-11-18.md} \\
-D13 & CSD figure, reference run (SHA-256 in D6) & \path{results/viz/paper_w4/sw_n4000_dens_k1_kd1_sst15_s1_T8_csd.png} \\
+D13 & CSD figure, reference run, SHA-256 in D6 & \path{results/viz/paper_w4/sw_n4000_dens_k1_kd1_sst15_s1_T8_csd.png} \\
 \multicolumn{3}{@{}l}{\textit{Run records, hashed in D6}} \\
 R1 & E0 result & \path{results/laminar_e0/e0_result.json} \\
 R2 & E1 result & \path{results/laminar_e1/e1_result.json} \\
@@ -169,8 +169,8 @@ R9 & depth placement & \path{results/laminar_e2/depth_placement.json} \\
 R10 & seed agreement & \path{results/viz/paper_w6/seed_diff.json} \\
 R11 & T8 per-arm details, V0, V1 and V2 blocks, V3 atlas & \path{results/viz/t8/} \\
 R12 & reference-column details, Tables S1--S4 & \path{results/viz/paper_w3/sw_n4000_*_details.json} \\
-R13 & E1b result, receipts and counts (27 runs) & \path{results/laminar_e1b/} \\
-R14 & T1 atlas maps, axes 1--3 (hashed in D6) & \path{results/viz/t1/} \\
+R13 & E1b result, receipts and counts, 27 runs & \path{results/laminar_e1b/} \\
+R14 & T1 atlas maps, axes 1--3, hashed in D6 & \path{results/viz/t1/} \\
 \multicolumn{3}{@{}l}{\textit{Notes}} \\
 N1 & findings log, numbered sections & \path{docs/laminar_motif/FINDINGS_2026-11-10.md} \\
 \end{longtable}

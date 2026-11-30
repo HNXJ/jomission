@@ -15,12 +15,11 @@ in-degrees, the declared SST/PV ramp, the tested SST$\to$E kinetics and network 
 not show that density-based or CAMINOS-based models in general cannot produce the motif, and it does not test the
 PV$\to$E kinetics that the model of \citet{Herrera2026} implicates in layer-4 gamma, as its abstract reports. It
 shows that densities and SST
-kinetics alone were not sufficient here. The controls show that the reference map is fragile to either
-construction input: changing the SST/PV ramp or the density profile changed the band
+kinetics alone were not sufficient here. In the exploratory controls, changing the SST/PV ramp or the density profile changed the band
 correlations. Flattened density left alpha-beta unchanged and moved the gamma correlation, permuted density and flattened ratio moved alpha-beta and gamma, and reversed ratio moved alpha-beta with a gamma shift under the consistency bound, so the controls do not
 identify a band-specific mechanism for either input, and both change sizes, in-degrees and rates along with the
-named quantity. The ramp was declared and runs against the measured CB/PV profile, so the model's deep alpha-beta
-depends on it. Reversing the ramp moved alpha-beta in the exploratory control (Table~\ref{tab:t8}); that is one
+named quantity. The ramp was declared and runs against the measured CB/PV profile; whether the model's deep alpha-beta
+depends on it is not established here. Reversing the ramp moved alpha-beta in the exploratory control (Table~\ref{tab:t8}); that is one
 alternative tested, not a general test of the ramp's shape.
 
 \textbf{What is missing.} The isolated CAMINOS module oscillates at 26--47 Hz for $\rho \leq 2$ in E1 and at 24--26 Hz at $\rho = 4$ in E1b arm B, below the scored 50--150 Hz band.
@@ -35,8 +34,8 @@ matched, would raise $r_{gm}$ without breaking the crossing, and that a rate-mat
 change would not. The mouse V1 model of \citet{Herrera2026} implicates layer-4 PV-to-excitatory dynamics in the
 motif, according to its abstract; the full text was not available to us, so we do not attribute specific kinetic
 results to it. We treat that model's layer-4 generator as analogous to
-our M unit; the observed map, whose gamma extends above layer 4, is consistent with a primate column that needs
-such a generator above layer 4 as well. That test needs its own seal and is not run here. The readout comparison gives a quantitative target, conditional on that readout: the
+our M unit; the observed map, whose gamma extends above layer 4, is consistent with a primate column that also has
+such a generator above layer 4. Whether it is needed is not tested here; that test needs its own seal. The readout comparison gives a quantitative target, conditional on that readout: the
 circuit puts 17--19\% of its gamma power in M with real-part source coherences of at most 0.27, while the readout's constrained
 optimum puts 49\% there with coherent sources.
 
@@ -46,7 +45,7 @@ optimum puts 49\% there with coherent sources.
 
 \textbf{Predictions.} Under this hypothesis, perturbing PV-mediated feedback should preferentially change the frequency, damping or excitation of fast modes. Changing SST-to-dendrite coupling or dendritic filtering should change slower modes and their cross-laminar expression. The relative spectral profile can also change with input statistics and observation geometry at fixed anatomical connectivity. Testing these predictions needs rate-matched perturbations, controls for overall inhibitory strength, and separate tests of circuit dynamics and field projection (Table~\ref{tab:tests}).
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \caption{Candidate perturbations and their predicted effects. None has been run. Rows 2 and 3 need apical compartments that the present model does not contain.}
 \label{tab:tests}
@@ -78,7 +77,7 @@ the spatial ones. The kernel width and unit depths both change the band correlat
 implicates model spectra but does not exclude observation-model effects, and it says nothing
 observation-independent about cortical generators. The readout is
 also a confound: moving only the three unit depths raised $r_\text{proto}$ from 0.38 at the unmoved depths, a placement that fails the $r_{gm}$ threshold, to 0.720 at the selected depths, out of 1,330 placements, 59 of which met both band thresholds on the selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} (commit \texttt{5992eb7}, unsealed), and the spectral-shift null was not
-rejected, and at lateral offsets 0 and 0.25 (identical kernels at $0^\circ$ and at $30^\circ$; they differ at $60^\circ$, and at $90^\circ$ the depths collapse) probe tilt changed the laminar contrast metric without raising $r_\text{proto}$. We infer that a similarity score
+rejected, and at lateral offset 0 (identical kernels at $0^\circ$ and at $30^\circ$; they differ at $60^\circ$, and at $90^\circ$ the depths collapse) probe tilt changed the laminar contrast metric without raising $r_\text{proto}$; at offset 0.25 the contrast metric minus its identical-unit control also rose from $0^\circ$ to $30^\circ$, and $r_\text{proto}$ is not reported there. We infer that a similarity score
 between a model map and a recorded map is weak evidence of shared generators unless it beats the spectrum-shift null on the same geometry, since the identical-unit control depends only on geometry.
 
 \textbf{Limits.} The model is stationary while the target is not: every unit receives the same stationary Poisson

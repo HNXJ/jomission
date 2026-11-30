@@ -47,7 +47,7 @@ does not reproduce.}
 Before stacking, one isolated module was checked against the JaxFNE reference (E0, pre-registered: here and below, the rules were committed to the repository before the run). Over five seeds
 the E-population peak was 34.0 Hz (reference 33.8, margin 1 Hz), the PV-to-SST lag 7.16 ms (7.04, margin 0.34) and
 the E, PV and SST rates 1.08, 11.28 and 6.78 Hz, each inside its margin (Table~\ref{tab:e0e1}; \rec{R1}). This
-checks the pipeline, not the motif.
+checks the pipeline, not the motif. The rate-matched Poisson null and the known-answer check of seal item 4 are not reported in this checkout, so this checkout does not show that the PASS verdict includes them.
 % e0_result.json: f_pk mean 34.0; lag 7.16; rates 1.07955, 11.28056, 6.77608; verdict PASS
 
 Peak frequency fell over $\rho$ 0.25--2 in E1 as the SST/PV cell ratio rose, at fixed E and PV-plus-SST cell counts and drive, a pre-registered test whose slope criterion was met: seed
@@ -244,8 +244,7 @@ $r_{gm}$ 0.48--0.50 but $r_{ab}$ only 0.32--0.47. In all, 63 level-seed scores (
 passing. The selected setting ($B = 1.41$, SST$\to$E 15 ms in S and M, 21 ms in D), frozen and run on fresh seeds
 4--6 for 12 s, passed on none, so T1 fails as pre-registered: $r_\text{proto}$ 0.377, 0.365 and 0.377 (each below
 the smooth-null 95th percentile, 0.380), $r_{ab}$ 0.47, 0.35, 0.37, $r_{gm}$ 0.46, 0.48, 0.50, and the crossing
-exceeded 2 SE on seed 6 only. Unit order ranked first and the halves agreed on every seed, so the failure is in
-band placement, not noise. The selected setting, run on seeds 4--6 at 12 s, gave $r_{ab}$ 0.35--0.47, not the reference's 0.83--0.86, which came from seeds 1--3 at 8 s; no reference run on seeds 4--6 exists in this checkout.
+exceeded 2 SE on seed 6 only. Unit order ranked first, and the halves agreed on every seed. That check does not test seed-to-seed noise across three seeds, so the cause of the failure is not established; band placement is one hypothesis. The selected setting, run on seeds 4--6 at 12 s, gave $r_{ab}$ 0.35--0.47, not the reference's 0.83--0.86, which came from seeds 1--3 at 8 s; no reference run on seeds 4--6 at 12 s exists in this checkout. Reference-layout runs at 8 s exist for seeds 4 and 5 (\texttt{o38s\_pc\_ref}); none exists for seed 6.
 The level it carried forward, the deep-unit 21 ms SST$\to$E decay chosen on whole-map similarity, gave $r_{ab}$
 0.32--0.47 on its selection seeds and 0.35--0.47 on fresh seeds.
 % FINDINGS §2b-2c; t1_kd_n4000_unit_power.json; t1_confirm_*_T12_verdict.json; SEAL_T1.md line 25
@@ -322,7 +321,7 @@ Fig.~\ref{fig:scorer}.}
 
 The reference column changes density and SST/PV ratio together across depth, so the runs above do not separate
 them. We rebuilt the reference with one construction rule changed at a time, at fixed total cell count
-(T8, pre-registered, seal \rec{S7}): density flattened (equal unit sizes, one in-degree rule), density permuted (S
+(T8, sealed as \rec{S7}): density flattened (equal unit sizes, one in-degree rule), density permuted (S
 and D exchanged), SST/PV flat (0.79 in every unit, the geometric mean of the ramp) and SST/PV reversed (2, 1, 0.25
 from S to D), each on seeds 1--3 at 8 s (Methods). The delivery route of the control arms is UNKNOWN in this checkout (Methods), and the T8 controls lie outside both version rulings, so they are exploratory (Methods).
 
@@ -351,7 +350,7 @@ lowest of the three. Each control also changes
 more than its named quantity: density changes alter unit sizes, in-degrees and the inhibitory counts that follow
 E:I, ratio changes alter the SST$\to$E in-degree, and all change unit rates. The controls therefore test these
 construction rules, not density or SST/PV apart from their consequences. We infer that the reference's frequency
-split needs a balance between units that each control breaks; the controls do not test that balance directly.
+split is consistent with a balance between units that each control breaks; the controls do not test that balance directly.
 
 \begin{figure}[tbp]
 \centering
@@ -380,7 +379,7 @@ SST/PV reversed & $-0.74$ & 0.49 & 0.15 & 0.09 & 0/3 & reference higher \\
 \end{tabular}
 \caption{Density and SST/PV changes (T8), seed means of seeds 1--3, 8 s; crossing: seeds with the band crossing.
 Mid-depth $\gamma$: relative 50--150 Hz power over the contacts from $-0.2$ to 0 (observed 0.85). Last column:
-the paired comparison on $r_{ab}$, the pre-registered primary outcome (Methods). Other outcomes: $r_{gm}$
+the paired comparison on $r_{ab}$, the sealed primary outcome (Methods); the controls are exploratory under the version rulings. Other outcomes: $r_{gm}$
 reference higher for both density changes, control higher for SST/PV flat, no consistent difference for SST/PV
 reversed; $r_\text{proto}$ and mid-depth $\gamma$ reference higher for all four. Per-seed values, differences and
 SD: \rec{D8}.}

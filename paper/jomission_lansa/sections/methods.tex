@@ -2,15 +2,15 @@
 
 \subsection{Model}
 
-The model is a three-unit stack (S, M, D) of AdEx populations E, PV and SST per unit (CAMINOS;
-\rec{C1}). This population is called SST; the \texttt{PORT\_SPEC} rows, the edge-key identifiers \texttt{x\_*\_e\_som} and the figures use SOM. The committed PNGs also do not reproduce byte for byte on this host, with font fallback; about 6\% of pixels differ, text only, so regenerating them is not established. Cell and synapse parameters come from the JaxFNE \texttt{PORT\_SPEC}
+The model is a three-unit stack of units S, M and D, each with AdEx populations E, PV and SST, built with CAMINOS;
+\rec{C1}. This population is called SST; the \texttt{PORT\_SPEC} rows, the edge-key identifiers \texttt{x\_*\_e\_som} and the figures use SOM. The committed PNGs also do not reproduce byte for byte on this host, with font fallback; about 6\% of pixels differ, text only, so regenerating them is not established. Cell and synapse parameters come from the JaxFNE \texttt{PORT\_SPEC}
 tables of the published module \citep{Tahvili2025,Tahvili2026}; PING is the gamma mechanism assumed for the E--PV
 loop \citep{Borgers2003}.
 
 Within a unit. The published module has 8000 E and 1500 inhibitory cells with connection probability
 0.07. A unit can be smaller. Without the in-degree rule below, a unit keeps the published in-degree of 560 E and 105
 inhibitory inputs per cell through $p = 0.07 \cdot 8000/N_E$; with it, as in every stack run here, each unit's in-degree
-scales with its density (below), with mean 560 over units at $B = 1$. E:I is 8000:1500 in every unit. The inhibitory cells split into PV
+scales with its density, as set out below, with mean 560 over units at $B = 1$. E:I is 8000:1500 in every unit. The inhibitory cells split into PV
 and SST by $\rho = N_\text{SST}/N_\text{PV}$: 0.25 for S, 1 for M and 2 for D. Synapses are conductance-based, AMPA decay
 2 ms and GABA decay 8 ms, with a 2 ms delay. Each E and PV cell receives $\text{round}(0.07 \cdot 8000) = 560$
 private Poisson inputs at 4 Hz with weight 2.5 nS; SST cells receive no external drive.
@@ -323,7 +323,7 @@ verdict file, for the reference at seed 1, had been read, not before any.
 Per-unit weight runs (\texttt{e2x\_w}$RUX$\ldots; each non-baseline row of Table~\ref{tab:weights} is one tag formed from its scaled rules, e.g. \texttt{e2x\_weeM1p68\_wesS0p5\_wesM0p5} for E$\to$E 1.68 (M), E$\to$SST 0.5 (S, M)) start from the T1 axis-1 winner, with $B = 1.41$ and SST$\to$E 15 ms in every unit, at
 $N = 4000$, seed 1, 8 s; each setting was chosen by hand after the previous result, so none is a test. The launcher is not recorded; the run-record fields reported for these runs match the output of \texttt{scripts/run\_e2\_stack.py}, an inference because no record names it. Depth
 placement (\rec{C9}) re-reads saved runs with the measured cross-spectra held fixed and the three unit depths moved over a grid
-of 21 values from $-0.6$ to $0.4$ in steps of 0.05, with $z_S < z_M < z_D$, 1,330 placements in all. The shift null uses
+of 21 values from $-0.6$ to $0.4$ in steps of 0.05, with $z_S < z_M < z_D$, 1,330 placements in all. The spectral-shift null uses
 diagonal (incoherent) spectra; each unit's 1--150 Hz power is circularly shifted along frequency by an integer drawn
 from 1--149, keeping its total power (seed 0; 20 draws; the same search and selection; \rec{R9}). A draw with no placement meeting both band thresholds counts as not exceeding the observed value; $p = (k+1)/(n+1)$ with $k$ draws exceeding it and $n = 20$.
 

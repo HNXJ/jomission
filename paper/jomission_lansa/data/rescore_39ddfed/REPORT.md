@@ -47,7 +47,7 @@ Points by criterion (rubric weight; items PASS):
 Queue (both traces not agreeing): 17 rows, third blind vote each. Adjudicated: 11 PASS, 5 NA, 1 DEFECT.
 Sole DEFECT: N1539 (results.tex:312, caption): "N = 4000 E cells per unit (14,251 cells…)". The
 realized E counts per unit are 5,785 / 3,668 / 2,547 (`results/laminar_e2/t1_kd1p41_n4000_s1_T8.json`,
-sizes); 4000 is the nominal layout parameter, and 14,251 is the total. The text needs "nominal n = 4000".
+sizes); 4000 is the nominal layout parameter. 14,251 is the total of all cells (E, PV and SST); total E is 12,000. The text needs "nominal n = 4000" with the per-unit E counts. (Corrected 2026-11-30; see INTEGRITY_AUDIT.md section 4.)
 This DEFECT alone sets M3 to DEFECT.
 
 ## 3. Gates

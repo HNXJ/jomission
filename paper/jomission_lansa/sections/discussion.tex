@@ -49,7 +49,7 @@ optimum puts 49\% there with coherent sources.
 \centering
 \caption{Candidate perturbations and their predicted effects. None has been run. Rows 2 and 3 need apical compartments that the present model does not contain.}
 \label{tab:tests}
-\begin{tabular}{lll}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
 \toprule
 Perturbation & Mechanistic prediction & Essential control \\
 \midrule
@@ -77,7 +77,7 @@ the spatial ones. The kernel width and unit depths both change the band correlat
 implicates model spectra but does not exclude observation-model effects, and it says nothing
 observation-independent about cortical generators. The readout is
 also a confound: moving only the three unit depths raised $r_\text{proto}$ from 0.38 at the unmoved depths, a placement that fails the $r_{gm}$ threshold, to 0.720 at the selected depths, out of 1,330 placements, 59 of which met both band thresholds on the selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} (commit \texttt{5992eb7}, unsealed), and the spectral-shift null was not
-rejected, and at lateral offsets 0 and 0.25 probe tilt changed the laminar contrast metric without raising $r_\text{proto}$. We infer that a similarity score
+rejected, and at lateral offsets 0 and 0.25 (identical kernels at $0^\circ$ and at $30^\circ$; they differ at $60^\circ$, and at $90^\circ$ the depths collapse) probe tilt changed the laminar contrast metric without raising $r_\text{proto}$. We infer that a similarity score
 between a model map and a recorded map is weak evidence of shared generators unless it beats the spectrum-shift null on the same geometry, since the identical-unit control depends only on geometry.
 
 \textbf{Limits.} The model is stationary while the target is not: every unit receives the same stationary Poisson

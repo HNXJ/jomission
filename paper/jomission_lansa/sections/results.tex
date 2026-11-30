@@ -56,14 +56,14 @@ seed $-6.6$, $-5.9$, $-6.3$; 95\% t-interval $[-7.14, -5.39]$ Hz per octave, $n 
 reached the observed slope; permutation within seed, $n = 3$ seeds of one module). Because $N_{PV} + N_{SST}$
 was fixed, $\rho$ also changed the PV count and with it the total PV drive and the recurrent PV loop, an
 alternative account E1 does not exclude (\rec{S2}). The mean peak at $\rho = 2$, 27 Hz, lies in the beta range. At $\rho = 4$ no seed oscillated, so the planned frequency drop from $\rho$ 0.25 to 4
-is undefined and E1 is inconclusive as specified (\rec{R2}). The frequency effect holds over the oscillating range
+is undefined and E1 is inconclusive as specified (\rec{R2}). At $\rho = 4$ the peaks (21, 22 and 21 Hz) lie within the 2 Hz edge zone above the sealed 20 Hz lower edge, which flags all three; seed 3 (excess 4.78) oscillates only on a 10--80 Hz band (E1b seal). The frequency effect holds over the oscillating range
 only.
 
-E1b repeated the frequency test on fresh seeds 6--8 with a 10--80 Hz peak band in both arms: arm A at fixed inhibitory count and arm B with PV fixed at 750 cells (\rec{S8}, \rec{R13}). The 10--80 Hz band and both arms were chosen after the saved E1 counts on seeds 1--3 were re-read; the E1b seal precedes the E1b runs but not that re-read. Seeds 6--8 are fresh, so these runs test the pattern on new seeds; they are not an independent, prospectively specified confirmation. Before sealing, the draft runner also computed the readout on one seed-0 arm-B smoke run at $\rho = 4$, which gave a 26 Hz peak with excess 22 (Methods). Arm A has a negative slope in every seed (mean $-6.2$ Hz per octave of $\rho$, 95\% t-interval $[-7.75, -4.65]$;
-permutation $p \leq 1/10\,001$), but its frequency criterion is undefined: at $\rho = 4$, two seeds have peak excess
+E1b repeated the frequency test on fresh seeds 6--8 with a 10--80 Hz peak band in both arms: arm A at fixed inhibitory count and arm B with PV fixed at 750 cells (\rec{S8}, \rec{R13}). The 10--80 Hz band and both arms were chosen after the saved E1 counts on seeds 1--3 were re-read; the E1b seal precedes the E1b runs but not that re-read. Seeds 6--8 are fresh, so these runs test the pattern on new seeds; they are not an independent, prospectively specified confirmation. Before sealing, the draft runner also computed the readout on one seed-0 arm-B smoke run at $\rho = 4$, which gave a 26 Hz peak with excess 22 (Methods). Arm A has a negative slope in every seed (mean $-6.2$ Hz per octave of $\rho$, 95\% t-interval $[-7.75, -4.65]$; seeds 6 and 8 are fitted over $\rho$ 0.25--2 and seed 7 over 0.25--4, which includes its oscillating $\rho = 4$;
+one-sided permutation $p \leq 1/10\,001$, the stored value being 0 and $1/10\,001$ the $(k+1)/(n+1)$ bound), but its frequency criterion is undefined: at $\rho = 4$, two seeds have peak excess
 3.4 and 3.7, below the threshold of 4, and the third (excess 4.5) gives a 21 Hz drop from $\rho = 0.25$. Arm A is
 INCONCLUSIVE under E1's rules. Arm B passes all four criteria: five of five $\rho$ oscillate in every seed, mean slope
-$-4.3$ Hz per octave (95\% t-interval $[-5.29, -3.31]$), mean drop 17 Hz (95\% interval $[12.0, 22.0]$; per seed 17, 15 and 19), permutation $p \leq 1/10\,001$. Its inference is
+$-4.3$ Hz per octave (95\% t-interval $[-5.29, -3.31]$), mean drop 17 Hz (95\% interval $[12.0, 22.0]$; per seed 17, 15 and 19), one-sided permutation $p \leq 1/10\,001$. Its inference is
 restricted to SST count at fixed PV; total inhibitory cells (938 to 3750) co-vary, so arm B does not isolate SST count
 from total inhibition. Neither arm changes E1's verdict, which stays INCONCLUSIVE. The two arms are reported without correction for multiplicity; each interval is a t-interval on three seeds and assumes exchangeable seeds.
 % e1_result.json: peak_freq_E_Hz per seed [46,40,34,26],[45,39,34,27],[47,40,34,28]; c2 mean_slope -6.2667; c4 p 0.0
@@ -243,7 +243,7 @@ passing. The selected setting ($B = 1.41$, SST$\to$E 15 ms in S and M, 21 ms in 
 4--6 for 12 s, passed on none, so T1 fails as pre-registered: $r_\text{proto}$ 0.377, 0.365 and 0.377 (each below
 the smooth-null 95th percentile, 0.380), $r_{ab}$ 0.47, 0.35, 0.37, $r_{gm}$ 0.46, 0.48, 0.50, and the crossing
 exceeded 2 SE on seed 6 only. Unit order ranked first and the halves agreed on every seed, so the failure is in
-band placement, not noise. The reference's $r_{ab}$ of 0.83--0.86 on seeds 1--3 therefore did not survive the search.
+band placement, not noise. The selected setting, run on seeds 4--6 at 12 s, gave $r_{ab}$ 0.35--0.47, not the reference's 0.83--0.86, which came from seeds 1--3 at 8 s; no reference run on seeds 4--6 exists in this checkout.
 The level it carried forward, the deep-unit 21 ms SST$\to$E decay chosen on whole-map similarity, gave $r_{ab}$
 0.32--0.47 on its selection seeds and 0.35--0.47 on fresh seeds.
 % FINDINGS §2b-2c; t1_kd_n4000_unit_power.json; t1_confirm_*_T12_verdict.json; SEAL_T1.md line 25
@@ -322,7 +322,7 @@ The reference column changes density and SST/PV ratio together across depth, so 
 them. We rebuilt the reference with one construction rule changed at a time, at fixed total cell count
 (T8, pre-registered, seal \rec{S7}): density flattened (equal unit sizes, one in-degree rule), density permuted (S
 and D exchanged), SST/PV flat (0.79 in every unit, the geometric mean of the ramp) and SST/PV reversed (2, 1, 0.25
-from S to D), each on seeds 1--3 at 8 s (Methods).
+from S to D), each on seeds 1--3 at 8 s (Methods). The delivery route of the control arms is UNKNOWN in this checkout (Methods), and the T8 controls lie outside both version rulings, so they are exploratory (Methods).
 
 The two kinds of change act on different band correlations (Fig.~\ref{fig:t8}; Table~\ref{tab:t8}).
 Seed means are in Table~\ref{tab:t8}; per-seed values are in \rec{D8}.
@@ -331,7 +331,7 @@ every seed; the flat control gave $r_{gm}$ 0.51; the reversed control, at 0.49, 
 changes moved the gamma correlation from 0.14--0.41 to $-0.83$ (flat) and $-0.85$ (permuted) and the whole-map
 correlation from 0.21--0.40 to $-0.37$ and $-0.44$, while $r_{ab}$ stayed at 0.84 with flat density and fell to
 0.70--0.71 with permuted density. The unchanged $r_{ab}$ with flat density is not evidence of a preserved alpha-beta
-generator, so $r_{ab}$ is not band-specific. No change raised
+generator, so we infer that, on this one control, $r_{ab}$ is not band-specific. No change raised
 mid-depth relative gamma (reference 0.23--0.26, controls 0.04--0.23), no run passed the scorer, and the band
 crossing seen on reference seeds 1 and 3 appeared in no control run.
 
@@ -477,14 +477,14 @@ the SD is descriptive. Record \rec{D4}.}
 \textit{Geometry.} Holding each run's unit spectra fixed and moving only the readout depths (1,330 placements)
 raised $r_\text{proto}$ from 0.38 at the unmoved depths (which fails the $r_{gm}$ threshold) to 0.720 at the selected depths, out of 1,330 placements, 59 of which met both band thresholds on the selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} (commit \texttt{5992eb7}, unsealed), and the selected depths (S $-0.25$, M $-0.05$, D
 0.20) gave $r_{gm}$ 0.64--0.84 on the 8 other ladder runs, though $r_{ab}$ reached 0.6 on only one of them
-(\rec{N1}~\S7). % UNRESOLVED: the ladder figures above come from depth_placement.json (untracked, exploratory); not independently verified.
+(\rec{N1}~\S7). The placement search is exploratory and unsealed. Its other ladder runs are scored against the same prototype as the selection, so they are not held out. % WS1 2026-11-29: placement counts, shift null (12/3/8 draws, 70 and 207 passing placements), held-out r_gm and r_ab checked against results/laminar_e2/depth_placement.json (tracked since e98a96d).
 We infer that a geometry-only account is not excluded. When each unit's spectral shape was circularly shifted in
-frequency (power kept) and the search rerun on incoherent (diagonal) spectra, the unshifted incoherent spectra gave a best $r_\text{proto}$ of 0.725 from 70 of 1,330 placements that met both band thresholds. Of 20 shifted draws, 12 had no placement meeting both thresholds and were counted as not exceeding 0.725; of the 8 with a passing placement, 3 exceeded 0.725, giving $p = (3+1)/(20+1) \approx 0.19$ on $r_\text{proto}$ (a weak test with 20 draws). Four draws had more passing placements (up to 207) than the observed 70. Among the other unit orders, S--D--M reached 0.740 and D--S--M 0.692, and the three orders with M on
+frequency (power kept) and the search rerun on incoherent (diagonal) spectra, the unshifted incoherent spectra gave a best $r_\text{proto}$ of 0.725 from 70 of 1,330 placements that met both band thresholds. Of 20 shifted draws, 12 had no placement meeting both thresholds and were counted as not exceeding 0.725; of the 8 with a passing placement, 3 exceeded 0.725, giving a one-sided exceedance $p = (3+1)/(20+1) \approx 0.19$ on $r_\text{proto}$ (binomial SE $\sqrt{p(1-p)/20} \approx 0.09$ over the 20 shifted draws; a weak test). Four draws had more passing placements (up to 207) than the observed 70. Among the other unit orders, S--D--M reached 0.740 and D--S--M 0.692, and the three orders with M on
 top or D first and M second met no placement. The shift null did not separate spectral content from readout geometry (p = 0.19), so we infer that readout depth remains a
 confound, not a ruled-out cause.
 % FINDINGS §7; results/laminar_e2/depth_placement.json
 
-Probe tilt changes the laminar contrast metric (Fig.~\ref{fig:readout}). The seed-mean contrast $M_\text{arc}$
+Probe tilt changes the laminar contrast metric (Fig.~\ref{fig:readout}). At tilts of $0^\circ$ and $30^\circ$ the lateral offsets 0 and 0.25 give identical probe kernels (the lateral factor is 1 for $|x| \le 0.5$, the default extent, and every contact lies inside that range at both tilts), so their outputs coincide there; at $60^\circ$ they differ, and at $90^\circ$ the projected depths collapse. The seed-mean contrast $M_\text{arc}$
 (slope of the alpha-beta minus gamma relative-power profile along the probe, per unit of contact arc length)
 peaked at $30^\circ$ tilt at every $N$ at lateral offsets 0 and 0.25 (0.62, 1.03, 1.29 at $N$ 1000, 2000, 4000, against 0.55, 0.90, 1.10 at
 $0^\circ$), a difference within the seed SD at $N = 1000$ and $2000$ (SD 0.17--0.21) and beyond it at $N = 4000$. At offset 0.5, $M_\text{arc}$ falls with tilt at every $N$. At offset 0.5 and $60^\circ$, $r_\text{proto}$ rose: 0.430, 0.480 and 0.491 at $N$ 1000, 2000 and 4000, against 0.334, 0.387 and 0.328 at $0^\circ$, which are the same at each offset. At offset 0, $r_\text{proto}$ was lower at $30^\circ$ than at $0^\circ$ at every $N$: 0.183 against 0.334 at $N = 1000$, 0.261 against 0.387 at $2000$, and 0.217 against 0.328 at $4000$. At $60^\circ$ it was 0.311, 0.357 and 0.223. $r_\text{proto}$ minus the identical-unit control rises from $0^\circ$ to $30^\circ$ at every $N$ at
@@ -499,7 +499,7 @@ potential, and its correlation with the binned source currents is 0.979 at $N = 
 \centering
 \IfFileExists{../../results/viz/paper_w5/probe_summary.png}{\includegraphics[width=\linewidth]{../../results/viz/paper_w5/probe_summary.png}}{\pendingbox{probe summary}}
 \caption{Probe geometry on saved runs: laminar contrast $M_\text{arc}$ and $r_\text{proto}$ minus the
-identical-unit control by probe tilt and lateral offset, seed mean $\pm$ SD over seeds 1--3 at each $N$.}
+identical-unit control by probe tilt and lateral offset, seed mean $\pm$ SD over seeds 1--3 at each $N$. At $N = 4000$, seed 1 is the unsealed placement-selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} (commit \texttt{5992eb7}); seeds 2 and 3 are the \texttt{lfs} runs.}
 \label{fig:readout}
 \end{figure}
 

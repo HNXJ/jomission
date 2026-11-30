@@ -50,7 +50,7 @@ the E, PV and SST rates 1.08, 11.28 and 6.78 Hz, each inside its margin (Table~\
 checks the pipeline, not the motif. The rate-matched Poisson null and the known-answer check of seal item 4 are not reported in this checkout, so it does not show that the PASS verdict includes them.
 % e0_result.json: f_pk mean 34.0; lag 7.16; rates 1.07955, 11.28056, 6.77608; verdict PASS
 
-Peak frequency fell over $\rho$ 0.25--2 in E1 as the SST/PV cell ratio rose, at fixed E and PV-plus-SST cell counts and drive, a pre-registered test whose slope criterion was met: seed
+Peak frequency fell over $\rho$ 0.25--2 in E1 as the SST/PV cell ratio rose, at fixed E and PV-plus-SST cell counts and external drive, a pre-registered test whose slope criterion was met: seed
 means 46.0, 39.7, 34.0 and 27.0 Hz at $\rho$ = 0.25, 0.5, 1 and 2, a slope of $-6.27$ Hz per octave of $\rho$. Per
 seed the slopes are $-6.6$, $-5.9$ and $-6.3$, with a 95\% t-interval of $[-7.14, -5.39]$ Hz per octave on $n = 3$ seeds; the one-sided Monte Carlo permutation $p \leq 1/10\,001$ has none of 10\,000 random draws
 reaching the observed slope, with permutation within seed over $n = 3$ seeds of one module. Because $N_{PV} + N_{SST}$
@@ -471,7 +471,7 @@ profile against the held-out area: $0.93 \pm 0.06$ at every width. Record \rec{D
 \end{table}
 
 Holding each run's unit spectra fixed and moving only the readout depths over 1,330 placements,
-raised $r_\text{proto}$ from 0.38 at the unmoved depths, which fails the $r_{gm}$ threshold, to 0.720 at the selected depths, the highest $r_\text{proto}$ among the 59 of 1,330 placements that met both band thresholds on one selection run (seed 1, N = 4000; \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8}, commit \texttt{5992eb7}, unsealed; n = 1, no interval; unconstrained best over all 1,330: 0.724, which fails a threshold), and the selected depths, S $-0.25$, M $-0.05$ and D
+reached $r_\text{proto}$ 0.720 at the selected depths, from 0.38 at the unmoved depths, which fails the $r_{gm}$ threshold, and is the highest $r_\text{proto}$ among the 59 of 1,330 placements that met both band thresholds on one selection run (seed 1, N = 4000; \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8}, commit \texttt{5992eb7}, unsealed; n = 1, no interval; unconstrained best over all 1,330: 0.724, which fails a threshold), and the selected depths, S $-0.25$, M $-0.05$ and D
 0.20, gave $r_{gm}$ 0.64--0.84 on the 8 other ladder runs, though $r_{ab}$ reached 0.6 on only one of them
 (\rec{N1}~\S7). The placement search is exploratory and unsealed, and its selected value is not corrected for multiplicity; the 1,330 placements are one search over one run, not independent samples; the spectral-shift null below reruns the same search and selection and is the only null for it. Its other ladder runs are scored against the same prototype as the selection, so they are not held out. We infer that a geometry-only account is not excluded. 
 

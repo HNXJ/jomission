@@ -1,0 +1,2 @@
+docs/laminar_motif/data/lansa_density_X.json
+docs/laminar_motif/data/lansa_lfp_Y.json

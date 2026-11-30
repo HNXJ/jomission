@@ -12,11 +12,10 @@
 \cell{1.0\linewidth}{../../results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_V0_architecture.png}{architecture}\\[0.5em]
 \cell{0.78\linewidth}{../../results/viz/s1/sw_n4000_dens_k1_kd1_sst15_s1_T8_refmap.png}{LFP and SL map}
 \caption{Reference column \texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seed 1, 8 s. Top: architecture
-as built, at the full text width so its labels print at 6.5--7.0 pt rather than the 2.6 pt a two-fifths-width
-placement gave. Bottom: relative power, the RWS-probe signal of each unit divided by its E cell count, normalised to its maximum over depth at each
-frequency, drawn at its printed size (the six-panel diagnostic montage, which carries the per-cell-mean and
+as built, at the full text width so its labels print at 6.5--7.0 pt. Bottom: relative power, the RWS-probe signal of each unit divided by its E cell count, normalized to its maximum over depth at each
+frequency, drawn at its printed size. The six-panel diagnostic montage, which carries the per-cell-mean and
 sum-over-cells variants and the band profiles, is the run record for this run's own outputs and is not reproduced
-here at unreadable scale; per-run verdicts are \rec{R6} and \rec{R7}). The current-based CSD of this run is
+here at unreadable scale. Per-run verdicts are \rec{R6} and \rec{R7}. The current-based CSD of this run is
 Fig.~\ref{fig:csd}. Tables~S1--S4 give the modules, edges per rule,
 run record and parameters with sources, from \rec{R12}.}
 \label{fig:s-reference}
@@ -44,9 +43,8 @@ against the observed map: SSIM 0.04--0.12, $r$ 0.20--0.43 (\rec{R10}). Colour: d
 \panel{N4000 s2}{../../results/viz/ladder/lfs_n4000_s2_T8_laddermap.png}{0.32\linewidth}{missing}\hfill
 \panel{N4000 s3}{../../results/viz/ladder/lfs_n4000_s3_T8_laddermap.png}{0.32\linewidth}{missing}
 \caption{Finite-size ladder relative-power maps, one per $N$ and seed; scores in Table~\ref{tab:ladder}. Each panel is
-the RWS-probe signal of each unit divided by its E cell count, normalised to its maximum over depth at each frequency, the quantity Fig.~\ref{fig:reference}D
-shows for the reference column (plotted here over 0--150 Hz on a 0.3--1.0 colour scale, against 1--150 Hz and
-0.5--1.0 there). The scores do not use this per-cell map; they use the summed RWS signal of each unit, normalised in the same way. Ladder
+the RWS-probe signal of each unit divided by its E cell count, normalized to its maximum over depth at each frequency, the quantity Fig.~\ref{fig:reference}D
+shows for the reference column. Here the panels are plotted over 0--150 Hz on a 0.3--1.0 colour scale; Fig.~\ref{fig:reference}D uses 1--150 Hz and 0.5--1.0. The scores do not use this per-cell map; they use the summed RWS signal of each unit, normalized in the same way. Ladder
 rule (\rec{R4}): seed-mean
 $r_\text{proto}$ 0.334, 0.387, 0.328 for $N$ = 1000, 2000, 4000; both smaller $N$ are within 2 SD of $N = 4000$ in
 $r_\text{proto}$ but fail the 3 Hz peak test on the S unit (seed-mean S peak 8, 31, 43 Hz), so the T1 size is
@@ -56,12 +54,12 @@ $N = 4000$.}
 
 \begin{figure}[tbp]
 \centering
-\IfFileExists{../../results/viz/t1/V3_kd_n4000_atlas.png}{\includegraphics[width=0.9\linewidth]{../../results/viz/t1/V3_kd_n4000_atlas.png}}{\pendingbox{kd atlas}}\\[0.3em]
-\IfFileExists{../../results/viz/t1/V3_sst_n4000_atlas.png}{\includegraphics[width=0.9\linewidth]{../../results/viz/t1/V3_sst_n4000_atlas.png}}{\pendingbox{sst atlas}}\\[0.3em]
-\IfFileExists{../../results/viz/t1/V3_sstd_n4000_atlas.png}{\includegraphics[width=0.9\linewidth]{../../results/viz/t1/V3_sstd_n4000_atlas.png}}{\pendingbox{sstd atlas}}
-\caption{T1 maps per level. Each panel is the mean of three seeds' relative-power maps at one level; titles give
-seed means of $r_\text{proto}$, $r_{ab}$ and $r_{gm}$. Top: local in-degree exponent $B$; middle: SST$\to$E decay
-in all units; bottom: in the deep unit only. The same scores for every run are in Fig.~\ref{fig:scatter}.}
+\IfFileExists{../../results/viz/t1/V3_kd_n4000_atlas.png}{\includegraphics[width=0.85\linewidth]{../../results/viz/t1/V3_kd_n4000_atlas.png}}{\pendingbox{kd atlas}}\\[0.3em]
+\IfFileExists{../../results/viz/t1/V3_sst_n4000_atlas.png}{\includegraphics[width=0.85\linewidth]{../../results/viz/t1/V3_sst_n4000_atlas.png}}{\pendingbox{sst atlas}}\\[0.3em]
+\IfFileExists{../../results/viz/t1/V3_sstd_n4000_atlas.png}{\includegraphics[width=0.85\linewidth]{../../results/viz/t1/V3_sstd_n4000_atlas.png}}{\pendingbox{sstd atlas}}
+\caption{T1 maps per level. The first panel, observed (PROTO), is the observed area-mean map; each other panel is the mean, over the seeds named in its title, of relative-power maps at one level; titles give
+seed means of $r_\text{proto}$ (printed r), $r_{ab}$ (printed ab) and $r_{gm}$ (printed gm). Top: local in-degree exponent $B$ (axis \texttt{kd}, Methods); middle: SST$\to$E decay (ms)
+in all units; bottom: SST$\to$E decay (ms) in the deep unit only. $N = 4000$; depth is relative to mid-L4 in relative depth units; (ref) marks each axis's reference level (kd 1, sst 15, sstd 15; \texttt{scripts/e2\_select.py:25}). The same scores for every run are in Fig.~\ref{fig:scatter}.}
 \label{fig:t1}
 \end{figure}
 
@@ -85,9 +83,9 @@ T5 & VIP population & none & deferred (AdEx has no VIP) \\
 {\scriptsize
 \renewcommand{\arraystretch}{0.96}
 \begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
-\caption{Records cited in the text. Every record path below is tracked in this branch, with its PNG figures (R10 to R12)
+\caption{Records cited in the text. Every record path below is in the project repository, with its PNG figures for R10 to R12
 \citep{Jomission}; D6 hashes them, and Data availability states their
-availability. R13's receipts and result are tracked; its count arrays (\texttt{*.npy}) are
+availability. R13's receipts and result are tracked; its count arrays, the \texttt{*.npy} files, are
 stored with Git LFS and hashed in D6. Each run uses the JaxFNE version named in its record, 0.5.8 or 0.5.9 \citep{JaxFNE}.}
 \label{tab:records} \\
 \toprule
@@ -102,7 +100,7 @@ ID & Content & Repository file \\
 \endfoot
 \bottomrule
 \endlastfoot
-\multicolumn{3}{@{}l}{\textit{Code} (commit of last change)} \\
+\multicolumn{3}{@{}l}{\textit{Code}, commit of last change} \\
 C1 & three-unit stack builder (aae2bda) & \path{jomission/laminar/caminos_stack.py} \\
 C2 & scorer and pass rule (9681fc5) & \path{scripts/e2_scorer.py} \\
 C3 & mid-depth relative gamma (12842de) & \path{scripts/e2_mid_gamma.py} \\
@@ -128,7 +126,14 @@ C22 & concept panels figure (2575673) & \path{scripts/e2_concept_panels.py} \\
 C23 & probe summary figure (d8eb4da) & \path{scripts/e2_probe_summary.py} \\
 C24 & seed difference figure (3261569) & \path{scripts/e2_seed_diff.py} \\
 C25 & T1 atlas (d64deab) & \path{scripts/e2_t1_atlas.py} \\
-\multicolumn{3}{@{}l}{\textit{Seals} (pre-registration; commit first added)} \\
+C26 & E0 runner (3257ffc) & \path{scripts/run_e0_scored.py} \\
+C27 & E0 verdict (3257ffc) & \path{jomission/laminar/e0_verdict.py} \\
+C28 & E1 runner (e381154) & \path{scripts/run_e1_scored.py} \\
+C29 & E1 verdict and gates (e381154) & \path{jomission/laminar/e1_verdict.py} \\
+C30 & E1b runner (2883aeb) & \path{scripts/e1b_run.py} \\
+C31 & E1b scorer, gates 3 and 4 (ca7a5a0) & \path{scripts/e1b_score.py} \\
+C32 & CAMINOS estimators (ea72109) & \path{jomission/laminar/caminos_analysis.py} \\
+\multicolumn{3}{@{}l}{\textit{Seals}: pre-registration, commit first added} \\
 S1 & E0 (757c6a7) & \path{docs/laminar_motif/E0_SEAL.md} \\
 S2 & E1 (e944198) & \path{docs/laminar_motif/E1_SEAL.md} \\
 S3 & finite-size ladder L-FS (1d91096) & \path{docs/laminar_motif/SEAL_LFS.md} \\
@@ -150,13 +155,14 @@ D9 & T8 engine check & \path{paper/jomission_lansa/data/t8_engine_check.json} \\
 D10 & joint constraint, known-answer and independent bounds & \path{paper/jomission_lansa/data/readout_joint_check.json} \\
 D11 & E0 and E1 re-run in a fixed environment & \path{docs/laminar_motif/OPEN51_A1_RESULT_2026-11-19.md} \\
 D12 & E0 seed 1 re-run under jax 0.10.1 & \path{docs/laminar_motif/OPEN51_RERUN_RESULT_2026-11-18.md} \\
+D13 & CSD figure, reference run (SHA-256 in D6) & \path{results/viz/paper_w4/sw_n4000_dens_k1_kd1_sst15_s1_T8_csd.png} \\
 \multicolumn{3}{@{}l}{\textit{Run records, hashed in D6}} \\
 R1 & E0 result & \path{results/laminar_e0/e0_result.json} \\
 R2 & E1 result & \path{results/laminar_e1/e1_result.json} \\
 R3 & T1 selections, axes 1--3 & \path{results/laminar_e2/t1_{kd,sst,sstd}_n4000_selection.json} \\
-R4 & ladder rule & \path{results/laminar_e2/lfs_rule.json} \\
+R4 & ladder rule & \path{results/laminar_e2/lfs_rule.json}, written by \path{scripts/e2_ladder_rule.py} \\
 R5 & readout ceilings & \path{results/laminar_e2/readout_ceiling.json} \\
-R6 & ladder verdicts & \path{results/laminar_e2/lfs_n{N}_s{seed}_T8_verdict.json} \\
+R6 & ladder verdicts & \path{results/laminar_e2/lfs_n{N}_s{seed}_T8_verdict.json}, \path{results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json} \\
 R7 & T1 per-run verdicts & \path{results/laminar_e2/t1_*_verdict.json} \\
 R8 & per-unit weight verdicts & \path{results/laminar_e2/e2x_*_kd1p41_n4000_s1_T8_verdict.json} \\
 R9 & depth placement & \path{results/laminar_e2/depth_placement.json} \\
@@ -164,6 +170,7 @@ R10 & seed agreement & \path{results/viz/paper_w6/seed_diff.json} \\
 R11 & T8 per-arm details, V0, V1 and V2 blocks, V3 atlas & \path{results/viz/t8/} \\
 R12 & reference-column details, Tables S1--S4 & \path{results/viz/paper_w3/sw_n4000_*_details.json} \\
 R13 & E1b result, receipts and counts (27 runs) & \path{results/laminar_e1b/} \\
+R14 & T1 atlas maps, axes 1--3 (hashed in D6) & \path{results/viz/t1/} \\
 \multicolumn{3}{@{}l}{\textit{Notes}} \\
 N1 & findings log, numbered sections & \path{docs/laminar_motif/FINDINGS_2026-11-10.md} \\
 \end{longtable}

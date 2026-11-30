@@ -27,7 +27,7 @@ run record and parameters with sources, from \rec{R12}.}
 \centering
 \IfFileExists{../../results/viz/paper_w6/seed_diff.png}{\includegraphics[width=\linewidth]{../../results/viz/paper_w6/seed_diff.png}}{\pendingbox{seed differences}}
 \caption{Seed agreement on the finite-size ladder. Seed pairs: SSIM 0.62--0.71, pixel $r$ 0.87--0.93; each seed
-against the observed map: SSIM 0.04--0.12, $r$ 0.20--0.43 (\rec{R10}). Colour: difference in relative power, seed A minus seed B, scale $-1$ to $1$.}
+against the observed map: SSIM 0.04--0.12, $r$ 0.20--0.43 (\rec{R10}). Color: difference in relative power, seed A minus seed B, scale $-1$ to $1$.}
 \label{fig:seeds}
 \end{figure}
 
@@ -44,10 +44,10 @@ against the observed map: SSIM 0.04--0.12, $r$ 0.20--0.43 (\rec{R10}). Colour: d
 \panel{N4000 s3}{../../results/viz/ladder/lfs_n4000_s3_T8_laddermap.png}{0.32\linewidth}{missing}
 \caption{Finite-size ladder relative-power maps, one per $N$ and seed; scores in Table~\ref{tab:ladder}. Each panel is
 the RWS-probe signal of each unit divided by its E cell count, normalized to its maximum over depth at each frequency, the quantity Fig.~\ref{fig:reference}D
-shows for the reference column. Here the panels are plotted over 0--150 Hz on a 0.3--1.0 colour scale; Fig.~\ref{fig:reference}D uses 1--150 Hz and 0.5--1.0. The scores do not use this per-cell map; they use the summed RWS signal of each unit, normalized in the same way. Ladder
+shows for the reference column. Here the panels are plotted over 0--150 Hz on a 0.3--1.0 color scale; Fig.~\ref{fig:reference}D uses 1--150 Hz and 0.5--1.0. The scores do not use this per-cell map; they use the summed RWS signal of each unit, normalized in the same way. Ladder
 rule (\rec{R4}): seed-mean
 $r_\text{proto}$ 0.334, 0.387, 0.328 for $N$ = 1000, 2000, 4000; both smaller $N$ are within 2 SD of $N = 4000$ in
-$r_\text{proto}$ but fail the 3 Hz peak test on the S unit (seed-mean S peak 8, 31, 43 Hz), so the T1 size is
+$r_\text{proto}$ but fail the 3 Hz peak test on the S unit, whose seed-mean peaks are 8, 31 and 43 Hz, so the T1 size is
 $N = 4000$.}
 \label{fig:s-ladder}
 \end{figure}
@@ -57,9 +57,9 @@ $N = 4000$.}
 \IfFileExists{../../results/viz/t1/V3_kd_n4000_atlas.png}{\includegraphics[width=0.85\linewidth]{../../results/viz/t1/V3_kd_n4000_atlas.png}}{\pendingbox{kd atlas}}\\[0.3em]
 \IfFileExists{../../results/viz/t1/V3_sst_n4000_atlas.png}{\includegraphics[width=0.85\linewidth]{../../results/viz/t1/V3_sst_n4000_atlas.png}}{\pendingbox{sst atlas}}\\[0.3em]
 \IfFileExists{../../results/viz/t1/V3_sstd_n4000_atlas.png}{\includegraphics[width=0.85\linewidth]{../../results/viz/t1/V3_sstd_n4000_atlas.png}}{\pendingbox{sstd atlas}}
-\caption{T1 maps per level. The first panel, observed (PROTO), is the observed area-mean map; each other panel is the mean, over the seeds named in its title, of relative-power maps at one level; titles give
-seed means of $r_\text{proto}$ (printed r), $r_{ab}$ (printed ab) and $r_{gm}$ (printed gm). Top: local in-degree exponent $B$ (axis \texttt{kd}, Methods); middle: SST$\to$E decay (ms)
-in all units; bottom: SST$\to$E decay (ms) in the deep unit only. $N = 4000$; depth is relative to mid-L4 in relative depth units; (ref) marks each axis's reference level (kd 1, sst 15, sstd 15; \texttt{scripts/e2\_select.py:25}). The same scores for every run are in Fig.~\ref{fig:scatter}.}
+\caption{T1 maps per level. The first panel, labeled PROTO, is the observed area-mean map; each other panel is the mean, over the seeds named in its title, of relative-power maps at one level; titles give
+seed means of $r_\text{proto}$, printed as r, $r_{ab}$, printed as ab, and $r_{gm}$, printed as gm. Top: local in-degree exponent $B$ on the \texttt{kd} axis, set out in Methods; middle: SST$\to$E decay (ms)
+in all units; bottom: SST$\to$E decay (ms) in the deep unit only. $N = 4000$; depth is relative to mid-L4 in relative depth units; the label ref marks each axis's reference level; the reference levels are kd 1, sst 15 and sstd 15, from \texttt{scripts/e2\_select.py:25}. The same scores for every run are in Fig.~\ref{fig:scatter}.}
 \label{fig:t1}
 \end{figure}
 
@@ -76,7 +76,7 @@ T4 & PV or SST silencing and $+50$ pA stimulation per unit & \rec{S6} & sealed, 
 T5 & VIP population & none & deferred (AdEx has no VIP) \\
 \bottomrule
 \end{tabular}
-\caption{Sealed or planned tests not run for this report (seals in Table~\ref{tab:records}).}
+\caption{Sealed or planned tests not run for this report; seals are listed in Table~\ref{tab:records}.}
 \label{tab:notrun}
 \end{table}
 

@@ -4,13 +4,13 @@ A column sized from LANSA cell densities, with an imposed SST/PV ramp, placed al
 first seeds but left relative gamma just above mid-L4 at 0.19--0.31 with $\sigma = 0.15$ against 0.85 observed, 22--36\% of it, across the twelve ladder and confirmation runs; the reference alone gave 0.23--0.26. No run
 passed the scorer. The setting selected by the pre-registered search and rerun on fresh seeds never reached the
 reference's deep alpha-beta, at 0.32--0.47 on its own selection seeds against the reference's 0.83--0.86, nor on
-the fresh seeds, where it reached 0.35--0.47. Deep alpha-beta occurred in searched levels: 17 of the 54 new T1 simulations had
+the fresh seeds, where it reached 0.35--0.47; the pre-registered test on those seeds fails. Deep alpha-beta occurred in searched levels: 17 of the 54 new T1 simulations had
 $r_{ab}$ at least the reference's lowest seed value, and the largest $r_{gm}$ among them was 0.35, still below the 0.6 threshold. No tested setting
 satisfied the joint criterion; the hand-chosen middle-unit weight settings, run on one seed, also failed it. Of the settings carried forward, none passed: the reference placed alpha-beta deep on seeds 1--3 but its gamma correlation stayed at 0.14--0.41. The
 search selected on whole-map similarity, and its deep-unit decay level of 21 ms reached
 $r_{gm}$ 0.48--0.50 there, still below 0.6, and kept only $r_{ab}$ 0.32--0.47 on its selection seeds.
 
-The negative result is specific. It holds for this three-unit E/PV/SST column with density-scaled sizes and
+The negative result holds for this three-unit E/PV/SST column with density-scaled sizes and
 in-degrees, the declared SST/PV ramp, the tested SST$\to$E kinetics and network sizes, and stationary drive. It does
 not show that density-based or CAMINOS-based models in general cannot produce the motif, and it does not test the
 PV$\to$E kinetics that the model of \citet{Herrera2026} implicates in layer-4 gamma, as its abstract reports. It
@@ -22,9 +22,9 @@ named quantity. The ramp was declared and runs against the measured CB/PV profil
 depends on it is not established here. Reversing the ramp moved alpha-beta in the exploratory control (Table~\ref{tab:t8}); that is one
 alternative tested; it does not test the ramp's shape in general.
 
-What is missing. The isolated CAMINOS module oscillates at 26--47 Hz for $\rho \leq 2$ in E1 (verdict INCONCLUSIVE) and at 24--26 Hz at $\rho = 4$ in E1b arm B (arm B verdict PASS; arm A INCONCLUSIVE), below the scored 50--150 Hz band.
+What is missing. The isolated CAMINOS module oscillates at 26--47 Hz for $\rho \leq 2$ in E1 with verdict INCONCLUSIVE, and at 24--26 Hz at $\rho = 4$ in E1b arm B, where the arm B verdict is PASS and arm A is INCONCLUSIVE, below the scored 50--150 Hz band.
 These peaks are consistent with a model that lacks a fast
-oscillatory mode in the scored band at any depth: we infer that its 50--150 Hz power comes from the tails of
+oscillatory mode in the scored band at M: we infer that its 50--150 Hz power comes from the tails of
 these rhythms and from S. Because the map is relative, we infer that the deficit is M's gamma being small compared with S's, and the map does not measure absolute power; the data cannot split it into a weak M and a strong S. The hand-chosen weight runs are
 consistent with gamma and alpha-beta in M coming from the same recurrent excitation: raising M's E$\to$E weight lifted the
 gamma correlation but moved the alpha-beta peak to M, and adding PV$\to$E inhibition restored deep alpha-beta and, against 0.53 without it, moved $r_{gm}$ to 0.50--0.54. Inferred from hand-chosen single-seed runs, this is a hypothesis. It predicts that a change
@@ -75,8 +75,8 @@ filtering does not, and is unvalidated for this model and for the macaque LFP. O
 the spatial ones. The kernel width and unit depths both change the band correlations, and across kernel widths mid-depth relative gamma rose from 0.10--0.19 at $\sigma = 0.10$ to 0.44--0.62 at 0.25. The same readout can meet the gamma depth criterion without coherence, so we infer that the readout control
 implicates model spectra but does not exclude observation-model effects, and it says nothing
 observation-independent about cortical generators. We infer that the readout is also a confound, not a ruled-out cause: moving only the three unit depths raised $r_\text{proto}$ from 0.38 at the unmoved depths, a placement that fails the $r_{gm}$ threshold, to 0.720 at the selected depths, out of 1,330 placements, 59 of which met both band thresholds on the selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} from commit \texttt{5992eb7}, which is unsealed, and the spectral-shift null was not
-rejected, and at lateral offset 0 probe tilt changed the laminar contrast metric without raising $r_\text{proto}$; at offset 0.25 the contrast metric minus its identical-unit control also rose from $0^\circ$ to $30^\circ$, and $r_\text{proto}$ is not reported there. The kernels are identical at $0^\circ$ and at $30^\circ$, differ at $60^\circ$, and at $90^\circ$ the depths collapse. We infer that a similarity score
-between a model map and a recorded map is weak evidence of shared generators unless it beats the spectrum-shift null on the same geometry, since the identical-unit control depends only on geometry.
+rejected, and at lateral offset 0 probe tilt changed the laminar contrast metric without raising $r_\text{proto}$; at offset 0.25 the contrast metric minus its identical-unit control also rose from $0^\circ$ to $30^\circ$, and $r_\text{proto}$ is reported at $0^\circ$ and $60^\circ$ but not at $30^\circ$. At lateral offsets 0 and 0.25 the kernels are identical at $0^\circ$ and at $30^\circ$, differ at $60^\circ$, and at $90^\circ$ the depths collapse. A similarity score
+between a model map and a recorded map is, we infer, weak evidence of shared generators unless it beats the spectral-shift null on the same geometry, since the identical-unit control depends only on geometry.
 
 Limits. The model is stationary while the target is not: every unit receives the same stationary Poisson
 drive, whereas the observed maps come from peri-stimulus windows in which layers receive different, timed

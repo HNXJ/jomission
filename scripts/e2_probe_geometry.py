@@ -19,8 +19,9 @@ Per geometry:
     Bins outside [min z_k, max z_k] are not covered, not extrapolated. R = P / max over covered bins (ASSUMED:
     normalisation over covered bins, which equals e2_scorer.rp_map at theta 0). r_proto = mean over f of
     Pearson r over covered bins against PROTO (dispatcher ruling 2026-11-10, option 3, ASSUMED).
-    Fewer than 5 covered bins, or collapsed z (theta 90): r_proto and delta_r NaN with a reason. M is NaN
-    at theta 90 (contrast slope over zero depth range).
+    Fewer than 5 covered bins, or collapsed z (theta 90): r_proto and delta_r NaN with a reason. M_z is NaN
+    at theta 90 (zero depth range). M_arc is not NaN there: its stored value is numerical zero, |M_arc| <= 5e-16
+    in all nine stored probe-geometry files (offsets 0, 0.25, 0.5; the mechanism is not derived here).
   Identical-unit control (ASSUMED): every unit gets the mean over units of the sum-row auto-spectra, cross
     terms zero, at the same geometry, with the same bin rule. M_ctrl, r_ctrl; delta_r = r_proto - r_ctrl.
 Writes <TAG>_probe_geometry.json (one row per geometry; NaN as null) and <TAG>_probe_geometry.png

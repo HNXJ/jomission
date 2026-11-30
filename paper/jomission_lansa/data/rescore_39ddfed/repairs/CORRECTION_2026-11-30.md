@@ -5,7 +5,7 @@ The style logs in this folder are not a reliable record of who edited what. Chec
 | Log | Entry says | git shows | Status |
 |---|---|---|---|
 | abstract_style_log.json | "spectral-shift null" is an "uncommitted edit by another agent" | phrase committed in 12842de and 12fc805 (earlier drafts) | Wrong attribution. Not an uncommitted edit. |
-| results_style_log.json | "is INCONCLUSIVE" is an "uncommitted edit by another agent" | phrase committed in 2cb020f and 12fc805 (earlier drafts) | Wrong attribution. Not an uncommitted edit. |
+| results_style_log.json | "is INCONCLUSIVE" is an "uncommitted edit by another agent" | phrase present in 12842de (earlier draft) and in 47df097 (this repair's M2 sentence); absent from 12fc805 and 2cb020f | Wrong attribution. Not an uncommitted edit. |
 | methods_style_log.json | "uncommitted changes are not recorded" at recorded commit 2afef4da | 2afef4da is the T8 launcher commit (SEAL_T8.md) | Not verified here. Treat the note as unknown. |
 | backmatter_style_log.json | REJECTED: removal of "commit 341ca43" called a foreign edit | removal committed in 329ac61 (repair pass, first commit) | Wrong: the removal was this repair's own edit. |
 

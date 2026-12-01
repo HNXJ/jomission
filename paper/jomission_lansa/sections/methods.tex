@@ -3,7 +3,7 @@
 \subsection{Model}
 
 The model is a three-unit stack of units S, M and D, each with AdEx populations E, PV and SST, built with CAMINOS;
-\rec{C1}. This population is called SST; the \texttt{PORT\_SPEC} rows, the edge-key identifiers \texttt{x\_*\_e\_som} and the figures use SOM. The committed PNGs also do not reproduce byte for byte on this host, with font fallback, so regenerating them is not established. Cell and synapse parameters come from the JaxFNE \texttt{PORT\_SPEC}
+\rec{C1}. This population is called SST; the \texttt{PORT\_SPEC} rows, the edge-key identifiers \texttt{x\_*\_e\_som} and the figures use SOM. Cell and synapse parameters come from the JaxFNE \texttt{PORT\_SPEC}
 tables of the published module \citep{Tahvili2025,Tahvili2026}; PING is the gamma mechanism assumed for the E--PV
 loop \citep{Borgers2003}.
 
@@ -46,7 +46,7 @@ whose compiled program matches the original's, all 17 E0 and E1 runs reproduced 
 counts exactly and the original result values, see \rec{D11}. Conclusions here rest on band metrics across seeds, not on single
 spike trajectories. E2 runs without a named seal are unplanned.
 Fourteen run-record JSON files in \texttt{results/laminar\_e2} carry \texttt{git\_dirty} true: the three \texttt{t8\_ref} runs, the seed-1 \texttt{o38s\_ref} and \texttt{o38s\_nc} T8 runs, the three \texttt{t1\_confirm} runs, two \texttt{t1\_sst42}, two \texttt{t1\_sstd21} and two \texttt{t1\_sstd7p5} runs. The flag records that the checkout held
-uncommitted changes when the run started; the records do not enumerate them, so the paper cannot state their scope. The fresh-seed result is reported from a clean rerun of the three confirmation runs at commit 01891ac, with \texttt{git\_dirty} false, in \texttt{results/laminar\_e2\_confirm\_rerun\_01891ac}; the original records are kept as historical, non-reproduced values. Eight further T8 control-arm runs are flagged only in details sheets whose run records are absent from the checkout; those flags are not verified here. The D6 hash manifest lists the verdict files of the \texttt{t1} runs named here but not their run-record JSON files, and it lists no \texttt{o38s} file. The SHA-256 values of the \texttt{o38s} files are in \path{paper/jomission_lansa/data/o38s_sha256.txt}; the SHA-256 values of the \texttt{t1} run-record JSON files are not recorded in this version.
+uncommitted changes when the run started; the records do not enumerate them, so the paper cannot state their scope. The fresh-seed result is reported from a clean rerun of the three confirmation runs at commit 01891ac, with \texttt{git\_dirty} false, in \texttt{results/laminar\_e2\_confirm\_rerun\_01891ac}; the original records are kept as historical, non-reproduced values. Eight further T8 control-arm runs are flagged only in details sheets whose run records are absent from the checkout; those flags are not verified here. The D6 hash manifest lists the verdict files of the \texttt{t1} runs named here but not their run-record JSON files, and it lists no \texttt{o38s} file. The SHA-256 values of the \texttt{o38s} files are in \path{paper/jomission_lansa/data/o38s_sha256.txt}; the SHA-256 values of the \texttt{t1} run-record JSON files are in \path{paper/jomission_lansa/data/outside_d6_sha256.txt}.
 Every code and seal file the paper cites is tracked in the project repository, and \rec{D6} hashes 295 files; the analysis scripts that read these outputs are
 at the commits in Table~\ref{tab:records}.
 

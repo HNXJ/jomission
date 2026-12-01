@@ -1,25 +1,25 @@
 \section{Discussion}
 
-A column sized from LANSA cell densities, with an imposed SST/PV ramp, placed alpha-beta in its deep half on its
-first seeds but left relative gamma just above mid-L4 at 0.19--0.31 with $\sigma = 0.15$ against 0.85 observed, 22--36\% of it, across the twelve ladder and confirmation runs; the reference alone gave 0.23--0.26. No run
+A model sized from LANSA cell densities, with an imposed SST/PV ramp, placed alpha-beta in its deep half on its
+first seeds but left relative gamma just above mid-layer 4 at 0.19--0.31 with $\sigma = 0.15$ against 0.85 observed, 22--36\% of it, across the twelve ladder and confirmation runs; the reference alone gave 0.23--0.26. No run
 passed the scorer. The setting selected by the pre-registered search and rerun on fresh seeds never reached the
 reference's deep alpha-beta, at 0.32--0.47 on its own selection seeds against the reference's 0.83--0.86, nor on
-the fresh seeds, where it reached 0.35--0.47; the pre-registered test on those seeds fails. The reference's 0.83--0.86 is from seeds 1--3 at 8 s; no reference run exists at 12 s for seeds 4--6. In searched levels, 17 of the 60 non-reference level-seed scores (from 54 new simulations) had
+the fresh seeds, where it reached 0.35--0.47; the pre-registered test on those seeds fails. The reference's 0.83--0.86 is from seeds 1--3 at 8 s; no reference run exists at 12 s for seeds 4--6. In searched levels, 17 of the 60 non-reference level-seed scores, from 54 new simulations, had
 $r_{ab}$ at least the reference's lowest seed value, and the largest $r_{gm}$ among them was 0.35, still below the 0.6 threshold. No tested setting
 satisfied the joint criterion; the hand-chosen middle-unit weight settings, run on one seed, also failed it. Of the settings carried forward, none passed. The reference placed alpha-beta deep on seeds 1--3, but its gamma correlation stayed at 0.14--0.41. The
 search selected on whole-map similarity, and its deep-unit decay level of 21 ms reached
 $r_{gm}$ 0.48--0.50 there, still below 0.6, and kept only $r_{ab}$ 0.32--0.47 on its selection seeds.
 
-The negative result holds for this three-unit E/PV/SST column with density-scaled sizes and
+The negative result holds for this three-unit E/PV/SST model with density-scaled sizes and
 in-degrees, the declared SST/PV ramp, the tested SST$\to$E kinetics and network sizes, the assumed three-source readout, and stationary drive. It does
 not show that density-based or CAMINOS-based models in general cannot produce the motif, and it does not test the
-PV$\to$E kinetics that the model of \citet{Herrera2026} implicates in layer-4 gamma, as its abstract reports. The tested configurations
+PV$\to$E kinetics that the model of \citet{Herrera2026} implicates in layer 4 gamma, as its abstract reports. The tested settings
 show that densities and SST
 kinetics alone were not sufficient here. In control runs whose delivery route is unknown in this checkout, changing the SST/PV ramp or the density profile changed the band
 correlations. Flattened density left alpha-beta unchanged and moved the gamma correlation, permuted density and flattened ratio moved alpha-beta and gamma, and reversed ratio moved alpha-beta with a gamma shift under the consistency bound, so the controls do not
 identify a band-specific mechanism for either input, and both change sizes, in-degrees and rates along with the
-named quantity. The ramp was declared and runs against the measured CB/PV profile; whether the model's deep alpha-beta
-depends on it is not established here. Reversing the ramp moved alpha-beta in a control run whose delivery route is unknown in this checkout, as shown in Table~\ref{tab:t8}; that is one
+named quantity. The ramp was declared and runs against the measured calbindin/PV profile; whether the model's deep alpha-beta
+depends on it is not established here. Reversing the ramp moved alpha-beta in one of those control runs, as shown in Table~\ref{tab:t8}; that is one
 alternative tested; it does not test the ramp's shape in general.
 
 What is missing. The isolated CAMINOS module oscillates at 26--47 Hz for $\rho \leq 2$ in E1 with verdict INCONCLUSIVE, and at 24--26 Hz at $\rho = 4$ in E1b arm B, whose PASS rests on a post hoc band and arm choice in Results, while arm A is INCONCLUSIVE; both lie below the scored 50--150 Hz band.
@@ -30,23 +30,23 @@ consistent with gamma and alpha-beta in M coming from the same recurrent excitat
 gamma correlation but moved the alpha-beta peak to M, and adding PV$\to$E inhibition restored deep alpha-beta and, against 0.53 without it, moved $r_{gm}$ to 0.50--0.54. Inferred from hand-chosen single-seed runs, this is a hypothesis. It predicts that a change
 which raises M's gamma at a fixed M firing rate, for example in PV kinetics or PV$\to$PV coupling with the E rate
 matched, would raise $r_{gm}$ without breaking the crossing, and that a rate-matched control without the gamma
-change would not. The mouse V1 model of \citet{Herrera2026} implicates layer-4 PV-to-excitatory dynamics in the
+change would not. The mouse V1 model of \citet{Herrera2026} implicates layer 4 PV-to-excitatory dynamics in the
 motif, according to its abstract; the full text was not available to us, so we do not attribute specific kinetic
-results to it. We treat that model's layer-4 generator as analogous to
+results to it. We treat that model's layer 4 generator as analogous to
 our M unit; the observed map, whose gamma extends above layer 4, is consistent with a primate column that also has
 such a generator above layer 4. Whether it is needed is not tested here; that test needs its own seal. The readout comparison gives a quantitative target, conditional on that readout: the
-circuit puts 17--19\% of its 50--150 Hz diagonal power in M with real-part source coherences of at most 0.27, while the readout's constrained
+present model puts 17--19\% of its 50--150 Hz diagonal power in M with real-part source coherences of at most 0.27, while the readout's constrained
 optimum puts 49\% there with coherent sources.
 
 A dynamical hypothesis. The motif is consistent with the long-window spectral expression of transient, spatially overlapping network modes with different frequencies, damping rates and source geometries, rather than sustained gamma and alpha-beta oscillators in separate layers. Under that hypothesis the depth-frequency structure would be set jointly by recurrent dynamics, the statistics of excitation and the projection of transmembrane currents to the contacts. One candidate is a fast excitatory–PV loop separated from a slower excitatory–SST loop with dendritic filtering, through which superficial dendritic input is consistent with modulating deep somatic output. The frequency and damping of the resulting modes would depend on the full recurrent coupling, not on interneuron identity or cell size alone. See Methods, Linear-response framework.
 
-Depth dependence and observation. The depth dependence is consistent with a combination of mode expression with observation geometry. Superficial gamma is consistent with stronger excitation or readout of fast recurrent modes, and deep alpha-beta is consistent with slower feedback with dendritic integration, which is untested here. These are consistent with not being independent generators: the same pyramidal populations are consistent with taking part in several modes, and their currents reach several depths, so an apparent spectral maximum at one depth does not localize its generator. A mode can add appreciable power over a long recording while its activity is intermittent or weakly damped.
+Depth dependence and observation. The depth dependence is consistent with a combination of mode expression with observation geometry. Superficial gamma fits stronger excitation or readout of fast recurrent modes, and deep alpha-beta fits slower feedback with dendritic integration, which is untested here. These are consistent with not being independent generators: the same pyramidal populations are consistent with taking part in several modes, and their currents reach several depths, so an apparent spectral maximum at one depth does not localize its generator. A mode can add appreciable power over a long recording while its activity is intermittent or weakly damped.
 
 Predictions. Under this hypothesis, perturbing PV-mediated feedback should preferentially change the frequency, damping or excitation of fast modes. Changing SST-to-dendrite coupling or dendritic filtering should change slower modes and their cross-laminar expression. The relative spectral profile can also change with input statistics and observation geometry at fixed anatomical connectivity. Testing these predictions needs rate-matched perturbations, controls for overall inhibitory strength, and separate tests of circuit dynamics and field projection, listed in Table~\ref{tab:tests}.
 
 \begin{table}[ht]
 \centering
-\caption{Candidate perturbations and their predicted effects. None has been run on the circuit. Rows 2 and 3 need apical compartments that the present model does not contain.}
+\caption{Candidate perturbations and their predicted effects. None has been run on the model. Rows 2 and 3 need apical compartments that the present model does not contain.}
 \label{tab:tests}
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
 \toprule
@@ -62,7 +62,7 @@ Readout geometry & recorded motif changes without necessarily changing circuit m
 \end{tabular}
 \end{table}
 
-Limits of the present model. The present model has three units, S, M and D, each with E, PV and SST populations of point AdEx cells. It has no apical compartments, so it cannot test the proposed dendritic pathway. Its readout places SST at a distal apical offset, so the readout assumes apical source positions that the network does not have. Its SST-to-E coupling is an effective population interaction with a tunable decay, not a demonstrated dendritic mechanism. The tested configurations, with constant Poisson drive, did not reproduce the joint motif criterion. The framework is therefore a hypothesis for mechanistic discrimination, not an explanation established by the present simulations.
+Limits of the present model. The present model has three units, S, M and D, each with E, PV and SST populations of point AdEx cells. It has no apical compartments, so it cannot test the proposed dendritic pathway. Its readout places SST at a distal apical offset, so the readout assumes apical source positions that the model does not have. Its SST-to-E coupling is an effective population interaction with a tunable decay, not a demonstrated dendritic mechanism. The tested settings, with constant Poisson drive, did not reproduce the joint motif criterion. The framework is therefore a hypothesis for mechanistic discrimination, not an explanation established by the present simulations.
 
 The first computational step is a rate-level reduction of one CAMINOS unit, followed by Jacobian and eigenmode analysis. That would show whether the reduction has fast and slow modes, how strongly they are damped, and whether the missing gamma shape is a dynamics problem or a projection problem. The held-out readout result in Results does not settle this. This reduction is not part of the present work.
 
@@ -73,19 +73,19 @@ volume-conductor solution with a current-based proxy whose form is the RWS const
 to all units and depths cancels in the per-frequency normalization described in Methods; receptor- and unit-dependent
 filtering does not, and is unvalidated for this model and for the macaque LFP. Of the uncalibrated parts we tested
 the spatial ones. The kernel width and unit depths both change the band correlations, and across kernel widths mid-depth relative gamma rose from 0.10--0.19 at $\sigma = 0.10$ to 0.44--0.62 at 0.25. The same readout can meet the gamma depth criterion without coherence, so the attribution to model spectra is inconclusive, since the observation model does not exclude inter-unit coherence or observation-model effects, and the readout control says nothing
-observation-independent about cortical generators. We infer that the readout is also a confound, not a ruled-out cause: moving only the three unit depths gave a best $r_\text{proto}$ of 0.720 at the selected depths, from 0.38 at the unmoved depths, which fails the $r_{gm}$ threshold; of 1,330 placements, 59 of which met both band thresholds on the selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} from commit \texttt{5992eb7}, which is unsealed, and the spectral-shift null was not
+observation-independent about cortical generators. We infer that the readout is also a confound that has not been excluded as a cause: moving only the three unit depths gave a best $r_\text{proto}$ of 0.720 at the selected depths, from 0.38 at the unmoved depths, which fails the $r_{gm}$ threshold; of 1,330 placements, 59 of which met both band thresholds on the selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8} from commit \texttt{5992eb7}, which is unsealed, and the spectral-shift null was not
 rejected, and at lateral offset 0 probe tilt changed the laminar contrast metric without raising $r_\text{proto}$; at offset 0.25 $r_\text{proto}$ minus its identical-unit control also rose from $0^\circ$ to $30^\circ$, and at that offset $r_\text{proto}$ is reported at $0^\circ$ and $60^\circ$ but not at $30^\circ$. At lateral offsets 0 and 0.25 the kernels are identical at $0^\circ$ and at $30^\circ$, differ at $60^\circ$, and at $90^\circ$ the depths collapse. A similarity score
 between a model map and a recorded map is, we infer, weak evidence of shared generators unless it beats the spectral-shift null on the same geometry, since the identical-unit control depends only on geometry.
 
 Limits. The model is stationary while the target is not: every unit receives the same stationary Poisson
 drive, whereas the observed maps come from peri-stimulus windows in which layers receive different, timed
-inputs, so the mismatch is consistent with a contribution of drive as well as circuit. The LFP proxy omits the external drive current, so the readout sees drive only through recurrent activity. The column has three units, so depth
+inputs, so the mismatch is consistent with a contribution of drive as well as circuit. The LFP proxy omits the external drive current, so the readout sees drive only through recurrent activity. The model has three units, so depth
 resolution comes from the readout kernel. LANSA densities are relative per marker, so they set
 depth profiles and give no ratios across types, and calbindin is not a specific SST marker. The SST/PV ramp was declared; it was not measured, and the controls separate it from the density profile only at three seeds per condition, without
 correction across outcomes. VIP cells are absent because the AdEx kernel has no VIP type. The pre-registered tests
 of E/I balance, SST/PV scaling and PV or SST silencing, listed in Table~\ref{tab:notrun}, were not run. The target map is the
 LANSA mean; the motif's generality is itself disputed \citep{Mackey2026}, and our conclusions are conditional on
 that target. \citet{Herrera2026} report that SST cells shape low-frequency power in a mouse V1 model, which is consistent
-with the deep alpha-beta of our SST-rich D unit, but we know that only from their abstract, and species, cell types
+with the deep alpha-beta of our SST-rich D unit, but species, cell types
 and drive differ, so the correspondence is
 qualitative.

@@ -53,11 +53,11 @@ at the commits in Table~\ref{tab:records}.
 Event-driven delivery. The event route computes AdEx synaptic input only from presynaptic cells that
 spiked in the step. The default route is JaxFNE's delivery when no event option is set. It was compared with the default route on all 22 saved output arrays in two layouts: one 8 s T1
 run, \texttt{kd1p41}, seed 1, with 248\,116 spikes and equal edge tables, and the three T8 reference runs
-\texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seeds 1--3, \rec{D9}. The event runs used JaxFNE version 0.5.9; the T8 reference runs name commit 351f6048 for it, which is on JaxFNE \texttt{origin/dev}, and the v0.5.9 tag, commit e0160dfc, is stated to have no delivery guard, with JaxFNE source not in this checkout, so the version string alone does not identify the event code, as set out under Software; the comparison runs, which have no delivery field, used 0.5.8, except reference seed 1, a 0.5.9 side install whose commit set no delivery option. All
+\texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seeds 1--3, \rec{D9}. The event runs used JaxFNE version 0.5.9; the T8 reference runs name commit 351f6048 for it, which is on JaxFNE \texttt{origin/dev}, and the v0.5.9 tag, commit e0160dfc, is stated to have no delivery guard, with JaxFNE source not in this checkout, so the version string alone does not identify the event code, as set out under Software; the comparison runs, which have no delivery field, used 0.5.8, except reference seed 1, as set out under Software. All
 arrays were bitwise equal; as a negative control reported in \rec{N1}~\S5, a different layout differed in 21 of 22
 arrays. One timed pair on one machine took 140 s against 1387 s on the default route, 9.9-fold,
 \rec{N1}~\S5; the speed-up is specific to that configuration. T1 axis 3 and the confirmation runs used this route, as their records name it, and the T8 reference runs requested it; their three records in \texttt{results/laminar\_e2} name \texttt{edge\_delivery} = \texttt{event}, the requested mode, \rec{D9};
-the weight runs' delivery is not recorded in this checkout; the ladder and T1 axes 1--2 name no delivery mode. Runs on other layouts and at 12 s rely
+Runs on other layouts and at 12 s rely
 on these checks; equality was not shown for them.
 
 \subsection{Linear-response framework}
@@ -74,7 +74,7 @@ The observed spectrum therefore depends jointly on the circuit modes, on how the
 \begin{equation}
 S(z,\omega)=\mathbf w(z)\,S_x(\omega)\,\mathbf w(z)^{\ast},
 \end{equation}
-where $\mathbf w(z)$, a row vector, is the depth-dependent source/readout coupling. Cross-population coherence terms are retained. The timescale hypothesis concerns effective loop timescales, $\tau^{\mathrm{eff}}_{\mathrm{PV}}<\tau^{\mathrm{eff}}_{\mathrm{SST}}$, which are not intrinsic time constants of PV or SST cells. Fast perisomatic E-PV feedback would favor gamma-range modes. Slower SST-mediated feedback would favor alpha/beta-range modes only if its gain, delay and phase place the loop in that regime.
+where $\mathbf w(z)$, a row vector, is the depth-dependent source/readout coupling. Cross-population coherence terms are retained. The timescale hypothesis concerns effective loop timescales, $\tau^{\mathrm{eff}}_{\mathrm{PV}}<\tau^{\mathrm{eff}}_{\mathrm{SST}}$, which are not intrinsic time constants of PV or SST cells. Fast perisomatic E--PV feedback would favor gamma-range modes. Slower SST-mediated feedback would favor alpha/beta-range modes only if its gain, delay and phase place the loop in that regime.
 
 \subsection{Single-module tests E0 and E1}
 
@@ -85,11 +85,11 @@ $\pm$ 0.34 ms, rates 1.106, 11.37 and 7.05 Hz $\pm$ 6.1, 1.2 and 8.2\%. PASS nee
 margins; a rate-matched Poisson raster scored by the same analysis must not oscillate. Both controls are checked on synthetic rasters by \texttt{tests/test\_caminos\_e0.py}: a known positive, a rate-matched Poisson null and a spikes-to-counts known answer; no run on the sealed E0 raster is recorded in \texttt{results/laminar\_e0/}.
 
 E1, seal \rec{S2}, run by \texttt{scripts/run\_e1\_scored.py}, keeps E0 fixed and sets $\rho = N_\text{SST}/N_\text{PV}$ to 0.25,
-0.5, 1, 2 and 4 at $N_\text{PV} + N_\text{SST} = 1500$, seeds 1--3. The peak search band is 20--80 Hz. A run oscillates when its spectral peak excess over the aperiodic fit is at least 4 and its peak lies more than 2 Hz inside both band edges, so strictly between 22 and 78 Hz; otherwise $f_\text{pk}$ is undefined. The edge clause is not in \rec{S2}, which states the excess rule only; the code, in \texttt{edge\_ok} and \texttt{oscillation\_call} of \texttt{jomission/laminar/caminos\_analysis.py}, applies it, and the E1b seal restates it. Under the excess rule alone, seed 3 at $\rho = 4$ would oscillate; seeds 1 and 2 fail the excess test either way, so the verdict stands. Criteria: (1) at least 4 of 5 $\rho$ oscillate in each seed;
-(2) the fitted slope of $f_\text{pk}$ on $\log_2\rho$ over the oscillating points is negative in every
-seed; (3) $f_\text{pk}$ drops by at least 3 Hz from $\rho$ 0.25 to 4; (4) one-sided permutation $p < 0.05$ for
+0.5, 1, 2 and 4 at $N_\text{PV} + N_\text{SST} = 1500$, seeds 1--3. The peak search band is 20--80 Hz. A run oscillates when its spectral peak excess over the aperiodic fit is at least 4 and its peak lies more than 2 Hz inside both band edges, so strictly between 22 and 78 Hz; otherwise $f_\text{pk}$ is undefined. The edge clause is not in \rec{S2}, which states the excess rule only; the code, in \texttt{edge\_ok} and \texttt{oscillation\_call} of \texttt{jomission/laminar/caminos\_analysis.py}, applies it, and the E1b seal restates it. Under the excess rule alone, seed 3 at $\rho = 4$ would oscillate; seeds 1 and 2 fail the excess test either way, so the verdict stands. Criteria: first, at least 4 of 5 $\rho$ oscillate in each seed;
+second, the fitted slope of $f_\text{pk}$ on $\log_2\rho$ over the oscillating points is negative in every
+seed; third, $f_\text{pk}$ drops by at least 3 Hz from $\rho$ 0.25 to 4; fourth, one-sided permutation $p < 0.05$ for
 the mean slope, permuting $\rho$ labels within seeds, with 10\,000 random draws from \texttt{numpy.random.default\_rng(0)}, the seed set in \texttt{jomission/laminar/e1\_verdict.py}; $p$ is the fraction of draws at or
-below the observed mean slope. None of the 10\,000 draws reached it, so the stored value is $p = 0$, and the reported one-sided bound is $1/10\,001 = (k+1)/(N+1)$ with $k = 0$ and $N = 10\,000$, a derived bound, not a stored field. Failing (1) or an undefined criterion gives
+below the observed mean slope. None of the 10\,000 draws reached it, so the stored value is $p = 0$, and the reported one-sided bound is $1/10\,001 = (k+1)/(N+1)$ with $k = 0$ and $N = 10\,000$, a derived bound, not a stored field. Failing the first criterion or an undefined criterion gives
 INCONCLUSIVE. The $\rho = 1$ runs reuse E0 seeds 1--3 which share its configuration, so only 12 of the 15 runs are new.
 
 E1b, seal \rec{S8}, run by \texttt{scripts/e1b\_run.py}, scored by \texttt{scripts/e1b\_score.py}, was designed once, after a re-read of the saved E1 counts on seeds 1--3 in the 20--80 Hz band. That
@@ -117,7 +117,7 @@ holds to the extent that driving-force fluctuations are small. The potential at 
 where $I_{u,r}$ is the recurrent synaptic current of receptor $r$ onto unit $u$'s pyramidal cells; the external Poisson drive is excluded and $h_{z,u,r}$ is
 a spatiotemporal kernel set by morphology, synapse placement, return currents and distance. We take the LFP to be set by the synaptic currents onto pyramidal cells, including the GABA currents that interneurons supply; this is assumed and not verified here. The proxy's form, a delayed AMPA term minus a scaled GABA term, is the RWS construction attributed to \citet{Mazzoni2015}. The delay of 6 ms and the GABA coefficient of 1.65 are model parameters. We did not check them against that paper's text, figures or validation claims, so their origin in that construction is unresolved. The spatial weights are our choices, not validated against that model or the macaque LFP. Taking the receptor delays and the spatial weights as a separable kernel, $h_{z,u,r}(t) = w_{zu}\,c_r\,\delta(t-\tau_r)$, with one spatial weight $w_{zu}$ shared by AMPA and GABA at every depth, is our assumption: real AMPA and GABA sources sit at different places on the cell, so their contributions differ in profile and can differ in sign above and below the soma.
 
-LFP proxy and probe used here. We use RWS per unit (applied to every scored run in \rec{R6}--\rec{R8}; the reference figures use \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8}), $L_u(t) = |I_{\text{AMPA},u}(t - 6\,\text{ms})| -
+LFP proxy and probe used here. We use RWS per unit, applied to every scored run in \rec{R6}--\rec{R8}, with the reference figures using \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8}: $L_u(t) = |I_{\text{AMPA},u}(t - 6\,\text{ms})| -
 1.65\,|I_{\text{GABA},u}(t)|$, summed over the unit's E cells, and the spatial weights $w_{zu} = K_{zu} =
 \exp\bigl(-(z-z_u)^2/2\sigma^2\bigr)$, with an assumed $\sigma = 0.15$, on 21 contacts from $-0.6$ at the top to $+0.4$
 at the bottom; unit depths are S $-0.4$, M 0, D $+0.3$. Currents are taken at $V_\text{ref} = -65$ mV, so $I_{u,r} =
@@ -162,7 +162,7 @@ is below $-2$ jackknife SE over windows at the top contact and above $+2$ SE at 
 null gives each unit a random smooth log spectrum, built from six Gaussian bumps in $\log f$ with centres $\sim U(\log 1,\log 150)$, widths $\sim U(0.2,1.0)$ and amplitudes $\sim N(0,1)$, plus a $-a\log f$ slope with $a \sim
 U(0,2)$, over 1000 draws with seed 0, and takes the 95th percentile of the resulting $r_\text{proto}$; the identical-unit
 control gives every unit the diagonal spectrum of S, unit 0. Unit-order rank compares $r_\text{proto}$ for all six assignments of the
-unit spectra to the three depths. The pass rule was fixed at commit 9681fc5 (scorer \rec{C2}), merged into dev at 88d282d, which seal \rec{S4} cites.
+unit spectra to the three depths. The pass rule was fixed at commit 9681fc5 in scorer \rec{C2}, merged into dev at 88d282d, which seal \rec{S4} cites.
 What each control keeps and destroys: the smooth-spectrum null keeps the geometry, namely the kernel, depths and normalization, and
 replaces the spectra with random smooth ones without cross-terms, so it asks whether any smooth spectra on this
 geometry reach the score; the probe-geometry control, T6, with \texttt{scripts/e2\_probe\_geometry.py} and not in the pass rule, gives every unit the mean of the unit auto-spectra and no cross-terms; in the identical-unit control the per-frequency normalization cancels the common spectrum, so it depends only on the geometry; in the smooth-spectrum null the normalization does not cancel each unit's random spectrum; the unit-order rank keeps the spectra and the geometry and tests their pairing; the spectral-shift null of the
@@ -170,7 +170,7 @@ depth-placement analysis keeps each unit's power and spectral shape but moves it
 150 pixels of a map are strongly dependent, so $r_\text{proto}$ is a similarity score, not a test with 3150 samples;
 inference uses seeds and the nulls above.
 
-A result counts only if all of the following hold (scorer \rec{C2}):
+A result counts only if all of the following hold, per scorer \rec{C2}:
 \begin{enumerate}
 \item \texttt{crossing\_2se} is true on the sum-over-cells row and verdict bands.
 \item $r_{ab} \geq 0.6$ and $r_{gm} \geq 0.6$.
@@ -206,24 +206,23 @@ $r_{gm}$, manuscript 31--150 Hz & 0.849 & 0.640 \\
 
 \subsection{Readout capacity}
 
-These analyses run no simulation (\rec{C5}, \rec{C6}, \rec{C10}, \rec{C11}, \rec{C15}). \rec{C7} runs none but reads simulated run records of the reference column and the T1 winner for its circuit block. Geometry: the 21 contacts,
+These analyses run no simulation (\rec{C5}, \rec{C6}, \rec{C10}, \rec{C11}, \rec{C15}). \rec{C7} runs none but reads simulated run records of the reference stack and the T1 winner for its circuit block. Geometry: the 21 contacts,
 the three unit depths and the Gaussian kernel $K$. A source model gives contact power $P_z = k_z^\top C k_z$ for a
 3 $\times$ 3 source covariance $C$, which is one frequency or one covariance for a band-mean profile, and the scored
 quantity is $R_z = P_z/\max_{z'} P_{z'}$; ``mid'' is the mean of $R$ over the five contacts from $-0.2$ to 0.
 Targets: the observed 50--150 Hz band-mean profile divided by its maximum, $y$, with mid 0.946, and the mean of the
 observed per-frequency map over 50--150 Hz and the mid contacts, which is 0.848. Both are computed from the observed LFP map \texttt{docs/laminar\_motif/data/lansa\_lfp\_Y.json}, SHA-256 7b93510bf065fa654b50852904ee6a36a9757b3fff54850ef23b99957524ddcc, averaged over areas using \texttt{scripts/e2\_motif\_similarity.py}.
 
-Circuit block. \texttt{data/readout\_joint.json}, with key \texttt{circuit}, reports, for the reference column over seeds 1--3 and the T1 winner over seeds 4--6: the 50--150 Hz power shares of S, M and D, key \texttt{share}; band-mean coherence $|S_{uv}|/\sqrt{S_{uu}S_{vv}}$ and its real part, keys \texttt{coh\_*} and \texttt{recoh\_*}; the correlation of the band-mean contact power with $y$ and the mid of that profile, keys \texttt{r\_y} and \texttt{mid\_profile}; and the scorer's \texttt{r\_gm}, \texttt{r\_proto} and mid of the relative map, key \texttt{mid\_map}.
+Circuit block. \texttt{data/readout\_joint.json}, with key \texttt{circuit}, reports, for the reference stack over seeds 1--3 and the T1 winner over seeds 4--6: the 50--150 Hz power shares of S, M and D, key \texttt{share}; band-mean coherence $|S_{uv}|/\sqrt{S_{uu}S_{vv}}$ and its real part, keys \texttt{coh\_*} and \texttt{recoh\_*}; the correlation of the band-mean contact power with $y$ and the mid of that profile, keys \texttt{r\_y} and \texttt{mid\_profile}; and the scorer's \texttt{r\_gm}, \texttt{r\_proto} and mid of the relative map, key \texttt{mid\_map}.
 
 Parameterization. $C = LL^\top$ with $L$ real lower-triangular, having six free entries, so every $C$ is
-symmetric positive semidefinite (PSD) by construction. With a real kernel only $\mathrm{Re}\,C$ enters $P$, and
+PSD, meaning symmetric positive semidefinite, by construction. With a real kernel only $\mathrm{Re}\,C$ enters $P$, and
 the real part of a Hermitian PSD cross-spectral matrix is PSD, so no admissible spectral covariance is excluded.
 Without cross-terms $C$ is diagonal with entries $a_u^2$, which gives three free entries. Each reported optimum carries the
 eigenvalues of $C$ over its trace; the smallest lies between $-4\times10^{-19}$ and $9\times10^{-4}$, so the $r$
 maxima are rank one at $\sigma \leq 0.20$ and lie on the boundary of the PSD set.
 
-Objectives. (i) Maximum mid at one frequency. (ii) Maximum Pearson $r(P, y)$, full or diagonal $C$. (iii)
-Joint: maximum $r(P, y)$ subject to $|\text{mid}(P) - m| \leq \varepsilon$, $\varepsilon = 0.02$, for $m$ = 0.946
+Objectives. First, maximum mid at one frequency. Second, maximum Pearson $r(P, y)$, full or diagonal $C$. Third, joint: maximum $r(P, y)$ subject to $|\text{mid}(P) - m| \leq \varepsilon$, $\varepsilon = 0.02$, for $m$ = 0.946
 and 0.848, minimized as $-r + 100\max(0, |\text{mid} - m| - \varepsilon)$; a solution is feasible when it meets the
 constraint to $10^{-9}$. Optimizer: Nelder--Mead, with \texttt{xatol} $10^{-10}$, \texttt{fatol} $10^{-13}$, and at most
 8000 iterations, from 48 standard-normal starts, best objective kept; seed 20261110 for the optimizer and the C5 checks below, namely self-recovery, negative control and order; seed 20261111 for the C15 known-answer and random-full checks.
@@ -231,7 +230,7 @@ constraint to $10^{-9}$. Optimizer: Nelder--Mead, with \texttt{xatol} $10^{-10}$
 Checks. Self-recovery: five profiles generated by random $C$ on the three sources were recovered at
 $r \geq 0.99999$ at each width. Negative control: on an alternating 1/0 profile over the contacts, finer than every
 kernel, $r$ stayed at 0.07--0.14. Order: maximum $r$ was never below that of a least-squares fit of $y$, which gives 0.45 at
-$\sigma = 0.15$, and least squares understates the reachable $r$, or of the diagonal case. For the joint objective
+$\sigma = 0.15$, for full or diagonal $C$; least squares understates the reachable $r$. For the joint objective
 (\rec{C15}, \rec{D10}), four synthetic targets, two rank one and two full rank, made by the readout itself, with $m$
 equal to their own mid were recovered feasible at $r \geq 0.9999$, and an unattainable $m = 1.2$ was returned
 infeasible. Independent of Nelder--Mead, a Fibonacci grid of $2\times10^5$ rank-one covariances $C = uu^\top$ gave
@@ -241,7 +240,7 @@ at most 0.8423 at 0.15. No grid point reached $m = 0.946$ at 0.15; the largest r
 was checked on a simplex grid of power shares with step 1/400 (\rec{C11}, \rec{D7}). Grids and samples are lower
 bounds on the constrained maximum, so the joint optimum is a numerical solution, not a proven global maximum.
 
-Distributed model, \rec{C5}, \rec{D3}, record key \texttt{dist}, every $\sigma$; 41 sources from $-0.6$ to 0.4 in steps of 0.025 with non-negative weights fitted by non-negative least squares (NNLS)
+Distributed model, \rec{C5}, \rec{D3}, record key \texttt{dist}, every $\sigma$; 41 sources from $-0.6$ to 0.4 in steps of 0.025 with non-negative weights fitted by non-negative least squares, NNLS,
 reached $r$ 0.997--0.999; with 41 weights for 21 contacts this is a capacity check, not a validation.
 
 Cross-area generalization. For each of the 11 areas, the covariance is fitted on the mean profile of the
@@ -253,8 +252,8 @@ not selected.
 
 \subsection{Finite-size ladder}
 
-Lineage L-FS (seal \rec{S3}). The question is the smallest $N$ E cells per unit at which
-\texttt{kd1\_sst15} keeps its map. The unit-specific in-degree rule ($K_u = 560\,D_u/\bar D$, $B = 1$) and $K_\text{INTER}$
+Lineage L-FS, seal \rec{S3}. The question is the smallest $N$ E cells per unit at which
+\texttt{kd1\_sst15} keeps its map. The unit-specific in-degree rule, $K_u = 560\,D_u/\bar D$ with $B = 1$, and $K_\text{INTER}$
 are held fixed across $N$; only $p_u$ changes. $N \in \{4000, 2000, 1000\}$,
 seeds 1--3, 8 s with 2 s discarded. Seeds 1--3 at $N = 1000$ and $2000$ and seeds 2--3 at $N = 4000$ ran on JaxFNE 0.5.8; the $N = 4000$ seed-1 run ran on a 0.5.9 side install, as set out under Software, and is pooled with the 0.5.8 runs under the seal's W0 check. Rule: accept the smallest $N$ whose seed-mean $r_\text{proto}$ is within
 2 seed SD of $N = 4000$, with SD the sample SD, ddof = 1, over the $N = 4000$ seeds, and whose per-unit peaks are within 3 Hz. That $N$ is the T1 size. Run driver: \texttt{scripts/run\_lfs\_ladder.sh}, which calls \texttt{scripts/run\_e2\_stack.py}; rule: \texttt{scripts/e2\_ladder\_rule.py}.
@@ -320,7 +319,7 @@ verdict file for the reference at seed 1 was read, not before.
 
 \subsection{Unplanned runs}
 
-Per-unit weight runs, \texttt{e2x\_w}$RUX$\ldots; each non-baseline row of Table~\ref{tab:weights} is one tag formed from its scaled rules, e.g. \texttt{e2x\_weeM1p68\_wesS0p5\_wesM0p5} for E$\to$E 1.68 (M), E$\to$SST 0.5 (S, M), start from the T1 axis-1 winner, with $B = 1.41$ and SST$\to$E 15 ms in every unit, at
+Per-unit weight runs, \texttt{e2x\_w}$RUX$\ldots; each non-baseline row of Table~\ref{tab:weights} is one tag formed from its scaled rules, e.g. \texttt{e2x\_weeM1p68\_wesS0p5\_wesM0p5} for E$\to$E 1.68 in M and E$\to$SST 0.5 in S and M, start from the T1 axis-1 winner, with $B = 1.41$ and SST$\to$E 15 ms in every unit, at
 $N = 4000$, seed 1, 8 s; each setting was chosen by hand after the previous result, so none is a test. The launcher is not recorded; the run-record fields reported for these runs match the output of \texttt{scripts/run\_e2\_stack.py}, an inference because no record names it. Depth
 placement (\rec{C9}) re-reads saved runs with the measured cross-spectra held fixed and the three unit depths moved over a grid
 of 21 values from $-0.6$ to $0.4$ in steps of 0.05, with $z_S < z_M < z_D$, 1,330 placements in all. The spectral-shift null uses

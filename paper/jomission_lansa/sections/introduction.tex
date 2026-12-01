@@ -13,12 +13,12 @@ cell-density and spectral data set of \citet{Mulvey2024}, called LANSA below, wi
 recording.
 
 LANSA measured, in 11 macaque areas, the laminar densities of parvalbumin, calbindin and calretinin interneurons
-and of pyramidal neurons alongside the LFP, and found that the motif could be predicted from these laminar densities
+and of pyramidal neurons alongside the LFP, and found that the motif was predicted from these laminar densities
 by a regression whose coefficients were conserved across areas \citep{Mulvey2024}. A regression does not
-say how the gradients would produce the spectra. Two links are needed: from cells to population rhythms, and from
-population currents to the recorded field.
+say how the gradients would produce the spectra. Two links are needed: from cells to population oscillations, and from
+population currents to the LFP.
 
-For the first link, interneuron classes differ in their connectivity and in the rhythms they support
+For the first link, interneuron classes differ in their connectivity and in the oscillations they support
 \citep{Tremblay2016}. Feedback inhibition from fast interneurons supports gamma in excitatory-inhibitory networks
 \citep{Borgers2003}, and driving parvalbumin, or PV, cells generates or amplifies gamma in mouse cortex
 \citep{Cardin2009,Sohal2009}; somatostatin, or SST, cells also contribute to visually induced gamma in mouse V1
@@ -29,7 +29,7 @@ model \citep{Brette2005}.
 
 For the second link, the LFP is a weighted sum of transmembrane currents filtered by the volume conductor
 \citep{Buzsaki2012,Einevoll2013}, so a laminar map depends on where the currents flow and how the contacts sample
-them, not only on which populations oscillate. A bio-realistic model of mouse V1 \citep{Billeh2020} has been reported
+them, as well as on which populations oscillate. A bio-realistic model of mouse V1 \citep{Billeh2020} has been reported
 to reproduce the motif with alpha-beta intrinsic to every layer and gamma generated mainly in layer 4 and propagated
 across layers \citep{Herrera2026}. Whether this account carries over to primate cortex, where the observed gamma is broadest just
 above mid-layer 4, and whether the primate densities alone can set the map, are open.
@@ -40,7 +40,7 @@ probe and scored against the observed map by one pre-registered rule. We ask whe
 reproduces the motif and, where it fails, what it lacks. The column places alpha-beta deep on its first seeds but
 leaves gamma weak between $-0.2$ and 0 of cortical thickness; network size, pre-registered tuning and some hand-chosen
 weight changes trade gamma against alpha-beta, and none closes the gap. Changing the density profile or the SST/PV
-ramp one at a time changes the band correlations in different ways,
+ratio one at a time changes the band correlations in different ways,
 and neither isolates a band-specific mechanism. A simulation-free analysis shows that the readout itself can meet the
 gamma depth criterion without inter-unit coherence, while moving
-the best placement of the three unit depths on the selection run reaches a similarity score of 0.72, from 0.38 at the unmoved depths, so a geometry-only account of a fit is not excluded.
+the best placement of the three unit depths on the selection run reaches a similarity score of 0.72, from 0.38 at the unmoved depths, so a geometry-only account of a fit remains open.

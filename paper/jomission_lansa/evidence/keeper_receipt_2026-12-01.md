@@ -45,7 +45,7 @@ No numeric rubric score is issued in this receipt. The criterion item lists C1 t
 Owner decisions:
 - F7 to F10 and F12: unresolved; owner-only.
 - Abstract length: 271 words against the 250-word target. Owner decision.
-- Methods wording for the post-hoc g_nS construction. `sections/methods.tex:166-167` and `:187` call the proxy input "the recurrent synaptic current". `scripts/run_e2_stack.py:82-94` builds g_nS post hoc (receipt `lansa_rate_reduction_inputs_2026-11-29.md`, "Observation (S5)"). Options, ranked: (a) add one sentence to Methods stating the construction and its source (my pick: it changes no value and no verdict); (b) keep the current wording and disclose it only in the supplement; (c) rename the input to a proxy label throughout.
+- g_nS construction: resolved. The owner chose option (a). One sentence now states that the saved conductance is a post-hoc reconstruction, at the end of the Methods paragraph that defines `I_{u,r}` (`sections/methods.tex:167`, commit 612676b). The sentence is checked against `scripts/run_e2_stack.py:82-89` and `:108`, `jomission/laminar/caminos_e0.py` (`DELAY_MS = 2.0`), and `docs/receipts/lansa_rate_reduction_inputs_2026-11-29.md` ("Observation (S5)"). The check was my own code read, not an independent review. The `:187` CSD sentence refers to the same saved currents and is covered by that definition.
 
 Source gaps:
 - Mazzoni 2015: the origin of the delay of 6 ms and the GABA coefficient 1.65 is unresolved. SOURCE_UNAVAILABLE.

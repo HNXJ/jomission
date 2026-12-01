@@ -30,7 +30,7 @@ p_u = \frac{K_u}{N_{E,u}},
 \end{equation*}
 with $\bar D$ the mean of $D_u$ over units, $K_E = 560$ and counts rounded to integers. Without \texttt{kd},
 $K_u = K_E$ and $p_u = 0.07\cdot 8000/N_{E,u}$. With $B = 1$, $K_u \propto N_{E,u}$, so $p_u = K_E/N = 0.14$ in
-every unit at $N = 4000$ (Table~S4); with $B = 1.41$, $p_u$ is 0.163, 0.135 and 0.116 at S, M and D (Fig.~\ref{fig:schema}D).
+every unit at $N = 4000$, given in Table~S4; with $B = 1.41$, $p_u$ is 0.163, 0.135 and 0.116 at S, M and D, shown in Fig.~\ref{fig:schema}D.
 Neither rule is an anatomical measurement: denser units receiving more local synapses is an assumption that T1
 varied. \texttt{sst}$NN$: SST$\to$E decay
 $NN$ ms in every unit, weight scaled by $8/NN$ so the charge per spike is unchanged; \texttt{sstd}$NN$: the same in
@@ -53,7 +53,7 @@ at the commits in Table~\ref{tab:records}.
 Event-driven delivery. The event route computes AdEx synaptic input only from presynaptic cells that
 spiked in the step. The default route is JaxFNE's delivery when no event option is set. It was compared with the default route on all 22 saved output arrays in two layouts: one 8 s T1
 run, \texttt{kd1p41}, seed 1, with 248\,116 spikes and equal edge tables, and the three T8 reference runs
-\texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seeds 1--3, \rec{D9}. The event runs used JaxFNE version 0.5.9; the T8 reference runs name commit 351f6048 for it, which is on JaxFNE \texttt{origin/dev}, and the v0.5.9 tag, commit e0160dfc, is stated to have no delivery guard, with JaxFNE source not in this checkout, so the version string alone does not identify the event code, as set out under Software; the comparison runs, which have no delivery field, used 0.5.8, except reference seed 1, as set out under Software. All
+\texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seeds 1--3, \rec{D9}. The event runs used JaxFNE version 0.5.9; the T8 reference runs name commit 351f6048 for it, which is on JaxFNE \texttt{origin/dev}, and the v0.5.9 tag, commit e0160dfc, is stated to have no delivery guard, with JaxFNE source not in this checkout, so the version string alone does not identify the event code, as set out under Software; the comparison runs, which have no delivery field, used 0.5.8, except reference seed 1. All
 arrays were bitwise equal; as a negative control reported in \rec{N1}~\S5, a different layout differed in 21 of 22
 arrays. One timed pair on one machine took 140 s against 1387 s on the default route, 9.9-fold,
 \rec{N1}~\S5; the speed-up is specific to that configuration. T1 axis 3 and the confirmation runs used this route, as their records name it, and the T8 reference runs requested it; their three records in \texttt{results/laminar\_e2} name \texttt{edge\_delivery} = \texttt{event}, the requested mode, \rec{D9};
@@ -206,14 +206,14 @@ $r_{gm}$, manuscript 31--150 Hz & 0.849 & 0.640 \\
 
 \subsection{Readout capacity}
 
-These analyses run no simulation (\rec{C5}, \rec{C6}, \rec{C10}, \rec{C11}, \rec{C15}). \rec{C7} runs none but reads simulated run records of the reference stack and the T1 winner for its circuit block. Geometry: the 21 contacts,
+These analyses run no simulation (\rec{C5}, \rec{C6}, \rec{C10}, \rec{C11}, \rec{C15}). \rec{C7} runs none but reads simulated run records of the reference layout and the T1 winner for its circuit block. Geometry: the 21 contacts,
 the three unit depths and the Gaussian kernel $K$. A source model gives contact power $P_z = k_z^\top C k_z$ for a
 3 $\times$ 3 source covariance $C$, which is one frequency or one covariance for a band-mean profile, and the scored
 quantity is $R_z = P_z/\max_{z'} P_{z'}$; ``mid'' is the mean of $R$ over the five contacts from $-0.2$ to 0.
 Targets: the observed 50--150 Hz band-mean profile divided by its maximum, $y$, with mid 0.946, and the mean of the
 observed per-frequency map over 50--150 Hz and the mid contacts, which is 0.848. Both are computed from the observed LFP map \texttt{docs/laminar\_motif/data/lansa\_lfp\_Y.json}, SHA-256 7b93510bf065fa654b50852904ee6a36a9757b3fff54850ef23b99957524ddcc, averaged over areas using \texttt{scripts/e2\_motif\_similarity.py}.
 
-Circuit block. \texttt{data/readout\_joint.json}, with key \texttt{circuit}, reports, for the reference stack over seeds 1--3 and the T1 winner over seeds 4--6: the 50--150 Hz power shares of S, M and D, key \texttt{share}; band-mean coherence $|S_{uv}|/\sqrt{S_{uu}S_{vv}}$ and its real part, keys \texttt{coh\_*} and \texttt{recoh\_*}; the correlation of the band-mean contact power with $y$ and the mid of that profile, keys \texttt{r\_y} and \texttt{mid\_profile}; and the scorer's \texttt{r\_gm}, \texttt{r\_proto} and mid of the relative map, key \texttt{mid\_map}.
+Circuit block. \texttt{data/readout\_joint.json}, with key \texttt{circuit}, reports, for the reference layout over seeds 1--3 and the T1 winner over seeds 4--6: the 50--150 Hz power shares of S, M and D, key \texttt{share}; band-mean coherence $|S_{uv}|/\sqrt{S_{uu}S_{vv}}$ and its real part, keys \texttt{coh\_*} and \texttt{recoh\_*}; the correlation of the band-mean contact power with $y$ and the mid of that profile, keys \texttt{r\_y} and \texttt{mid\_profile}; and the scorer's \texttt{r\_gm}, \texttt{r\_proto} and mid of the relative map, key \texttt{mid\_map}.
 
 Parameterization. $C = LL^\top$ with $L$ real lower-triangular, having six free entries, so every $C$ is
 PSD, meaning symmetric positive semidefinite, by construction. With a real kernel only $\mathrm{Re}\,C$ enters $P$, and
@@ -255,7 +255,7 @@ not selected.
 Lineage L-FS, seal \rec{S3}. The question is the smallest $N$ E cells per unit at which
 \texttt{kd1\_sst15} keeps its map. The unit-specific in-degree rule, $K_u = 560\,D_u/\bar D$ with $B = 1$, and $K_\text{INTER}$
 are held fixed across $N$; only $p_u$ changes. $N \in \{4000, 2000, 1000\}$,
-seeds 1--3, 8 s with 2 s discarded. Seeds 1--3 at $N = 1000$ and $2000$ and seeds 2--3 at $N = 4000$ ran on JaxFNE 0.5.8; the $N = 4000$ seed-1 run ran on a 0.5.9 side install, as set out under Software, and is pooled with the 0.5.8 runs under the seal's W0 check. Rule: accept the smallest $N$ whose seed-mean $r_\text{proto}$ is within
+seeds 1--3, 8 s with 2 s discarded. Seeds 1--3 at $N = 1000$ and $2000$ and seeds 2--3 at $N = 4000$ ran on JaxFNE 0.5.8; the $N = 4000$ seed-1 run ran on a 0.5.9 side install, and is pooled with the 0.5.8 runs under the seal's W0 check. Rule: accept the smallest $N$ whose seed-mean $r_\text{proto}$ is within
 2 seed SD of $N = 4000$, with SD the sample SD, ddof = 1, over the $N = 4000$ seeds, and whose per-unit peaks are within 3 Hz. That $N$ is the T1 size. Run driver: \texttt{scripts/run\_lfs\_ladder.sh}, which calls \texttt{scripts/run\_e2\_stack.py}; rule: \texttt{scripts/e2\_ladder\_rule.py}.
 
 

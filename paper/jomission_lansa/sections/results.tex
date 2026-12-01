@@ -19,7 +19,7 @@ the unit's bins, and each unit's local in-degree scales with that density by an 
 counts follow a ramp of $\rho = N_\text{SST}/N_\text{PV}$ that is low superficially and high deep, at 0.25, 1 and 2. At
 4000 E cells per unit on average the column holds 14\,251 cells: S 6870, M 4356, D 3025 (Table~S1). The built E
 depth profile follows LANSA's NG profile in coarse form; the built PV profile does not follow LANSA's PV, which peaks
-at $-0.10$ relative to L4 and falls to 0.28 at $+0.30$ (Fig.~\ref{fig:schema}A), whereas the built counts are set per module, at 868, 344 and 159 in S, M and D,
+at $-0.10$ relative to L4 and falls to 0.28 at $+0.30$ (Fig.~\ref{fig:schema}A), whereas the built counts are set per unit, at 868, 344 and 159 in S, M and D,
 and fall steeply from S to D (Fig.~\ref{fig:schema}E). The SST profile follows the ramp (Fig.~\ref{fig:schema}E), because CB is not a specific SST marker. The ramp is therefore an imposed assumption,
 and it runs against the measured CB/PV profile, which is highest superficially. The column is density-informed in
 its unit sizes and in-degrees, not in its SST/PV ratios.
@@ -90,9 +90,9 @@ Records \rec{R1}, \rec{R2}.}
 \label{tab:e0e1}
 \end{table}
 
-\subsection{The reference stack places alpha-beta deep on seeds 1--3 but leaves mid-depth gamma weak}
+\subsection{The reference column places alpha-beta deep on seeds 1--3 but leaves mid-depth gamma weak}
 
-The reference stack, with density-scaled units, local E in-degree about 810, 513 and 356 per cell in S, M and D,
+The reference column, with density-scaled units, local E in-degree about 810, 513 and 356 per cell in S, M and D,
 and SST$\to$E decay 15 ms, produced alpha-beta peaking in the deep half on seeds 1--3 and a crossing of the two band profiles on two of them, shown in Fig.~\ref{fig:reference}, with architecture and run record in Fig.~\ref{fig:s-reference}. Its summed power, the quantity every score uses, was concentrated at S, depth $-0.4$. Fig.~\ref{fig:reference}D shows the same kernel on the signal divided by each unit's E cell count, which is not that quantity.
 Averaged over 50--150 Hz and the
 contacts from $-0.2$ to 0, where the observed gamma is broadest, mid-depth gamma was 0.19--0.31 across the twelve
@@ -106,7 +106,7 @@ correlation $r_\text{proto}$ against two nulls, the unit order and the agreement
 The deficit is in relative power: each frequency's power is divided by its maximum over depth, as in LANSA, and
 LANSA gives no absolute power to compare. Three accounts of a low relative value at mid-depth differ: too little
 50--150 Hz power at M, too much at S or D in the per-frequency normalization, and cancellation between units.
-Because the readout is linear in the unit signals (Methods), the contact power splits exactly into auto-spectral
+Because the readout is linear in the unit signals, as set out in Methods, the contact power splits exactly into auto-spectral
 terms $K_{zu}^2 S_{uu}$ and cross terms $K_{zu}K_{zv}\,\mathrm{Re}\,S_{uv}$. Identity checked to $10^{-9}$;
 \rec{C4}, \rec{D2}. Over the 12 runs, cross terms carried 0--12\% of the 50--150 Hz power at $-0.2$ to 0, and the
 auto-only map gave mid-depth gamma 0.19--0.30, which excludes cancellation. In the three runs whose
@@ -115,7 +115,7 @@ there, S 21--24\%, and the per-frequency maximum that sets the normalization sat
 101 frequencies from 50 to 150 Hz. In the circuit's diagonal band power over 50--150 Hz, S holds most of the power and M 17--19\% (Table~\ref{tab:circuitopt}); we infer that the deficit is M's 50--150 Hz power being small relative to S's,
 which the data cannot split into a weak M and a strong S. We infer that M's 50--150 Hz power comes from the tails of the sub-gamma rhythms reported below and from S. This is consistent with a missing fast mode at M. No signature of a misplaced fast mode is reported, so the two observations are consistent with it but do not test it against that alternative. First, seed-mean LFP spectra at $N = 4000$ peaked at 43, 11 and 12 Hz at S, M and D, \rec{R4}. Second, the isolated module, E1, peaks at 26--47 Hz at $\rho \leq 2$, and E1b arm B peaks at 24--26 Hz
 at $\rho = 4$, both below the scored band; its 46, 34 and 27 Hz peaks come from a different estimator and
-are not compared with the stack's. Neither observation attributes the peaks to coupling, density scaling, network
+are not compared with the column's. Neither observation attributes the peaks to coupling, density scaling, network
 size or the 15 ms SST$\to$E decay. And raising M's power alone does not close the gap: scaling M's spectrum by up to $10^4$ never brought
 mid-depth gamma to 0.85, because as M's spectrum grows, the map at those contacts approaches the squared kernel
 of a source at 0, $e^{-z^2/\sigma^2}$, whose mean over the five contacts from $-0.2$ to 0 is 0.615 at $\sigma =
@@ -169,8 +169,7 @@ in every unit, seed 1: A observed map, B model map on the same 21 $\times$ 150 g
 
 No change to the column brought both band correlations to 0.6 (Fig.~\ref{fig:scatter}). Across the in-degree exponent $B$, gains in the gamma correlation came with losses in the alpha-beta correlation; on seed 1, some weight settings raised both. The setting frozen for the fresh-seed test,
 with $B = 1.41$, SST$\to$E 15 ms in S and M and 21 ms in D, was already below 0.6 on its own selection seeds, where
-$r_{ab}$ was 0.32--0.47, and it passed on none of the three fresh seeds, in 12 s runs: $r_{ab}$ was 0.35--0.47 there
-as well. It never reproduced the deep alpha-beta placement that the reference had shown on its first seeds, 8 s,
+$r_{ab}$ was 0.32--0.47, and it passed on none of the three fresh seeds, in 12 s runs. It never reproduced the deep alpha-beta placement that the reference had shown on its first seeds, 8 s,
 $r_{ab}$ 0.83--0.86. Stated per level, the axis 1 and the all-unit decay levels both scored 0.58--0.79 and the
 deep-unit decay level 0.32--0.47 (Table~\ref{tab:t1}). The reference was not rerun on seeds 4--6 at 12 s; reference-layout runs at 8 s exist for seeds 4 and 5. We
 separate three kinds of run: the reference and size ladder
@@ -234,7 +233,7 @@ $r_{gm}$ 0.48--0.50 but $r_{ab}$ only 0.32--0.47. In all, 63 level-seed scores, 
 passing. The selected setting, with $B = 1.41$, SST$\to$E 15 ms in S and M and 21 ms in D, frozen and run on fresh seeds
 4--6 for 12 s, passed on none, so T1 fails as pre-registered: $r_\text{proto}$ 0.377, 0.365 and 0.377, each below
 the smooth-spectrum null 95th percentile of 0.380, $r_{ab}$ 0.47, 0.35, 0.37, $r_{gm}$ 0.46, 0.48, 0.50, and the crossing
-exceeded 2 SE on seed 6 only. Unit order ranked first, and the halves agreed on every seed. That check does not test seed-to-seed noise across three seeds, so the cause of the failure is not established; band placement is one hypothesis. The selected setting, run on seeds 4--6 at 12 s, gave $r_{ab}$ 0.35--0.47, not the reference's 0.83--0.86, which came from seeds 1--3 at 8 s; no reference run on seeds 4--6 at 12 s exists in this checkout. Reference-layout runs at 8 s exist for seeds 4 and 5, as \texttt{o38s\_pc\_ref}; none exists for seed 6.
+exceeded 2 SE on seed 6 only. Unit order ranked first, and the halves agreed on every seed. That check does not test seed-to-seed noise across three seeds, so the cause of the failure is not established; band placement is one hypothesis. The selected setting, run on seeds 4--6 at 12 s, gave $r_{ab}$ 0.35--0.47, against the reference's 0.83--0.86 from seeds 1--3 at 8 s; no reference run on seeds 4--6 at 12 s exists in this checkout. Reference-layout runs at 8 s exist for seeds 4 and 5, as \texttt{o38s\_pc\_ref}; none exists for seed 6.
 The level it carried forward, the deep-unit 21 ms SST$\to$E decay chosen on whole-map similarity, gave $r_{ab}$
 0.32--0.47 on its selection seeds and 0.35--0.47 on fresh seeds.
 % FINDINGS §2b-2c; t1_kd_n4000_unit_power.json; t1_confirm_*_T12_verdict.json; SEAL_T1.md line 25
@@ -325,7 +324,7 @@ mid-depth gamma, with the reference at 0.23--0.26 and the controls at 0.04--0.23
 crossing seen on reference seeds 1 and 3 occurred in no control run.
 
 We compared each modified circuit with the reference on matched seeds. Because each condition had three seeds,
-these comparisons are descriptive and uncorrected across outcomes. The label rule (Methods) requires all three
+these comparisons are descriptive and uncorrected across outcomes. The label rule set out in Methods requires all three
 seed differences to share a sign and their mean to exceed $2\,\text{SD}/\sqrt{3}$, with SD the sample standard
 deviation of the three differences; with $n = 3$ this is a descriptive threshold. Per-seed differences are in \rec{D8}. By that rule the reference had the higher $r_{ab}$ than
 the permuted-density and both ratio controls, with mean differences 0.13, 1.56 and 1.58 and bounds 0.018, 0.015 and 0.017, and no consistent difference
@@ -390,10 +389,10 @@ and 0.84. A readout fitted on ten areas and tested on the held-out area reaches 
 so under this readout the attribution of the circuit's $r_{gm}$ of 0.14--0.51 across the twelve ladder and confirmation runs to its source spectra, rather than to inter-unit coherence, is INCONCLUSIVE: this readout does not exclude inter-unit coherence. This attribution is conditional on the three-source readout; it says nothing about where gamma
 is generated in macaque cortex.
 
-The mid-depth level is examined separately. The largest mean mid-depth gamma found over $-0.2$ to 0 at one frequency is 0.853 at
+The mid-depth gamma is examined separately. The largest mean mid-depth gamma found over $-0.2$ to 0 at one frequency is 0.853 at
 $\sigma = 0.15$, just above the observed 0.848, the optimum found has S and M fully coherent with D in antiphase, with coherences
 1.00 and $-0.98$; at 0.20 the S--D coherence needed falls to 0.13. Requiring the band's depth profile and the
-map's mid-depth level together (\rec{C7}, \rec{D5}), we found a numerical solution with $r = 0.845$ at mid-depth
+map's mid-depth gamma together (\rec{C7}, \rec{D5}), we found a numerical solution with $r = 0.845$ at mid-depth
 0.828, the lower edge of the 0.02 tolerance, with S, M and D carrying 46, 49 and 5\% of the power and the sources
 fully coherent; in the searches run, without cross terms no covariance exceeds mid-depth 0.665. The band-mean profile's own level, 0.946,
 is not reached at 0.15, with or without cross terms. This optimum is found numerically and is not a proven global
@@ -429,7 +428,7 @@ $r_\text{proto}$ & 0.21--0.40 & 0.37--0.38 & -- \\
 of the window-mean unit cross-spectra with 2 s discarded; power shares from the diagonal summed over the band;
 coherence $S_{uv}/\sqrt{S_{uu}S_{vv}}$ averaged over the band, its modulus and its real part, where only the real part
 enters the contact power. $r_\gamma$: Pearson $r$ of the band-mean contact power with the observed band-mean
-profile; $r_{gm}$, $r_\text{proto}$ and the map's mid-depth value as scored. Optimum: the numerical solution for
+profile; $r_{gm}$, $r_\text{proto}$ and the map's mid-depth gamma as scored. Optimum: the numerical solution for
 one covariance across the band, maximum $r$ with mid-depth relative gamma within 0.02 of the observed 0.848; with
 one covariance $r_{gm} = r_\gamma$; $r_\text{proto}$ is not defined because the optimum has no alpha-beta.
 Observed: mid-depth 0.848 for the map and 0.946 for the band-mean profile. Records \rec{C7}, \rec{D5}.}

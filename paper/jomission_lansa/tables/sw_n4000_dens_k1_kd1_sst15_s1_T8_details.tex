@@ -172,8 +172,8 @@ analysis & sigma (probe Gaussian, relative depth) & 0.15 &  & agent choice (e2\_
 analysis & V\_ref (current proxy) & -65 & mV & agent choice (e2\_motif\_figure.V\_REF\_MV) \\
 analysis & discard & 2 & s & PLAN\_LANSA\_E2.md (hash not recorded here), C6 (2 s discarded) \\
 analysis & multitaper half-bandwidth (smoothing) & 2 & Hz & e2\_motif\_figure.SMOOTH\_HZ (as the published analysis) \\
-analysis & RWS delay & 6 & ms & e2\_motif\_figure.py RWS\_DELAY\_MS; origin not verified \\
-analysis & RWS alpha & 1.65 &  & e2\_motif\_figure.py RWS\_ALPHA; origin not verified \\
+analysis & RWS delay & 6 & ms & scripts/e2\_motif\_figure.py RWS\_DELAY\_MS; origin not verified \\
+analysis & RWS alpha & 1.65 &  & scripts/e2\_motif\_figure.py RWS\_ALPHA; origin not verified \\
 analysis & bands alpha-beta / gamma & 10-30 / 50-150 & Hz & owner ruling 2026-11-09 (PLAN\_LANSA\_E2.md, hash not recorded here; Owner rulings) \\
 analysis & probe contacts & 21 at -0.6 to 0.4 rel. L4 &  & LANSA bin centres (lansa\_density\_X.json axes; e2\_motif\_figure.CHANNELS) \\
 \end{longtable}}
@@ -182,7 +182,7 @@ analysis & probe contacts & 21 at -0.6 to 0.4 rel. L4 &  & LANSA bin centres (la
 {\small\begin{itemize}
 \item Total N = 14,251.
 \item Exploratory, unsealed E2 run (run JSON experiment). The recorded JaxFNE version is 0.5.9. Used here as a reference level. The 2026-11-24 ruling sets 0.5.8 as the minimum and does not cover 0.5.9 outside E0 and E1b. The 2026-11-25 ruling names the sw records as the T1 reference level and states that T8 records are not covered; whether this T8-tagged run falls under that admission is unresolved. Its event-delivery comparison is not an authority ruling.
-\item Raster: sampled cells only (200 E, 50 PV and 50 SST per module, a random sample by run\_e2\_stack.py).
+\item Raster: sampled cells only (200 E, 50 PV and 50 SST per module, a random sample by scripts/run\_e2\_stack.py).
 \item Module N is the sum of the recorded cell counts; the run JSON has no N key.
 \item Local p and the inter-module edges are as recorded; the inter-module autapse rule is not checked here.
 \item Run JSON has no git\_dirty, jaxfne\_source key (written by later runner versions); reported as not recorded.

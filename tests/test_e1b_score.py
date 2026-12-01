@@ -45,3 +45,26 @@ def test_multimodal_weak_second_peak_not_flagged():
 def test_null_gate_does_not_pass():
     g = sc.gate4_null()
     assert g["p_value"] >= 0.05
+
+
+def _e0_counts_row(g3):
+    return next(x for x in g3["rows"] if x["rho"] == 1.0 and x["seed"] == 1)
+
+
+def test_gate3_reads_counts_from_given_dir(tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    np.save(run / "e0_seed1_counts.npy", np.random.default_rng(0).poisson(1.0, size=(80000, 9)).astype(np.float64))
+    row = _e0_counts_row(sc.gate3_positive_control(counts_dir=tmp_path))
+    assert row.get("why") != "counts missing", "counts dir argument ignored"
+    assert Path(row["file"]).parent == run
+
+
+def test_gate3_counts_dir_from_env(tmp_path, monkeypatch):
+    run = tmp_path / "run"
+    run.mkdir()
+    np.save(run / "e0_seed1_counts.npy", np.random.default_rng(0).poisson(1.0, size=(80000, 9)).astype(np.float64))
+    monkeypatch.setenv("JOMISSION_E1_COUNTS", str(tmp_path))
+    row = _e0_counts_row(sc.gate3_positive_control())
+    assert row.get("why") != "counts missing", "env default ignored"
+    assert Path(row["file"]).parent == run

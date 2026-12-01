@@ -1,15 +1,17 @@
 """E1b scorer (docs/laminar_motif/E1B_SEAL.md): gates 3 and 4, multimodal flags, then E1's verdict rule per arm.
 
-  python -B scripts/e1b_score.py --runs DIR --out results/laminar_e1b/e1b_result.json
+  python -B scripts/e1b_score.py --runs DIR --out results/laminar_e1b/e1b_result.json [--counts E1_COUNTS_DIR]
 
 Gate 3 (positive control): the sealed E1 20-80 Hz readout on the saved E1 counts must reproduce every recorded
-E1 call (oscillates, and f_pk where it oscillates); missing counts stop the scorer. Gate 4 (null): E1's
+E1 call (oscillates, and f_pk where it oscillates); missing counts stop the scorer. The E1 counts directory is
+--counts, else $JOMISSION_E1_COUNTS; with neither, every count is missing. Gate 4 (null): E1's
 permutation test on f_pk independent of rho must not pass. The verdict is jomission.laminar.e1_verdict.verdict,
 unchanged; E1b seeds 6, 7, 8 are passed to it as 1, 2, 3 (the rule reads seed labels only as keys).
 Exit 0 when scored, 2 when a gate fails or a run is missing.
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -27,7 +29,7 @@ DT = 1e-4
 BAND = (10.0, 80.0)
 SEEDS = (6, 7, 8)
 SEED_KEY = {6: 1, 7: 2, 8: 3}
-E1_COUNTS = Path("D:/tmp/_temp_o51_a1")
+E1_COUNTS_ENV = "JOMISSION_E1_COUNTS"
 E1_JSON = REPO / "results/laminar_e1"
 
 
@@ -58,15 +60,26 @@ def e_rate(counts, n_e):
     return keep[:, 0] / DT / n_e
 
 
-def gate3_positive_control():
+def resolve_counts_dir(given=None):
+    """The E1 counts directory: the argument, else $JOMISSION_E1_COUNTS, else None (every count missing)."""
+    if given is not None:
+        return Path(given)
+    env = os.environ.get(E1_COUNTS_ENV)
+    return Path(env) if env else None
+
+
+def gate3_positive_control(counts_dir=None):
+    base = resolve_counts_dir(counts_dir)
     rows = []
     for rho in ev.RHOS:
         for s in (1, 2, 3):
             rec = json.loads((E1_JSON / f"e1_rho{rho:g}_seed{s}.json").read_text(encoding="utf-8"))["analysis"]
-            if rho == 1.0:
-                hits = sorted(E1_COUNTS.glob(f"*/e0_seed{s}_counts.npy"))
+            if base is None:
+                hits = []
+            elif rho == 1.0:
+                hits = sorted(base.glob(f"*/e0_seed{s}_counts.npy"))
             else:
-                hits = sorted(E1_COUNTS.glob(f"*/e1_rho{rho:g}_seed{s}_counts.npy"))
+                hits = sorted(base.glob(f"*/e1_rho{rho:g}_seed{s}_counts.npy"))
             if not hits:
                 rows.append({"rho": rho, "seed": s, "ok": False, "why": "counts missing"})
                 continue
@@ -104,9 +117,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--counts", default=None, help="E1 counts directory (default: $JOMISSION_E1_COUNTS)")
     a = ap.parse_args()
     runs_dir = Path(a.runs)
-    g3, g4 = gate3_positive_control(), gate4_null()
+    g3, g4 = gate3_positive_control(a.counts), gate4_null()
     res = {"schema": "jomission.e1b_result.v1", "seal": "docs/laminar_motif/E1B_SEAL.md",
            "gate3_positive_control": g3, "gate4_null": g4}
     code = 0

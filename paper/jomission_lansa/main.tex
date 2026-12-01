@@ -6,8 +6,8 @@
 \usepackage{array}
 \usepackage{longtable}
 % longtable footers append \vss, which has infinite shrink; the page split then reports an ignored error.
-% Keep the stretch, make the shrink finite (3 pt).
-\def\vss{\vskip 0pt plus 1fil minus 3pt\relax}
+% Inside longtable only, keep the stretch and make the shrink finite (3 pt).
+\AtBeginEnvironment{longtable}{\def\vss{\vskip 0pt plus 1fil minus 3pt\relax}}
 \usepackage{caption}
 \usepackage{xcolor}
 \usepackage{url}

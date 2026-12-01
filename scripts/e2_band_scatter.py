@@ -2,8 +2,10 @@
 
 Usage: python scripts/e2_band_scatter.py
 
-One point per verdict file in results/laminar_e2: r_ab (10-30 Hz) against r_gm (50-150 Hz), grouped by test
-(finite-size ladder, T1 selection levels, T1 confirmation, exploratory weight runs, T8 arms). The shaded region is
+One point per verdict file in results/laminar_e2 and in the clean rerun results/laminar_e2_confirm_rerun_01891ac:
+r_ab (10-30 Hz) against r_gm (50-150 Hz), grouped by test (finite-size ladder, T1 selection levels, T1 confirmation,
+exploratory weight runs, T8 arms). The fresh-seed T1 confirmation is plotted twice: the clean rerun at 01891ac
+(primary) and the original dirty-tree runs (historical, not reproduced). The shaded region is
 the band part of the pass rule (both >= 0.6). Writes results/viz/paper_w7/band_scatter.png and a JSON of the
 plotted values next to it.
 """
@@ -20,12 +22,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "results" / "laminar_e2"
+D_CLEAN = ROOT / "results" / "laminar_e2_confirm_rerun_01891ac"
 OUT = ROOT / "results" / "viz" / "paper_w7"
-# group: (pattern on tag, label, colour, marker, size)
+# group: (pattern on tag, label, colour, marker, size); "t1_clean" takes its points from D_CLEAN only
 GROUPS = [
     ("ladder", r"^(lfs_n\d+|sw_n4000_dens_k1_kd1_sst15)_s\d_T8$", "finite-size ladder", "#9e9e9e", "o", 14),
     ("t1_sel", r"^t1_(kd|sst|sstd)[0-9p]+_n4000_s\d_T8$", "T1 levels, selection seeds", "#1565c0", "o", 8),
-    ("t1_conf", r"^t1_confirm_.*_T12$", "T1 winner, fresh seeds", "#1565c0", "D", 26),
+    ("t1_conf", r"^t1_confirm_.*_T12$", "T1 winner, fresh seeds, original (historical)", "#9ec5e8", "D", 26),
+    ("t1_clean", r"^$", "T1 winner, fresh seeds, clean rerun", "#0d47a1", "D", 30),
     ("weights", r"^e2x_", "middle-unit weights, exploratory", "#ff9800", "^", 20),
     ("t8_ref", r"^t8_ref_", "T8 reference", "#000000", "s", 26),
     ("t8_dens", r"^t8_(dflat|drev)_", "T8 density flat / S\u2194D", "#00acc1", "v", 26),
@@ -45,6 +49,9 @@ def main() -> None:
             if re.search(pat, v["tag"]):
                 pts[key].append({"tag": v["tag"], "r_ab": v["r_ab"], "r_gm": v["r_gm"], "pass": v["pass"]})
                 break
+    for f in sorted(D_CLEAN.glob("t1_confirm_*_verdict.json")):
+        v = json.loads(f.read_text(encoding="utf-8"))
+        pts["t1_clean"].append({"tag": v["tag"], "r_ab": v["r_ab"], "r_gm": v["r_gm"], "pass": v["pass"]})
     plt.rcParams.update({"font.family": "Arial", "font.size": 7, "axes.linewidth": 0.6,
                          "xtick.major.width": 0.6, "ytick.major.width": 0.6, "pdf.fonttype": 42})
     fig, ax = plt.subplots(figsize=(4.6, 3.4), constrained_layout=True)

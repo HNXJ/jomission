@@ -401,6 +401,26 @@
    "pass": false
   }
  ],
+ "t1_clean": [
+  {
+   "tag": "t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12",
+   "r_ab": 0.25083099711894563,
+   "r_gm": 0.4696842060797984,
+   "pass": false
+  },
+  {
+   "tag": "t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12",
+   "r_ab": 0.33863275525691955,
+   "r_gm": 0.47033539227482624,
+   "pass": false
+  },
+  {
+   "tag": "t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12",
+   "r_ab": 0.242515724031696,
+   "r_gm": 0.4943583919053863,
+   "pass": false
+  }
+ ],
  "weights": [
   {
    "tag": "e2x_weeM1p2_kd1p41_n4000_s1_T8",

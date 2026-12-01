@@ -17,7 +17,7 @@ The model is three CAMINOS units \citep{Tahvili2025,Tahvili2026}, S, M and D, at
 the LANSA bins of its depth range (Fig.~\ref{fig:schema}D). E cells per unit follow the LANSA total density of
 the unit's bins, and each unit's local in-degree scales with that density by an assumed rule, stated in Methods. PV and SST, with SST labelled SOM in Fig.~\ref{fig:schema}D,E
 counts follow a ramp of $\rho = N_\text{SST}/N_\text{PV}$ that is low superficially and high deep, at 0.25, 1 and 2. At
-4000 E cells per unit on average the column holds 14\,251 cells: S 6870, M 4356, D 3025 (Table~S1). The built E
+4000 E cells per unit on average the column holds 14\,251 cells: S 6870, M 4356 and D 3025, as listed in Table~S1. The built E
 depth profile follows LANSA's NG profile in coarse form; the built PV profile does not follow LANSA's PV, which peaks
 at $-0.10$ relative to L4 and falls to 0.28 at $+0.30$ (Fig.~\ref{fig:schema}A), whereas the built counts are set per unit, at 868, 344 and 159 in S, M and D,
 and fall steeply from S to D (Fig.~\ref{fig:schema}E). The SST profile follows the ramp (Fig.~\ref{fig:schema}E), because CB is not a specific SST marker. The ramp is therefore an imposed assumption,
@@ -54,11 +54,11 @@ seed the slopes are $-6.6$, $-5.9$ and $-6.3$, with a 95\% t-interval of $[-7.14
 reaching the observed slope, with permutation within seed over $n = 3$ seeds of one module. Because $N_{PV} + N_{SST}$
 was fixed, $\rho$ also changed the PV count and with it the total PV drive and the recurrent PV loop, an
 alternative account E1 does not exclude (\rec{S2}). The mean peak at $\rho = 2$, 27 Hz, lies in the beta range. At $\rho = 4$ no seed oscillated, so the planned frequency drop from $\rho$ 0.25 to 4
-is undefined and E1 is inconclusive as specified (\rec{R2}). At $\rho = 4$ the peaks of 21, 22 and 21 Hz lie within the 2 Hz edge zone above the sealed 20 Hz lower edge, which flags all three; seed 3, with excess 4.78, oscillates only on a 10--80 Hz band from the post hoc re-read, as described in Methods, and that band is not stored in a run record. The frequency effect holds over the oscillating range
+is undefined and E1 is inconclusive as specified in \rec{R2}. At $\rho = 4$ the peaks of 21, 22 and 21 Hz lie within the 2 Hz edge zone above the sealed 20 Hz lower edge, which flags all three; seed 3, with excess 4.78, oscillates on a 10--80 Hz band and not on the sealed 20--80 Hz band, from a re-read of the saved E1 counts, as described in Methods; that band is not stored in a run record. The frequency effect holds over the oscillating range
 only.
 
-E1b repeated the frequency test on fresh seeds 6--8 with a 10--80 Hz peak band in both arms: arm A at fixed inhibitory count and arm B with PV fixed at 750 cells (\rec{S8}, \rec{R13}). The 10--80 Hz band and both arms were chosen after the saved E1 counts on seeds 1--3 were re-read; the E1b seal precedes the E1b runs but not that re-read. Seeds 6--8 are fresh, so these runs test the pattern on new seeds; they are not an independent, prospectively specified confirmation. Before sealing, the draft runner also computed the readout on one seed-0 arm-B smoke run at $\rho = 4$, which gave a 26 Hz peak with excess 22. Arm A has a negative slope in every seed, with mean $-6.2$ Hz per octave of $\rho$ and 95\% t-interval $[-7.75, -4.65]$; seeds 6 and 8 are fitted over $\rho$ 0.25--2 and seed 7 over 0.25--4, which includes its oscillating $\rho = 4$;
-one-sided permutation $p \leq 1/10\,001$, the stored value being 0 and $1/10\,001$ the $(k+1)/(n+1)$ bound. Its frequency criterion, however, is undefined: at $\rho = 4$, two seeds have peak excess
+E1b repeated the frequency test on fresh seeds 6--8 with a 10--80 Hz peak band in both arms, as sealed in \rec{S8} and recorded in \rec{R13}: arm A with a fixed inhibitory count and arm B with PV fixed at 750 cells. Seeds 6--8 are fresh, so these runs test the pattern on new seeds; the seal's timing relative to the re-read is given in Methods. Before sealing, the draft runner also computed the readout on one seed-0 arm-B smoke run at $\rho = 4$, which gave a 26 Hz peak with excess 22. Arm A has a negative slope in every seed, with mean $-6.2$ Hz per octave of $\rho$ and 95\% t-interval $[-7.75, -4.65]$; seeds 6 and 8 are fitted over $\rho$ 0.25--2 and seed 7 over 0.25--4, which includes its oscillating $\rho = 4$;
+the stored one-sided permutation $p$ is 0, and the derived bound is $1/10\,001 = (k+1)/(N+1)$ with $N = 10\,000$ draws. Its frequency criterion, however, is undefined: at $\rho = 4$, two seeds have peak excess
 3.4 and 3.7, below the threshold of 4, and seed 7, with excess 4.5, gives a 21 Hz drop from $\rho = 0.25$. Arm A is
 INCONCLUSIVE under E1's rules. Arm B passes all four criteria: five of five $\rho$ oscillate in every seed, mean slope
 $-4.3$ Hz per octave with 95\% t-interval $[-5.29, -3.31]$, mean drop 17 Hz with 95\% interval $[12.0, 22.0]$, per seed 17, 15 and 19, one-sided permutation $p \leq 1/10\,001$. Its inference is
@@ -95,7 +95,7 @@ Records \rec{R1}, \rec{R2}.}
 The reference column, with density-scaled units, local E in-degree about 810, 513 and 356 per cell in S, M and D,
 and SST$\to$E decay 15 ms, had alpha-beta peaking in the deep half on seeds 1--3, correlating 0.83--0.86 with the observed profile, and a crossing of the two band profiles on two of them, shown in Fig.~\ref{fig:reference}, with architecture and run record in Fig.~\ref{fig:s-reference}. Its summed power, the quantity every score uses, was concentrated at S, depth $-0.4$. Fig.~\ref{fig:reference}D shows the same kernel on the signal divided by each unit's E cell count, which is not that quantity.
 Averaged over 50--150 Hz and the
-contacts from $-0.2$ to 0, where the observed gamma is broadest, mid-depth gamma was 0.19--0.31 across the twelve
+contacts from $-0.2$ to 0, where the observed gamma is broadest, mid-depth gamma was 0.18--0.31 across the twelve
 ladder and confirmation runs and 0.23--0.26 in the reference alone, against 0.85 in the observed map; from $-0.6$ to $-0.3$ it was 0.655--0.662 in all twelve
 runs, which we infer is the value the kernel gives when S carries the most power at every gamma frequency. It was not computed separately; the observed value is 0.80, \rec{D1}, \rec{C3}. At $N = 4000$ for seeds 1--3, the units fired sparsely after the 2 s discard: E 0.39--0.41, 0.73--0.75
 and 1.45--1.58 Hz at S, M and D; PV 5.6--5.7, 11.8--11.9 and 22.1--22.6 Hz; SST 4.7--5.0, 6.8--6.9 and 9.0--9.4 Hz, $\rec{R3}$, axis 1, level $B = 1$, the reference level. The scorer compares the model and observed maps by the depth correlations
@@ -109,10 +109,10 @@ LANSA gives no absolute power to compare. Three accounts of a low relative value
 Because the readout is linear in the unit signals, as set out in Methods, the contact power splits exactly into auto-spectral
 terms $K_{zu}^2 S_{uu}$ and cross terms $K_{zu}K_{zv}\,\mathrm{Re}\,S_{uv}$. Identity checked to $10^{-9}$;
 \rec{C4}, \rec{D2}. Over the 12 runs, cross terms carried 0--12\% of the 50--150 Hz power at $-0.2$ to 0, and the
-auto-only map gave mid-depth gamma 0.19--0.30, which excludes cancellation. In the three runs whose
+auto-only map gave mid-depth gamma 0.18--0.30 in the clean sensitivity data, \texttt{data/readout\_sensitivity\_clean\_01891ac.json}, and that excludes cancellation. In the three runs whose
 spectra are in the data record, namely the sw seed 1 run and the lfs $N = 4000$ seeds 2 and 3 runs, M supplied 75--78\% of the auto-only mid-depth gamma power
 there, S 21--24\%, and the per-frequency maximum that sets the normalization sat at S, depth $-0.4$, for 97--101 of the
-101 frequencies from 50 to 150 Hz. In the circuit's diagonal band power over 50--150 Hz, S holds most of the power and M 17--19\% (Table~\ref{tab:circuitopt}); we infer that the deficit is M's 50--150 Hz power being small relative to S's,
+101 frequencies from 50 to 150 Hz. In the circuit's diagonal band power over 50--150 Hz, S holds most of the power and M 15--19\%, as Table~\ref{tab:circuitopt} shows; we infer that the deficit is M's 50--150 Hz power being small relative to S's,
 which the data cannot split into a weak M and a strong S. We infer that M's 50--150 Hz power comes from the tails of the sub-gamma rhythms reported below and from S. This is consistent with a missing fast mode at M. No signature of a misplaced fast mode is reported, so the two observations are consistent with it but do not test it against that alternative. First, seed-mean LFP spectra at $N = 4000$ peaked at 43, 11 and 12 Hz at S, M and D, \rec{R4}. Second, the isolated module, E1, peaks at 26--47 Hz at $\rho \leq 2$, and E1b arm B peaks at 24--26 Hz
 at $\rho = 4$, both below the scored band; its 46, 34 and 27 Hz peaks come from a different estimator and
 are not compared with the column's. Neither observation attributes the peaks to coupling, density scaling, network
@@ -135,14 +135,14 @@ weak mid-depth gamma as a secondary outcome, since the sealed primary outcome is
 $\sigma$ & $r_\text{proto}$ & $r_{ab}$ & $r_{gm}$ & $r_{gm}\geq0.6$ / both $\geq0.6$ & mid-depth gamma \\
 \midrule
 0.10 & 0.13--0.26 & $-0.12$--0.66 & 0.06--0.36 & 0 / 0 & 0.10--0.19 \\
-0.15 (declared) & 0.21--0.43 & $-0.20$--0.86 & 0.14--0.51 & 0 / 0 & 0.19--0.31 \\
-0.20 & 0.29--0.59 & $-0.22$--0.88 & 0.28--0.70 & 9 / 2 & 0.31--0.47 \\
+0.15 (declared) & 0.21--0.43 & $-0.20$--0.86 & 0.14--0.51 & 0 / 0 & 0.18--0.31 \\
+0.20 & 0.29--0.59 & $-0.22$--0.88 & 0.28--0.70 & 9 / 2 & 0.30--0.47 \\
 0.25 & 0.40--0.69 & $-0.16$--0.89 & 0.50--0.83 & 11 / 4 & 0.44--0.62 \\
 \bottomrule
 \end{tabular}
 \caption{Kernel-width sensitivity on the same spectra: 9 ladder and 3 confirmation runs; ranges over runs,
 counts out of 12. Observed mid-depth relative gamma, $-0.2$ to 0, 50--150 Hz, is 0.85. At 0.15 the values equal
-the scored runs. Record \rec{D2}.}
+the scored runs. The three confirmation runs are the clean rerun, from \texttt{data/readout\_sensitivity\_clean\_01891ac.json}; the original file is \texttt{data/readout\_sensitivity.json}. Record \rec{D2}.}
 \label{tab:sigma}
 \end{table}
 
@@ -179,10 +179,9 @@ seeds 4--6.
 \begin{figure}[tbp]
 \centering
 \IfFileExists{../../results/viz/paper_w7/band_scatter.png}{\includegraphics[width=4.6in]{../../results/viz/paper_w7/band_scatter.png}}{\pendingbox{band scatter}}
-\caption{Alpha-beta against gamma depth correlation for every scored run: 93 runs, 90 distinct simulations, with T1 reference levels that
-reuse earlier runs plotted once. Shaded: both $\geq 0.6$, the band part of the pass rule. Grey: size ladder,
-$N$ = 1000, 2000, 4000, seeds 1--3; small blue: T1 levels on selection seeds; blue diamonds: the selected T1
-setting on fresh seeds; orange: hand-chosen middle-unit weights, seed 1; black, cyan, red: T8 reference,
+\caption{Alpha-beta against gamma depth correlation for the runs in these groups: 96 points for 90 distinct configurations. Three T8 reference points repeat ladder runs, and three clean reruns repeat the original fresh-seed runs. The 47 o38s runs in \texttt{results/laminar\_e2} are not plotted. Shaded: both $\geq 0.6$, the band part of the pass rule. Grey: size ladder,
+$N$ = 1000, 2000, 4000, seeds 1--3; small blue: T1 levels on selection seeds; dark blue diamonds: the selected T1
+setting on fresh seeds, clean rerun at commit 01891ac, the primary result; light blue diamonds: the same setting in the original dirty-tree runs, historical and not reproduced; orange: hand-chosen middle-unit weights, seed 1; black, cyan, red: T8 reference,
 equal to the $N = 4000$ ladder runs, and density and SST/PV controls, with SST/PV labelled SOM/PV in the legend. No run passed. Values: \rec{C16}; per-level
 maps of T1: Fig.~\ref{fig:t1}.}
 \label{fig:scatter}
@@ -231,11 +230,11 @@ the SST$\to$E decay in all units over 5.3--42 ms, with charge per spike fixed, k
 the largest seed value being 0.57, and 15 ms was kept. Varying it in the deep unit only over 7.5--60 ms selected 21 ms, with
 $r_{gm}$ 0.48--0.50 but $r_{ab}$ only 0.32--0.47. In all, 63 level-seed scores, 21 levels $\times$ 3 seeds, from 57 distinct runs: 54 new simulations and 3 reference runs at B = 1. Of the 60 non-reference level-seed scores, 17 have $r_{ab}$ at least 0.827, the reference's lowest seed value, and the largest $r_{gm}$ among those 17 is 0.352. The B = 1.41, 15 ms configuration is one of the 54 new runs and is counted under three axes, so its 3 runs are scored three times, none
 passing. The selected setting, with $B = 1.41$, SST$\to$E 15 ms in S and M and 21 ms in D, frozen and run on fresh seeds
-4--6 for 12 s, passed on none, so T1 fails as pre-registered: $r_\text{proto}$ 0.377, 0.365 and 0.377, each below
-the smooth-spectrum null 95th percentile of 0.380, $r_{ab}$ 0.47, 0.35, 0.37, $r_{gm}$ 0.46, 0.48, 0.50, and the crossing
-exceeded 2 SE on seed 6 only. Unit order ranked first, and the halves agreed on every seed. That check does not test seed-to-seed noise across three seeds, so the cause of the failure is not established; band placement is one hypothesis. The selected setting, run on seeds 4--6 at 12 s, gave $r_{ab}$ 0.35--0.47, against the reference's 0.83--0.86 from seeds 1--3 at 8 s; no reference run on seeds 4--6 at 12 s exists in this checkout. Reference-layout runs at 8 s exist for seeds 4 and 5, as \texttt{o38s\_pc\_ref}; none exists for seed 6.
+4--6 for 12 s, passed on none, so T1 fails as pre-registered: $r_\text{proto}$ 0.342, 0.358 and 0.354 in the clean rerun, each below
+the smooth-spectrum null 95th percentile of 0.380, $r_{ab}$ 0.251, 0.339 and 0.243, $r_{gm}$ 0.47, 0.47 and 0.49, and the crossing
+exceeded 2 SE on seed 6 only. Unit order ranked first on every seed. The halves agreed on seeds 4 and 6 and not on seed 5; in the original dirty-tree runs they agreed on all three. That check does not test seed-to-seed noise across three seeds, so the cause of the failure is not established. The selected setting, run on seeds 4--6 at 12 s, gave $r_{ab}$ 0.243--0.339 in the clean rerun and 0.354--0.466 in the original dirty-tree runs, which did not reproduce; the source of that difference is not established. The reference's 0.83--0.86 comes from seeds 1--3 at 8 s, and no reference run on seeds 4--6 at 12 s exists in this checkout. Reference-layout runs at 8 s exist for seeds 4 and 5, as \texttt{o38s\_pc\_ref}; none exists for seed 6.
 The level it carried forward, the deep-unit 21 ms SST$\to$E decay chosen on whole-map similarity, gave $r_{ab}$
-0.32--0.47 on its selection seeds and 0.35--0.47 on fresh seeds.
+0.32--0.47 on its selection seeds, where two of the three runs carry \texttt{git\_dirty} true and were not rerun, and 0.243--0.339 on fresh seeds in the clean rerun, against 0.354--0.466 in the original dirty-tree runs.
 % FINDINGS §2b-2c; t1_kd_n4000_unit_power.json; t1_confirm_*_T12_verdict.json; SEAL_T1.md line 25
 
 \begin{table}[tbp]
@@ -310,7 +309,7 @@ The reference column changes density and SST/PV ratio together across depth, so 
 them. We rebuilt the reference with one construction rule changed at a time, at fixed total cell count
 in the T8 arms, sealed as \rec{S7}: flat density, with equal unit sizes and one in-degree rule, density permuted, with S
 and D exchanged, SST/PV flat, at 0.79 in every unit, the geometric mean of the ramp, and SST/PV reversed, at 2, 1, 0.25
-from S to D, each on seeds 1--3 at 8 s; the panels label SST/PV as SOM/PV. The delivery route of the control arms is unknown in this checkout, as described in Methods, and the T8 controls lie outside both version rulings, so they are exploratory; the exploratory label governs the provenance of every T8 result below, and the seal governs only the arms and decision rule.
+from S to D, each on seeds 1--3 at 8 s; the panels label SST/PV as SOM/PV. The delivery route of the control arms is unknown in this checkout, as described in Methods, and the T8 controls lie outside both version rulings. The seal fixes the arms, seeds, outcomes and decision rule.
 
 Of the two band correlations, flat density moved only the gamma correlation, though it also lowered mid-depth relative gamma; permuted density and SST/PV flat moved alpha-beta and gamma, and SST/PV reversed moved alpha-beta, with its gamma correlation shift under the consistency bound (Fig.~\ref{fig:t8}; Table~\ref{tab:t8}).
 Seed means are in Table~\ref{tab:t8}; per-seed values are in \rec{D8}.
@@ -338,8 +337,8 @@ Hz against 1.05--1.11 Hz superficially, and with the ratio changes the superfici
 lowest of the three. Each control also changes
 more than its named quantity: density changes alter unit sizes, in-degrees and the inhibitory counts that follow
 E:I, ratio changes alter the SST$\to$E in-degree, and all change unit rates. The controls therefore test these
-construction rules, not density or SST/PV apart from their consequences. We infer that the reference's frequency
-split is consistent with a balance between units that each control breaks; the controls do not test that balance directly.
+construction rules, not density or SST/PV apart from their consequences. A balance between units that each control breaks is a hypothesis for the reference's frequency
+split; the controls do not test that balance directly.
 
 \begin{figure}[tbp]
 \centering
@@ -359,7 +358,7 @@ architecture and 1 s rasters: \rec{R11}.}
 \toprule
 Condition & $r_{ab}$ & $r_{gm}$ & $r_\text{proto}$ & mid-depth gamma & crossing & $r_{ab}$, reference vs control \\
 \midrule
-reference & 0.84 & 0.31 & 0.33 & 0.25 & 2/3 & --- \\
+reference & 0.84 & 0.31 & 0.33 & 0.25 & 2/3 & n/a \\
 flat density & 0.84 & $-0.83$ & $-0.37$ & 0.19 & 0/3 & no consistent difference (bound 0.044) \\
 density S$\leftrightarrow$D & 0.71 & $-0.85$ & $-0.44$ & 0.04 & 0/3 & reference higher (bound 0.018) \\
 SST/PV flat & $-0.72$ & 0.51 & 0.17 & 0.21 & 0/3 & reference higher (bound 0.015) \\
@@ -368,7 +367,7 @@ SST/PV reversed & $-0.74$ & 0.49 & 0.15 & 0.09 & 0/3 & reference higher (bound 0
 \end{tabular}
 \caption{Density and SST/PV changes in T8, seed means of seeds 1--3, 8 s; crossing: seeds with the band crossing.
 Mid-depth gamma: relative 50--150 Hz power over the contacts from $-0.2$ to 0, with the observed value 0.85. Last column:
-the paired comparison on $r_{ab}$, the sealed primary outcome; the controls are exploratory under the version rulings. Other outcomes: $r_{gm}$
+the paired comparison on $r_{ab}$, the sealed primary outcome. Other outcomes: $r_{gm}$
 reference higher for both density changes, control higher for SST/PV flat, no consistent difference for SST/PV
 reversed; $r_\text{proto}$ and mid-depth $\gamma$ reference higher for all four. Per-seed values, differences and
 SD: \rec{D8}.}
@@ -382,11 +381,11 @@ kernel and a current-based proxy. We asked what this readout can represent witho
 far the circuit is from that, and how much the scores depend on the readout's geometry.
 
 The 0.615 bound above holds for M alone. Over all symmetric positive semidefinite source covariances of the three declared
-sources, with cross terms allowed (\rec{C5}, \rec{D3}, Methods), one covariance for the
+sources, with cross terms allowed, as set out in Methods and records \rec{C5} and \rec{D3}, one covariance for the
 50--150 Hz band reaches a gamma depth correlation of 0.853 with the observed profile at $\sigma = 0.15$ with cross
 terms and 0.657 without them, where the independent S and M gamma carry 58\% and 42\% of power and none at D; at 0.20 they are 0.98
 and 0.84. A readout fitted on ten areas and tested on the held-out area reaches $0.62 \pm 0.09$, as mean $\pm$ SD over $n = 11$ held-out areas for the auto covariance at $\sigma = 0.15$, with 4 of 11 areas below $r_{gm} = 0.6$, and the mean is not tested against 0.6. Without cross terms between units, the readout meets $r_{gm} \geq 0.6$ in 7 of 11 held-out areas at the declared width,
-so under this readout the attribution of the circuit's $r_{gm}$ of 0.14--0.51 across the twelve ladder and confirmation runs to its source spectra, rather than to inter-unit coherence, is INCONCLUSIVE: this readout does not exclude inter-unit coherence. This attribution is conditional on the three-source readout; it says nothing about where gamma
+so under this readout the attribution of the circuit's $r_{gm}$ of 0.14--0.51 across the twelve ladder and confirmation runs to its source spectra, rather than to inter-unit coherence, is inconclusive: this readout does not exclude inter-unit coherence. This attribution is conditional on the three-source readout; it says nothing about where gamma
 is generated in macaque cortex.
 
 The mid-depth gamma is examined separately. The largest mean mid-depth gamma found over $-0.2$ to 0 at one frequency is 0.853 at
@@ -397,9 +396,8 @@ map's mid-depth gamma together (\rec{C7}, \rec{D5}), we found a numerical soluti
 fully coherent; in the searches run, without cross terms no covariance exceeds mid-depth 0.665. The band-mean profile's own level, 0.946,
 is not reached at 0.15, with or without cross terms. This optimum is found numerically and is not a proven global
 maximum; an independent grid over rank-one covariances reached it within 0.0005 at both widths, and the optimizer recovered
-synthetic targets of known solution; \rec{C15}, \rec{D10}. The circuit is far from it
-(Table~\ref{tab:circuitopt}): it puts 63--78\% of its 50--150 Hz power at S and 17--19\% at M, against 46 and 49\%,
-and the real parts of its source coherences are $-0.06$ to 0.27, against $\pm 1$.
+synthetic targets of known solution; \rec{C15}, \rec{D10}. The circuit is far from it. Table~\ref{tab:circuitopt} shows that it puts 63--79\% of its 50--150 Hz power at S and 15--19\% at M, against 46 and 49\%,
+and the real parts of its source coherences are $-0.06$ to 0.34, against $\pm 1$.
 
 \begin{table}[tbp]
 \centering
@@ -408,20 +406,20 @@ and the real parts of its source coherences are $-0.06$ to 0.27, against $\pm 1$
 \toprule
  & reference, seeds 1--3 & T1 selected, seeds 4--6 & readout optimum \\
 \midrule
-power share S & 0.63--0.71 & 0.74--0.78 & 0.46 \\
-power share M & 0.18--0.19 & 0.17--0.19 & 0.49 \\
-power share D & 0.11--0.18 & 0.05--0.08 & 0.05 \\
-$|$coh$|$ S--M & 0.22--0.25 & 0.18 & 1 \\
-$|$coh$|$ S--D & 0.21--0.26 & 0.16--0.18 & 1 \\
-$|$coh$|$ M--D & 0.26--0.29 & 0.20--0.34 & 1 \\
-Re coh S--M & $-0.06$--0.08 & $-0.03$--0.02 & 1 \\
-Re coh S--D & $-0.01$--0.02 & $-0.01$--0.04 & $-1$ \\
-Re coh M--D & 0.10--0.19 & 0.08--0.27 & $-1$ \\
-$r_\gamma$ & 0.32--0.48 & 0.48--0.51 & 0.845 \\
-mid-depth gamma, band-mean profile & 0.21--0.24 & 0.18--0.21 & -- \\
-$r_{gm}$ & 0.14--0.41 & 0.46--0.50 & 0.845 \\
-mid-depth gamma, map & 0.23--0.26 & 0.19--0.23 & 0.828 \\
-$r_\text{proto}$ & 0.21--0.40 & 0.37--0.38 & -- \\
+power share S & 0.63--0.71 & 0.73--0.79 & 0.46 \\
+power share M & 0.18--0.19 & 0.15--0.19 & 0.49 \\
+power share D & 0.11--0.18 & 0.06--0.08 & 0.05 \\
+$|$coh$|$ S--M & 0.22--0.25 & 0.16--0.17 & 1 \\
+$|$coh$|$ S--D & 0.21--0.26 & 0.16--0.19 & 1 \\
+$|$coh$|$ M--D & 0.26--0.29 & 0.21--0.37 & 1 \\
+Re coh S--M & $-0.06$--0.08 & $-0.04$--0.05 & 1 \\
+Re coh S--D & $-0.01$--0.02 & $-0.00$--0.03 & $-1$ \\
+Re coh M--D & 0.10--0.19 & 0.12--0.34 & $-1$ \\
+$r_\gamma$ & 0.32--0.48 & 0.49--0.50 & 0.845 \\
+mid-depth gamma, band-mean profile & 0.21--0.24 & 0.17--0.22 & -- \\
+$r_{gm}$ & 0.14--0.41 & 0.47--0.49 & 0.845 \\
+mid-depth gamma, map & 0.23--0.26 & 0.18--0.24 & 0.828 \\
+$r_\text{proto}$ & 0.21--0.40 & 0.34--0.36 & -- \\
 \bottomrule
 \end{tabular}
 \caption{The circuit against the readout optimum, 50--150 Hz, $\sigma = 0.15$. Circuit columns: ranges over seeds
@@ -431,7 +429,7 @@ enters the contact power. $r_\gamma$: Pearson $r$ of the band-mean contact power
 profile; $r_{gm}$, $r_\text{proto}$ and the map's mid-depth gamma as scored. Optimum: the numerical solution for
 one covariance across the band, maximum $r$ with mid-depth relative gamma within 0.02 of the observed 0.848; with
 one covariance $r_{gm} = r_\gamma$; $r_\text{proto}$ is not defined because the optimum has no alpha-beta.
-Observed: mid-depth 0.848 for the map and 0.946 for the band-mean profile. Records \rec{C7}, \rec{D5}.}
+Observed: mid-depth 0.848 for the map and 0.946 for the band-mean profile. The second column, T1 selected, is the clean rerun at commit 01891ac, from \texttt{data/readout\_joint\_clean\_01891ac.json}; the original dirty-tree values in that column, power share S 0.74--0.78 and $r_{gm}$ 0.46--0.50, are in \texttt{data/readout\_joint.json}. The third column is the readout optimum, the same in both files. Records \rec{C7}, \rec{D5}.}
 \label{tab:circuitopt}
 \end{table}
 
@@ -463,8 +461,7 @@ profile against the held-out area: $0.93 \pm 0.06$ at every width. Record \rec{D
 
 Holding each run's unit spectra fixed and moving only the readout depths over 1,330 placements,
 the unmoved depths give $r_\text{proto}$ 0.38, which fails the $r_{gm}$ threshold, and the selected depths reach 0.720, the highest $r_\text{proto}$ among the 59 of 1,330 placements that met both band thresholds on one selection run, seed 1 at $N = 4000$, \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8}, commit \texttt{5992eb7}. That run is unsealed, with n = 1 and no interval; its unconstrained best over all 1,330 placements is 0.724, which fails a threshold. The selected depths, S $-0.25$, M $-0.05$ and D
-0.20, gave $r_{gm}$ 0.64--0.84 on the 8 other ladder runs, though $r_{ab}$ reached 0.6 on only one of them
-(\rec{N1}~\S7). The placement search is exploratory and unsealed, and its selected value is not corrected for multiplicity; the 1,330 placements are one search over one run, not independent samples; the spectral-shift null below reruns the same search and selection and is the only null for it. Its other ladder runs are scored against the same prototype as the selection, so they are not held out. We infer that a geometry-only account is not excluded. 
+0.20, gave $r_{gm}$ 0.64--0.84 on the 8 other ladder runs, though $r_{ab}$ reached 0.6 on only one of them; see \rec{N1}~\S7. The placement search is unsealed, and its selected value is not corrected for multiplicity; the 1,330 placements are one search over one run, not independent samples; the spectral-shift null below reruns the same search and selection and is the only null for it. Its other ladder runs are scored against the same prototype as the selection, so they are not held out. We infer that a geometry-only account is not excluded. 
 
 When each unit's spectral shape was circularly shifted in
 frequency, with power kept, and the search rerun on incoherent, diagonal spectra, the unshifted incoherent spectra gave a best $r_\text{proto}$ of 0.725 from 70 of 1,330 placements that met both band thresholds. Of 20 shifted draws, 12 had no placement meeting both thresholds and were counted as not exceeding 0.725; of the 8 with a passing placement, 3 exceeded 0.725, giving a descriptive, uncorrected one-sided $p = (3+1)/(20+1) \approx 0.19$ on $r_\text{proto}$, with the 12 draws without a passing placement counted as non-exceedances; the binomial SE over the 20 shifted draws is $\sqrt{p(1-p)/20} \approx 0.09$. Conditioning on the 8 draws with a passing placement gives a one-sided sensitivity value $(3+1)/(8+1) = 4/9 \approx 0.44$ as a descriptive, uncorrected sensitivity analysis. Neither is confirmatory: exchangeability of the shifted and observed spectra is not established, so the 12 non-passing draws are not justified as ordinary non-exceedances. Four draws had more passing placements, up to 207, than the observed 70. Among the other unit orders, reported descriptively and without correction, S--D--M reached 0.740 and D--S--M 0.692, and the three orders with M on
@@ -485,7 +482,7 @@ potential, and its Pearson correlation with the binned source currents, over all
 \centering
 \IfFileExists{../../results/viz/paper_w5/probe_summary.png}{\includegraphics[width=\linewidth]{../../results/viz/paper_w5/probe_summary.png}}{\pendingbox{probe summary}}
 \caption{Probe geometry on saved runs: laminar contrast $M_\text{arc}$ and $r_\text{proto}$ minus the
-identical-unit control by probe tilt and lateral offset, in depth units as a fraction of cortical thickness about mid-L4, seed mean $\pm$ SD over seeds 1--3 at each $N$. At $N = 4000$, seed 1 is the unsealed placement-selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8}, commit \texttt{5992eb7}; seeds 2 and 3 are the \texttt{lfs} runs.}
+identical-unit control by probe tilt and lateral offset, in depth units as a fraction of cortical thickness about mid-L4, seed mean $\pm$ SD over seeds 1--3 at each $N$. At $N = 4000$, seed 1 is the placement-selection run \texttt{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8}, commit \texttt{5992eb7}; seeds 2 and 3 are the \texttt{lfs} runs.}
 \label{fig:readout}
 \end{figure}
 

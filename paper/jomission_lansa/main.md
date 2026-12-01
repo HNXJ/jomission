@@ -43,7 +43,7 @@ LANSA mean and V1, so the claim is conditional on that map.
 
 ## Sections
 
-- Abstract (498 words, stripped-LaTeX token count; the 250-word target is not met, an owner decision; review 4 narrative form): question, model with assumed density-to-connectivity rule, C1-C2, C5 (relative), C3-C4 (fresh-seed loss), C12, C10 conditional on the three-source readout, C7, implication.
+- Abstract (534 words, stripped-LaTeX token count; the 250-word target is not met, an owner decision; review 4 narrative form): question, model with assumed density-to-connectivity rule, C1-C2, C5 (relative), C3-C4 (fresh-seed loss), C12, C10 conditional on the three-source readout, C7, implication.
 - Introduction: laminar LFP literature (Maier 2010, Xing 2012, Buffalo 2011, van Kerkoerle 2014, Haegens 2015,
   Bastos 2015, 2020); motif and dispute; densities (LANSA); cells to rhythms (Tremblay, Borgers, Cardin, Sohal, Veit,
   CAMINOS, AdEx); currents to field (Buzsaki 2012, Einevoll 2013); Billeh/Herrera; gap; question; C12 in the summary.
@@ -52,7 +52,7 @@ LANSA mean and V1, so the claim is conditional on that map.
   R4 size, T1 (trade-off first, baseline/selection/confirmation) and weights (Fig 4 scatter, Fig 5); R5 T8 (Fig 6
   first, opposing one-unit dominance; decision rule in Methods); R6 readout: capacity, joint numerical solution, circuit
   vs optimum, cross-area generalization, geometry, CSD (Fig 7). Event delivery (C8) moved to Methods.
-- Discussion (2564 words, stripped-LaTeX token count; review 4 had cut 1459 to 941): what is shown; T8 opposing dominance; what is missing (relative deficit,
+- Discussion (2638 words, stripped-LaTeX token count; review 4 had cut 1459 to 941): what is shown; T8 opposing dominance; what is missing (relative deficit,
   M coupling, rate-matched M-gamma prediction, 49% target vs 15-19% in the circuit); readout conditional; limits led by stationary vs peri-stimulus.
 - Back matter: Data and Code availability, Acknowledgements, Author contributions, Competing interests, Funding,
   AI use: all [MISSING] except the parts sourced here (JaxFNE DOI 10.5281/zenodo.21448155 from its CITATION.cff).

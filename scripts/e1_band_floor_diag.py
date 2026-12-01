@@ -1,5 +1,5 @@
-"""Diagnostic, not a test: re-read saved E1 A1-rerun counts with the sealed 20-80 Hz peak band (must reproduce the
-recorded calls) and with a 10-80 Hz band, to see whether the rho=4 'no oscillation' is the band floor.
+"""Diagnostic, not a test: re-read saved E1 A1-rerun counts with the sealed 20-80 Hz peak band (its rows should match the
+recorded calls; no check is run) and with a 10-80 Hz band, to see whether the rho=4 'no oscillation' is the band floor.
 Read-only on inputs; prints only."""
 import sys
 from pathlib import Path

@@ -1,0 +1,34 @@
+{
+ "tag": "t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12",
+ "units": [
+  "S",
+  "M",
+  "D"
+ ],
+ "discard_s": 2.0,
+ "n_windows": 9,
+ "grid_size": 1,
+ "bands": "image",
+ "crossing_2se": false,
+ "r_proto": 0.34176897333598494,
+ "r_ab": 0.25083099711894563,
+ "r_gm": 0.4696842060797984,
+ "r_ab_manuscript": 0.2588623001253607,
+ "r_gm_manuscript": 0.45299647489542977,
+ "perm_rank": 1,
+ "smooth_p95": 0.3801444538242715,
+ "identical_control": -0.07733331760965233,
+ "identity_r": 0.34176897333598494,
+ "n_freq_used": 150,
+ "nonfinite": [],
+ "reason": null,
+ "halves": {
+  "r1": 0.2881550266442495,
+  "r2": 0.3805380019662317,
+  "se1": 0.06005297421079479,
+  "se2": 0.011864433785378499,
+  "se_diff": 0.06121376071284965,
+  "agree": true
+ },
+ "pass": false
+}

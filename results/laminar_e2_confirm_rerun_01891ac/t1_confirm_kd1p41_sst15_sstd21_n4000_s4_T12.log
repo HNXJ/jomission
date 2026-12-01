@@ -1,0 +1,12 @@
+start 2026-12-01T03:55:57Z seed=4 tag=t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12 clone=01891ac
+{"seed": 4, "T_s": 12.0, "wall_s": {"construct": 10.111399173736572, "simulate": 271.9872488975525, "total": 289.51574420928955}, "jaxfne_version": "0.5.9"}
+per_cell_mean image {'contrast_M': 0.4923561796481577, 'jackknife_se': 0.1542919017763922, 'z': 3.1910694856928115, 'crossing_2se': False, 'zero_depth_first': -0.19632127732772944} shuffle_p 0.3333333333333333
+per_cell_mean manuscript {'contrast_M': 0.5229680611063332, 'jackknife_se': 0.1360952258070174, 'z': 3.8426627973555827, 'crossing_2se': False, 'zero_depth_first': -0.1930713102294491} shuffle_p 0.3333333333333333
+per_cell_mean peak_hz_unit {'S': 41.0, 'M': 11.0, 'D': 11.0}
+sum_over_cells image {'contrast_M': 0.6452445302130262, 'jackknife_se': 0.13423615811592654, 'z': 4.806786332902884, 'crossing_2se': False, 'zero_depth_first': -0.23464231698130092} shuffle_p 0.3333333333333333
+sum_over_cells manuscript {'contrast_M': 0.6430564343777302, 'jackknife_se': 0.12389914765773202, 'z': 5.190160275792662, 'crossing_2se': False, 'zero_depth_first': -0.2307846905726557} shuffle_p 0.3333333333333333
+sum_over_cells peak_hz_unit {'S': 41.0, 'M': 11.0, 'D': 11.0}
+{"tag": "t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12", "row": "per_cell_mean", "r_proto": 0.121, "r_area": 0.106, "r_map": 0.045, "r_ab": 0.668, "r_gm": 0.061, "null95": 0.234}
+{"tag": "t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12", "row": "sum_over_cells", "r_proto": 0.342, "r_area": 0.32, "r_map": 0.342, "r_ab": 0.259, "r_gm": 0.453, "null95": 0.272}
+{"tag": "t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12", "units": ["S", "M", "D"], "discard_s": 2.0, "n_windows": 9, "grid_size": 1, "bands": "image", "crossing_2se": false, "r_proto": 0.34176897333598494, "r_ab": 0.25083099711894563, "r_gm": 0.4696842060797984, "r_ab_manuscript": 0.2588623001253607, "r_gm_manuscript": 0.45299647489542977, "perm_rank": 1, "smooth_p95": 0.3801444538242715, "identical_control": -0.07733331760965233, "identity_r": 0.34176897333598494, "n_freq_used": 150, "nonfinite": [], "reason": null, "halves": {"r1": 0.2881550266442495, "r2": 0.3805380019662317, "se1": 0.06005297421079479, "se2": 0.011864433785378499, "se_diff": 0.06121376071284965, "agree": true}, "pass": false}
+end 2026-12-01T04:00:56Z run_rc=0 chain_rc=0

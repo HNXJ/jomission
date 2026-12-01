@@ -1,0 +1,99 @@
+== seed 4
+  block_keys equal=True keys=[np.str_('S_E'), np.str_('S_PV'), np.str_('S_SOM'), np.str_('M_E'), np.str_('M_PV'), np.str_('M_SOM'), np.str_('D_E'), np.str_('D_PV'), np.str_('D_SOM')]
+  counts shape orig=(120000, 9) rerun=(120000, 9)
+  counts first differing time=0.6063 s (row 6063); differing rows=107886 of 120000
+    block S_E: spikes orig=22973 rerun=23129 first_diff=0.6063 s differing_rows=30836
+    block S_PV: spikes orig=51682 rerun=52197 first_diff=0.6264 s differing_rows=51303
+    block S_SOM: spikes orig=12602 rerun=12838 first_diff=0.6092 s differing_rows=15668
+    block M_E: spikes orig=40894 rerun=41272 first_diff=0.6230 s differing_rows=38092
+    block M_PV: spikes orig=50683 rerun=51035 first_diff=0.6182 s differing_rows=51175
+    block M_SOM: spikes orig=29499 rerun=30162 first_diff=0.6361 s differing_rows=22887
+    block D_E: spikes orig=59047 rerun=57889 first_diff=0.6296 s differing_rows=44388
+    block D_PV: spikes orig=47627 rerun=47449 first_diff=0.6259 s differing_rows=50305
+    block D_SOM: spikes orig=36543 rerun=36366 first_diff=0.6370 s differing_rows=20826
+  lfp_pA: first_diff=0.0136 s max_abs_diff=1.36589e+07 max_abs_orig=1.54051e+08
+  g_nS: first_diff=0.0136 s max_abs_diff=506047 max_abs_orig=3.1494e+06
+  json t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_motif.json: numeric leaves common=390 differing=308 only_orig=0 only_rerun=0
+    sum_over_cells.unit_power_ab.S: orig=5.24145e+12 rerun=9.77931e+12 |diff|=4.54e+12
+    sum_over_cells.unit_power_ab.M: orig=1.62288e+13 rerun=2.03034e+13 |diff|=4.07e+12
+    sum_over_cells.unit_power_gamma.S: orig=2.93173e+12 rerun=3.55869e+12 |diff|=6.27e+11
+    sum_over_cells.unit_power_gamma.M: orig=6.61577e+11 rerun=7.4895e+11 |diff|=8.74e+10
+    sum_over_cells.unit_power_ab.D: orig=3.72833e+12 rerun=3.8063e+12 |diff|=7.8e+10
+    sum_over_cells.unit_power_gamma.D: orig=3.20538e+11 rerun=2.98076e+11 |diff|=2.25e+10
+    per_cell_mean.unit_power_ab.M: orig=1.20622e+06 rerun=1.50907e+06 |diff|=3.03e+05
+    per_cell_mean.unit_power_ab.S: orig=156619 rerun=292214 |diff|=1.36e+05
+  json t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_similarity.json: numeric leaves common=13 differing=12 only_orig=0 only_rerun=0
+    sum_over_cells.r_ab: orig=0.479366 rerun=0.258862 |diff|=0.221
+    per_cell_mean.r_gm: orig=-0.0746553 rerun=0.0614633 |diff|=0.136
+    per_cell_mean.r_ab: orig=0.756395 rerun=0.667874 |diff|=0.0885
+    per_cell_mean.r_proto: orig=0.0658287 rerun=0.121171 |diff|=0.0553
+    per_cell_mean.r_area: orig=0.0561849 rerun=0.105695 |diff|=0.0495
+    sum_over_cells.r_map: orig=0.382191 rerun=0.342099 |diff|=0.0401
+    sum_over_cells.r_proto: orig=0.376769 rerun=0.341769 |diff|=0.035
+    sum_over_cells.r_area: orig=0.349669 rerun=0.320205 |diff|=0.0295
+== seed 5
+  block_keys equal=True keys=[np.str_('S_E'), np.str_('S_PV'), np.str_('S_SOM'), np.str_('M_E'), np.str_('M_PV'), np.str_('M_SOM'), np.str_('D_E'), np.str_('D_PV'), np.str_('D_SOM')]
+  counts shape orig=(120000, 9) rerun=(120000, 9)
+  counts first differing time=4.6693 s (row 46693); differing rows=69342 of 120000
+    block S_E: spikes orig=23063 rerun=22800 first_diff=4.6876 s differing_rows=19689
+    block S_PV: spikes orig=51487 rerun=51567 first_diff=4.6865 s differing_rows=33162
+    block S_SOM: spikes orig=12849 rerun=12936 first_diff=4.6875 s differing_rows=10231
+    block M_E: spikes orig=41494 rerun=41630 first_diff=4.6693 s differing_rows=25298
+    block M_PV: spikes orig=50716 rerun=50872 first_diff=4.6763 s differing_rows=33643
+    block M_SOM: spikes orig=30015 rerun=30528 first_diff=4.6749 s differing_rows=15083
+    block D_E: spikes orig=58630 rerun=58996 first_diff=4.6721 s differing_rows=28996
+    block D_PV: spikes orig=48118 rerun=48410 first_diff=4.6817 s differing_rows=32891
+    block D_SOM: spikes orig=36265 rerun=37282 first_diff=4.6873 s differing_rows=13031
+  lfp_pA: first_diff=0.0140 s max_abs_diff=1.79018e+07 max_abs_orig=1.51029e+08
+  g_nS: first_diff=0.0135 s max_abs_diff=676033 max_abs_orig=2.19937e+06
+  json t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_motif.json: numeric leaves common=390 differing=304 only_orig=0 only_rerun=0
+    sum_over_cells.unit_power_ab.S: orig=7.67799e+12 rerun=9.07069e+12 |diff|=1.39e+12
+    sum_over_cells.unit_power_ab.M: orig=1.93345e+13 rerun=2.0425e+13 |diff|=1.09e+12
+    sum_over_cells.unit_power_ab.D: orig=3.84644e+12 rerun=4.48432e+12 |diff|=6.38e+11
+    sum_over_cells.unit_power_gamma.S: orig=3.39402e+12 rerun=3.43853e+12 |diff|=4.45e+10
+    sum_over_cells.unit_power_gamma.M: orig=8.49124e+11 rerun=8.82259e+11 |diff|=3.31e+10
+    sum_over_cells.unit_power_gamma.D: orig=3.44933e+11 rerun=3.6152e+11 |diff|=1.66e+10
+    per_cell_mean.unit_power_ab.D: orig=592927 rerun=691256 |diff|=9.83e+04
+    per_cell_mean.unit_power_ab.M: orig=1.43705e+06 rerun=1.51811e+06 |diff|=8.11e+04
+  json t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_similarity.json: numeric leaves common=13 differing=12 only_orig=0 only_rerun=0
+    per_cell_mean.r_gm: orig=-0.00421018 rerun=-0.0783162 |diff|=0.0741
+    per_cell_mean.r_map: orig=0.010916 rerun=-0.0371572 |diff|=0.0481
+    per_cell_mean.r_proto: orig=0.0814923 rerun=0.0343315 |diff|=0.0472
+    per_cell_mean.r_area: orig=0.0708427 rerun=0.0238882 |diff|=0.047
+    per_cell_mean.r_ab: orig=0.718897 rerun=0.743169 |diff|=0.0243
+    sum_over_cells.r_map: orig=0.36049 rerun=0.343171 |diff|=0.0173
+    sum_over_cells.r_proto: orig=0.365178 rerun=0.358161 |diff|=0.00702
+    sum_over_cells.r_area: orig=0.341233 rerun=0.33429 |diff|=0.00694
+== seed 6
+  block_keys equal=True keys=[np.str_('S_E'), np.str_('S_PV'), np.str_('S_SOM'), np.str_('M_E'), np.str_('M_PV'), np.str_('M_SOM'), np.str_('D_E'), np.str_('D_PV'), np.str_('D_SOM')]
+  counts shape orig=(120000, 9) rerun=(120000, 9)
+  counts first differing time=0.1343 s (row 1343); differing rows=113114 of 120000
+    block S_E: spikes orig=23323 rerun=23457 first_diff=0.1613 s differing_rows=32448
+    block S_PV: spikes orig=51262 rerun=52025 first_diff=0.1583 s differing_rows=53336
+    block S_SOM: spikes orig=12763 rerun=13058 first_diff=0.1424 s differing_rows=16480
+    block M_E: spikes orig=40413 rerun=39964 first_diff=0.1380 s differing_rows=38974
+    block M_PV: spikes orig=50623 rerun=51053 first_diff=0.1428 s differing_rows=53345
+    block M_SOM: spikes orig=26799 rerun=28516 first_diff=0.1423 s differing_rows=23469
+    block D_E: spikes orig=53807 rerun=53829 first_diff=0.1343 s differing_rows=46741
+    block D_PV: spikes orig=48609 rerun=48282 first_diff=0.1371 s differing_rows=53448
+    block D_SOM: spikes orig=32718 rerun=31585 first_diff=0.1576 s differing_rows=22577
+  lfp_pA: first_diff=0.0191 s max_abs_diff=1.21523e+07 max_abs_orig=1.54473e+08
+  g_nS: first_diff=0.0135 s max_abs_diff=442895 max_abs_orig=3.52404e+06
+  json t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_motif.json: numeric leaves common=390 differing=313 only_orig=0 only_rerun=0
+    sum_over_cells.unit_power_ab.M: orig=1.22027e+13 rerun=1.57308e+13 |diff|=3.53e+12
+    sum_over_cells.unit_power_ab.S: orig=5.62399e+12 rerun=8.10279e+12 |diff|=2.48e+12
+    sum_over_cells.unit_power_ab.D: orig=3.30969e+12 rerun=2.47562e+12 |diff|=8.34e+11
+    sum_over_cells.unit_power_gamma.S: orig=3.1661e+12 rerun=3.41336e+12 |diff|=2.47e+11
+    sum_over_cells.unit_power_gamma.D: orig=2.03499e+11 rerun=2.40832e+11 |diff|=3.73e+10
+    sum_over_cells.unit_power_gamma.M: orig=6.67846e+11 rerun=6.44552e+11 |diff|=2.33e+10
+    per_cell_mean.unit_power_ab.M: orig=906977 rerun=1.16921e+06 |diff|=2.62e+05
+    per_cell_mean.unit_power_ab.D: orig=510187 rerun=381616 |diff|=1.29e+05
+  json t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_similarity.json: numeric leaves common=13 differing=12 only_orig=0 only_rerun=0
+    per_cell_mean.r_ab: orig=0.794539 rerun=0.664712 |diff|=0.13
+    sum_over_cells.r_ab: orig=0.374007 rerun=0.247328 |diff|=0.127
+    sum_over_cells.r_proto: orig=0.377228 rerun=0.354126 |diff|=0.0231
+    sum_over_cells.r_map: orig=0.390295 rerun=0.368075 |diff|=0.0222
+    sum_over_cells.r_area: orig=0.351729 rerun=0.333012 |diff|=0.0187
+    per_cell_mean.r_map: orig=0.278465 rerun=0.261019 |diff|=0.0174
+    per_cell_mean.r_proto: orig=0.303652 rerun=0.287478 |diff|=0.0162
+    per_cell_mean.r_area: orig=0.273618 rerun=0.264032 |diff|=0.00959

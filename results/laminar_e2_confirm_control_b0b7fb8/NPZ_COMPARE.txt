@@ -1,0 +1,12 @@
+s4 counts shape=(120000, 9) dtype=int32 equal=True sha256_a=26e87cfe9a6676e4
+s4 lfp_pA shape=(120000, 3) dtype=float32 equal=True sha256_a=88e679a38d5b6454
+s4 g_nS shape=(120000, 12) dtype=float32 equal=True sha256_a=25e3486447b5443d
+s4 block_keys shape=(9,) dtype=<U5 equal=True sha256_a=7c067a45d4050a59
+s5 counts shape=(120000, 9) dtype=int32 equal=True sha256_a=cc80a7f3890e1b65
+s5 lfp_pA shape=(120000, 3) dtype=float32 equal=True sha256_a=3d8a57769a2f290e
+s5 g_nS shape=(120000, 12) dtype=float32 equal=True sha256_a=6c7da40b6cd5b004
+s5 block_keys shape=(9,) dtype=<U5 equal=True sha256_a=7c067a45d4050a59
+s6 counts shape=(120000, 9) dtype=int32 equal=True sha256_a=35a224ee097b4050
+s6 lfp_pA shape=(120000, 3) dtype=float32 equal=True sha256_a=a4158ad4714b5175
+s6 g_nS shape=(120000, 12) dtype=float32 equal=True sha256_a=90774dc5490fed46
+s6 block_keys shape=(9,) dtype=<U5 equal=True sha256_a=7c067a45d4050a59

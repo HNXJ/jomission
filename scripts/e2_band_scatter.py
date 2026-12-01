@@ -1,13 +1,14 @@
-"""Band-correlation scatter of every scored E2 run (reply to review 4, 2026-11-10).
+"""Band-correlation scatter of the scored E2 runs (reply to review 4, 2026-11-10).
 
 Usage: python scripts/e2_band_scatter.py
 
-One point per verdict file in results/laminar_e2 and in the clean rerun results/laminar_e2_confirm_rerun_01891ac:
 r_ab (10-30 Hz) against r_gm (50-150 Hz), grouped by test (finite-size ladder, T1 selection levels, T1 confirmation,
-exploratory weight runs, T8 arms). The fresh-seed T1 confirmation is plotted twice: the clean rerun at 01891ac
-(primary) and the original dirty-tree runs (historical, not reproduced). The shaded region is
-the band part of the pass rule (both >= 0.6). Writes results/viz/paper_w7/band_scatter.png and a JSON of the
-plotted values next to it.
+exploratory weight runs, T8 arms). Verdict files in results/laminar_e2 are plotted once per distinct tag, so a tag that
+repeats in a second file adds no point; the 47 o38s runs match no group and are dropped without a message. The
+fresh-seed T1 confirmation is plotted twice: one point per verdict file of the clean rerun
+results/laminar_e2_confirm_rerun_01891ac (primary), and the original dirty-tree runs in results/laminar_e2 (historical,
+not reproduced). The shaded region is the band part of the pass rule (both >= 0.6). Writes
+results/viz/paper_w7/band_scatter.png and a JSON of the plotted values next to it.
 """
 from __future__ import annotations
 

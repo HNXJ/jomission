@@ -91,6 +91,14 @@
      "repair": "run every jomission command with `D:\\venvs\\jomission\\Scripts\\python.exe` (venv, system site-packages visible, editable jaxfne `v0.5.8` worktree `D:\\repos\\_work\\jaxfne_v058` and editable jomission; rebuild: `python -m venv --system-site-packages D:\\venvs\\jomission`, `pip install --no-deps --no-build-isolation -e <jaxfne@v0.5.8>` then `-e <jomission>`); never pip-install into the shared Python; do not investigate 0.4.25 further",
      "evidence": "`project_check.py --offline --no-tests` ends PROJECT_CHECK_PASS in the venv, FAIL in the shared Python, identical FAIL on clean dev 0366d2b",
      "scope": "vwin-pc"
+    },
+    {
+     "id": "L12-VERIFIER-PREMISE-AND-FULL-REVERIFY",
+     "trigger": "a verifier lens FAILed on its own premise (empty examined set, absent word, assumed \"only\"), 4 times in one manuscript session",
+     "cause": "lens prompts did not state the examined set or quote the checked sentence; each false FAIL cost a round, and one-sentence edits re-ran full verification",
+     "repair": "every lens prompt states its examined set and quotes the sentence it checks; a FAIL must cite a quoted defect; after a verified pass re-check only edited sentences with one lens",
+     "evidence": "8 full re-verification rounds of 2 to 4 lenses (about 2.9M subagent tokens) in one session; jarness style_check --markers text reported every hit on line 1 (verified 2026-12-01; fix in progress on jarness branch _temp_style_check_markers)",
+     "scope": "verifier and reviewer prompts; nominated for a jarness rule (repeated occurrence)"
     }
    ],
  "dogfood": {

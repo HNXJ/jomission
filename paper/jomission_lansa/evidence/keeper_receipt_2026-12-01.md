@@ -44,7 +44,7 @@ No numeric rubric score is issued in this receipt. The criterion item lists C1 t
 
 Owner decisions:
 - F7 to F10 and F12: unresolved; owner-only.
-- Abstract length: 271 words against the 250-word target. Owner decision.
+- Abstract length: kept at 271 words by owner decision on 2026-12-01. The 250-word target from decision 9415 is not met.
 - g_nS construction: resolved. The owner chose option (a). One sentence now states that the saved conductance is a post-hoc reconstruction, at the end of the Methods paragraph that defines `I_{u,r}` (`sections/methods.tex:167`, commit 612676b). The sentence is checked against `scripts/run_e2_stack.py:82-89` and `:108`, `jomission/laminar/caminos_e0.py` (`DELAY_MS = 2.0`), and `docs/receipts/lansa_rate_reduction_inputs_2026-11-29.md` ("Observation (S5)"). The check was my own code read, not an independent review. The `:187` CSD sentence refers to the same saved currents and is covered by that definition.
 
 Source gaps:

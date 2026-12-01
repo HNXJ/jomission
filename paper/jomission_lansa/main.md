@@ -43,7 +43,7 @@ LANSA mean and V1, so the claim is conditional on that map.
 
 ## Sections
 
-- Abstract (534 words, stripped-LaTeX token count; the 250-word target is not met, an owner decision; review 4 narrative form): question, model with assumed density-to-connectivity rule, C1-C2, C5 (relative), C3-C4 (fresh-seed loss), C12, C10 conditional on the three-source readout, C7, implication.
+- Abstract (263 words, stripped-LaTeX count; the 250-word target is not met, an owner decision; review 4 narrative form): question, model with assumed density-to-connectivity rule, C1-C2, C5 (relative), C3-C4 (fresh-seed loss), C12, C10 conditional on the three-source readout, C7, implication.
 - Introduction: laminar LFP literature (Maier 2010, Xing 2012, Buffalo 2011, van Kerkoerle 2014, Haegens 2015,
   Bastos 2015, 2020); motif and dispute; densities (LANSA); cells to rhythms (Tremblay, Borgers, Cardin, Sohal, Veit,
   CAMINOS, AdEx); currents to field (Buzsaki 2012, Einevoll 2013); Billeh/Herrera; gap; question; C12 in the summary.
@@ -52,7 +52,7 @@ LANSA mean and V1, so the claim is conditional on that map.
   R4 size, T1 (trade-off first, baseline/selection/confirmation) and weights (Fig 4 scatter, Fig 5); R5 T8 (Fig 6
   first, opposing one-unit dominance; decision rule in Methods); R6 readout: capacity, joint numerical solution, circuit
   vs optimum, cross-area generalization, geometry, CSD (Fig 7). Event delivery (C8) moved to Methods.
-- Discussion (2638 words, stripped-LaTeX token count; review 4 had cut 1459 to 941): what is shown; T8 opposing dominance; what is missing (relative deficit,
+- Discussion (2654 words, stripped-LaTeX count; review 4 had cut 1459 to 941): what is shown; T8 opposing dominance; what is missing (relative deficit,
   M coupling, rate-matched M-gamma prediction, 49% target vs 15-19% in the circuit); readout conditional; limits led by stationary vs peri-stimulus.
 - Back matter: Data and Code availability, Acknowledgements, Author contributions, Competing interests, Funding,
   AI use: all [MISSING] except the parts sourced here (JaxFNE DOI 10.5281/zenodo.21448155 from its CITATION.cff).
@@ -66,7 +66,7 @@ LANSA mean and V1, so the claim is conditional on that map.
 | 1 | Data and model as built (no simulation) | results/viz/schema/t1_kd1p41_n4000_s1_T8_schema.png |
 | 2 | Reference run: architecture/raster/spectra/maps | results/viz/paper_w3/..._block.png |
 | 3 | Scorer view of the T1 axis-1 winner | spectrolaminar/runs/t1_kd1p41_n4000_s1_T8.png |
-| 4 | No run reaches both band correlations; gains in r_gm cost r_ab; 96 points, 90 distinct configurations when identical-verdict runs are merged | results/viz/paper_w7/band_scatter.png (scripts/e2_band_scatter.py) |
+| 4 | No run reaches both band correlations; gains in r_gm cost r_ab; 96 points, 93 distinct verdict values | results/viz/paper_w7/band_scatter.png (scripts/e2_band_scatter.py) |
 | 5 | Weight trade-off: most-even and best-r_proto runs | spectrolaminar/runs/e2x_*.png |
 | 6 | Controls: each construction input, changed alone, lets one unit dominate the map | results/viz/t8/V3_t8_atlas.png (scripts/e2_t8_atlas.py) |
 | 7 | Readout controls: probe geometry summary; CSD (redrawn at 6.8 in, 7 pt) | paper_w5/probe_summary.png; paper_w4/..._csd.png (scripts/e2_csd.py) |

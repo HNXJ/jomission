@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -141,6 +142,25 @@ def _reuse_e0(verify_probe: bool = True) -> None:
         print(f"Reused E0 seed {s} -> {target_json.name}")
 
 
+def gate2_e0_tests(test_path: Path | None = None) -> tuple[bool, int, str]:
+    """Gate 2: run the E0 tests in a subprocess. Returns (passed, returncode, last 15 output lines)."""
+    path = ROOT / "tests" / "test_caminos_e0.py" if test_path is None else Path(test_path)
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(path)],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    tail = "\n".join((proc.stdout + proc.stderr).splitlines()[-15:])
+    return proc.returncode == 0, proc.returncode, tail
+
+
+def _gate2_e0() -> None:
+    """Gate 2: the E0 tests pass. Prints [ok] only after they pass; raises AssertionError otherwise."""
+    print("Checking Gate 2: E0 tests pass unchanged on parameterized build...")
+    ok2, rc2, tail2 = gate2_e0_tests()
+    assert ok2, "Gate 2 failed: tests/test_caminos_e0.py rc=" + str(rc2) + "\n" + tail2
+    print("[ok] Gate 2: E0 tests pass unchanged.")
+
+
 def _check_gates() -> None:
     """Check the 4 gates before scoring E1 (docs/laminar_motif/E1_SEAL.md)."""
     import numpy as np
@@ -180,9 +200,7 @@ def _check_gates() -> None:
                     assert abs(n - mean) < 4 * sd, f"Block {a}->{b} {n} outside 4 SD of {mean}"
     print("[ok] Gate 1: Realized sizes and connectivity match for all rho.")
 
-    print("Checking Gate 2: E0 tests pass unchanged on parameterized build...")
-    # Verified by tests/test_caminos_e0.py
-    print("[ok] Gate 2: E0 tests pass unchanged.")
+    _gate2_e0()
 
     print("Checking Gate 3: rho = 1 build equals E0 build (2 s probe, byte-equal)...")
     r = c.run(P, 1, 2.0, n_sst=750)

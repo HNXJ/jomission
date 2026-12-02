@@ -10,28 +10,35 @@ chosen by a LANSA score.
 
 1. Source. For each E cell i and receptor r, the signed synaptic current at the actual membrane potential:
    I_ir(t) = g_ir(t) (E_r - V_i(t)) (pA; positive = inward, depolarizing). Placed as a current dipole along the
-   cortical axis z (positive toward pia) between the soma and the receptor's synaptic site:
-   p_i(t) = sum_r s_r d_r I_ir(t) (pA um), with separation [d_r] and sign [s_r] per receptor class.
-   ASSUMED (standard reduction): only E (pyramidal) cells form dipoles; PV and SOM cells contribute none
-   (closed-field geometry). Module dipole moment P_m(t) = sum_{i in E_m} p_i(t).
+   cortical axis z (positive toward pia): a sink of I_ir at the synaptic plane z_soma + [d_r] (signed; one or more
+   planes per receptor, e.g. basal and apical) and the return source at the soma plane. Far from the planes this is
+   the dipole p_i = sum_r d_r I_ir. ASSUMED (standard reduction): only E (pyramidal) cells form sources; PV and SOM
+   contribute none (closed-field geometry).
 2. Field. Homogeneous, isotropic, infinite volume conductor of conductivity [sigma] (S/m); no boundaries; reference
-   at infinity. Each module m is a disc of radius [R] (um) of z-oriented dipoles at depth [z_m] (um). On the disc axis
-   at depth z, with Delta = z - z_m (derivation below):
-   E_z(z) = sum_m P_m / (2 pi sigma (R^2 + Delta^2)^{3/2}).
+   at infinity. Module m's somata fill a slab of radius [R_m] and thickness [h_m] around [z_m]; each source or sink
+   plane is a uniform disc of current density s = I / (pi R^2). On the axis, a disc at Delta from the observer gives
+   Phi = (s / 2 sigma)(sqrt(R^2 + Delta^2) - |Delta|) and E_z = (s / 2 sigma)(sgn Delta - Delta / sqrt(R^2 + Delta^2)),
+   discontinuous by s / sigma across the disc. The field at a cell is the sum over all planes of all modules,
+   averaged over the cell's depth within its slab; a cell's own contribution is O(1/N) and excluded. The dipole
+   form below is the far-field limit (|Delta| much larger than d_r) and holds only between modules.
 3. Membrane. Cell j at module depth z_j receives an equivalent current
    I_eph,j(t + dt) = alpha * gL_j * [K_c(j)] * E_axis(z_j, t),
    where E_axis is the field component pointing from the apical dendrite to the soma (= -E_z for upright pyramids)
    and [K_c] is the somatic polarization per unit uniform field (mV per V/m) of class c in {E, PV, SOM}. In a
-   passive membrane at steady state this shifts V by alpha K_c E_axis. alpha = 1 is the physical coupling; alpha = 0
-   is off.
+   passive membrane at rest this shifts V by alpha K_c E_axis; with total conductance G_tot the shift is
+   alpha K_c E_axis gL / G_tot, as for any injected current (the measured K already includes the cell's state in the
+   slice). alpha = 1 is the physical coupling; alpha = 0 is off.
 
-Derivation (to be checked by the reviewer). A z-dipole p at the origin: Phi = p z / (4 pi sigma r^3). A disc of
+Far-field limit (checked by the independent review 2026-12-02; valid only for |Delta| much larger than d_r, i.e.
+between modules, not inside a slab, where d_r of about 80 um is comparable to R_m of 124-198 um). A z-dipole p at the origin: Phi = p z / (4 pi sigma r^3). A disc of
 surface density P / (pi R^2) at Delta below the observer:
 Phi(Delta) = P / (2 sigma pi R^2) (sgn Delta - Delta / sqrt(R^2 + Delta^2)). For Delta != 0, using
 d/dDelta [Delta / sqrt(R^2 + Delta^2)] = R^2 / (R^2 + Delta^2)^{3/2}:
 E_z = -dPhi/dDelta = P / (2 pi sigma (R^2 + Delta^2)^{3/2}), parallel to p on the axis (consistent with a single
-dipole's axial field 2p / (4 pi sigma r^3) as R -> 0). The limit Delta -> 0 is finite, P / (2 pi sigma R^3); the jump
-in Phi across the layer is a double layer and adds no field off it. Units: P in A m, sigma in S/m, R in m gives V/m.
+dipole's axial field 2p / (4 pi sigma r^3) as R -> 0). Its finite Delta -> 0 value P / (2 pi sigma R^3) is not the
+field felt by cells inside the module: there the source and sink planes act separately, the field between them
+opposes p, and its sign depends on a cell's depth relative to the planes. Units: P in A m, sigma in S/m, R in m
+gives V/m.
 
 ## 2. Engine primitive requested from JaxFNE (general; physics stays in jomission)
 
@@ -63,24 +70,30 @@ the sealed T8 map scores. T1 stays FAIL whatever the result.
 | symbol | proposed value at alpha = 1 | basis | status |
 |---|---|---|---|
 | sigma | 0.3 S/m, isotropic | inside 0.26-0.40 (Anastassiou 2011 resistivity) | cited range; point value a choice |
-| K_E | 0.12 mV per V/m | Bikson 2004 mean; inside Radman's L2/3 (-0.05 to 0.13) and L5/6 (-0.03 to 0.49) ranges | cited; per-module values (S from L2/3, D from L5/6) need class means, NOT FOUND |
+| K_E | 0.12 mV per V/m | Bikson 2004 mean (rat CA1 slice); alternatives 0.18 (Deans 2007, CA3), 0.27 (Radman 2009 L5 example), about 0.25 from Fröhlich 2010 (0.49 mV at 2 mV/mm, infragranular, DERIVED) | choice among cited values, not a cited macaque value; Radman's ranges include negatives, so "inside the range" checks nothing |
 | K_PV, K_SOM | 0 | Radman interneurons -0.29 to 0.14, FS example -0.02; no class mean | assumption; sensitivity arm at the range ends |
 | thickness T | 1750 um (bracket 1500-2000) | macaque V1 in vivo 1.5-2.0 mm (Zhang, Li, Callaway 2024 bioRxiv) | cited range; point value a choice |
-| z_m | depth_rel_L4 x T: S -700, M 0, D +525 um | the layout's depth is a fraction of cortical depth around mid-L4 (`lansa_density_X.json` units) | DERIVED |
-| R_m | sqrt(N_m / (pi n_A f_m)): S 198, M 124, D 134 um | n_A 200,000 neurons/mm^2, f 28/45/27% (O'Kusky & Colonnier 1982) | DERIVED (`scripts/eph1_field_scale.py`) |
-| d_r, s_r | net per receptor; not chosen | rat L5 E->E contacts 63% basal at 82 +/- 35 um, 27% apical oblique at 145 +/- 59 um (Markram 1997): net about -12 um; PV dendritic contacts 82.5 +/- 50 um plus somatic (Kubota 2015); SST on tuft, apical and basal shafts (Wang 2004), no distance distribution | owner ruling needed |
+| z_m | depth_rel_L4 x T: S -700, M 0, D +525 um | `lansa_density_X.json` units: "bins -0.6..0.4 of cortical depth around mid-L4" | arithmetic DERIVED; physical consistency UNKNOWN: if mid-L4 sits near 0.45 of depth, S at -0.4 is about 0.05 of depth from the pia and the -0.6 bin lies outside cortex, so either the unit is not a fraction of full thickness or S is not L2/3 center |
+| h_m | slab thickness per module | not sourced (per-layer thickness NOT FOUND) | needed for the near field |
+| R_m | sqrt(N_m / (pi n_A f_m)): S 198, M 124, D 134 um | n_A 200,000 neurons/mm^2, f 28/45/27% (O'Kusky & Colonnier 1982) | arithmetic DERIVED; the S/M/D to layer-group mapping and equating model cell counts with a real-density patch are choices |
+| d_r, s_r | per receptor planes; not chosen | rat L5 E->E contacts 63% basal at 82 +/- 35 um, 27% apical oblique at 145 +/- 59 um (Markram 1997; contact distances, not current-dipole moments); PV dendritic contacts 82.5 +/- 50 um plus somatic (Kubota 2015); SST on tuft, apical and basal shafts (Wang 2004), no distance distribution | owner ruling needed |
 
-Field scale (DERIVED by `scripts/eph1_field_scale.py` on t8b_ref s1, 2-8 s; recurrent conductances only at fixed
-V_ref, so a scale estimate): a module's own field fluctuates with SD 0.04-0.26 mV/mm and 99th-percentile |AC|
-0.12-1.0 mV/mm per um of net soma-synapse separation; the field from another module is 50-100 times smaller. So
-(i) at this geometry the coupling acts mainly within a module; (ii) the in vivo median peak 2.36 mV/mm corresponds
-to a net separation of roughly 2-20 um, while an unbalanced 100 um gives 10-100 mV/mm (STOP range); (iii) at
-alpha = 1 the polarization is about K E = 0.12 x 2.4 = 0.3 mV at DC and about 0.05 mV at gamma after the membrane
-low-pass (INFERRED). A null at alpha = 1 is therefore the expected outcome unless the network amplifies it; the
-alpha grid needs supra-physical points as the positive control.
+Field scale (DERIVED by `scripts/eph1_field_scale.py` on t8b_ref s1, 2-8 s; far-field dipole form; recurrent
+conductances only at fixed V_ref; per receptor, not summed, although AMPA and GABA currents are correlated and
+partly cancel). Between modules the far-field form is valid: per um of net separation, the field from an adjacent
+module is 50-70 times smaller than the script's Delta = 0 value (S/M 50, M/D 67) and S from D about 800 times
+smaller. The Delta = 0 values themselves (SD 0.04-0.26, 99th-percentile |AC| 0.12-1.0 mV/mm per um) are the
+far-field formula evaluated where it does not hold (review finding, 2026-12-02); the within-module field needs the
+plane model of section 1 and h_m, and its size and sign are UNKNOWN. Retracted: "the coupling acts mainly within a
+module" and the 2-20 um net-separation estimate that rested on it. Kept as an order of magnitude only (INFERRED):
+at alpha = 1 with a field of a few mV/mm the polarization is K E of order 0.3 mV at DC and less at gamma, so a null at
+alpha = 1 is plausible unless the network amplifies it; the alpha grid needs supra-physical points as the positive
+control.
 
 Checks against physical observables (declared as checks, not fitted): the alpha = 1 field E_axis at each module
-must fall in the in vivo range (median peak 2.36 mV/mm, Fröhlich 2010; typical under 5 mV/mm, Anastassiou 2011);
+must fall in the in vivo range (median peak 2.36 mV/mm, Fröhlich 2010, ferret slow oscillation; typical under
+5 mV/mm, Anastassiou 2011; no gamma-band amplitude was found, and Anastassiou's entrainment threshold rises from
+0.74 mV/mm at 1 Hz to 5.58 mV/mm at 30 Hz); this check is void if d_r is set from the same in vivo amplitude;
 the injected-current form must attenuate the polarization at 50-60 Hz by about the measured 0.4 (Deans 2007),
 which the AdEx membrane low-pass sets. A field more than 10 times outside the in vivo range is a STOP, not a reason
 to retune K or sigma.
@@ -97,7 +110,9 @@ filter matching the cable transfer, which needs an engine filter on q (not in th
 
 | item | status |
 |---|---|
-| d_r, s_r (net dipole per receptor) | owner ruling; options: from the cited contact distributions, or set so the alpha = 1 field matches the in vivo amplitude (a calibration to a physical observable, never to LANSA) |
+| d_r, s_r (source and sink planes per receptor) | owner ruling; options: from the cited contact distributions (then the in vivo amplitude is a check), or set so the alpha = 1 field matches the in vivo amplitude (then that check is void and another check is needed) |
+| near-field model inside a module (planes, h_m, depth average) | to implement in `scripts/eph1_field_scale.py` before the C matrix is built |
+| z_m unit consistency (S at -0.4 of depth from mid-L4) | resolve against the density source's methods before using depths in um |
 | K_E per module, K_PV, K_SOM | class means NOT FOUND; proposal above needs owner ruling |
 | gamma under-transmission (0.16 vs 0.4 at 50 Hz) | owner choice (a) or (b) |
 | perturbation pulse (populations, onset, length) and recovery criterion | to declare |

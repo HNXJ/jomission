@@ -17,6 +17,11 @@ D = Path(__file__).resolve().parents[1] / "results" / "laminar_e2"
 TOL = 1e-6
 
 
+def same(a: np.ndarray, b: np.ndarray) -> bool:
+    """Bitwise array equality; NaN equals NaN in float and complex arrays."""
+    return bool(np.array_equal(a, b, equal_nan=a.dtype.kind in "fc" and b.dtype.kind in "fc"))
+
+
 def compare(new: str, old: str, npz: bool) -> dict:
     vn = json.loads((D / f"{new}_verdict.json").read_text(encoding="utf-8"))
     vo = json.loads((D / f"{old}_verdict.json").read_text(encoding="utf-8"))
@@ -26,7 +31,7 @@ def compare(new: str, old: str, npz: bool) -> dict:
     if npz:
         zn, zo = np.load(D / f"{new}.npz"), np.load(D / f"{old}.npz")
         out["npz_keys_equal"] = sorted(zn.files) == sorted(zo.files)
-        out["npz_differing"] = [k for k in zo.files if k not in zn.files or not np.array_equal(zn[k], zo[k])]
+        out["npz_differing"] = [k for k in zo.files if k not in zn.files or not same(zn[k], zo[k])]
         out["npz_bitwise_equal"] = out["npz_keys_equal"] and not out["npz_differing"]
     return out
 

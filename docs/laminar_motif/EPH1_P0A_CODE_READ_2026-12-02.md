@@ -56,3 +56,12 @@ neighbour-voltage coupling Phi_i = alpha sum_j M_ij (v_j - v_rest) on the Izhike
 says it is "not derived from the source-field chain", and task-ephaptic (T-98) renames it a lateral voltage coupling.
 The AdEx routes refuse it. The EPH-1 operator (source current -> volume-conductor field -> membrane polarization) is
 therefore a separate operator; the engine work goes to the jaxfne owner session against the EPH-1 physics spec.
+The jaxfne session takes it only on Hamm's word in that session (public API; jaxfne dev is handed to another lane).
+
+## Engine drift check (2026-12-02, OBSERVED)
+
+351f6048 is 521 commits behind jaxfne dev a2d6985d (0.5.10), including `_model_simulate.py` and the per-area layer
+name resolution (33223424). t8b_ref s1 rerun on a2d6985d (side-install from `git archive`, feature absent, scratch
+clone, tag `eph0_deva2d_ref_n4000_s1_T8`) vs the 351f6048 npz, `scripts/t8a_compare.py --npz`: `npz_bitwise_equal`
+true, no differing array, r deltas 0. Known positive: vmac vs vlix differed in 21 arrays. The t8b runs stay the
+off-arm base; the feature SHA must reproduce them bitwise with the feature absent and with C = 0.

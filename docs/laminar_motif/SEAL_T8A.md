@@ -91,7 +91,8 @@ Order: runner port, synthetic checks, regeneration of the control runs, reproduc
 control score is read before the synthetic checks pass.
 
 - Runner port. `scripts/run_e2_scored.sh` hard-codes `/usr/local/bin/python3` and zsh (vmac); vlix has neither. The
-  port changes only the interpreter and shell. Rerun t8_ref s1 and compare with the tracked npz and verdict. Bitwise
+  port changes only the interpreter and shell. Rerun t8_ref s1 as tag `t8a_port_ref_n4000_s1_T8` and compare with the
+  tracked npz and verdict. Bitwise
   equal: reported, continue. Not bitwise equal: reported with the number of differing arrays; continue only if r_ab,
   r_gm and r_proto are within 1e-6 absolute of the tracked verdict and crossing_2se is equal; otherwise stop.
 - Reproduction gate. For each regenerated control run, r_ab, r_gm and r_proto are within 1e-6 absolute of the stored
@@ -137,4 +138,7 @@ control score is read.
 ## Outputs
 
 `results/laminar_e2/t8a_summary.json` (every per-seed value, label and class), regenerated control runs under
-`results/laminar_e2/t8_{arm}_n4000_s{seed}_T8.*`, the port and check receipts in `docs/receipts/t8a_*.md`.
+`results/laminar_e2/t8a_{arm}_n4000_s{seed}_T8.*`, the port rerun as `t8a_port_ref_n4000_s1_T8.*`, the port and
+check receipts in `docs/receipts/t8a_*.md`. New tags because the runner skips any tag whose verdict file exists and the
+stored `t8_*` verdicts are the reproduction targets; no `t8_*` file is overwritten. Analysis code
+`scripts/e2_t8a.py`, runner port `scripts/run_e2_scored_vlix.sh`.

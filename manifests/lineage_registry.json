@@ -3859,7 +3859,7 @@
    ],
    "inferred": [
     {
-     "claim": "Density arms move the scored motif mainly through which unit dominates the probe; the SST/PV ratio sets each unit's spectral composition (consistent with E1)",
+     "claim": "In the density arms the scored r_gm change comes mostly from which unit dominates the probe, although within-unit band composition also changes; the SST/PV ratio sets each unit's spectral composition (consistent with E1)",
      "evidence_class": "INFERRED"
     }
    ],
@@ -3974,7 +3974,8 @@
     "V1": "results/viz/t8b/t8b_ref_n4000_s1_T8_block.png",
     "V2": "results/viz/t8b/t8b_ref_n4000_s3_T8_block.png",
     "V3": "results/viz/t8b/V3_t8b_atlas.png"
-   }
+   },
+   "visualization_note": "V1 and V2 are scripts/e2_paper_block.py blocks whose raster is the 2-4 s post-discard steady state (2 s), not the contract's 0-1000 ms start-up transient, and not SEAL_T8A's '1 s raster' wording; no 0-1000 ms raster was rendered. V1 was viewed before any control score was read. V3 holds the lineage diagnostics (seed-mean maps, gain-null maps, W), not the contract's membrane, H, A or plasticity panels; V3_t8b_decomposition.png is its second figure"
   }
  ],
  "records_note": "Result files named by path so that results_coverage passes. These are records, not lineages: no pre-execution spec, verdict or acceptance fields. Added 2026-11-28 with the LANSA draft-v1 record set. first_tracked_commit is the commit on this branch that first added the file. 2026-12-01: the 24 LANSA T1 control and rerun JSON files added as records. Both directories are described in results/laminar_e2_confirm_rerun_01891ac/PROVENANCE.md, which cites docs/laminar_motif/SEAL_T1.md (committed 2026-11-10, before the first T1 run) as the protocol. This registry does not link that protocol and does not register these files as sealed outputs. The registry records carry no verdict, spec or acceptance fields; the six verdict files contain their own pass fields.",

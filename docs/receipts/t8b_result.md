@@ -11,6 +11,8 @@ score was read.
 - 15 runs `t8b_{ref,dflat,drev,rflat,rrev}_n4000_s{1,2,3}_T8`, `scripts/run_t8a.sh t8b ref dflat drev rflat rrev`
   at HEAD b41b1d1, launched 2026-12-02T21:00:18Z after the omission session's jnwb workers finished (11-worker host
   cap), all rc 0, done 21:12:29Z. Engine as SEAL_T8A (JaxFNE 351f6048 via `JAXFNE_SITE`, event delivery, BLAS 1).
+- Two waves (`xargs -P 11`): 11 runs at 459-475 s wall each, then rflat s3 and rrev s1-s3 at 239-247 s (log
+  `wall_s.total`). Check 1 shows load-independence for ref s1 only, as sealed; it is not shown for the other arms.
 - Order kept: launch, check 1, check 2, V0/V1 rendered and viewed, then control scores read, check 3, decomposition.
 
 ## Checks
@@ -80,8 +82,8 @@ The table's row 2 takes precedence, so the class alone does not separate the arm
   units with phi between -0.23 and -0.01, so per-unit gains reproduce none of the G change.
 - The scored depth-normalized map responds differently. In the density arms the r_gm loss (-1.17, -1.20) is
   reproduced by per-unit gains alone (phi 1.00-1.02; residual 0.002-0.016, "nonzero" only by the liberal screen).
-  In drev, gains reproduce 66-79% of the r_ab change. INFERRED: the density arms move the scored motif mainly by
-  which unit dominates the probe, not by changing what each unit oscillates at.
+  In drev, gains reproduce 66-79% of the r_ab change. INFERRED: in the density arms the scored r_gm change comes
+  mostly from which unit dominates the probe, although within-unit band composition also changes (D_S, D_D, G).
 - In the SOM/PV arms the r_ab collapse (-1.56, -1.59) is partly frequency-specific: gains reproduce 37-44% in rflat
   and 86-93% in rrev; S shifts toward alpha-beta (D_S -2.6, -3.0) and D toward gamma (D_D 1.7, 4.3). INFERRED: the
   SST/PV ratio sets each unit's spectral composition, in line with the E1 slope (lower peak frequency at higher
@@ -96,8 +98,9 @@ V0 `t8b_{arm}_n4000_s1_T8_V0_architecture.png`; V1 `t8b_{arm}_n4000_s1_T8_block.
 control score (no silent or runaway population; layouts match each arm's sizes and SST:PV ratios in
 `*_details.md`); V2 `t8b_{arm}_n4000_s3_T8_block.png`; V3 `V3_t8b_atlas.png` (seed-mean R of the five arms beside the
 observed map) and `V3_t8b_decomposition.png` (per control arm: control R, gain-null R, W of ref, control and null),
-both from `scripts/e2_t8b_viz.py`. The block raster spans 2 s (2-4 s), not the contract's 1000 ms; SEAL_T8A
-inherits SEAL_T8's block scheme. The V3 figures hold the lineage's diagnostics, not the contract's full atlas content
+both from `scripts/e2_t8b_viz.py`. Deviation: the V1 block raster is the 2-4 s post-discard steady state, not the
+0-1000 ms initial transient that the visualization contract names, and it spans 2 s against SEAL_T8A's "1 s raster"
+wording (`scripts/e2_paper_block.py` has no window option); recorded as `visualization_note` in the registry. The V3 figures hold the lineage's diagnostics, not the contract's full atlas content
 (membrane, H, A, plasticity), as for T8.
 
 ## Open
@@ -108,3 +111,5 @@ inherits SEAL_T8's block scheme. The V3 figures hold the lineage's diagnostics, 
 | vlix vs vmac seed SD | r_gm difference SDs 0.03-0.05 vs 0.15; unexplained |
 | class table | row 2 absorbs every arm; separation rests on phi, which is reported, not screened |
 | run npz | gitignored, on vlix disk only (15 files) |
+| check 1 reference | `t8a_port_ref_n4000_s1_T8` npz, json, log and verdict are untracked, vlix disk only (npz sha256 fcad6c7e5a77c499...) |
+| V1 window | 2-4 s steady state, not the contract's 0-1000 ms transient; no 0-1000 ms raster rendered |

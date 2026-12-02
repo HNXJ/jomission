@@ -204,7 +204,7 @@
     "stop_condition": "K_phys without a cited biophysical source; any criterion change is a new lineage",
     "artifacts_expected": [],
     "downstream_unlock": [],
-    "blocked_by": "engine: JaxFNE 351f6048 AdEx path has no field-to-membrane term or state callback; per-step current exists only at kernel level (P0a, docs/laminar_motif/EPH1_P0A_CODE_READ_2026-12-02.md; owner decision on the engine change); K_phys calibration source; sealed spec (owner approval)"
+    "blocked_by": "engine: JaxFNE AdEx source-feedback primitive (owner approved 2026-12-02; requested from the jaxfne owner session per docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md section 2; P0a in EPH1_P0A_CODE_READ_2026-12-02.md); K_phys and geometry from cited sources; sealed spec (owner approval)"
    },
   {
     "id": "SCI-PROP-QUALIFIED-1",

@@ -45,3 +45,14 @@ hdp_registered variant reproduces T8; not checked).
    as the positive control (the term acts) before option 1; not recommended as the H06 test.
 
 K_phys calibration from cited sources (procedure step 2) does not depend on this choice.
+
+## Owner decision (Hamm, chat, 2026-12-02)
+
+"agree with your recommendation": option 1, an opt-in ephaptic coupling in the JaxFNE AdEx kernel.
+
+Context found after the decision (jaxfne origin/dev a2d6985d, OBSERVED): JaxFNE already has `ephaptic_field`
+(`jaxfne/hdp_rules_ephaptic.py`, T-94, owner spec 2026-11-17, placement "membrane via `drive_bias`"), a
+neighbour-voltage coupling Phi_i = alpha sum_j M_ij (v_j - v_rest) on the Izhikevich and LIF routes. Its docstring
+says it is "not derived from the source-field chain", and task-ephaptic (T-98) renames it a lateral voltage coupling.
+The AdEx routes refuse it. The EPH-1 operator (source current -> volume-conductor field -> membrane polarization) is
+therefore a separate operator; the engine work goes to the jaxfne owner session against the EPH-1 physics spec.

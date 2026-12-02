@@ -13,12 +13,21 @@ Default for goal-directed work in this repository and its subprojects, unless th
 - **GDSS**: Ground -> Diagnose -> Simplify -> Strengthen. Stop GDSS when no material defensible correction remains.
 - No fixed alternation. Choose the next formation at each boundary. Scale block overhead to the task: a trivial change needs no block.
 
+## Roles for now
+
+Until the owner changes this, the agy `gemini-4-neon-high` orchestrator (delegate-cli: `--backend agy --model gemini-4-neon-high --mode read`) takes:
+
+- (a) the Reviewer and evaluator role in every PREE and GDSS block: it reviews the result SHA and evaluates the block's findings, read-only;
+- (b) Diagnose and Strengthen in every GDSS block.
+
+Writers, the keeper's receipt, gates, seals and stop rules are unchanged. A mechanical check that needs no judgment may still go to a worker.
+
 ## Each block
 
 1. **Open.** Record the block id, formation, reasoning effort (the lowest sufficient), focus, baseline SHA, and the closing check of each todo item the block serves.
 2. **Work.** Writers work in a clone or branch, one writer per path set. Bounded, mechanically checkable lanes go to a worker with a packet that names its acceptance command. Science, statistics, seals and releases stay with the main session.
 3. **Close at the boundary.**
-   a. **Reviewer (non-writer).** Checks verified progress, failures and leftovers at the result SHA. Reruns the closing checks. Does not edit the work under review.
+   a. **Reviewer (non-writer; the agy `gemini-4-neon-high` orchestrator, per Roles for now).** Checks verified progress, failures and leftovers at the result SHA. Reruns the closing checks. Does not edit the work under review.
    b. **Keeper.** Reconciles the stacks: deletes finished todo rows, merges duplicates, closes verified open rows, keeps history. Writes the block receipt.
    c. **Orchestrator.** Selects the next formation (PREE or GDSS), its effort and focus, or a terminal state, with the rationale in the receipt. If no orchestrator runs, the keeper records that choice and marks it as the keeper's.
 

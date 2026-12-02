@@ -11,9 +11,13 @@ Engine: JaxFNE 351f6048 (`JAXFNE_SITE=/home/hamm/.cache/claude-tmp/jaxfne_site_3
 3. The LFP proxy is computed offline after the run, from the spikes: `run_e2_stack.py:82-96` (synaptic conductance
    traces onto E cells, |g (V_ref - E_rev)| at a fixed V_ref -65 mV, summed per module). Nothing feeds back.
 4. The engine's AdEx path builds no field. `jaxfne/_model_simulate.py` `_simulate_adex` docstring: "No field is built
-   (``field`` is None)". Its per-step inputs are the Poisson drive (`ext_*`, optional `rate_schedule_hz`), `silence`,
-   `replace` and `edge_gain`. There is no per-step current injection (`I_ext_pA`), and there is no state-dependent
-   callback. `I_ext_pA` exists only on the LIF (`simulate_lif_edge`) and HH paths.
+   (``field`` is None)". Model-level per-step inputs are the Poisson drive (`ext_*`, optional `rate_schedule_hz`),
+   `silence`, `replace` and `edge_gain`; current enters only as the constant per-cell `triple_drive_pA`
+   (`_construct_adex.py:1094, 1114`, used by jomission via `triple_drive`). The kernel itself,
+   `emitters_adex.simulate_adex`, accepts `I_ext_pA` as [N] or [n_steps, N] and adds `I_ext[t]` each step
+   (`emitters_adex.py:851, 905`). No state-dependent callback exists at either level; the plain kernel returns no
+   resumable state (`return_state` exists only on `simulate_adex_hdp_registered`, `emitters_adex.py:1933`).
+   Correction after independent review: the first draft said the AdEx path had no per-step current.
 5. `jaxfne/fields/` (proxy, kernel_lfp, solvers, probes) is readout only. Every output carries
    `physical_amplitude_calibrated: False` (`fields/proxy.py:330, 686, 1364`). The package docstring lists the solver
    acceptance contract (linear superposition, jit, metadata) and has no coupling back to membrane state.
@@ -25,8 +29,10 @@ Engine: JaxFNE 351f6048 (`JAXFNE_SITE=/home/hamm/.cache/claude-tmp/jaxfne_site_3
 A closed-loop term N_alpha = N' + alpha E(K_eph) needs the field computed inside the integration step and returned to
 each cell's membrane equation. That is an engine feature: a new JaxFNE version, and so a new execution authority for
 the lineage. A jomission-side AdEx integrator would duplicate the engine, contrary to AGENTS.md ("JaxFNE must equal
-the execution authority"). An open-loop variant (inject a precomputed field) is not available on the AdEx path either,
-and it would not be ephaptic feedback.
+the execution authority"). An open-loop variant is feasible on 351f6048 by calling the kernel directly with a
+precomputed [n_steps, N] `I_ext_pA`; it is not ephaptic feedback. Chunked quasi-closed-loop (field from chunk k drives
+chunk k+1) would need a resumable kernel state, which the plain AdEx kernel does not return (UNKNOWN whether the
+hdp_registered variant reproduces T8; not checked).
 
 ## Options (owner decision)
 
@@ -34,7 +40,8 @@ and it would not be ephaptic feedback.
    same conductance-current proxy, a declared geometry/conductivity map Q to Phi (RESEARCH_SCOPE R5), and a membrane
    term K_eph * dPhi/ds per cell class. Off (alpha = 0) must reproduce 351f6048 bit for bit. Then bump the engine pin
    for EPH-1 only, with a T8B-style bitwise determinism check at alpha = 0 against the t8b_ref runs.
-2. Open-loop surrogate: drive cells with a field recorded from t8b_ref. Not ephaptic feedback; it tests sensitivity
-   only. Not recommended as the H06 test.
+2. Open-loop surrogate on 351f6048 (no engine change): drive cells through the kernel's `I_ext_pA` with the field
+   recorded from t8b_ref. Not ephaptic feedback; it tests sensitivity to a field of that shape and size only. Useful
+   as the positive control (the term acts) before option 1; not recommended as the H06 test.
 
 K_phys calibration from cited sources (procedure step 2) does not depend on this choice.

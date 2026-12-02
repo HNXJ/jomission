@@ -119,6 +119,59 @@
     "blocked_by": "the seal"
    },
   {
+    "id": "SCI-LANSA-T8-AMP",
+    "status": "OPEN",
+    "trigger": "owner in chat 2026-12-02 (Hamm): Option 1, new lineage using T8 as N'; T1 sealed criteria unchanged; H01 (density) and H02 (SOM/PV) revised to candidate mechanisms with confounded evidence; replication acceptance and mechanistic reference eligibility are separate predicates; T8 amplitude-confound analysis first",
+    "goal": "separate source gain, within-unit spectral composition and collective dynamics in the T8 ref-vs-control map changes; keep depth-normalized and within-depth measures",
+    "parent_authority": "owner 2026-12-02 (chat); docs/laminar_motif/SEAL_T8.md; draft docs/laminar_motif/SEAL_T8A_DRAFT_2026-12-02.md",
+    "principal_delta": "readout decomposition of the frozen T8 arms (gain null, within-unit band ratio); regenerates the 12 control runs whose npz are missing",
+    "required_inputs": [
+     "docs/laminar_motif/SEAL_T8.md",
+     "docs/laminar_motif/SEAL_T8A_DRAFT_2026-12-02.md",
+     "results/laminar_e2/t8_ref_n4000_s1_T8.npz",
+     "results/laminar_e2/t8_ref_n4000_s2_T8.npz",
+     "results/laminar_e2/t8_ref_n4000_s3_T8.npz",
+     "scripts/e2_unit_power.py",
+     "scripts/e2_motif_similarity.py"
+    ],
+    "frozen": [
+     "T8 arms, layouts, seeds, engine and verdicts",
+     "the T1 record and FAIL",
+     "the scorer"
+    ],
+    "procedure": "owner approves the draft and the seal is pushed; runner port verified bitwise on t8_ref s1; regenerate the control runs; reproduction gate against stored verdicts; synthetic known negative and positive; decomposition",
+    "acceptance": "draft section 'Decision rule' once sealed",
+    "stop_condition": "any reproduction or synthetic-check failure; no rule, band or arm chosen after results",
+    "artifacts_expected": [
+     "results/laminar_e2/t8a_summary.json"
+    ],
+    "downstream_unlock": [],
+    "blocked_by": "owner approval and seal of docs/laminar_motif/SEAL_T8A_DRAFT_2026-12-02.md"
+   },
+  {
+    "id": "SCI-LANSA-EPH-1",
+    "status": "OPEN",
+    "trigger": "owner in chat 2026-12-02 (Hamm): Option 1; T8 is an alpha=0 reference (no ephaptic term in the code, grep 2026-12-02); gain named K_eph (code K_E is the E in-degree)",
+    "goal": "test whether physiologically admissible ephaptic coupling, N_alpha = N' + alpha E_{K_phys}, improves, disrupts or leaves unchanged the emerging SL motif and its recovery",
+    "parent_authority": "owner 2026-12-02 (chat); needs an owner goal entry for H06 before any run",
+    "principal_delta": "add an ephaptic field-to-neuron term with gain K_eph to the frozen T8 reference",
+    "required_inputs": [
+     "docs/laminar_motif/SEAL_T8.md",
+     "docs/ltnc/RESEARCH_SCOPE.md"
+    ],
+    "frozen": [
+     "T8 reference layout, engine and seeds",
+     "the T1 record and FAIL",
+     "the scorer"
+    ],
+    "procedure": "P0a code reads; calibrate K_phys from cited biophysical sources, never by LANSA score; positive control showing the term acts; seal the spec; then the alpha sweep",
+    "acceptance": "UNSET until sealed",
+    "stop_condition": "K_phys without a cited biophysical source; any criterion change is a new lineage",
+    "artifacts_expected": [],
+    "downstream_unlock": [],
+    "blocked_by": "K_phys calibration source, sealed spec, owner goal entry for H06"
+   },
+  {
     "id": "SCI-PROP-QUALIFIED-1",
     "status": "LOCKED",
     "trigger": "owner assessment 2026-09-19: after the repaired regime, ask whether ordered trajectory propagation survives in a locally viable cortical regime",

@@ -1,9 +1,10 @@
-# Seal draft: T8 amplitude decomposition with all arms on vlix (lineage `t8b`), 2026-12-02 (UNSEALED, revision 2)
+# Seal draft: T8 amplitude decomposition with all arms on vlix (lineage `t8b`), 2026-12-02 (UNSEALED, revision 3)
 
 Owner order in chat 2026-12-02 (Hamm): "New lineage, all on vlix", answering how T8A proceeds after its runner-port
 gate failed (`docs/receipts/t8a_port.md`). T8A stays STOPPED; its seal and receipts are unchanged. This lineage needs
 the owner's approval of this text before it is sealed and pushed; nothing runs before that. Review: revision 1
-(326aca2) REVISE by a reviewer agent other than the writer; this revision answers it.
+(326aca2) REVISE, revision 2 (bec0f0b) ACCEPT with four minors, each by a reviewer agent other than the writer;
+revision 3 folds the minors in.
 
 Why: on vlix, t8_ref s1 rerun with identical construction (equal run records except provenance) differed from the
 stored vmac run in every array; r_ab, r_gm, r_proto deltas 0.023, 0.070, 0.045 (OBSERVED). INFERRED: cross-platform
@@ -20,8 +21,10 @@ below. No vlix control run exists; no vlix control value has been seen.
 Data source: all five T8 arms (ref, dflat, drev, rflat, rrev), seeds 1-3, are regenerated on vlix. This changes the
 reference: SEAL_T8A took T8's vmac reference column as N' (owner Option 1); here N' is the same model realized on vlix,
 whose values may differ from T8's (ref s1 r_gm 0.330 on vlix vs 0.400 on vmac). T8's control runs are not reproduced;
-check 3 tests only that T8's nonzero reference-relative effects keep their sign. Everything else is SEAL_T8A as pushed
-at ae355db, by reference, unchanged:
+check 3 tests only that T8's strong reference-relative effects keep their sign. Consequences of this one delta:
+SEAL_T8A's runner-port gate and 1e-6 reproduction gate are replaced by checks 1 and 3 below, and the 15 runs launch
+before the synthetic checks (their scores stay unread until those pass). Everything else is SEAL_T8A as pushed at
+ae355db, by reference, unchanged:
 
 - Definitions (unit signal, S_uv, K, P, R; measures 1-5; source-amplitude null; e_X, phi_X with thresholds 0.05 and
   0.1; D_u), section "Definitions".
@@ -38,8 +41,9 @@ synthetic checks, V0/V1, cross-host consistency, decomposition. The runner write
 verdict, motif and similarity JSONs and figures are not opened, and check 3 and the decomposition are not run, before
 the synthetic checks pass and V1 is rendered and looked at.
 
-1. Determinism on vlix. `scripts/t8a_compare.py t8b_ref_n4000_s1_T8 t8a_port_ref_n4000_s1_T8 --npz`: every array of
-   the two npz equal (`np.array_equal`, NaN equal to NaN), and crossing_2se equal. The reference
+1. Determinism on vlix. `scripts/t8a_compare.py t8b_ref_n4000_s1_T8 t8a_port_ref_n4000_s1_T8 --npz`. Pass condition:
+   `npz_bitwise_equal` true (every array equal by `np.array_equal`, NaN equal to NaN) and crossing_2se equal; the
+   script's exit code and `gate_pass` (1e-6 on r) are not the pass condition. The reference
    `t8a_port_ref_n4000_s1_T8.npz` is on vlix disk, untracked (file sha256 fcad6c7e5a77c499...; the hash identifies the
    file only, since zip metadata may differ). t8b_ref s1 runs under the 11-way load, the port run ran alone. On
    failure, one more solo run `t8b_det_ref_n4000_s1_T8` separates the causes: equal to the port run means results
@@ -55,8 +59,11 @@ the synthetic checks pass and V1 is rendered and looked at.
    | rflat | -1.561 (0.013), -209, nonzero | +0.193 (0.150), +2.2, nonzero |
    | rrev | -1.580 (0.015), -183, nonzero | +0.178 (0.154), +2.0, no consistent difference |
 
-   Required: in each of the six T8-nonzero cells, the vlix seed mean of d has T8's sign. The two other cells carry no
-   requirement (T8 made no claim there); their vlix values are reported. The vlix label of all eight cells, the seed
+   Required: in each of the five cells with T8 |t| >= 3 (dflat r_gm, drev r_ab, drev r_gm, rflat r_ab, rrev r_ab),
+   the vlix seed mean of d has T8's sign. The cutoff 3 is set now from the T8 values above, which the agent has seen:
+   rflat r_gm (t 2.2, per-seed d 0.125, 0.365, 0.089) is nonzero only at the screen's edge, and a host shift the size
+   of the observed ref s1 change (r_gm 0.400 to 0.330) matches its effect, so a sign stop there could come from host
+   noise. rflat r_gm and the two cells T8 left unlabelled carry no requirement; their vlix values are reported. The vlix label of all eight cells, the seed
    means, SDs and t on both hosts, and the ref seed means on both hosts are reported descriptively. A sign flip in a
    required cell stops the lineage: the vlix arms do not show T8's effect, so a vlix decomposition would not explain
    T8. Passing is non-rejection of T8's direction, not reproduction of its magnitudes. No band on absolute values is

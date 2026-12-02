@@ -79,8 +79,7 @@ Minor, not counted: Fig 7 caption does not say theta = 90 delta_r is undefined (
 | C7-3 | methods.tex:144 vs Fig 8 caption | Naming: Methods says "SST distal apical", figures say "SOM". Methods says "AMPA basal and apical", Fig 8 says "AMPA half at z_u, half at z_u-0.10". One term; state the placement. |
 | C7-4 | methods.tex:266-278 (T1) | T1 winner is chosen from 3 axes x 7 levels = 21 levels (63 level-seed scores). No statement of search size or of multiplicity for the winner's fresh-seed result. |
 
-Minor, not counted: jackknife window count not stated (derived: 6 s retained at 1 s windows = 6 windows per run,
-methods.tex:153-158); "image 10-30 Hz" row label undefined (methods.tex:198); the dirty-tree wording (methods.tex:52-55) is
+Minor, not counted: jackknife window count stated at methods.tex:204 as 5 for an 8 s run and 9 for a 12 s run; the 6 this file once gave was wrong; "image 10-30 Hz" row label undefined (methods.tex:198); the dirty-tree wording (methods.tex:52-55) is
 already an open minor.
 
 **C7 items checked and complete (PASS):** seeds per test (E0 1-5, E1 1-3, T1 selection 1-3 and fresh 4-6, T8 1-3,

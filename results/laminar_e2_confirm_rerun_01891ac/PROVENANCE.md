@@ -37,7 +37,7 @@ Wall time per run: 288.3 to 289.5 s (three concurrent runs). Start 2026-12-01T03
   `lfp_proxy`, `edge_delivery` are equal (`COMPARE_orig_vs_rerun.txt`; `edges` recomputed by the independent check).
 - Clean control at `b0b7fb84`: its counts, LFP, conductance and block-key arrays equal the rerun's for all three seeds
   (`NPZ_COMPARE.txt`, `np.array_equal`, four arrays per seed), and its verdicts equal the rerun's. An independent check
-  also found all 22 arrays per file value-equal. Zip container bytes differ (timestamps); the claim is about values.
+  also found all 22 arrays per file value-equal. Zip container bytes are identical for seeds 4 to 6 (`cmp` and `sha256sum` on each `.npz` pair, checked 2026-12-01), so the match holds at byte level as well as in values.
 
 ## Result (scorer verdicts)
 

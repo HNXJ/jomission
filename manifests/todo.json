@@ -139,7 +139,7 @@
      "the T1 record and FAIL",
      "the scorer"
     ],
-    "procedure": "owner approves the draft and the seal is pushed; runner port verified bitwise on t8_ref s1; regenerate the control runs; reproduction gate against stored verdicts; synthetic known negative and positive; decomposition",
+    "procedure": "owner approves the draft and the seal is pushed; nothing runs before that; then runner port on t8_ref s1, synthetic known negative and positive, regeneration of the control runs, reproduction gate against stored verdicts, decomposition (draft section 'Checks')",
     "acceptance": "draft section 'Decision rule' once sealed",
     "stop_condition": "any reproduction or synthetic-check failure; no rule, band or arm chosen after results",
     "artifacts_expected": [

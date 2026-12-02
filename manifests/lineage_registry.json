@@ -3773,7 +3773,7 @@
    ]
   }
  ],
- "records_note": "Result files named by path so that results_coverage passes. These are records, not lineages: no pre-execution spec, verdict or acceptance fields. Added 2026-11-28 with the LANSA draft-v1 record set. first_tracked_commit is the commit on this branch that first added the file.",
+ "records_note": "Result files named by path so that results_coverage passes. These are records, not lineages: no pre-execution spec, verdict or acceptance fields. Added 2026-11-28 with the LANSA draft-v1 record set. first_tracked_commit is the commit on this branch that first added the file. 2026-12-02: the 24 LANSA T1 control and rerun JSON files added as records. No pre-execution seal for them is recorded in this registry; they carry no verdict, spec or acceptance fields.",
  "records": [
  {
   "path": "results/laminar_e2/depth_placement.json",
@@ -4578,6 +4578,102 @@
  {
   "path": "results/laminar_e2/t8_ref_n4000_s3_T8.json",
   "first_tracked_commit": "465149d"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_motif.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_similarity.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_verdict.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_motif.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_similarity.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_verdict.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_motif.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_similarity.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_verdict.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_motif.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_similarity.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_verdict.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_motif.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_similarity.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_verdict.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_motif.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_similarity.json",
+  "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_verdict.json",
+  "first_tracked_commit": "ba6a084"
  }
 ]
 }

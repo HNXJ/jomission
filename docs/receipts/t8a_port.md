@@ -35,8 +35,9 @@ jaxfne_file (vmac scratch worktree at 351f6048 vs the vlix side-install, recorde
 side-install is not a git checkout), wall time. Layout, sizes, edges, drives, dt, edge_delivery and seed are equal.
 
 INFERRED: the divergence is platform floating-point (macOS arm64 vs Linux x86_64, jax build) amplified by spiking
-dynamics; the jax version of the vmac run is not recorded (UNKNOWN). The port delta lies inside T8's ref seed spread
-(r_gm over seeds 1-3: 0.400, 0.137, 0.407), so a vlix rerun behaves as a new realization, not a reproduction. By the
+dynamics; the jax version of the vmac run is not recorded (UNKNOWN). The port deltas are of the order of T8's ref seed spread:
+r_gm 0.330 inside seeds 1-3 (0.400, 0.137, 0.407); r_proto 0.332 inside (0.376, 0.211, 0.396); r_ab 0.862 above
+(0.839, 0.857, 0.827). A vlix rerun behaves as a new realization, not a reproduction. By the
 same inference the 1e-6 reproduction gate against the stored vmac control verdicts cannot pass on vlix.
 
 Port run outputs (`results/laminar_e2/t8a_port_ref_n4000_s1_T8.*`) stay on vlix disk, untracked: a failed port

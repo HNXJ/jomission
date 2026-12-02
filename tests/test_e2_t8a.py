@@ -77,6 +77,24 @@ def test_gain_null_misses_composition_change():
     assert out["e"]["G"] > 0  # null overpredicts ab/gm at the D contacts
 
 
+def test_contact_groups_match_sealed_depths():
+    c = sc.mf.CHANNELS
+    assert np.allclose(c[t8a.S_GROUP], np.round(np.arange(-0.6, -0.299, 0.05), 3))
+    assert np.allclose(c[t8a.D_GROUP], np.round(np.arange(0.15, 0.401, 0.05), 3))
+
+
+def test_decoherence_changes_dC_in_its_band_only():
+    S = synth_S()
+    f = np.arange(S.shape[0])
+    gm = (f >= 50) & (f <= 150)
+    S_c = S.copy()
+    S_c[gm, 0, 2] *= 0.3  # weaker S-D cross-spectrum in gamma; diagonal larger, so S_c stays PSD
+    S_c[gm, 2, 0] *= 0.3
+    out = t8a.per_seed(S, S_c, kernel(), np.ones(3), np.ones(3))
+    assert out["dC"]["02"]["gm"] > 0.05 and abs(out["dC"]["02"]["ab"]) < 1e-12
+    assert abs(out["dC"]["01"]["gm"]) < 1e-12 and max(abs(v) for v in out["D"]) < 1e-12
+
+
 def test_screen():
     assert t8a.screen([1.0, 1.1, 0.9]) == "nonzero"
     assert t8a.screen([-1.0, -1.1, -0.9]) == "nonzero"

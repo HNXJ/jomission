@@ -1,0 +1,11 @@
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+{"seed": 1, "T_s": 8.0, "wall_s": {"construct": 15.68283224105835, "simulate": 437.77906703948975, "total": 462.75029611587524}, "jaxfne_version": "0.5.9"}
+per_cell_mean image {'contrast_M': 0.2862782496095531, 'jackknife_se': 0.05003589063323381, 'z': 5.7214580571372355, 'crossing_2se': False, 'zero_depth_first': 0.08582904485974553} shuffle_p 0.16666666666666666
+per_cell_mean manuscript {'contrast_M': 0.2801576164306282, 'jackknife_se': 0.044596176310431765, 'z': 6.282099489437502, 'crossing_2se': False, 'zero_depth_first': 0.12885589743674727} shuffle_p 0.16666666666666666
+per_cell_mean peak_hz_unit {'S': 46.0, 'M': 10.0, 'D': 11.0}
+sum_over_cells image {'contrast_M': 0.2862782496095531, 'jackknife_se': 0.050035890633233826, 'z': 5.721458057137234, 'crossing_2se': False, 'zero_depth_first': 0.08582904485974555} shuffle_p 0.16666666666666666
+sum_over_cells manuscript {'contrast_M': 0.2801576164306282, 'jackknife_se': 0.044596176310431855, 'z': 6.282099489437489, 'crossing_2se': False, 'zero_depth_first': 0.12885589743674727} shuffle_p 0.16666666666666666
+sum_over_cells peak_hz_unit {'S': 46.0, 'M': 10.0, 'D': 11.0}
+{"tag": "t8b_dflat_n4000_s1_T8", "row": "per_cell_mean", "r_proto": -0.351, "r_area": -0.327, "r_map": -0.253, "r_ab": 0.83, "r_gm": -0.77, "null95": 0.231}
+{"tag": "t8b_dflat_n4000_s1_T8", "row": "sum_over_cells", "r_proto": -0.351, "r_area": -0.327, "r_map": -0.253, "r_ab": 0.83, "r_gm": -0.77, "null95": 0.231}
+{"tag": "t8b_dflat_n4000_s1_T8", "units": ["S", "M", "D"], "discard_s": 2.0, "n_windows": 5, "grid_size": 1, "bands": "image", "crossing_2se": false, "r_proto": -0.3514913394263427, "r_ab": 0.8351545661300658, "r_gm": -0.8198709004877873, "r_ab_manuscript": 0.8295722387496429, "r_gm_manuscript": -0.7697993474756867, "perm_rank": 5, "smooth_p95": 0.3801444538242715, "identical_control": -0.07733331760965233, "identity_r": -0.3514913394263427, "n_freq_used": 150, "nonfinite": [], "reason": null, "halves": {"r1": -0.25963058500743735, "r2": -0.3550947218378218, "se1": 0.004710702500503844, "se2": 0.037626843862941545, "se_diff": 0.03792057617091854, "agree": false}, "pass": false}

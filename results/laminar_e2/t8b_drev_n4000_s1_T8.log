@@ -1,0 +1,11 @@
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+{"seed": 1, "T_s": 8.0, "wall_s": {"construct": 17.43783712387085, "simulate": 450.016117811203, "total": 475.27325415611267}, "jaxfne_version": "0.5.9"}
+per_cell_mean image {'contrast_M': 0.07165028582495726, 'jackknife_se': 0.026323472643625712, 'z': 2.7219161694575105, 'crossing_2se': False, 'zero_depth_first': 0.3} shuffle_p 0.16666666666666666
+per_cell_mean manuscript {'contrast_M': 0.06464498780138465, 'jackknife_se': 0.0236639587348932, 'z': 2.731790928373439, 'crossing_2se': False, 'zero_depth_first': 0.3} shuffle_p 0.16666666666666666
+per_cell_mean peak_hz_unit {'S': 43.0, 'M': 11.0, 'D': 12.0}
+sum_over_cells image {'contrast_M': 0.011057345948782937, 'jackknife_se': 0.011453172725668846, 'z': 0.9654395523086121, 'crossing_2se': False, 'zero_depth_first': 0.3} shuffle_p 0.16666666666666666
+sum_over_cells manuscript {'contrast_M': 0.006670123893928725, 'jackknife_se': 0.009983960642054073, 'z': 0.6680839531591375, 'crossing_2se': False, 'zero_depth_first': 0.3} shuffle_p 0.16666666666666666
+sum_over_cells peak_hz_unit {'S': 43.0, 'M': 11.0, 'D': 12.0}
+{"tag": "t8b_drev_n4000_s1_T8", "row": "per_cell_mean", "r_proto": -0.424, "r_area": -0.392, "r_map": -0.38, "r_ab": 0.724, "r_gm": -0.809, "null95": 0.24}
+{"tag": "t8b_drev_n4000_s1_T8", "row": "sum_over_cells", "r_proto": -0.441, "r_area": -0.407, "r_map": -0.41, "r_ab": 0.687, "r_gm": -0.815, "null95": 0.239}
+{"tag": "t8b_drev_n4000_s1_T8", "units": ["S", "M", "D"], "discard_s": 2.0, "n_windows": 5, "grid_size": 1, "bands": "image", "crossing_2se": false, "r_proto": -0.4408659961581794, "r_ab": 0.6953207163740484, "r_gm": -0.8518624047906168, "r_ab_manuscript": 0.6871394165395852, "r_gm_manuscript": -0.8146061419251617, "perm_rank": 5, "smooth_p95": 0.3801444538242715, "identical_control": -0.07733331760965233, "identity_r": -0.4408659961581794, "n_freq_used": 150, "nonfinite": [], "reason": null, "halves": {"r1": -0.43753014520921957, "r2": -0.44218340130486894, "se1": 0.0018420680661859479, "se2": 0.002543247236750759, "se_diff": 0.0031402740752524147, "agree": true}, "pass": false}

@@ -1,0 +1,34 @@
+{
+ "tag": "t8b_drev_n4000_s3_T8",
+ "units": [
+  "S",
+  "M",
+  "D"
+ ],
+ "discard_s": 2.0,
+ "n_windows": 5,
+ "grid_size": 1,
+ "bands": "image",
+ "crossing_2se": false,
+ "r_proto": -0.4383702023450609,
+ "r_ab": 0.7053433151134338,
+ "r_gm": -0.8518570337412136,
+ "r_ab_manuscript": 0.6987909111195699,
+ "r_gm_manuscript": -0.8144824783756416,
+ "perm_rank": 5,
+ "smooth_p95": 0.3801444538242715,
+ "identical_control": -0.07733331760965233,
+ "identity_r": -0.4383702023450609,
+ "n_freq_used": 150,
+ "nonfinite": [],
+ "reason": null,
+ "halves": {
+  "r1": -0.4348883727154988,
+  "r2": -0.43813265666972884,
+  "se1": 0.004801173106392581,
+  "se2": 0.0027632476435993964,
+  "se_diff": 0.005539566836622247,
+  "agree": true
+ },
+ "pass": false
+}

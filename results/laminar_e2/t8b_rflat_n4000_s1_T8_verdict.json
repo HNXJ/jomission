@@ -1,0 +1,34 @@
+{
+ "tag": "t8b_rflat_n4000_s1_T8",
+ "units": [
+  "S",
+  "M",
+  "D"
+ ],
+ "discard_s": 2.0,
+ "n_windows": 5,
+ "grid_size": 1,
+ "bands": "image",
+ "crossing_2se": false,
+ "r_proto": 0.184313701680993,
+ "r_ab": -0.706065525982698,
+ "r_gm": 0.509936196018675,
+ "r_ab_manuscript": -0.7052878683422467,
+ "r_gm_manuscript": 0.4695072730745738,
+ "perm_rank": 3,
+ "smooth_p95": 0.3801444538242715,
+ "identical_control": -0.07733331760965233,
+ "identity_r": 0.184313701680993,
+ "n_freq_used": 150,
+ "nonfinite": [],
+ "reason": null,
+ "halves": {
+  "r1": 0.18623438222910327,
+  "r2": 0.1816844600666294,
+  "se1": 0.009840750194316891,
+  "se2": 0.009866753141507669,
+  "se_diff": 0.013935321379229091,
+  "agree": true
+ },
+ "pass": false
+}

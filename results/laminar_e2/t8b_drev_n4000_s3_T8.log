@@ -1,0 +1,11 @@
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+{"seed": 3, "T_s": 8.0, "wall_s": {"construct": 17.422178030014038, "simulate": 449.7646758556366, "total": 474.9121239185333}, "jaxfne_version": "0.5.9"}
+per_cell_mean image {'contrast_M': 0.10870461396617938, 'jackknife_se': 0.030093135124927006, 'z': 3.612272816205721, 'crossing_2se': False, 'zero_depth_first': 0.11501740551974582} shuffle_p 0.16666666666666666
+per_cell_mean manuscript {'contrast_M': 0.10064620444265385, 'jackknife_se': 0.026744167675506022, 'z': 3.763295446836131, 'crossing_2se': False, 'zero_depth_first': 0.3} shuffle_p 0.16666666666666666
+per_cell_mean peak_hz_unit {'S': 46.0, 'M': 9.0, 'D': 11.0}
+sum_over_cells image {'contrast_M': 0.02214233357905592, 'jackknife_se': 0.010254002325712422, 'z': 2.159384489657557, 'crossing_2se': False, 'zero_depth_first': 0.07458918154996319} shuffle_p 0.16666666666666666
+sum_over_cells manuscript {'contrast_M': 0.018545100037736958, 'jackknife_se': 0.010276359866287135, 'z': 1.804637077626723, 'crossing_2se': False, 'zero_depth_first': 0.2338209060150962} shuffle_p 0.16666666666666666
+sum_over_cells peak_hz_unit {'S': 46.0, 'M': 9.0, 'D': 11.0}
+{"tag": "t8b_drev_n4000_s3_T8", "row": "per_cell_mean", "r_proto": -0.417, "r_area": -0.385, "r_map": -0.37, "r_ab": 0.745, "r_gm": -0.808, "null95": 0.24}
+{"tag": "t8b_drev_n4000_s3_T8", "row": "sum_over_cells", "r_proto": -0.438, "r_area": -0.405, "r_map": -0.407, "r_ab": 0.699, "r_gm": -0.814, "null95": 0.238}
+{"tag": "t8b_drev_n4000_s3_T8", "units": ["S", "M", "D"], "discard_s": 2.0, "n_windows": 5, "grid_size": 1, "bands": "image", "crossing_2se": false, "r_proto": -0.4383702023450609, "r_ab": 0.7053433151134338, "r_gm": -0.8518570337412136, "r_ab_manuscript": 0.6987909111195699, "r_gm_manuscript": -0.8144824783756416, "perm_rank": 5, "smooth_p95": 0.3801444538242715, "identical_control": -0.07733331760965233, "identity_r": -0.4383702023450609, "n_freq_used": 150, "nonfinite": [], "reason": null, "halves": {"r1": -0.4348883727154988, "r2": -0.43813265666972884, "se1": 0.004801173106392581, "se2": 0.0027632476435993964, "se_diff": 0.005539566836622247, "agree": true}, "pass": false}

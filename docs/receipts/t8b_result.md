@@ -110,6 +110,15 @@ wording (`scripts/e2_paper_block.py` has no window option); recorded as `visuali
 | vmac jax version | UNKNOWN; the cross-host cause stays INFERRED |
 | vlix vs vmac seed SD | r_gm difference SDs 0.03-0.05 vs 0.15; unexplained |
 | class table | row 2 absorbs every arm; separation rests on phi, which is reported, not screened |
-| run npz | gitignored, on vlix disk only (15 files) |
-| check 1 reference | `t8a_port_ref_n4000_s1_T8` npz, json, log and verdict are untracked, vlix disk only (npz sha256 fcad6c7e5a77c499...) |
-| V1 window | 2-4 s steady state, not the contract's 0-1000 ms transient; no 0-1000 ms raster rendered |
+| run npz | gitignored; preserved with checksums in the F: warehouse, `docs/receipts/t8b_raw_storage.md` |
+| check 1 reference | `t8a_port_ref_n4000_s1_T8` files untracked; preserved as above (npz sha256 fcad6c7e5a77c499...) |
+| V1 window | closed additively 2026-12-02: `results/viz/t8b/V1_t8b_startup_0_1000ms.png` (below) |
+
+## Addendum 2026-12-02: start-up raster
+
+Owner closure ruling: "Generate the required startup raster from existing arrays if available; no simulation rerun
+solely for visualization." `scripts/e2_t8b_startup_raster.py` draws 0-1000 ms from simulation onset for each arm,
+seed 1, from the saved npz spike arrays (sample index and cell index for every population over 0-8 s), with the
+sampled rows and colours of `e2_paper_block.py`. Drawn after unblinding; it changes no number above. OBSERVED in
+the figure: every population fires a synchronous onset volley in the first ~20 ms, then settles into the pattern of
+the 2-4 s block within ~100 ms; no population is silent or runaway in any arm; SOM fires in periodic volleys.

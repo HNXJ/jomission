@@ -185,23 +185,26 @@
     "status": "OPEN",
     "trigger": "owner in chat 2026-12-02 (Hamm): Option 1; T8 is an alpha=0 reference (no ephaptic term in the code, grep 2026-12-02); gain named K_eph (code K_E is the E in-degree)",
     "goal": "test whether physiologically admissible ephaptic coupling, N_alpha = N' + alpha E(K_eph) with K_eph set to the biophysically calibrated K_phys, improves, disrupts or leaves unchanged the emerging SL motif and its recovery",
-    "parent_authority": "owner 2026-12-02 (chat); needs an owner goal entry for H06 before any run",
+    "parent_authority": "owner 2026-12-02 (chat): Option 1; T8B review names H06 the next proposed intervention and advances 'the ephaptic implementation and calibration lineage' (docs/laminar_motif/DECISIONS_2026-12-02_T8B_REVIEW.md); runs still need the sealed spec",
     "principal_delta": "add an ephaptic field-to-neuron term with gain K_eph to the frozen T8 reference",
     "required_inputs": [
      "docs/laminar_motif/SEAL_T8.md",
-     "docs/ltnc/RESEARCH_SCOPE.md"
+     "docs/laminar_motif/SEAL_T8B.md",
+     "docs/laminar_motif/DECISIONS_2026-12-02_T8B_REVIEW.md",
+     "docs/ltnc/RESEARCH_SCOPE.md",
+     "scripts/e2_t8a.py"
     ],
     "frozen": [
      "T8 reference layout, engine and seeds",
      "the T1 record and FAIL",
      "the scorer"
     ],
-    "procedure": "P0a code reads; calibrate K_phys from cited biophysical sources, never by LANSA score; positive control showing the term acts; seal the spec; then the alpha sweep",
+    "procedure": "P0a code reads; calibrate K_phys from cited biophysical sources, never by LANSA score; positive control showing the term acts; seal the spec, whose readouts separate source amplitude, spectral composition, collective dynamics (phase, coherence, perturbation recovery) and motif organization and reuse the T8B decomposition (gain share, D_u, G, dC); then the alpha sweep, vlix only until the cross-host seed spread is resolved",
     "acceptance": "UNSET until sealed",
     "stop_condition": "K_phys without a cited biophysical source; any criterion change is a new lineage",
     "artifacts_expected": [],
     "downstream_unlock": [],
-    "blocked_by": "K_phys calibration source, sealed spec, owner goal entry for H06"
+    "blocked_by": "K_phys calibration source, sealed spec (owner approval)"
    },
   {
     "id": "SCI-PROP-QUALIFIED-1",

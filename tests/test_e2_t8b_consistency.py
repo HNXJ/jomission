@@ -36,19 +36,24 @@ def test_stats_match_hand_computation():
     assert cell["vlix"]["t"] == pytest.approx(d.mean() / (d.std(ddof=1) / np.sqrt(3)), rel=1e-12)
 
 
-def test_sign_flip_in_required_cell_fails(monkeypatch):
-    m = _mod()
-    real = m.load
-
-    def flipped(prefix, d=m.mf.D):
-        v = real(prefix, d)
-        if prefix == "t8b":  # rrev r_ab above ref on vlix: a planted sign flip
+def _synthetic(flip: bool):
+    """Verdicts where every control lies below ref by s/10 on both hosts; flip puts vlix rrev r_ab above ref."""
+    def load(prefix, d=None):
+        v = {("ref", s): {"r_ab": 0.8, "r_gm": 0.3} for s in (1, 2, 3)}
+        for a in ("dflat", "drev", "rflat", "rrev"):
             for s in (1, 2, 3):
-                v[("rrev", s)] = dict(v[("rrev", s)], r_ab=v[("ref", s)]["r_ab"] + 0.1)
+                v[(a, s)] = {"r_ab": 0.8 - s / 10, "r_gm": 0.3 - s / 10}
+                if flip and prefix == "t8b" and a == "rrev":
+                    v[(a, s)]["r_ab"] = 0.8 + s / 10
         return v
+    return load
 
-    assert m.consistency()["pass"] is True
-    monkeypatch.setattr(m, "load", flipped)
-    out = m.consistency()
-    assert out["pass"] is False
-    assert [c["same_sign"] for c in out["cells"] if (c["arm"], c["X"]) == ("rrev", "r_ab")] == [False]
+
+@pytest.mark.parametrize("flip", [False, True])
+def test_planted_sign_flip_is_caught(monkeypatch, flip):
+    m = _mod()
+    monkeypatch.setattr(m, "load", _synthetic(flip))
+    cells = {(c["arm"], c["X"]): c for c in m.consistency()["cells"]}
+    assert cells[("rrev", "r_ab")]["same_sign"] is (not flip)
+    assert cells[("rrev", "r_ab")]["required"] is True
+    assert all(c["same_sign"] for k, c in cells.items() if k != ("rrev", "r_ab"))

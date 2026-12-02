@@ -70,14 +70,18 @@ Retired axes and interpretation rules: `docs/project-sources/SUBSTRATE_PROGRAM.m
 
 ### Latest evidence (observed, with receipts)
 
-- SCI-LAMINAR-MOTIF-1: E0 CAMINOS reference replication on JaxFNE 0.5.9: all 5 estimands within P6 margins across seeds 1-5; peak frequency mean 34.0 Hz — `ea249f1:results/laminar_e0/e0_result.json`
-- SCI-LAMINAR-MOTIF-1: E0 PV-to-SST lag mean 7.16 ms within declared margin 0.34 ms of P5 reference 7.04 ms — `ea249f1:results/laminar_e0/e0_result.json`
 - SCI-LAMINAR-E1: E1 frequency slope is strictly negative in all 3 seeds (slopes -6.6, -5.9, -6.3; mean -6.27 Hz/octave; permutation p = 0.0000 < 0.05) — `8200fac:results/laminar_e1/e1_result.json`
 - SCI-LAMINAR-E1: E1 peak frequency shifts monotonically from high gamma to beta across oscillating ratios (mean f_pk: rho=0.25 is 46.0 Hz, rho=0.5 is 39.7 Hz, rho=1.0 is 34.0 Hz, rho=2.0 is 27.0 Hz) — `8200fac:results/laminar_e1/e1_result.json`
 - SCI-LAMINAR-E1: At rho = 4.0 (N_SST = 1200, N_PV = 300), the network leaves the oscillatory regime (peak excess < 4 or within 2 Hz of band edge), leaving condition 3 f_pk(0.25) - f_pk(4) undefined — `8200fac:results/laminar_e1/e1_result.json`
 - SCI-OPEN38-O38S: v1 arm: mean paired d = r_ab(ref) - r_ab(v1) 1.5759 over seeds 1-5 — `dc2acf7b9032a6efa729716d67d139c11f3261f9:results/laminar_e2/o38s_s6_analysis.json`
 - SCI-OPEN38-O38S: Holm-adjusted paired p for every arm 7.61e-8 (8 arms) — `dc2acf7b9032a6efa729716d67d139c11f3261f9:results/laminar_e2/o38s_s6_analysis.json`
 - SCI-OPEN38-O38S: ref r_ab mean over seeds 1-5 0.8478 (noise floor SD 0.0247) — `dc2acf7b9032a6efa729716d67d139c11f3261f9:results/laminar_e2/o38s_s6_analysis.json`
+- SCI-LANSA-T8B: check 1 determinism: t8b_ref s1 under 11-way load is bitwise equal to the solo port run (no differing npz array) — `1453925:results/laminar_e2/t8b_summary.json`
+- SCI-LANSA-T8B: check 2 synthetic checks pass on t8b_ref seeds 1-3 — `1453925:results/laminar_e2/t8b_summary.json`
+- SCI-LANSA-T8B: check 3: all five required cells keep T8's sign on vlix — `1453925:results/laminar_e2/t8b_summary.json`
+- SCI-LANSA-T8B: dflat r_gm change reproduced by per-unit gains: phi seed 1 = 1.0137 — `1453925:results/laminar_e2/t8b_summary.json`
+- SCI-LANSA-T8B: rflat r_ab change only partly reproduced by per-unit gains: phi seed 1 = 0.372 — `1453925:results/laminar_e2/t8b_summary.json`
+- SCI-LANSA-T8B: rrev within-depth band ratio G not reproduced by gains: residual e_G seed 1 = 5.507 — `1453925:results/laminar_e2/t8b_summary.json`
 
 ### Next authorized task
 

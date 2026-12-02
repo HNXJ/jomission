@@ -150,7 +150,7 @@
    },
   {
     "id": "SCI-LANSA-T8B",
-    "status": "OPEN",
+    "status": "DONE",
     "trigger": "owner in chat 2026-12-02 (Hamm): \"New lineage, all on vlix\"; seal approved (\"yes\")",
     "goal": "as SCI-LANSA-T8-AMP, with reference and controls all realized on vlix",
     "parent_authority": "owner 2026-12-02 (chat); docs/laminar_motif/SEAL_T8B.md; docs/laminar_motif/SEAL_T8A.md",

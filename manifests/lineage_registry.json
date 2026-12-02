@@ -3771,6 +3771,210 @@
      "finding": "In this model deep alpha-beta placement (r_ab) holds under the prescribed ramp and fails under every tested composition, d 1.563-1.587, Holm p 7.6e-8."
     }
    ]
+  },
+  {
+   "lineage_id": "SCI-LANSA-T8B",
+   "parent": "SCI-LANSA-T8-AMP",
+   "principal_delta": "data source: all five T8 arms (ref, dflat, drev, rflat, rrev), seeds 1-3, regenerated on vlix; N' = the vlix reference; SEAL_T8A runner-port and reproduction gates replaced by determinism and cross-host sign checks",
+   "preexecution_spec": {
+    "path": "docs/laminar_motif/SEAL_T8B.md",
+    "commit": "b41b1d1"
+   },
+   "authority": "owner in chat 2026-12-02 (Hamm): \"New lineage, all on vlix\"; seal approval \"yes\"; docs/laminar_motif/SEAL_T8B.md",
+   "inputs": [
+    "docs/laminar_motif/SEAL_T8B.md",
+    "docs/laminar_motif/SEAL_T8A.md",
+    "scripts/run_t8a.sh",
+    "scripts/run_e2_scored_vlix.sh",
+    "scripts/e2_t8a.py",
+    "scripts/t8a_compare.py",
+    "scripts/e2_t8b_consistency.py"
+   ],
+   "frozen": [
+    "SEAL_T8A definitions, decision rule, synthetic checks and analysis code at a69cbfb",
+    "T8 layouts, seeds and stored vmac verdicts",
+    "the scorer",
+    "JaxFNE 351f6048 (0.5.9) via JAXFNE_SITE, event delivery, dt 0.1 ms, 8 s, 2 s discard, vlix CPU"
+   ],
+   "executed": true,
+   "observations": [
+    {
+     "claim": "check 1 determinism: t8b_ref s1 under 11-way load is bitwise equal to the solo port run (no differing npz array)",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/t8b_summary.json"
+    },
+    {
+     "claim": "check 2 synthetic checks pass on t8b_ref seeds 1-3",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/t8b_summary.json"
+    },
+    {
+     "claim": "check 3: all five required cells keep T8's sign on vlix",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/t8b_summary.json"
+    },
+    {
+     "claim": "dflat r_gm change reproduced by per-unit gains: phi seed 1 = 1.0137",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/t8b_summary.json",
+     "check": {
+      "path": "results/laminar_e2/t8b_summary.json",
+      "json_pointer": "/arms/dflat/summary/X/r_gm/phi/0",
+      "expected": 1.0136899636141374,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "rflat r_ab change only partly reproduced by per-unit gains: phi seed 1 = 0.372",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/t8b_summary.json",
+     "check": {
+      "path": "results/laminar_e2/t8b_summary.json",
+      "json_pointer": "/arms/rflat/summary/X/r_ab/phi/0",
+      "expected": 0.37244754814014236,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "rrev within-depth band ratio G not reproduced by gains: residual e_G seed 1 = 5.507",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/t8b_summary.json",
+     "check": {
+      "path": "results/laminar_e2/t8b_summary.json",
+      "json_pointer": "/arms/rrev/summary/X/G/e/0",
+      "expected": 5.506807940636108,
+      "tol": 1e-09
+     }
+    }
+   ],
+   "derived": [
+    {
+     "claim": "Per-unit broadband gains reproduce none of the within-depth band-ratio change G in any arm (phi -0.23 to -0.01) and D_S, D_D are nonzero in all four arms: frequency-specific within-unit composition changes exist beyond broadband amplitude",
+     "evidence_class": "DERIVED"
+    },
+    {
+     "claim": "Density arms: the scored r_gm loss is reproduced by per-unit gains (phi 1.00-1.02); SOM/PV arms: gains reproduce 37-44% (rflat) and 86-93% (rrev) of the r_ab collapse",
+     "evidence_class": "DERIVED"
+    }
+   ],
+   "inferred": [
+    {
+     "claim": "Density arms move the scored motif mainly through which unit dominates the probe; the SST/PV ratio sets each unit's spectral composition (consistent with E1)",
+     "evidence_class": "INFERRED"
+    }
+   ],
+   "verdict": {
+    "label": "T8B_DECOMPOSED",
+    "status": "PASS",
+    "status_note": "sealed checks 1-3 passed and the decomposition ran; classes are descriptive (all arms 'composition change' by the sealed table's row 2). PASS is execution of the sealed protocol, not a mechanism claim; T1 FAIL unchanged"
+   },
+   "acceptance": "docs/laminar_motif/SEAL_T8B.md section 'Checks' and SEAL_T8A.md section 'Decision rule'; receipt docs/receipts/t8b_result.md",
+   "fail_boundary": "determinism failure, synthetic-check failure, or a sign flip in a required cell (none occurred)",
+   "supersedes": [],
+   "retired": [],
+   "artifacts": [
+    "docs/laminar_motif/SEAL_T8B.md",
+    "docs/receipts/t8b_result.md",
+    "results/laminar_e2/t8b_summary.json",
+    "results/laminar_e2/t8b_ref_n4000_s1_T8.json",
+    "results/laminar_e2/t8b_ref_n4000_s1_T8.log",
+    "results/laminar_e2/t8b_ref_n4000_s1_T8_verdict.json",
+    "results/laminar_e2/t8b_ref_n4000_s2_T8.json",
+    "results/laminar_e2/t8b_ref_n4000_s2_T8.log",
+    "results/laminar_e2/t8b_ref_n4000_s2_T8_verdict.json",
+    "results/laminar_e2/t8b_ref_n4000_s3_T8.json",
+    "results/laminar_e2/t8b_ref_n4000_s3_T8.log",
+    "results/laminar_e2/t8b_ref_n4000_s3_T8_verdict.json",
+    "results/laminar_e2/t8b_dflat_n4000_s1_T8.json",
+    "results/laminar_e2/t8b_dflat_n4000_s1_T8.log",
+    "results/laminar_e2/t8b_dflat_n4000_s1_T8_verdict.json",
+    "results/laminar_e2/t8b_dflat_n4000_s2_T8.json",
+    "results/laminar_e2/t8b_dflat_n4000_s2_T8.log",
+    "results/laminar_e2/t8b_dflat_n4000_s2_T8_verdict.json",
+    "results/laminar_e2/t8b_dflat_n4000_s3_T8.json",
+    "results/laminar_e2/t8b_dflat_n4000_s3_T8.log",
+    "results/laminar_e2/t8b_dflat_n4000_s3_T8_verdict.json",
+    "results/laminar_e2/t8b_drev_n4000_s1_T8.json",
+    "results/laminar_e2/t8b_drev_n4000_s1_T8.log",
+    "results/laminar_e2/t8b_drev_n4000_s1_T8_verdict.json",
+    "results/laminar_e2/t8b_drev_n4000_s2_T8.json",
+    "results/laminar_e2/t8b_drev_n4000_s2_T8.log",
+    "results/laminar_e2/t8b_drev_n4000_s2_T8_verdict.json",
+    "results/laminar_e2/t8b_drev_n4000_s3_T8.json",
+    "results/laminar_e2/t8b_drev_n4000_s3_T8.log",
+    "results/laminar_e2/t8b_drev_n4000_s3_T8_verdict.json",
+    "results/laminar_e2/t8b_rflat_n4000_s1_T8.json",
+    "results/laminar_e2/t8b_rflat_n4000_s1_T8.log",
+    "results/laminar_e2/t8b_rflat_n4000_s1_T8_verdict.json",
+    "results/laminar_e2/t8b_rflat_n4000_s2_T8.json",
+    "results/laminar_e2/t8b_rflat_n4000_s2_T8.log",
+    "results/laminar_e2/t8b_rflat_n4000_s2_T8_verdict.json",
+    "results/laminar_e2/t8b_rflat_n4000_s3_T8.json",
+    "results/laminar_e2/t8b_rflat_n4000_s3_T8.log",
+    "results/laminar_e2/t8b_rflat_n4000_s3_T8_verdict.json",
+    "results/laminar_e2/t8b_rrev_n4000_s1_T8.json",
+    "results/laminar_e2/t8b_rrev_n4000_s1_T8.log",
+    "results/laminar_e2/t8b_rrev_n4000_s1_T8_verdict.json",
+    "results/laminar_e2/t8b_rrev_n4000_s2_T8.json",
+    "results/laminar_e2/t8b_rrev_n4000_s2_T8.log",
+    "results/laminar_e2/t8b_rrev_n4000_s2_T8_verdict.json",
+    "results/laminar_e2/t8b_rrev_n4000_s3_T8.json",
+    "results/laminar_e2/t8b_rrev_n4000_s3_T8.log",
+    "results/laminar_e2/t8b_rrev_n4000_s3_T8_verdict.json",
+    "results/viz/t8b/V3_t8b_atlas.png",
+    "results/viz/t8b/V3_t8b_decomposition.png",
+    "results/viz/t8b/t8b_dflat_n4000_s1_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_dflat_n4000_s1_T8_block.png",
+    "results/viz/t8b/t8b_dflat_n4000_s1_T8_details.json",
+    "results/viz/t8b/t8b_dflat_n4000_s1_T8_details.md",
+    "results/viz/t8b/t8b_dflat_n4000_s3_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_dflat_n4000_s3_T8_block.png",
+    "results/viz/t8b/t8b_dflat_n4000_s3_T8_details.json",
+    "results/viz/t8b/t8b_dflat_n4000_s3_T8_details.md",
+    "results/viz/t8b/t8b_drev_n4000_s1_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_drev_n4000_s1_T8_block.png",
+    "results/viz/t8b/t8b_drev_n4000_s1_T8_details.json",
+    "results/viz/t8b/t8b_drev_n4000_s1_T8_details.md",
+    "results/viz/t8b/t8b_drev_n4000_s3_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_drev_n4000_s3_T8_block.png",
+    "results/viz/t8b/t8b_drev_n4000_s3_T8_details.json",
+    "results/viz/t8b/t8b_drev_n4000_s3_T8_details.md",
+    "results/viz/t8b/t8b_ref_n4000_s1_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_ref_n4000_s1_T8_block.png",
+    "results/viz/t8b/t8b_ref_n4000_s1_T8_details.json",
+    "results/viz/t8b/t8b_ref_n4000_s1_T8_details.md",
+    "results/viz/t8b/t8b_ref_n4000_s3_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_ref_n4000_s3_T8_block.png",
+    "results/viz/t8b/t8b_ref_n4000_s3_T8_details.json",
+    "results/viz/t8b/t8b_ref_n4000_s3_T8_details.md",
+    "results/viz/t8b/t8b_rflat_n4000_s1_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_rflat_n4000_s1_T8_block.png",
+    "results/viz/t8b/t8b_rflat_n4000_s1_T8_details.json",
+    "results/viz/t8b/t8b_rflat_n4000_s1_T8_details.md",
+    "results/viz/t8b/t8b_rflat_n4000_s3_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_rflat_n4000_s3_T8_block.png",
+    "results/viz/t8b/t8b_rflat_n4000_s3_T8_details.json",
+    "results/viz/t8b/t8b_rflat_n4000_s3_T8_details.md",
+    "results/viz/t8b/t8b_rrev_n4000_s1_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_rrev_n4000_s1_T8_block.png",
+    "results/viz/t8b/t8b_rrev_n4000_s1_T8_details.json",
+    "results/viz/t8b/t8b_rrev_n4000_s1_T8_details.md",
+    "results/viz/t8b/t8b_rrev_n4000_s3_T8_V0_architecture.png",
+    "results/viz/t8b/t8b_rrev_n4000_s3_T8_block.png",
+    "results/viz/t8b/t8b_rrev_n4000_s3_T8_details.json",
+    "results/viz/t8b/t8b_rrev_n4000_s3_T8_details.md"
+   ],
+   "tests": [
+    "tests/test_e2_t8a.py",
+    "tests/test_e2_t8b_consistency.py"
+   ],
+   "commit": "1453925",
+   "visualization": {
+    "V0": "results/viz/t8b/t8b_ref_n4000_s1_T8_V0_architecture.png",
+    "V1": "results/viz/t8b/t8b_ref_n4000_s1_T8_block.png",
+    "V2": "results/viz/t8b/t8b_ref_n4000_s3_T8_block.png",
+    "V3": "results/viz/t8b/V3_t8b_atlas.png"
+   }
   }
  ],
  "records_note": "Result files named by path so that results_coverage passes. These are records, not lineages: no pre-execution spec, verdict or acceptance fields. Added 2026-11-28 with the LANSA draft-v1 record set. first_tracked_commit is the commit on this branch that first added the file. 2026-12-01: the 24 LANSA T1 control and rerun JSON files added as records. Both directories are described in results/laminar_e2_confirm_rerun_01891ac/PROVENANCE.md, which cites docs/laminar_motif/SEAL_T1.md (committed 2026-11-10, before the first T1 run) as the protocol. This registry does not link that protocol and does not register these files as sealed outputs. The registry records carry no verdict, spec or acceptance fields; the six verdict files contain their own pass fields.",

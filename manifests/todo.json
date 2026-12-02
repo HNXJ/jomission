@@ -122,7 +122,7 @@
     "id": "SCI-LANSA-T8-AMP",
     "status": "OPEN",
     "trigger": "owner in chat 2026-12-02 (Hamm): Option 1, new lineage using T8 as N'; T1 sealed criteria unchanged; H01 (density) and H02 (SOM/PV) revised to candidate mechanisms with confounded evidence; replication acceptance and mechanistic reference eligibility are separate predicates; T8 amplitude-confound analysis first",
-    "goal": "separate source gain, within-unit spectral composition and collective dynamics in the T8 ref-vs-control map changes; keep depth-normalized and within-depth measures",
+    "goal": "separate source amplitude, spectral composition and collective dynamics in the T8 ref-vs-control map changes; keep depth-normalized and within-depth measures",
     "parent_authority": "owner 2026-12-02 (chat); docs/laminar_motif/SEAL_T8.md; draft docs/laminar_motif/SEAL_T8A_DRAFT_2026-12-02.md",
     "principal_delta": "readout decomposition of the frozen T8 arms (gain null, within-unit band ratio); regenerates the 12 control runs whose npz are missing",
     "required_inputs": [
@@ -152,7 +152,7 @@
     "id": "SCI-LANSA-EPH-1",
     "status": "OPEN",
     "trigger": "owner in chat 2026-12-02 (Hamm): Option 1; T8 is an alpha=0 reference (no ephaptic term in the code, grep 2026-12-02); gain named K_eph (code K_E is the E in-degree)",
-    "goal": "test whether physiologically admissible ephaptic coupling, N_alpha = N' + alpha E_{K_phys}, improves, disrupts or leaves unchanged the emerging SL motif and its recovery",
+    "goal": "test whether physiologically admissible ephaptic coupling, N_alpha = N' + alpha E(K_eph) with K_eph set to the biophysically calibrated K_phys, improves, disrupts or leaves unchanged the emerging SL motif and its recovery",
     "parent_authority": "owner 2026-12-02 (chat); needs an owner goal entry for H06 before any run",
     "principal_delta": "add an ephaptic field-to-neuron term with gain K_eph to the frozen T8 reference",
     "required_inputs": [

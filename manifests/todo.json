@@ -123,11 +123,11 @@
     "status": "OPEN",
     "trigger": "owner in chat 2026-12-02 (Hamm): Option 1, new lineage using T8 as N'; T1 sealed criteria unchanged; H01 (density) and H02 (SOM/PV) revised to candidate mechanisms with confounded evidence; replication acceptance and mechanistic reference eligibility are separate predicates; T8 amplitude-confound analysis first",
     "goal": "separate source amplitude, spectral composition and collective dynamics in the T8 ref-vs-control map changes; keep depth-normalized and within-depth measures",
-    "parent_authority": "owner 2026-12-02 (chat); docs/laminar_motif/SEAL_T8.md; draft docs/laminar_motif/SEAL_T8A_DRAFT_2026-12-02.md",
+    "parent_authority": "owner 2026-12-02 (chat): Option 1, then \"Seal, vlix\" (seal and execution on vlix); docs/laminar_motif/SEAL_T8.md; docs/laminar_motif/SEAL_T8A.md",
     "principal_delta": "readout decomposition of the frozen T8 arms (gain null, within-unit band ratio); regenerates the 12 control runs whose npz are missing",
     "required_inputs": [
      "docs/laminar_motif/SEAL_T8.md",
-     "docs/laminar_motif/SEAL_T8A_DRAFT_2026-12-02.md",
+     "docs/laminar_motif/SEAL_T8A.md",
      "results/laminar_e2/t8_ref_n4000_s1_T8.npz",
      "results/laminar_e2/t8_ref_n4000_s2_T8.npz",
      "results/laminar_e2/t8_ref_n4000_s3_T8.npz",
@@ -139,14 +139,14 @@
      "the T1 record and FAIL",
      "the scorer"
     ],
-    "procedure": "owner approves the draft and the seal is pushed; nothing runs before that; then runner port on t8_ref s1, synthetic known negative and positive, regeneration of the control runs, reproduction gate against stored verdicts, decomposition (draft section 'Checks')",
-    "acceptance": "draft section 'Decision rule' once sealed",
+    "procedure": "seal pushed first; nothing runs before that; then runner port on t8_ref s1, synthetic known negative and positive, regeneration of the control runs, reproduction gate against stored verdicts, decomposition (SEAL_T8A.md section 'Checks')",
+    "acceptance": "SEAL_T8A.md sections 'Decision rule' and 'Checks'",
     "stop_condition": "any reproduction or synthetic-check failure; no rule, band or arm chosen after results",
     "artifacts_expected": [
      "results/laminar_e2/t8a_summary.json"
     ],
     "downstream_unlock": [],
-    "blocked_by": "owner approval and seal of docs/laminar_motif/SEAL_T8A_DRAFT_2026-12-02.md"
+    "blocked_by": "none: sealed in docs/laminar_motif/SEAL_T8A.md (owner \"Seal, vlix\", 2026-12-02); runs only after the seal is pushed"
    },
   {
     "id": "SCI-LANSA-EPH-1",

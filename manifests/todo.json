@@ -120,7 +120,7 @@
    },
   {
     "id": "SCI-LANSA-T8-AMP",
-    "status": "OPEN",
+    "status": "RETIRED",
     "trigger": "owner in chat 2026-12-02 (Hamm): Option 1, new lineage using T8 as N'; T1 sealed criteria unchanged; H01 (density) and H02 (SOM/PV) revised to candidate mechanisms with confounded evidence; replication acceptance and mechanistic reference eligibility are separate predicates; T8 amplitude-confound analysis first",
     "goal": "separate source amplitude, spectral composition and collective dynamics in the T8 ref-vs-control map changes; keep depth-normalized and within-depth measures",
     "parent_authority": "owner 2026-12-02 (chat): Option 1, then \"Seal, vlix\" (seal and execution on vlix); docs/laminar_motif/SEAL_T8.md; docs/laminar_motif/SEAL_T8A.md",
@@ -146,7 +146,39 @@
      "results/laminar_e2/t8a_summary.json"
     ],
     "downstream_unlock": [],
-    "blocked_by": "STOP 2026-12-02: runner-port gate failed on vlix (docs/receipts/t8a_port.md); cross-host rerun of t8_ref s1 differs in every array, r deltas 0.02-0.07 > 1e-6. Waiting for owner ruling: reproduce on vmac, or a new lineage that regenerates all five arms on vlix"
+    "blocked_by": "STOP 2026-12-02: runner-port gate failed on vlix (docs/receipts/t8a_port.md); cross-host rerun of t8_ref s1 differs in every array, r deltas 0.02-0.07 > 1e-6. Owner ruling 2026-12-02 (\"New lineage, all on vlix\"): continued as SCI-LANSA-T8B"
+   },
+  {
+    "id": "SCI-LANSA-T8B",
+    "status": "OPEN",
+    "trigger": "owner in chat 2026-12-02 (Hamm): \"New lineage, all on vlix\"; seal approved (\"yes\")",
+    "goal": "as SCI-LANSA-T8-AMP, with reference and controls all realized on vlix",
+    "parent_authority": "owner 2026-12-02 (chat); docs/laminar_motif/SEAL_T8B.md; docs/laminar_motif/SEAL_T8A.md",
+    "principal_delta": "data source: all five T8 arms, seeds 1-3, regenerated on vlix (N' = vlix ref)",
+    "required_inputs": [
+     "docs/laminar_motif/SEAL_T8B.md",
+     "docs/laminar_motif/SEAL_T8A.md",
+     "results/laminar_e2/t8a_port_ref_n4000_s1_T8.npz (vlix disk, untracked)",
+     "scripts/run_t8a.sh",
+     "scripts/run_e2_scored_vlix.sh",
+     "scripts/e2_t8a.py",
+     "tests/test_e2_t8a.py",
+     "scripts/t8a_compare.py"
+    ],
+    "frozen": [
+     "SEAL_T8A definitions, decision rule, synthetic checks, engine",
+     "T8 arms, layouts, seeds and stored verdicts",
+     "the T1 record and FAIL",
+     "the scorer"
+    ],
+    "procedure": "SEAL_T8B.md section 'Checks': launch 15 runs, determinism, synthetic checks, V0/V1, cross-host sign consistency, decomposition",
+    "acceptance": "SEAL_T8B.md section 'Checks' and SEAL_T8A.md section 'Decision rule'",
+    "stop_condition": "SEAL_T8B.md section 'Stop states': those of SEAL_T8A plus checks 1 (determinism) and 3 (sign flip in a required cell)",
+    "artifacts_expected": [
+     "SEAL_T8B.md section 'Outputs': 15 runs results/laminar_e2/t8b_*_T8.*, results/laminar_e2/t8b_summary.json, results/viz/t8b/, docs/receipts/t8b_*.md"
+    ],
+    "downstream_unlock": [],
+    "blocked_by": ""
    },
   {
     "id": "SCI-LANSA-EPH-1",

@@ -1,10 +1,11 @@
-# Seal draft: T8 amplitude decomposition with all arms on vlix (lineage `t8b`), 2026-12-02 (UNSEALED, revision 3)
+# Seal: T8 amplitude decomposition with all arms on vlix (lineage `t8b`), 2026-12-02
 
 Owner order in chat 2026-12-02 (Hamm): "New lineage, all on vlix", answering how T8A proceeds after its runner-port
-gate failed (`docs/receipts/t8a_port.md`). T8A stays STOPPED; its seal and receipts are unchanged. This lineage needs
-the owner's approval of this text before it is sealed and pushed; nothing runs before that. Review: revision 1
-(326aca2) REVISE, revision 2 (bec0f0b) ACCEPT with four minors, each by a reviewer agent other than the writer;
-revision 3 folds the minors in.
+gate failed (`docs/receipts/t8a_port.md`). T8A stays STOPPED; its seal and receipts are unchanged. Sealed on the
+owner's approval in chat 2026-12-02 (Hamm: "yes", to "Seal T8B revision 3 and run it on vlix?"); text as revision 3
+(3df62f7) apart from this header. Nothing runs before this seal is pushed. Review: revision 1 (326aca2) REVISE,
+revision 2 (bec0f0b) ACCEPT with four minors, each by a reviewer agent other than the writer; revision 3 folds the
+minors in.
 
 Why: on vlix, t8_ref s1 rerun with identical construction (equal run records except provenance) differed from the
 stored vmac run in every array; r_ab, r_gm, r_proto deltas 0.023, 0.070, 0.045 (OBSERVED). INFERRED: cross-platform

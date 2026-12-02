@@ -146,7 +146,7 @@
      "results/laminar_e2/t8a_summary.json"
     ],
     "downstream_unlock": [],
-    "blocked_by": "none: sealed in docs/laminar_motif/SEAL_T8A.md (owner \"Seal, vlix\", 2026-12-02); runs only after the seal is pushed"
+    "blocked_by": "STOP 2026-12-02: runner-port gate failed on vlix (docs/receipts/t8a_port.md); cross-host rerun of t8_ref s1 differs in every array, r deltas 0.02-0.07 > 1e-6. Waiting for owner ruling: reproduce on vmac, or a new lineage that regenerates all five arms on vlix"
    },
   {
     "id": "SCI-LANSA-EPH-1",

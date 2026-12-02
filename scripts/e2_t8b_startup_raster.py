@@ -15,6 +15,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e2_paper_block as pb  # noqa: E402
@@ -35,6 +36,8 @@ def draw_raster(ax, rec: dict, arrays: dict) -> None:
             n_row = pb._sample_size(p, int(rec["sizes"][m][p]))
             tt = arrays[f"{m}_{p}_t"] * dt
             cell = arrays[f"{m}_{p}_c"]
+            if cell.size and int(cell.max()) >= n_row:
+                raise ValueError(f"{m}_{p}: cell index outside the {n_row}-row sample")
             sel = (tt >= T0_MS) & (tt < T1_MS)
             ax.scatter(tt[sel], y + cell[sel], s=0.6, marker="|", linewidths=0.3, color=pb.TYPE_COLOR[p])
             y += n_row
@@ -46,12 +49,25 @@ def draw_raster(ax, rec: dict, arrays: dict) -> None:
     ax.set_yticks(ticks, labels)
 
 
+def onset_fraction(rec: dict, arrays: dict, m: str, p: str, onset_ms: float = 30.0) -> tuple[float, float]:
+    """Fraction of sampled cells spiking in [0, onset_ms) and the mean fraction per onset_ms bin over 100-1000 ms."""
+    n_row = pb._sample_size(p, int(rec["sizes"][m][p]))
+    tt = arrays[f"{m}_{p}_t"] * float(rec["dt_ms"])
+    cell = arrays[f"{m}_{p}_c"]
+    on = np.unique(cell[tt < onset_ms]).size / n_row
+    bins = np.arange(100.0, T1_MS - onset_ms + 1e-9, onset_ms)
+    late = float(np.mean([np.unique(cell[(tt >= a) & (tt < a + onset_ms)]).size / n_row for a in bins]))
+    return on, late
+
+
 def main(out: Path = OUT) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(1, len(ARMS), figsize=(10, 3.6), sharex=True, constrained_layout=True)
     for ax, (arm, name) in zip(axes, ARMS.items()):
         rec, arrays = pb.load_run(RESULTS, f"t8b_{arm}_n4000_s1_T8")
         draw_raster(ax, rec, arrays)
+        print(arm, " ".join(f"{m}_{p} {a:.2f}/{b:.2f}" for m in rec["units"] for p in pb.POPS
+                            for a, b in [onset_fraction(rec, arrays, m, p)]))
         ax.set_title(f"{name} (vlix, seed 1)", fontsize=7)
         ax.set_xlabel("time (ms)")
     for p in pb.POPS:

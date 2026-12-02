@@ -119,6 +119,9 @@ wording (`scripts/e2_paper_block.py` has no window option); recorded as `visuali
 Owner closure ruling: "Generate the required startup raster from existing arrays if available; no simulation rerun
 solely for visualization." `scripts/e2_t8b_startup_raster.py` draws 0-1000 ms from simulation onset for each arm,
 seed 1, from the saved npz spike arrays (sample index and cell index for every population over 0-8 s), with the
-sampled rows and colours of `e2_paper_block.py`. Drawn after unblinding; it changes no number above. OBSERVED in
-the figure: every population fires a synchronous onset volley in the first ~20 ms, then settles into the pattern of
-the 2-4 s block within ~100 ms; no population is silent or runaway in any arm; SOM fires in periodic volleys.
+sampled rows and colours of `e2_paper_block.py`. Drawn after unblinding; it changes no number above. OBSERVED
+(the script's printed onset table: fraction of sampled cells spiking in 0-30 ms / mean per 30 ms bin over
+100-1000 ms): PV, SOM and M E fire a synchronous onset volley in every arm (0.96-1.00 vs 0.01-0.50 later); D E does
+too (1.00) except in rrev (0.41); S E joins only partly (0.07, 0.14, 0.27, 0.26 in ref, dflat, drev, rflat) except
+in rrev (1.00). After ~100 ms each arm shows the pattern of its 2-4 s block; no population is silent or runaway;
+SOM fires in periodic volleys (figure).

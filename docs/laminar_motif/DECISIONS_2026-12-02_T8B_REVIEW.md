@@ -1,7 +1,8 @@
 # Owner decisions after the T8B scientific review (Hamm, chat, 2026-12-02)
 
 Source: owner message "LANSA T8B — scientific review", on receipt `docs/receipts/t8b_result.md` (dev 2c722f4). Not
-independently re-executed by the owner; T1 remains FAIL. The statuses below are the owner's; this file records them.
+independently re-executed by the owner; T1 remains FAIL. The statuses, rulings and quotes are the owner's; the
+"disposition" column and the EPH-1 todo reference are the executing agent's.
 
 ## Mechanism reading
 

@@ -12,7 +12,8 @@ storage is not mandatory."
   with `sha256sum -c` (all 67 OK); the port npz hash matches the prefix fcad6c7e5a77c499 in `t8b_result.md`.
 - Committed run json, log and verdict files stay in git (`results/laminar_e2/`), not duplicated here except the port run.
 
-Retrieval into a checkout (the analysis scripts read `results/laminar_e2/`):
+Retrieval into a checkout (the analysis scripts read `results/laminar_e2/`; set `JOMISSION_CHECKOUT` to the clone
+path first, as AGENTS.md requires):
 
 ```bash
 cp -p /mnt/f/warehouse/jomission_raw/SCI-LANSA-T8B/*.npz "$JOMISSION_CHECKOUT/results/laminar_e2/"

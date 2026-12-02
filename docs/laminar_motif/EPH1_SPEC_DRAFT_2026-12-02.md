@@ -16,10 +16,12 @@ chosen by a LANSA score.
    contribute none (closed-field geometry).
 2. Field. Homogeneous, isotropic, infinite volume conductor of conductivity [sigma] (S/m); no boundaries; reference
    at infinity. Module m's somata fill a slab of radius [R_m] and thickness [h_m] around [z_m]; each source or sink
-   plane is a uniform disc of current density s = I / (pi R^2). On the axis, a disc at Delta from the observer gives
+   plane is a uniform disc of current density s = I / (pi R^2), s > 0 for a source (current leaving into the
+   extracellular space), s < 0 for a sink. On the axis, with Delta = z_obs - z_disc, a disc gives
    Phi = (s / 2 sigma)(sqrt(R^2 + Delta^2) - |Delta|) and E_z = (s / 2 sigma)(sgn Delta - Delta / sqrt(R^2 + Delta^2)),
    discontinuous by s / sigma across the disc. The field at a cell is the sum over all planes of all modules,
-   averaged over the cell's depth within its slab; a cell's own contribution is O(1/N) and excluded. The dipole
+   averaged over the cell's depth within its slab; a cell's own contribution is excluded (ASSUMED: both the depth
+   average and the O(1/N) size of the self term are modelling choices, not checked). The dipole
    form below is the far-field limit (|Delta| much larger than d_r) and holds only between modules.
 3. Membrane. Cell j at module depth z_j receives an equivalent current
    I_eph,j(t + dt) = alpha * gL_j * [K_c(j)] * E_axis(z_j, t),
@@ -70,7 +72,7 @@ the sealed T8 map scores. T1 stays FAIL whatever the result.
 | symbol | proposed value at alpha = 1 | basis | status |
 |---|---|---|---|
 | sigma | 0.3 S/m, isotropic | inside 0.26-0.40 (Anastassiou 2011 resistivity) | cited range; point value a choice |
-| K_E | 0.12 mV per V/m | Bikson 2004 mean (rat CA1 slice); alternatives 0.18 (Deans 2007, CA3), 0.27 (Radman 2009 L5 example), about 0.25 from Fröhlich 2010 (0.49 mV at 2 mV/mm, infragranular, DERIVED) | choice among cited values, not a cited macaque value; Radman's ranges include negatives, so "inside the range" checks nothing |
+| K_E | 0.12 mV per V/m | Bikson 2004 mean (rat CA1 slice); alternatives 0.18 (Deans 2007, CA3), 0.27 (Radman 2009 L5 example), about 0.25 from Fröhlich 2010 (0.49 +/- 0.12 mV at 2 mV/mm, ferret slice infragranular neurons, n 11; ratio DERIVED) | choice among cited values, not a cited macaque value; Radman's ranges include negatives, so "inside the range" checks nothing |
 | K_PV, K_SOM | 0 | Radman interneurons -0.29 to 0.14, FS example -0.02; no class mean | assumption; sensitivity arm at the range ends |
 | thickness T | 1750 um (bracket 1500-2000) | macaque V1 in vivo 1.5-2.0 mm (Zhang, Li, Callaway 2024 bioRxiv) | cited range; point value a choice |
 | z_m | depth_rel_L4 x T: S -700, M 0, D +525 um | `lansa_density_X.json` units: "bins -0.6..0.4 of cortical depth around mid-L4" | arithmetic DERIVED; physical consistency UNKNOWN: if mid-L4 sits near 0.45 of depth, S at -0.4 is about 0.05 of depth from the pia and the -0.6 bin lies outside cortex, so either the unit is not a fraction of full thickness or S is not L2/3 center |
@@ -82,7 +84,7 @@ Field scale (DERIVED by `scripts/eph1_field_scale.py` on t8b_ref s1, 2-8 s; far-
 conductances only at fixed V_ref; per receptor, not summed, although AMPA and GABA currents are correlated and
 partly cancel). Between modules the far-field form is valid: per um of net separation, the field from an adjacent
 module is 50-70 times smaller than the script's Delta = 0 value (S/M 50, M/D 67) and S from D about 800 times
-smaller. The Delta = 0 values themselves (SD 0.04-0.26, 99th-percentile |AC| 0.12-1.0 mV/mm per um) are the
+smaller; these ratios depend on z_m and so are conditional on its unresolved unit. The Delta = 0 values themselves (SD 0.04-0.26, 99th-percentile |AC| 0.12-1.0 mV/mm per um) are the
 far-field formula evaluated where it does not hold (review finding, 2026-12-02); the within-module field needs the
 plane model of section 1 and h_m, and its size and sign are UNKNOWN. Retracted: "the coupling acts mainly within a
 module" and the 2-20 um net-separation estimate that rested on it. Kept as an order of magnitude only (INFERRED):

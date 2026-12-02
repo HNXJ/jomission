@@ -13,6 +13,7 @@ vlix, not durable). Units: 1 mV/mm = 1 V/m, so a polarization length lambda_p in
 | endogenous field in vivo | median peak 2.36 +/- 0.28 mV/mm, max 3.89 | ferret V1, anesthetized, slow oscillation | Fröhlich & McCormick 2010 Neuron 67:129, doi 10.1016/j.neuron.2010.06.005 |
 | endogenous field, typical | under 5 mV/mm | introduction statement | Anastassiou et al. 2011 Nat Neurosci 14:217, doi 10.1038/nn.2727 |
 | smallest effective field | 0.74 mV/mm entrains at 1 Hz; 5.58 mV/mm at 30 Hz | rat L5 pyramidal, synapses blocked, 35 C | Anastassiou et al. 2011 |
+| somatic polarization, constant field | 0.49 +/- 0.12 mV at 2 mV/mm, 1.29 +/- 0.20 mV at 4 mV/mm (K about 0.25-0.32 mV per V/m, DERIVED) | ferret slice, infragranular neurons, n 11 | Fröhlich & McCormick 2010 (Results, Fig. 2G,H) |
 | network threshold | 0.25-0.5 mV/mm | ferret slice, slow oscillation | Fröhlich & McCormick 2010 |
 | extracellular resistivity | 2.5-3.8 Ohm m (sigma 0.26-0.40 S/m, DERIVED) | rat slice, point-source fit | Anastassiou et al. 2011, Fig. 1 legend |
 | anisotropy | qualitative: tangential ratios 1.7 (L2/3), 1.4 (L4) | cat S1 (abstract) | Hoeltzell & Dykes 1979 Brain Res 177:61 |

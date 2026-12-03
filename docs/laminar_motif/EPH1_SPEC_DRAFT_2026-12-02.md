@@ -125,11 +125,32 @@ is shorter; not computed). The measured ratio reflects dendritic cable transfer 
 Choice for the owner: (a) accept and declare that gamma coupling is underestimated; (b) add a declared linear
 filter matching the cable transfer, which needs an engine filter on q (not in the section 2 request).
 
+Synaptic planes from the cited contact distributions (owner ruling, section 6; DERIVED where arithmetic, ASSUMED
+where marked). Each receptor's current on an E cell enters at one or more planes z_soma + d with weight w (sum 1)
+and returns at the soma plane; the sign comes from I = g(E_r - V), so inhibitory (outward) currents make the
+synaptic plane a source with no extra sign. Contact distances are path distances along dendrites; the vertical
+offset is d = c x path, with c the mean vertical projection (ASSUMED bracket: apical oblique c_ap in [0.5, 1],
+upward; basal c_b in [0, 0.5], downward, basal trees spreading around and below the soma).
+
+| receptor | plane | weight w | path (um) | d (um) | source |
+|---|---|---|---|---|---|
+| ampa (E->E) | basal | 0.70 | 82 +/- 35 | -41 to 0 | Markram 1997: 63% basal, 27% apical oblique (weights renormalized over the 90% placed; the other 10% unplaced) |
+| ampa (E->E) | apical oblique | 0.30 | 145 +/- 59 | +73 to +145 | same |
+| gaba (PV->E) | soma | 0.10-0.37 | 0 | 0 (no dipole) | basket axo-somatic share 10-37% in rat frontal cortex (Kawaguchi & Kubota 1998, as cited in the Kubota et al. 2016 review); 12% of inhibitory contacts axo-somatic in monkey V1 (Beaulieu et al., as cited there) |
+| gaba (PV->E) | dendritic | 0.63-0.90 | 82.5 +/- 50 | -41 to 0 (ASSUMED basal side; apical vs basal split NOT FOUND) | Kubota 2015 |
+| gaba_sst (SOM->E) | tuft, apical, basal | NOT FOUND | NOT FOUND | NOT FOUND | Wang 2004 names targets only |
+
+Net AMPA dipole per unit current, sum w d: from 0.70 x (-41) + 0.30 x 73 = -6.8 um to 0 + 0.30 x 145 = +43.5 um
+(DERIVED over the bracket), so even its sign rests on the projection assumption at the low end; the plane model
+keeps the two planes apart, so the near field does not depend on the net value alone. Gaps before the C matrix can
+be built: the SOM->E planes (no distance distribution in the sources), the PV apical/basal split, and the projection
+factors c; options are new sources, or a declared assumption with the in vivo field amplitude as the check.
+
 ## 5. Open before sealing
 
 | item | status |
 |---|---|
-| d_r, s_r (source and sink planes per receptor) | ruled (section 6): from the cited contact distributions; the in vivo amplitude stays a check; the plane values per receptor are still to derive from those distributions |
+| d_r, s_r (source and sink planes per receptor) | ruled (section 6): from the cited contact distributions; the in vivo amplitude stays a check; AMPA and PV planes derived as ranges (section 4, "Synaptic planes"); SOM planes, the PV apical/basal split and the projection factors c are not in the sources |
 | near-field model inside a module (planes, h_m, depth average) | to implement in `scripts/eph1_field_scale.py` before the C matrix is built |
 | z_m unit | Methods 4.7 relative space fits (section 4 row, INFERRED); confirm that `standard_edges` uses 4.7, not the 4.11 uniform space |
 | K_E, K_PV, K_SOM | ruled (section 6): K_E 0.12 mm nominal; K_PV = K_SOM = 0 as in section 4 |

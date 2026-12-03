@@ -30,6 +30,7 @@ Kubota distances and Zhang thickness re-checked by the lead in `~/.cache/claude-
 | GABA fraction | 20% (Beaulieu 1992, doi 10.1093/cercor/2.4.295) vs 11% (Kelly 2019, doi 10.1093/cercor/bhy072) | macaque V1 | conflict, unresolved; not used by EPH-1 (model sizes are fixed) |
 | E->E contact distance | basal 63% at 82 +/- 35 um, apical oblique 27% at 145 +/- 59 um | rat S1 L5 (abstract) | Markram et al. 1997 J Physiol |
 | PV basket -> pyramid | dendritic contacts 5.8-208.4 um, mean 82.5 +/- 50.0 um, plus somatic | rat frontal L5 | Kubota et al. 2015 eLife, doi 10.7554/eLife.07919 |
+| axo-somatic share | basket terminals 10-37% axo-somatic (rat frontal), 10-70% (cat striate); 7% and 12% of inhibitory contacts axo-somatic in cat and monkey V1 | review text, citing Kawaguchi & Kubota 1998, Somogyi et al., Beaulieu & Colonnier 1985, Beaulieu et al. | Kubota, Karube, Nomura, Kawaguchi 2016 Front Neural Circuits 10:27, doi 10.3389/fncir.2016.00027 (review; saved text pmc4842771, `ephaptic2/`) |
 | SST Martinotti targets | 71% on shafts; tuft, apical and basal dendrites | rat S1 (abstract) | Wang et al. 2004 J Physiol |
 | basal field radius | equivalent radius about 113-118 um (DERIVED from areas) | macaque V1 L3, L5 | Elston & Manger 2014; Oga, Elston, Fujita 2017 |
 

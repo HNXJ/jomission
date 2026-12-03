@@ -322,10 +322,11 @@ def test_recovery_off_mean_zero_is_a_stop(rec_env):
     assert rc == 1 and res["stops"] == ["off-arm mean recovery 0 ms (STOP)"]
 
 
-def test_recovery_missing_run_is_a_precondition(rec_env, monkeypatch):
+def test_recovery_missing_run_is_a_missing_seed(rec_env, monkeypatch):
     d, _ = rec_env
     monkeypatch.setattr(an, "exists", lambda t, rd: t != an.tag("rec", 8, pulsed=True))
-    assert an.recovery("rec", d)[0] == 2  # nothing is written before every run exists
+    rc, res = an.recovery("rec", d)
+    assert rc == 0 and res["seeds"][8]["reason"] == "run missing" and res["off_recovery"]["label"] == "inconclusive"
 
 
 def test_recovery_provenance_failure_is_a_stop(rec_env):
@@ -481,6 +482,29 @@ def test_summary_missing_off_scalar_makes_recovery_inconclusive(sum_env):
     p.write_text(json.dumps(r))
     rc, res = an.summary(d)
     assert res["recovery"]["label"] == "inconclusive"
+
+
+def test_summary_off_mean_zero_recovery_is_a_stop(sum_env):
+    d, _ = sum_env
+    p = d / "eph1_recovery_rec.json"
+    r = json.loads(p.read_text())
+    r["scalars_ms"] = [0.0] * 10
+    p.write_text(json.dumps(r))
+    rc, res = an.summary(d)
+    assert rc == 1 and res["stops"] == ["off-arm mean recovery 0 ms (STOP)"]
+
+
+def test_donor_host_uses_the_host_alpha1_field(tmp_path, monkeypatch):
+    k0 = int(round(er.DISCARD_MS / er.DT_MS))
+    fields = {an.tag("donor", 13): 1.0, an.tag("a100", 3): 5.0, an.tag("open", 3): 1.0}  # open q = donor q (replay)
+    monkeypatch.setattr(an, "exists", lambda t, rd: t in fields)
+    monkeypatch.setattr(an, "e_axis", lambda t, rd: np.full((k0 + 100, 3), fields[t])
+                        + np.random.default_rng(0).standard_normal((k0 + 100, 3)) * 0.01)
+    monkeypatch.setattr(er, "band_peak_hz", lambda x, band: 0.0)
+    out = an.donor_host(tmp_path, [3, 4])
+    assert list(out) == [3]  # seed 4 has no donor run
+    assert out[3]["S"]["donor"]["mean"] == pytest.approx(1.0, abs=0.01)
+    assert out[3]["S"]["host"]["mean"] == pytest.approx(5.0, abs=0.01)
 
 
 def test_summary_preconditions(sum_env):

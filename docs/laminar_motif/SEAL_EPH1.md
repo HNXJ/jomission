@@ -55,8 +55,9 @@ Scoring and drivers (tightened after the Sonnet review of a9dc77d, REVISE 75/100
   and each wiring swap, mutated in turn makes at least one test fail). They only call `eph1_readouts`, the E2 scorers
   and `e2_t8a`, and choose no constant. Further consequences fixed in the drivers: a twin failure is checked before
   any readout of that run; provenance (as stage A) of every run read in stages C-F and of every scored run is a STOP;
-  a recovery file's STOP is a STOP of the summary; a missing run or ladder choice is a precondition (nothing is
-  written); an alpha-arm recovery needs `eph1_off_recovery.json` without a STOP; a donor stop removes its open-loop
+  a recovery file's STOP is a STOP of the summary; a missing ladder choice is a precondition (nothing is written);
+  a missing run is a missing seed (spec section 5), so each driver runs only after its stage's launcher has
+  returned; an alpha-arm recovery needs `eph1_off_recovery.json` without a STOP; a donor stop removes its open-loop
   pair from every readout; the donor-vs-host field statistics compare the donor field with the host seed's own
   alpha = 1 field (the open run's q is the donor's replayed q in JaxFNE replay mode, so it cannot serve as the host).
   Crash smokes of the recovery and descriptive paths on the alpha 0 smoke pair:
@@ -65,6 +66,10 @@ Scoring and drivers (tightened after the Sonnet review of a9dc77d, REVISE 75/100
   pushed and reviewed by a non-writer before its output is cited. Stage B is launched only after these drivers are
   pushed and reviewed by a non-writer, so no driver is written after any alpha > 0 output exists (stage A outputs are
   alpha 0 and bitwise equal to t8b_ref, already seen).
+- Run hygiene: every run records `git_dirty` at its start, and a dirty run is a provenance STOP in every stage.
+  While any stage runs, no tracked file in the canonical checkout is edited; manuscript and other work during
+  execution happens in a separate clone (`/mnt/d/repos/_jomission_ms`) and enters the canonical checkout only
+  between stages, by commits that change no frozen file.
 - A bug found in a frozen driver after a run is fixed by an additive record with a planted failing test and a
   reviewer, and the record reports the affected values before and after the fix.
 - Any change to a frozen file above is an additive record with a reviewer, never a silent edit; a change to a

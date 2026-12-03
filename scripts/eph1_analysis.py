@@ -197,12 +197,12 @@ def recovery(arm: str, rd: Path = E2) -> tuple[int, dict]:
         op = rd / "eph1_off_recovery.json"
         if not op.is_file() or json.loads(op.read_text(encoding="utf-8")).get("stops"):
             return 2, {"precondition": "eph1_off_recovery.json missing or with a STOP"}
-    missing = [t for s in SEEDS for t in (tag(arm, s), tag(arm, s, pulsed=True)) if not exists(t, rd)]
-    if missing:
-        return 2, {"precondition": f"missing runs {missing}"}
     res = {"schema": "jomission.eph1_recovery.v1", "arm": arm, "m": m, "seeds": {}, "stops": []}
     for s in SEEDS:
         st, pt = tag(arm, s), tag(arm, s, pulsed=True)
+        if not (exists(st, rd) and exists(pt, rd)):  # spec section 5: a missing seed (inconclusive, never a STOP)
+            res["seeds"][s] = {"scalar_ms": None, "reason": "run missing"}
+            continue
         prov = provenance(st, rd) + provenance(pt, rd)
         if prov:
             res["stops"] += [f"provenance: {x} (STOP)" for x in prov]
@@ -427,22 +427,27 @@ def descriptive(rd: Path, arms, scored, rp, stop, donor_stop) -> dict:
                     pr[u][b][s] = er.plv(c, E[:, i], er.BANDS_HZ[b])
         out["plv_open_to_replayed_field"] = {u: {b: paired(pr[u][b], plv["off"][u][b]) for b in BANDS}
                                              for u in er.MODULES}
+        out["plv_open_to_replayed_field"]["note"] = ("open-loop counts vs the donor's replayed field, minus off counts "
+                                                     "vs off's own (record-only) field: two different fields")
+    out["donor_vs_host_E_axis"] = donor_host(rd, ok["open"])
+    return out
+
+
+def donor_host(rd: Path, open_seeds) -> dict:
+    """Donor-vs-host E_axis mean, SD (2-8 s) and band peak per open-loop pair. The open run's q is the donor's replayed
+    q (JaxFNE replay), so the host field is the host seed's own alpha = 1 closed-loop run."""
     pairs = {}
-    for s in SEEDS:  # donor-vs-host field statistics per open-loop pair; the open run's q is the donor's replayed q
-        dn, hs = tag("donor", s + 10), tag("a100", s)  # (jaxfne replay), so the host field is its alpha = 1 own run
-        if s not in ok["open"]:
-            continue
+    for s in open_seeds:
+        dn, hs = tag("donor", s + 10), tag("a100", s)
         if not (exists(dn, rd) and exists(hs, rd)):
             continue
         Ed, Eh = e_axis(dn, rd), e_axis(hs, rd)
         k0 = int(round(er.DISCARD_MS / er.DT_MS))
-        pairs[s] = {u: {"donor": {"mean": float(Ed[k0:, i].mean()), "sd": float(Ed[k0:, i].std(ddof=1)),
-                                  "peak_hz": {b: er.band_peak_hz(Ed[:, i], er.BANDS_HZ[b]) for b in BANDS}},
-                        "host": {"mean": float(Eh[k0:, i].mean()), "sd": float(Eh[k0:, i].std(ddof=1)),
-                                 "peak_hz": {b: er.band_peak_hz(Eh[:, i], er.BANDS_HZ[b]) for b in BANDS}}}
+        pairs[s] = {u: {k: {"mean": float(E[k0:, i].mean()), "sd": float(E[k0:, i].std(ddof=1)),
+                            "peak_hz": {b: er.band_peak_hz(E[:, i], er.BANDS_HZ[b]) for b in BANDS}}
+                        for k, E in (("donor", Ed), ("host", Eh))}
                     for i, u in enumerate(er.MODULES)}
-    out["donor_vs_host_E_axis"] = pairs
-    return out
+    return pairs
 
 
 def main(argv: list[str]) -> int:

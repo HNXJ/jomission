@@ -70,9 +70,6 @@ Retired axes and interpretation rules: `docs/project-sources/SUBSTRATE_PROGRAM.m
 
 ### Latest evidence (observed, with receipts)
 
-- SCI-LAMINAR-E1: E1 frequency slope is strictly negative in all 3 seeds (slopes -6.6, -5.9, -6.3; mean -6.27 Hz/octave; permutation p = 0.0000 < 0.05) — `8200fac:results/laminar_e1/e1_result.json`
-- SCI-LAMINAR-E1: E1 peak frequency shifts monotonically from high gamma to beta across oscillating ratios (mean f_pk: rho=0.25 is 46.0 Hz, rho=0.5 is 39.7 Hz, rho=1.0 is 34.0 Hz, rho=2.0 is 27.0 Hz) — `8200fac:results/laminar_e1/e1_result.json`
-- SCI-LAMINAR-E1: At rho = 4.0 (N_SST = 1200, N_PV = 300), the network leaves the oscillatory regime (peak excess < 4 or within 2 Hz of band edge), leaving condition 3 f_pk(0.25) - f_pk(4) undefined — `8200fac:results/laminar_e1/e1_result.json`
 - SCI-OPEN38-O38S: v1 arm: mean paired d = r_ab(ref) - r_ab(v1) 1.5759 over seeds 1-5 — `dc2acf7b9032a6efa729716d67d139c11f3261f9:results/laminar_e2/o38s_s6_analysis.json`
 - SCI-OPEN38-O38S: Holm-adjusted paired p for every arm 7.61e-8 (8 arms) — `dc2acf7b9032a6efa729716d67d139c11f3261f9:results/laminar_e2/o38s_s6_analysis.json`
 - SCI-OPEN38-O38S: ref r_ab mean over seeds 1-5 0.8478 (noise floor SD 0.0247) — `dc2acf7b9032a6efa729716d67d139c11f3261f9:results/laminar_e2/o38s_s6_analysis.json`
@@ -82,6 +79,14 @@ Retired axes and interpretation rules: `docs/project-sources/SUBSTRATE_PROGRAM.m
 - SCI-LANSA-T8B: dflat r_gm change reproduced by per-unit gains: phi seed 1 = 1.0137 — `1453925:results/laminar_e2/t8b_summary.json`
 - SCI-LANSA-T8B: rflat r_ab change only partly reproduced by per-unit gains: phi seed 1 = 0.372 — `1453925:results/laminar_e2/t8b_summary.json`
 - SCI-LANSA-T8B: rrev within-depth band ratio G not reproduced by gains: residual e_G seed 1 = 5.507 — `1453925:results/laminar_e2/t8b_summary.json`
+- SCI-LANSA-EPH-1: stage A gate passes: provenance clean, off s1-3 bitwise equal to t8b_ref, rec bitwise equal to off, no off stop state — `62b323e:results/laminar_e2/eph1_stage_a.json`
+- SCI-LANSA-EPH-1: in vivo field check inside the band; D p99 — `62b323e:results/laminar_e2/eph1_stage_b.json`
+- SCI-LANSA-EPH-1: positive control: stop excess k = 0, p = 1.0 — `62b323e:results/laminar_e2/eph1_stage_b.json`
+- SCI-LANSA-EPH-1: positive control interval S upper bound (mean -0.0005, interval includes 0) — `62b323e:results/laminar_e2/eph1_stage_b.json`
+- SCI-LANSA-EPH-1: positive control interval M upper bound (mean -0.013, interval includes 0) — `62b323e:results/laminar_e2/eph1_stage_b.json`
+- SCI-LANSA-EPH-1: positive control interval D upper bound (mean -0.072, interval includes 0) — `62b323e:results/laminar_e2/eph1_stage_b.json`
+- SCI-LANSA-EPH-1: stage B STOP: positive control failed; stages C-F not run — `62b323e:results/laminar_e2/eph1_stage_b.json`
+- SCI-LANSA-EPH-1: alpha 0 seed-1 smoke pair before any run: 7 of 10 declared onset windows show an excursion (limitation of recovery specificity) — `62b323e:docs/laminar_motif/SEAL_EPH1.md`
 
 ### Next authorized task
 

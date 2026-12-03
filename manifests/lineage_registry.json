@@ -3976,6 +3976,232 @@
     "V3": "results/viz/t8b/V3_t8b_atlas.png"
    },
    "visualization_note": "V1 and V2 are scripts/e2_paper_block.py blocks whose raster is the 2-4 s post-discard steady state (2 s), not the contract's 0-1000 ms start-up transient, and not SEAL_T8A's '1 s raster' wording; no 0-1000 ms raster was rendered before unblinding. Additive 2026-12-02 (owner closure ruling): results/viz/t8b/V1_t8b_startup_0_1000ms.png, the 0-1000 ms start-up raster of each arm at seed 1, drawn retrospectively by scripts/e2_t8b_startup_raster.py from the saved npz (no simulation). V1 was viewed before any control score was read. V3 holds the lineage diagnostics (seed-mean maps, gain-null maps, W), not the contract's membrane, H, A or plasticity panels; V3_t8b_decomposition.png is its second figure"
+  },
+  {
+   "lineage_id": "SCI-LANSA-EPH-1",
+   "parent": "SCI-LANSA-T8B",
+   "principal_delta": "add an ephaptic field-to-neuron term with gain K_eph (alpha x K_phys) to the frozen T8B reference",
+   "preexecution_spec": {
+    "path": "docs/laminar_motif/SEAL_EPH1.md",
+    "commit": "8d61354"
+   },
+   "authority": "owner in chat 2026-12-03 (Hamm): \"Approve EPH-1 revision 13 ...\", \"Once resolved, seal and run the complete declared EPH-1 protocol with n=10 paired seeds and the frozen engine SHA\"; result ruling 2026-12-03: record the stage B STOP as the EPH-1 result (\"proceed with your recommendations; they are good\")",
+   "inputs": [
+    "docs/laminar_motif/SEAL_EPH1.md",
+    "docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md",
+    "jomission/laminar/eph1.py",
+    "jomission/laminar/eph1_readouts.py",
+    "scripts/run_eph1.sh",
+    "scripts/eph1_stage_a.py",
+    "scripts/eph1_stage_b.py",
+    "scripts/eph1_raster.py",
+    "scripts/eph1_stageb_atlas.py"
+   ],
+   "frozen": [
+    "spec rev 13 and every file in docs/receipts/eph1_seal_blobs.txt",
+    "engine JaxFNE 41beee6 (0.5.10) via JAXFNE_SITE, event delivery, float32, dt 0.1 ms, 8 s, 2 s discard, vlix CPU",
+    "seeds 1-10; off arm bitwise equal to t8b_ref",
+    "T8 as uncoupled reference N'; T1 FAIL"
+   ],
+   "executed": true,
+   "introduces_mechanism": true,
+   "qualification": {
+    "mechanism": "ephaptic field-to-neuron coupling, N_alpha = N' + alpha E(K_eph), closed loop",
+    "configured": "jomission/laminar/eph1.py geometry, C, R (R_m per module S 198, M 124, D 134 um), field gain e_mV_per_mm_per_pA recorded per run (eph1 block of each run JSON); alpha grid sealed, alpha 1 and 3 run",
+    "realized": "a100 s1 field p99 |dev| S 0.611, M 1.178, D 2.310 mV/mm, inside the sealed in vivo band 0.236-23.6 (results/laminar_e2/eph1_stage_b.json field_check)",
+    "executed": "a300 seeds 1-10 and a100 seed 1 ran closed loop, rc 0, clean tree at 386d37b, no stop state (eph1_stage_b.json)",
+    "effective": "not established: at alpha = 3 no module's paired interval of log a_u excludes 0 (sealed positive control failed)"
+   },
+   "observations": [
+    {
+     "claim": "stage A gate passes: provenance clean, off s1-3 bitwise equal to t8b_ref, rec bitwise equal to off, no off stop state",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/eph1_stage_a.json"
+    },
+    {
+     "claim": "in vivo field check inside the band; D p99",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/eph1_stage_b.json",
+     "check": {
+      "path": "results/laminar_e2/eph1_stage_b.json",
+      "json_pointer": "/field_check/result/p99_abs_dev_mV_per_mm/D",
+      "expected": 2.3095563588770696,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "positive control: stop excess k = 0, p = 1.0",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/eph1_stage_b.json",
+     "check": {
+      "path": "results/laminar_e2/eph1_stage_b.json",
+      "json_pointer": "/positive_control/result/p_stop_excess",
+      "expected": 1.0,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "positive control interval S upper bound (mean -0.0005, interval includes 0)",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/eph1_stage_b.json",
+     "check": {
+      "path": "results/laminar_e2/eph1_stage_b.json",
+      "json_pointer": "/positive_control/result/ci/S/2",
+      "expected": 0.1166680646304877,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "positive control interval M upper bound (mean -0.013, interval includes 0)",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/eph1_stage_b.json",
+     "check": {
+      "path": "results/laminar_e2/eph1_stage_b.json",
+      "json_pointer": "/positive_control/result/ci/M/2",
+      "expected": 0.10076281366306962,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "positive control interval D upper bound (mean -0.072, interval includes 0)",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/eph1_stage_b.json",
+     "check": {
+      "path": "results/laminar_e2/eph1_stage_b.json",
+      "json_pointer": "/positive_control/result/ci/D/2",
+      "expected": 0.138410130079385,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "stage B STOP: positive control failed; stages C-F not run",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/laminar_e2/eph1_stage_b.json"
+    },
+    {
+     "claim": "alpha 0 seed-1 smoke pair before any run: 7 of 10 declared onset windows show an excursion (limitation of recovery specificity)",
+     "evidence_class": "OBSERVED",
+     "receipt": "docs/laminar_motif/SEAL_EPH1.md"
+    }
+   ],
+   "derived": [
+    {
+     "claim": "at alpha = 3 the sealed interval excludes per-module amplitude changes beyond about -11%/+12% (S), -12%/+11% (M), -25%/+15% (D)",
+     "evidence_class": "DERIVED"
+    }
+   ],
+   "inferred": [
+    {
+     "claim": "the sealed readouts cannot resolve the coupling at the calibrated scale, so H06 is not testable by this protocol; a test needs stronger coupling or a more sensitive readout, as a new lineage",
+     "evidence_class": "INFERRED"
+    }
+   ],
+   "verdict": {
+    "label": "EPH1_POSITIVE_CONTROL_STOP",
+    "status": "UNRESOLVED",
+    "status_note": "sealed STOP at stage B; owner ruled the STOP the EPH-1 result (2026-12-03). H06 untested, not negative. The recovery readout carries the 7/10 spontaneous-excursion limitation"
+   },
+   "acceptance": "spec rev 13 section 5: positive control (rev 11 rule) as a gate before the H06 decision; receipt docs/receipts/eph1_result.md",
+   "fail_boundary": "positive control failed by both routes (k = 0; every module interval includes 0); field in band, provenance clean, no stop state",
+   "supersedes": [],
+   "retired": [],
+   "artifacts": [
+    "docs/laminar_motif/SEAL_EPH1.md",
+    "docs/receipts/eph1_result.md",
+    "docs/receipts/eph1_seal_blobs.txt",
+    "results/laminar_e2/eph1_a100_n4000_s1_T8.json",
+    "results/laminar_e2/eph1_a100_n4000_s1_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s10_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s10_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s1_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s1_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s2_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s2_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s3_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s3_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s4_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s4_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s5_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s5_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s6_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s6_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s7_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s7_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s8_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s8_T8.log",
+    "results/laminar_e2/eph1_a300_n4000_s9_T8.json",
+    "results/laminar_e2/eph1_a300_n4000_s9_T8.log",
+    "results/laminar_e2/eph1_field_check_a100_s1.json",
+    "results/laminar_e2/eph1_off_n4000_s10_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s10_T8.log",
+    "results/laminar_e2/eph1_off_n4000_s1_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s1_T8.log",
+    "results/laminar_e2/eph1_off_n4000_s2_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s2_T8.log",
+    "results/laminar_e2/eph1_off_n4000_s3_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s3_T8.log",
+    "results/laminar_e2/eph1_off_n4000_s4_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s4_T8.log",
+    "results/laminar_e2/eph1_off_n4000_s5_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s5_T8.log",
+    "results/laminar_e2/eph1_off_n4000_s6_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s6_T8.log",
+    "results/laminar_e2/eph1_off_n4000_s7_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s7_T8.log",
+    "results/laminar_e2/eph1_off_n4000_s8_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s8_T8.log",
+    "results/laminar_e2/eph1_off_n4000_s9_T8.json",
+    "results/laminar_e2/eph1_off_n4000_s9_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s10_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s10_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s1_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s1_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s2_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s2_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s3_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s3_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s4_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s4_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s5_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s5_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s6_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s6_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s7_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s7_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s8_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s8_T8.log",
+    "results/laminar_e2/eph1_rec_n4000_s9_T8.json",
+    "results/laminar_e2/eph1_rec_n4000_s9_T8.log",
+    "results/laminar_e2/eph1_stage_a.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s1.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s10.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s2.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s3.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s4.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s5.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s6.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s7.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s8.json",
+    "results/laminar_e2/eph1_stage_a_reccheck_s9.json",
+    "results/laminar_e2/eph1_stage_b.json",
+    "results/viz/eph1/atlas_stage_b.png",
+    "results/viz/eph1/jaxfne_network_hspice.png",
+    "results/viz/eph1/raster_final_1000ms_alpha3_7000_8000.png",
+    "results/viz/eph1/raster_initial_1000ms.png",
+    "results/viz/eph1/raster_initial_1000ms_alpha1.png",
+    "results/viz/eph1/raster_initial_1000ms_alpha3.png"
+   ],
+   "tests": [
+    "tests/test_eph1_drivers.py"
+   ],
+   "commit": "62b323e",
+   "visualization": {
+    "V0": "results/viz/eph1/jaxfne_network_hspice.png",
+    "V1": "results/viz/eph1/raster_initial_1000ms.png",
+    "V2": "results/viz/eph1/raster_final_1000ms_alpha3_7000_8000.png",
+    "V3": "results/viz/eph1/atlas_stage_b.png"
+   },
+   "visualization_note": "V2 is a300 seed 1 at 7000-8000 ms (last second of the last executed condition), drawn after the STOP from the saved npz with the frozen V1 script; V3 is the stage B atlas (scripts/eph1_stageb_atlas.py, descriptive), not the contract's membrane, H, A or plasticity panels"
   }
  ],
  "records_note": "Result files named by path so that results_coverage passes. These are records, not lineages: no pre-execution spec, verdict or acceptance fields. Added 2026-11-28 with the LANSA draft-v1 record set. first_tracked_commit is the commit on this branch that first added the file. 2026-12-01: the 24 LANSA T1 control and rerun JSON files added as records. Both directories are described in results/laminar_e2_confirm_rerun_01891ac/PROVENANCE.md, which cites docs/laminar_motif/SEAL_T1.md (committed 2026-11-10, before the first T1 run) as the protocol. This registry does not link that protocol and does not register these files as sealed outputs. The registry records carry no verdict, spec or acceptance fields; the six verdict files contain their own pass fields.",

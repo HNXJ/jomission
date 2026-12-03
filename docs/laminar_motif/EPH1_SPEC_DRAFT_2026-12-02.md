@@ -164,8 +164,9 @@ n_freq_used == 150): primary r_proto (mean over f of r over the 21 bins against 
 composite" of the ruling, agent mapping to confirm; equal to the `e2_motif_similarity.py` value on t8b_ref seeds
 1-3, OBSERVED); secondary r_ab, r_gm (verdict bands 10-30, 50-150 Hz), r_ab_manuscript, r_gm_manuscript (8-30,
 31-150 Hz), crossing_2se (from `<TAG>_motif.json`, as the verdict reads it); also mid-depth gamma (`scripts/e2_mid_gamma.py`),
-unit E rates (npz `counts` block `<unit>_E` summed over 2-8 s / (N_E x 6 s)) and band power (`<TAG>_motif.json`
-sum_over_cells `unit_power_ab`, `unit_power_gamma`: band means of the unit auto-spectrum, `scripts/e2_motif_figure.py:237-242`).
+unit E rates (npz `counts` block `<unit>_E`, `scripts/run_e2_stack.py:80, :107`, summed over 2-8 s / (N_E x 6 s),
+the formula DERIVED, no script yet) and band power (`<TAG>_motif.json` sum_over_cells `unit_power_ab`,
+`unit_power_gamma`: band means of the unit auto-spectrum, `scripts/e2_motif_figure.py:236-242`).
 
 Perturbation (separate runs; arms: the alpha grid, alpha = 0 (record only) serving as off, local only, interneuron
 arms; no open loop): excitatory pulse to
@@ -226,8 +227,8 @@ In vivo field check (section 4) uses q at dt 0.1 ms and must pass in every modul
 Visualization contract (`manifests/visualization_contract.json`, AGENTS.md), `results/viz/eph1/`: V0
 `jaxfne_network_hspice.png` (HSPICE-style block schematic of the construction, with the source planes, slabs and
 the C coupling drawn as blocks) before any run; V1 `raster_initial_1000ms.png`, the off arm, seed 1, at the
-feature SHA, plus `raster_initial_1000ms_alpha1.png` and `raster_initial_1000ms_alpha3.png` (seed 1) before any
-score is read; V2 `raster_final.png`, alpha = 1, seed 1, V1 conventions; V3 `atlas/index.html`.
+feature SHA, before any readout; `raster_initial_1000ms_alpha1.png` and `raster_initial_1000ms_alpha3.png` (seed 1)
+each before any score of that arm is read; V2 `raster_final.png`, alpha = 1, seed 1, V1 conventions; V3 `atlas/index.html`.
 
 ## 6. Owner rulings (Hamm, chat, 2026-12-02)
 
@@ -337,4 +338,6 @@ amplitude calibration on seed 1 (section 5).
   count and censor written for L = 20 ms only (fixed: floor(6000 / L), 550 - L ms); unit E rates and band power
   cited to files that do not hold them (fixed: npz `counts`, `_motif.json` unit power, OBSERVED); V1 after readouts
   in the post-seal order (fixed: V1 first); runner extension and readout tests missing from section 7 (added);
-  duplicate bitwise check split into a seed-1 smoke before the seal and seeds 1-3 after it.
+  duplicate bitwise check split into a seed-1 smoke before the seal and seeds 1-3 after it. Reviewer subagent
+  (non-writer) on the rev-7 diff: PASS; its three minors fixed (V1 off raster first, alpha rasters before that
+  arm's scores; rate formula tagged DERIVED; line citation).

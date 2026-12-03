@@ -9,14 +9,18 @@ STOP and ask Hamm.
 ## Where it goes (OBSERVED at jaxfne origin/dev 7f0d52a4, version 0.5.10)
 
 - `jaxfne/emitters_adex.py:832` `simulate_adex`; step order in its docstring (:890-:912). The current is formed at
-  step 4: `I = sum_r g[:, r] * (E_r - V) + I_ext[t]`. There are three scan bodies (outputs at :1631, :1741, :1848;
-  scan at :1873), one per edge-delivery/step-order path, plus the HDP variant (`I_ext_pA` at :2166, scan at :2365).
-  Every path that EPH-1 uses must carry the feature. The unsupported paths refuse `source_feedback` with a message.
-- `emitters_adex.py` has not changed since the jomission pin 351f6048 (`git diff --stat 351f6048 origin/dev`
-  lists only `_construct_adex.py`, 29 lines). An off arm built on the dev tip should therefore reproduce the
-  jomission reference bitwise. The smoke below checks this; it is not assumed.
-- The model-level `Simulation` passes `source_feedback` through (`_model_simulate.py`, `_construct_adex.py`
-  `adex_kernel_args`).
+  step 4: `I = sum_r g[:, r] * (E_r - V) + I_ext[t]`. Scan bodies: `body` :1524, `body0` :1636, `bodyM` :1746
+  (scan at :1873), and the HDP `body_hdp` :2277 (`I_ext_pA` at :2166, scan at :2365).
+- EPH-1 runs `RuntimeConfig(recurrent_backend="edge_list", edge_delivery="event")` in float32
+  (jomission `scripts/run_e2_stack.py:47`, `:69`). The body that path reaches must carry the feature; every other
+  body may refuse `source_feedback` with a message. The q ring has the run's dtype.
+- `git diff --stat 351f6048 origin/dev -- jaxfne/emitters_adex.py` is empty: the kernel has not changed since the
+  jomission pin. Other files have changed: under `jaxfne/`, 50 files, including `_construct_adex.py` (29 lines) and
+  `_model_simulate.py`. So whether the dev tip reproduces the jomission reference bitwise is not known. The smoke
+  below settles it.
+- Work to do: no file passes `source_feedback` today (grep finds no match). Thread it through the model-level
+  `Simulation`: `_model_simulate.py` `_simulate_adex` (:2329, called at :1754), its input refusals (:2306), and
+  `_construct_adex.py` `adex_kernel_args` (:1060).
 - Pulses need no work: `rate_schedule_hz` (1-D `[n_steps]` or 2-D `[n_steps, M]`) is already in
   `_construct_adex.py` (:386, :460, :1135-:1190).
 
@@ -37,7 +41,8 @@ Let I_jr(t) = g[j, r](t) (E_r - V_j(t)), the per-receptor synaptic current of st
 - D[j, r] = sum_m C[j, m] R[m, j, r]. D is static; precompute it once, O(N n_r) per step.
 - I_fb,j(t + lag) = sum_m C[j, m] q_m(t) - sum_r D[j, r] I_jr(t). The second term removes the cell's own
   contribution, using the same I(t) that formed q(t).
-- I_fb is added to the step-4 current beside I_ext. I_fb = 0 for the first lag_steps steps.
+- I_fb is added to the step-4 current beside I_ext. Order of addition: `(sum_r g (E_r - V) + I_ext[t]) + I_fb`.
+  I_fb is added last, so the absent path keeps its floating-point order. I_fb = 0 for the first lag_steps steps.
 - The scan carry needs a ring of length lag_steps holding q, and holding I_fb's self term (or I_jr). At lag 1 that is
   one [M] vector plus one [N] vector.
 
@@ -59,15 +64,25 @@ the sign bit of a -0.0 state.
 Add one Signals field, `q`, of shape [n_steps, M] (pA). Do not record I_fb per cell. In replay mode the recorded q is
 the replayed trace.
 
+This page adds four items that section 2 does not state:
+- the q_replay units;
+- shape-mismatch refusal (section 2 says "refusal for shape errors");
+- the ring carry and the order of addition;
+- the derivation in test 3.
+
+R and C are built in jomission (section 2: C = alpha gL K_eph e; R is +1 at the soma plane and -w at the synaptic
+planes). The engine treats them as given arrays.
+
 ## Tests (each fails on the old code first)
 
-1. Absent: bitwise (bit patterns, not allclose) equal to the current engine on an existing AdEx fixture, on every
-   path. Guard 0 x inf, NaN and -0.0 explicitly.
+1. Absent: bitwise equal to the current engine on an existing AdEx fixture (choose it in the jaxfne lane), on every
+   scan body. Compare bit patterns, not allclose, of every returned array: spikes, V when record_v, and the
+   fixed-point counters. Guard 0 x inf, NaN and -0.0 explicitly.
 2. Record only: bitwise equal to absent in every array except the new q. q matches a NumPy recomputation from
    recorded g and V.
 3. Analytic source-receiver fixture: one source cell and one receiver cell, with hand-written R and C. Check the
-   sign, units and magnitude of I_fb against a hand calculation. A lone cell receives zero feedback (D cancels it
-   exactly).
+   sign, units and magnitude of I_fb against a hand calculation. A lone cell receives zero feedback (DERIVED: D
+   cancels its own term exactly).
 4. Causality: I_fb = 0 for t < lag_steps. lag 0 is refused.
 5. Replay: with q_replay equal to the q of a record-only run and C given, I_fb equals C q_replay with no D term.
    Each refused combination raises an error.

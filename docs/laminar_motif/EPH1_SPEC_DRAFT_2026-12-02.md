@@ -26,9 +26,10 @@ Apical offsets d > 0, basal d < 0.
    Delta = z_obs - z_disc:
    Phi(Delta) = (s / 2 sigma)(sqrt(R^2 + Delta^2) - |Delta|),
    E_z(Delta) = -dPhi/dz_obs = (s / 2 sigma)(sgn Delta - Delta / sqrt(R^2 + Delta^2)), discontinuous by s / sigma.
-   Observers: cells of module k are spread uniformly over the slab [a_k, b_k] (thickness h_k, section 4); the field a
-   cell receives is the slab average, exact for this kernel: mean E_z = (Phi(a_k) - Phi(b_k)) / h_k summed over all
-   discs (ASSUMED: uniform depth spread, on-axis field for all cells of a module).
+   Observers: cells of module k are spread uniformly over the slab a_k < z < b_k (z in um, pia-positive, thickness
+   h_k = b_k - a_k, section 4); the field a cell receives is the slab average, exact for this kernel:
+   mean E_z = sum over discs [Phi(a_k - z_disc) - Phi(b_k - z_disc)] / h_k, with Phi(Delta) as above (ASSUMED:
+   uniform depth spread, on-axis field for all cells of a module).
 3. Membrane. E cell j of module k receives the equivalent current
    I_eph,j(t + lag) = alpha gL_j K_eph,E E_axis,k(t), E_axis = -E_z (the component from the apical dendrite toward
    the soma; a pial-anode field, pointing down, depolarizes the soma, Radman 2009). K_eph,c is the somatic
@@ -48,19 +49,22 @@ interpretation (owner ruling, section 6).
 
 `simulate_adex(..., source_feedback={"R": [M, N, n_r], "C": [N, M], "lag_steps": 1})`, M = source channels, one
 per (module, plane): the soma plane and each synaptic plane of each module (3 modules x up to 6 planes).
-q(t) = sum_r R[:, :, r] @ I_r(t) (A, extracellular source current per channel; R carries +1 at the soma plane and
--w at each synaptic plane for the cell's module, 0 elsewhere). I_fb(t + lag) = C @ q(t) - D * I(t), with
-D[j, r] = sum_m C[j, m] R[m, j, r] (static, O(N n_r) per step), the cell's own contribution removed, using the same
-I(t) that formed q(t). C[j, m] = alpha gL_j K_eph,c(j) x (slab-averaged E_axis at cell j's module per unit q_m),
-from (sigma, R_m, plane depths z_m + d, h_k). I_fb is added to the step current beside I_ext.
+q(t) = sum_r R[:, :, r] @ I_r(t) (pA, extracellular source current per channel; R dimensionless). For an E cell j
+of module m and receptor r, R carries +1 at m's soma plane and -w at each of r's synaptic planes in m (a synaptic
+plane at d = 0 is merged into the soma plane, which then carries 1 - w_soma); R is 0 for PV and SOM cells (no
+sources) and for other modules. I_fb,j(t + lag) = sum_m C[j, m] q_m(t) - sum_r D[j, r] I_jr(t), with
+D[j, r] = sum_m C[j, m] R[m, j, r] (static, O(N n_r) per step), removing the cell's own contribution with the same
+I(t) that formed q(t). C[j, m] = alpha gL_j[nS] K_eph,c(j)[mm] e_km[mV/mm per pA], e_km the slab-averaged E_axis in
+cell j's module k per unit current on channel m (from sigma, R_m, plane depths z_m + d, slabs), so C is
+dimensionless (nS x mm x mV/mm per pA = pA per pA). I_fb (pA) is added to the step current beside I_ext.
 
 Requirements:
 - `source_feedback` absent: unchanged code path, bitwise equal to the current engine (bit patterns; guard 0 x inf,
   NaN and -0.0 rather than rely on finite inputs).
 - "R without C" mode (C absent or zero): q computed and returned, no feedback, bitwise equal to absent in every
   other array.
-- `q_replay` mode: a supplied q trace [n_steps, M] replaces the computed q in the feedback (open-loop control,
-  section 3), so no [n_steps, N] input is needed.
+- `q_replay` mode: a supplied q trace [n_steps, M] replaces the computed q in the feedback and the self term D is
+  off (open-loop control, section 3), so no [n_steps, N] input is needed.
 - Recorded output: q[n_steps, M] (new Signals field) only; I_fb per cell is not recorded.
 - Model-level `Simulation` passes all modes through.
 - Analytic source-receiver fixture: sign, units and magnitude for one disc and one observer; a lone cell receives
@@ -79,8 +83,8 @@ declared).
 | off | `source_feedback` absent | bitwise equal to the t8b_ref npz (351f6048), as T8B check 1 |
 | record only | R present, C = 0 | bitwise equal to off in every array; q gives the alpha = 0 field |
 | uniform Phi | C-builder unit test: a constant added to every Phi leaves C unchanged (only gradients enter) | no simulation arm |
-| open loop | alpha = 1, `q_replay` with the q trace of the alpha = 1 closed-loop run of seed s' = s mod 3 + 1, into seed s | same field statistics, no causal loop: separates feedback from field presence |
-| geometry shuffled | alpha = 1, rows of C permuted among all E cells across modules (seed 101) | same multiset of coupling rows, laminar mapping destroyed: separates laminar geometry from field size |
+| open loop | stationary runs only: alpha = 1, `q_replay` (D off) with the q trace of the alpha = 1 closed-loop run of seed s' = s mod n + 1, into seed s | same field statistics, no causal loop: separates feedback from field presence |
+| geometry shuffled | alpha = 1, module-block derangement of C: S E cells take M's row, M takes D's, D takes S's | rows stay uniform within a module (C has one row per module, all E cells of a module share it) and every cell loses its laminar row: separates laminar geometry from field size |
 | interneuron sensitivity | alpha = 1, K_eph,PV = K_eph,SOM = +0.14 and -0.29 mm (Radman 2009 interneuron range ends), two arms | bounds the K = 0 assumption |
 
 Same-seed replay would reproduce the closed loop (deterministic run), so it is not used.
@@ -94,7 +98,7 @@ Same-seed replay would reproduce the closed loop (deterministic run), so it is n
 | K_eph,PV, K_eph,SOM | 0 | Radman interneurons -0.29 to 0.14 mm, FS example -0.02; no class mean | ASSUMED, not ruled; sensitivity arms in section 3 |
 | thickness T | 1750 um (bracket 1500-2000) | macaque V1 in vivo 1.5-2.0 mm (Zhang, Li, Callaway 2024 bioRxiv) | cited range; point value a choice |
 | z_m | -depth_rel_L4 x T: S +700, M 0, D -525 um | Mulvey et al. 2024 (bioRxiv 10.1101/2024.03.27.587084v1) Methods 4.7: depth = (cell depth - mid-L4 depth) / total thickness, pia to white matter = 1, negative superficial; the axis -0.6..+0.4 spans 1, so mid-L4 lies at 0.6 of depth and S, M, D at 0.2, 0.6, 0.9 (L2/3, L4, L6) | INFERRED; conflict: `scripts/import_lansa_density.py` labels the source "uniform space", which Methods 4.11 defines as +-0.5 rescaled separately above and below L4 and which cannot hold -0.6; confirm which space `standard_edges` in `LANSA_processed_cyto.mat` uses |
-| slab [a_k, b_k], h_k | module bins of `scripts/lansa_module_density.py` (S -0.6..-0.2, M -0.15..0.15, D 0.2..0.4 bin centers), tiled at the half-bin (+-0.025) and clipped to the cortex -0.6..0.4: S [-0.6, -0.175], M [-0.175, 0.175], D [0.175, 0.4] of T, so h = 744, 612, 394 um (DERIVED, T 1750) | declared before any field value | DERIVED from a sealed declaration; slab centers -0.39, 0, 0.29 differ from z_m by at most 0.0125 T (22 um) |
+| slab a_k < z < b_k, h_k | module bins of `scripts/lansa_module_density.py` (bin centers depth_rel_L4 S -0.6..-0.2, M -0.15..0.15, D 0.2..0.4), tiled at the half-bin (+-0.025) and clipped to the cortex -0.6..0.4, then z = -depth_rel_L4 x T: S +306.25 < z < +1050, M -306.25 < z < +306.25, D -700 < z < -306.25 um, h = 744, 612, 394 um (DERIVED, T 1750) | declared before any field value | DERIVED from a sealed declaration; slab centers +678, 0, -503 um differ from z_m by at most 22 um |
 | R_m | sqrt(N_m / (pi n_A f_m)): S 198, M 124, D 134 um | n_A 200,000 neurons/mm^2, f 28/45/27% (O'Kusky & Colonnier 1982) | arithmetic DERIVED; equating model cell counts with a real-density patch is a choice |
 
 Synaptic planes (owner ruling: from the cited contact distributions; DERIVED where arithmetic, ASSUMED where marked).
@@ -109,7 +113,7 @@ projection (ASSUMED bracket: apical oblique c_ap in [0.5, 1], upward; basal c_b 
 | gaba (PV->E) | dendritic | 0.63-0.90 | 82.5 +/- 50 | -41 to 0 (ASSUMED basal side; split NOT FOUND) | Kubota et al. 2015 |
 | gaba_sst (SOM->E) | tuft, apical, basal | NOT FOUND | NOT FOUND | NOT FOUND | Wang 2004 names targets only |
 
-Net AMPA moment per unit inward current, -sum w d: from +6.8 um (c_b 0.5, c_ap 0.5) to -43.5 um (c_b 0, c_ap 1)
+Net AMPA moment per unit inward current, -sum w d: from +6.95 um (c_b 0.5, c_ap 0.5) to -43.5 um (c_b 0, c_ap 1)
 (DERIVED); its sign rests on the projection assumption, while the plane model keeps the planes apart. Gaps before C
 can be built: the SOM->E planes, the PV apical/basal split, and c_ap, c_b.
 
@@ -125,40 +129,59 @@ recorded q) must lie in [0.236, 23.6] mV/mm, ten times either side of the in viv
 STOP, not a reason to retune K, sigma or d.
 
 Frequency transfer (DERIVED, ADEX_CELL_TYPE_DEFAULTS at 351f6048: C 200 pF, gL 10 nS, tau_m 20 ms at rest): a
-passive point membrane passes 1 / sqrt(1 + (2 pi f tau_m)^2) of the DC polarization, 0.157 at 50 Hz and 0.132 at
+passive point membrane passes 1 / sqrt(1 + (2 pi f tau_m)^2) of the DC polarization, 0.157 at 50 Hz and 0.131 at
 60 Hz, against about 0.4 measured (Deans 2007): gamma under-transmitted 2.5-3 times at rest (less in the
 high-conductance state; not computed). Ruled option (a), section 6: declared, never compensated through alpha.
 
 ## 5. Readouts and decision rules (stationary and perturbation analysed apart)
 
-Runs: alpha grid 0, 0.25, 0.5, 0.75, 1, 3 plus the section 3 arms; seeds 1-3 paired (n per the precision target
-below); vlix, CPU, float32, `JAXFNE_EDGE_DELIVERY=event`, dt 0.1 ms, 8 s, 2 s discard; engine at the feature SHA
-with the off arm bitwise equal to t8b_ref.
+Runs: alpha grid 0, 0.25, 0.5, 0.75, 1, 3 plus the section 3 arms; seeds 1..n paired (n per the precision target
+below; seeds above 3 need new off runs, since t8b_ref has seeds 1-3 only). Engine and host as SEAL_T8B "Engine and
+host" except the engine: vlix CPU, jomission058 interpreter, JaxFNE at the feature SHA via `JAXFNE_SITE`,
+`JAXFNE_EDGE_DELIVERY=event`, float32, dt 0.1 ms, 8 s, 2 s discard, at most 11 runs at once, BLAS threads 1; the
+off arm bitwise equal to t8b_ref for seeds 1-3. Stop states as SEAL_T8 (SEAL_T1): any unit E rate above 50 Hz or
+deep-unit E rate below 0.1 Hz; the run is reported and does not count; a missing seed makes that arm inconclusive.
 
-Stationary readouts per arm vs off, per paired seed: (a) source amplitude a_u (`scripts/e2_t8a.py`); (b) spectral
-composition D_u, G, gain share phi for r_ab and r_gm (T8B decomposition); (c) coherence change dC; spike phase
-locking: PLV of each module's E spikes to its E_axis band-passed 10-30 and 50-150 Hz (Hilbert phase); (d) motif:
-the sealed scorer on `sum_over_cells` (`scripts/e2_motif_similarity.py`): primary r_proto (mean over f of r over
-the 21 bins against the area-mean map; the "LANSA composite" of the ruling, agent mapping to confirm), secondary
-r_ab, r_gm, mid-depth gamma, crossing_2se, rates, band power.
+Stationary readouts (runs without pulses) per arm vs off, per paired seed: (a) source amplitude a_u
+(`scripts/e2_t8a.py` gain_null, a gain against the same seed's off run); (b) spectral composition D_u, G, gain
+share phi for r_ab and r_gm (T8B decomposition); (c) coherence change dC; spike phase locking: PLV of all E spikes
+of a module pooled, to that module's E_axis filtered 10-30 and 50-150 Hz (4th-order zero-phase Butterworth,
+Hilbert phase), after the discard; (d) motif: the sealed scorer on `sum_over_cells`
+(`scripts/e2_motif_similarity.py`): primary r_proto (mean over f of r over the 21 bins against the area-mean map;
+the "LANSA composite" of the ruling, agent mapping to confirm), secondary r_ab, r_gm, mid-depth gamma,
+crossing_2se, rates, band power.
 
-Perturbation: excitatory pulse to S E cells through `rate_schedule_hz` (availability at the feature SHA to check),
-20 ms (provisional, ruled), amplitude set at alpha = 0 only, as the smallest step on a declared ladder whose S E rate
-change over the pulse exceeds 3 SD of its pre-pulse 20 ms windows and stays below saturation (to declare);
-onset at the same alpha-beta phase of S's signal in every arm (phase-triggered onset, method to declare), 10 pulses
-per run at least 500 ms apart after the discard. Recovery time: from pulse offset until S band power (both bands)
-re-enters +-2 SD of the same arm's own pre-pulse distribution; censored at the next pulse.
+Perturbation (separate runs, same arms except open loop): excitatory pulse to S E cells through a precomputed
+`rate_schedule_hz` (availability at the feature SHA to check), 20 ms (provisional, ruled), amplitude set at
+alpha = 0 only, as the smallest step on a declared ladder whose S E rate change over the pulse exceeds 3 SD of its
+pre-pulse 20 ms windows and stays below the 50 Hz stop state (ladder to declare). The schedule cannot trigger on
+phase online, so onsets are fixed: 10 pulses at 2.5 s + 0.55 k s (k = 0..9), identical in every arm and seed; the
+pre-pulse alpha-beta phase of S's signal is measured afterwards and the effect is reported per phase quartile and
+as the mean over quartiles (phase control by stratification, the ruling's "initial oscillatory phase"). Recovery:
+S band power in 50 ms windows stepped by 10 ms, per band (10-30, 50-150 Hz); reference = the 200 ms before each
+pulse, pooled over the run's pulses; recovery time = pulse offset to the first of 3 consecutive windows inside
++-2 SD of the reference; censored at the next onset (counted, reported); per run the median over pulses, the
+larger of the two bands. Perturbation runs give recovery only; r_proto comes from stationary runs only.
 
-Decision rule (H06), primary r_proto, effect = paired mean difference (alpha - off) with its 95% t interval:
-enhances if the interval lies above +delta, disrupts if below -delta, no change if inside +-delta, inconclusive
-otherwise; delta to declare. t8b_ref r_proto per seed 0.332, 0.305, 0.381 (vlix, sum_over_cells; SD 0.039, OBSERVED
-from the untracked similarity files); taking SD_d = SD x sqrt(2) = 0.054 (conservative, ASSUMED), the interval
-half-width is 0.134 at n 3, 0.067 at n 5, 0.045 at n 8 (t_{n-1} SD_d / sqrt n, DERIVED). Positive control: alpha = 3
-passes if the paired a_u or r_proto difference exceeds the off arm's cross-seed SD in every seed with one sign; a
-fail is a STOP (the term does not act at the tested scale). T8 stays the uncoupled reference N'; T1 stays FAIL.
+Decision rule (H06). Primary contrast alpha = 1 vs off on r_proto; the other alpha values give the dose-response,
+reported, not tested. Effect = paired mean difference with its 95% t interval: enhances if the interval lies above
++delta, disrupts if below -delta, no change if inside +-delta, inconclusive otherwise; delta to declare. The
+recovery time follows the same rule with its own delta_rec (to declare). Qualifiers on an enhances or disrupts
+outcome, same interval rule against 0: "feedback-specific" if alpha = 1 differs from open loop in the same
+direction, "laminar-specific" if it differs from geometry shuffled in the same direction, otherwise "non-specific".
+t8b_ref r_proto per seed 0.332, 0.305, 0.381 (vlix, sum_over_cells, OBSERVED from the untracked similarity files;
+SD 0.0386); taking SD_d = SD x sqrt(2) = 0.055 (conservative, ASSUMED), the half-width t_{n-1} SD_d / sqrt n is
+0.136 at n 3, 0.068 at n 5, 0.046 at n 8 (DERIVED). Positive control: alpha = 3 passes if, in every seed, at least
+one module's |log a_u| (alpha = 3 against the same seed's off run) exceeds the largest |log a_u| between off runs
+of different seeds (seed noise as the null), with one sign across seeds; a fail is a STOP (the term does not act at
+the tested scale). T8 stays the uncoupled reference N'; T1 stays FAIL.
 
-Visualization contract (AGENTS.md): V0 schematic of planes, slabs and C before any run; V1 1 s raster of each new
-arm, seed 1, before any score is read; V2 final rasters; V3 atlas.
+In vivo field check (section 4) uses q at dt 0.1 ms and must pass in every module.
+
+Visualization contract (`manifests/visualization_contract.json`, AGENTS.md), `results/viz/eph1/`: V0
+`jaxfne_network_hspice.png` (HSPICE-style block schematic of the construction, with the source planes, slabs and
+the C coupling drawn as blocks) before any run; V1 `raster_initial_1000ms.png` of each new arm, seed 1, before any
+score is read; V2 final rasters; V3 atlas.
 
 ## 6. Owner rulings (Hamm, chat, 2026-12-02)
 
@@ -188,9 +211,13 @@ ruled.
 | plane-model field scale and V0 schematic (`scripts/eph1_field_scale.py`), then the in vivo check | agent |
 | delta (meaningful effect on r_proto) and n (precision target) | Hamm |
 | "LANSA composite" = r_proto | Hamm confirms |
-| pulse ladder, saturation bound, phase-trigger method | agent proposes |
+| delta_rec (meaningful effect on recovery time) | Hamm |
+| primary contrast alpha = 1 (agent pick: the ruled nominal K_eph,E; other alpha values descriptive) | Hamm confirms |
+| sigma 0.3 S/m, T 1750 um, R_m patch mapping (section 4) | Hamm ratifies |
+| pulse amplitude ladder (section 5) | agent proposes |
+| new off runs at seeds 4..n on the feature SHA, if n > 3 | agent, after the seal |
 | K_eph,PV = K_eph,SOM = 0 with two sensitivity arms | Hamm rules |
-| engine feature SHA, `q_replay` and `rate_schedule_hz` on it, off-arm bitwise check | jaxfne session, after Hamm's word |
+| engine feature SHA, `q_replay` and `rate_schedule_hz` on it, off-arm bitwise check; the SHA enters the env freeze | jaxfne session, after Hamm's word |
 | `manifests/todo.json` SCI-LANSA-EPH-1 `frozen` still lists the engine; amend to "engine except the source_feedback bump, off arm bitwise equal to T8" | agent, with the seal |
 
 ## Revision log
@@ -206,3 +233,12 @@ ruled.
   K_PV, K_SOM shown as ruled (corrected); the far-field ratios were relative to the invalid Delta = 0 value and
   direction-dependent (withdrawn); K_E collided with the in-degree symbol (renamed K_eph); V0-V3 and runtime freeze
   missing (added).
+- Rev 3 (2026-12-02), Gemini Neon review of 1f14232, 65/100 REVISE; findings checked by the lead: slab bounds
+  written in depth while z is pia-positive (fixed: slabs in z, a_k < z < b_k, sign of the Phi difference); q units
+  and the R entries for soma and synaptic planes unstated (fixed, section 2: q in pA, R +1 soma, -w synapse, 0 for
+  PV/SOM until ruled, d = 0 merged into the soma plane); open-loop replay had no seed map and mixed perturbation runs
+  (fixed: s' = s mod n + 1, stationary only, q_replay turns D off); C row permutation kept each module's self row
+  (fixed: module-block derangement); phase-triggered onset not implementable with a static `rate_schedule_hz`
+  (fixed: fixed onsets, phase stratified afterwards); recovery estimator, primary alpha, qualifiers, PLV filter,
+  positive-control null and runtime freeze left choices open (fixed, section 5); arithmetic: slab spans and
+  centers, AMPA moment +6.95 um, half-widths 0.136/0.068/0.046 (SD_d 0.055) recomputed.

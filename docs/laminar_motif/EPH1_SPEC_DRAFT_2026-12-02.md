@@ -5,7 +5,7 @@ coupling enhances, stabilizes, disrupts or leaves unchanged the motif. Owner dec
 the JaxFNE AdEx kernel (`EPH1_P0A_CODE_READ_2026-12-02.md`); owner rulings in section 6. Order per RESEARCH_SCOPE R5:
 Q -> Phi under declared geometry, conductivity, reference and boundaries, then feedback. No symbol may be chosen by a
 LANSA score. Symbol note: the polarization gain is K_eph,c (code `K_E` in `caminos_stack.py` is the E in-degree).
-Revision 9 (2026-12-02); revisions 2-9 and their receipts in the revision log at the end.
+Revision 10 (2026-12-03); revisions 2-10 and their receipts in the revision log at the end.
 
 ## 1. Chain (one step, lag 1)
 
@@ -108,7 +108,7 @@ Same-seed replay would reproduce the closed loop (deterministic run), so it is n
 |---|---|---|---|
 | sigma | 0.3 S/m, isotropic | inside 0.26-0.40 (Anastassiou 2011 resistivity) | cited range; point value a choice |
 | K_eph,E | 0.12 mm | owner ruling (section 6); Bikson 2004 mean (rat CA1 slice); alternatives 0.18 (Deans 2007), 0.27 (Radman 2009 L5 example), 0.25-0.32 (Fröhlich 2010, 0.49 +/- 0.12 mV at 2 mV/mm and 1.29 +/- 0.20 mV at 4 mV/mm, ferret slice infragranular neurons, n 11, ratio DERIVED) | ruled |
-| K_eph,PV, K_eph,SOM | 0 | Radman interneurons -0.29 to 0.14 mm, FS example -0.02; no class mean | ASSUMED, not ruled; sensitivity arms in section 3 |
+| K_eph,PV, K_eph,SOM | 0 | Radman interneurons -0.29 to 0.14 mm, FS example -0.02; no class mean | ruled 0 in the principal sweep (second rulings, section 6); the value itself ASSUMED; sensitivity arms in section 3 |
 | thickness T | 1750 um (bracket 1500-2000) | macaque V1 in vivo 1.5-2.0 mm (Zhang, Li, Callaway 2024 bioRxiv) | cited range; point value a choice |
 | z_m | -depth_rel_L4 x T: S +700, M 0, D -525 um | Mulvey et al. 2024 (bioRxiv 10.1101/2024.03.27.587084v1) Methods 4.7: depth = (cell depth - mid-L4 depth) / total thickness, pia to white matter = 1, negative superficial; the axis -0.6..+0.4 spans 1, so mid-L4 lies at 0.6 of depth and S, M, D at 0.2, 0.6, 0.9 (L2/3, L4, L6) | Methods 4.7 space: the -0.6..0.4 range cannot fit the 4.11 +-0.5 space (DERIVED, the discriminating argument); the LANSA pipeline comment `standardEdges = pub.standard_edges; % laminar bin positions (proportion of depth from mid-L4)` (`/mnt/e/repos/_omission_scratch_731e0f41_20261022/manuscript/lansa/LANSA_Analysis_Pipeline.m:42`, OBSERVED) is consistent with 4.7. The README's "standardized laminar space" and the importer's "uniform space" are labels, not the 4.11 definition. Not checked against data: `laminar_bounds` in the .mat (only copies under `/mnt/c/Quarantine/byod_2026-11-10/`, not opened) |
 | slab a_k < z < b_k, h_k | module bins of `scripts/lansa_module_density.py` (bin centers depth_rel_L4 S -0.6..-0.2, M -0.15..0.15, D 0.2..0.4), tiled at the half-bin (+-0.025) and clipped to the cortex -0.6..0.4, then z = -depth_rel_L4 x T: S +306.25 < z < +1050, M -306.25 < z < +306.25, D -700 < z < -306.25 um, h = 744, 612, 394 um (DERIVED, T 1750) | declared before any field value | DERIVED from a sealed declaration; slab centers +678, 0, -503 um differ from z_m by at most 22 um |
@@ -162,15 +162,19 @@ Frequency transfer (DERIVED, ADEX_CELL_TYPE_DEFAULTS at 351f6048: C 200 pF, gL 1
 passive point membrane passes 1 / sqrt(1 + (2 pi f tau_m)^2) of the DC polarization, 0.157 at 50 Hz and 0.131 at
 60 Hz, against about 0.4 measured (Deans 2007): gamma under-transmitted 2.5-3 times at rest. In the
 high-conductance state tau_eff = C / G_tot shortens, which raises the relative gamma transfer, while the absolute
-polarization falls with gL / G_tot (section 1); neither is computed. Ruled option (a), section 6: declared, never compensated through alpha.
+polarization falls, as gL / G_tot at DC and gL / sqrt(G_tot^2 + (2 pi f C)^2) at frequency f (section 1); neither
+is computed. Ruled option (a), section 6: declared, never compensated through alpha.
 
 ## 5. Readouts and decision rules (stationary and perturbation analysed apart)
 
 Runs: alpha grid 0, 0.25, 0.5, 0.75, 1, 3 plus the section 3 arms; seeds 1..10 paired (n = 10, ruled;
-seeds 4-10 need new off runs, since t8b_ref has seeds 1-3 only); open-loop q donors at alpha = 1, seeds 11-20.
+seeds 4-10 need new off runs, since t8b_ref has seeds 1-3 only); open-loop q donors at alpha = 1, seeds 11-20;
+pulse calibration at seed 21 (alpha = 0, record only; never scored, never a donor).
 Resources (pulse runs, 2-D schedule, OBSERVED at 1 s and 2 s, seed 99): peak RSS 7.68 and 12.61 GB, schedule
 1.07 and 2.14 GB (float64); linear extrapolation to 8 s, INFERRED: about 42 GB and 8.6 GB, so at most 3 pulse runs
-at once on vlix (184 GB); stationary runs keep the 11-run limit. Engine and host as SEAL_T8B "Engine and
+at once on vlix (184 GB); stationary runs keep the 11-run limit.
+Stop-state gates, applied before any alpha arm is scored: a stop state in an off run at any seed 1-10 is a STOP of
+the lineage (no paired baseline); a stop state in a donor run (seeds 11-20) makes that open-loop pair missing. Engine and host as SEAL_T8B "Engine and
 host" except the engine: vlix CPU, jomission058 interpreter, JaxFNE 41beee6 (0.5.10) via `JAXFNE_SITE` (the
 install's `SOURCE.txt` line is copied into every run record),
 `JAXFNE_EDGE_DELIVERY=event`, float32, dt 0.1 ms, 8 s, 2 s discard, at most 11 runs at once, BLAS threads 1; the
@@ -204,12 +208,14 @@ except the S E columns, which carry m x that rate during [onset, onset + L); dur
 every quantity below is written in L). Onset is schedule time; the drive's 2 ms delay is the same in every arm.
 Ladder (declared): m = 1.1, 1.2, 1.35, 1.5, 1.75, 2.0, 2.5, 3.0. Disclosed pre-seal probe: m = 3 on one 20 ms
 pulse at seed 99 (not an EPH-1 seed) raised S E spikes in [onset, onset + 40 ms) from 108 to 12967 (schedule check,
-OBSERVED); the ladder was declared after it and keeps steps below 3 so that the rule can choose a non-saturated step.
-Amplitude, set once on seed 1 at alpha = 0 (record only) and then fixed for every arm and seed: for each ladder
-step, z = (mean over the 10 pulses of the S E rate in the L pulse window - mean of the S E rate in the
-floor(6000 / L) non-overlapping L windows over 2-8 s of the seed-1 stationary off run) / SD of those windows (ddof 1); the
-chosen step is the smallest with z >= 3 whose next step gives a strictly larger mean pulse-window rate (not
-saturated); no such step on the declared ladder is a STOP. Onsets
+OBSERVED); the ladder was declared after it and ends at that probed value, which the rule can never choose (the
+last step has no next step), so the effective cap is 2.5.
+Amplitude, set once on seed 21 at alpha = 0 (record only) and then fixed for every arm and seed: for each ladder
+step, z = (mean over the 10 pulses of the S E rate in the L pulse window [onset + 2 ms, onset + 2 ms + L), the
+drive window after its delay - mean of the S E rate in the floor(6000 / L) non-overlapping L windows over 2-8 s of
+the seed-21 stationary off run) / SD of those windows (ddof 1); the chosen step is the smallest with z >= 3, at
+least 5 of its 10 pulses with an excursion (below) in some band, and a next step whose mean pulse-window rate is at
+least 1.05 x its own (not saturated); no such step on the declared ladder is a STOP. Onsets
 fixed, identical in every arm and seed: 10 pulses at 2.5 s + 0.55 k s (k = 0..9); timing is matched across arms
 by construction. Signal x_S: the S column of the RWS proxy `rws` (`scripts/e2_motif_figure.py:60`) at dt 0.1 ms,
 not downsampled; rws[i] = |I_ampa(i dt)| - 1.65 |I_gaba((i + d) dt)|, d = 6 ms (`:74`, `:229`), so sample i is
@@ -218,7 +224,8 @@ Band power envelope per band b (10-30, 50-150 Hz): causal band-pass `sosfilt` wi
 `butter(4, band, "bandpass", fs=10000, output="sos")` from zero initial state at the first rws sample (6 ms),
 squared, causal 50 ms boxcar mean; the 2 s discard is the filter warm-up. Reference per band: mean and SD of the
 same envelope over 2-8 s of the same arm and seed's stationary run (SD ddof 1; reported; no pulse can contaminate
-it). Excursion per pulse and band: |envelope - mean| > 2 SD at some sample in [onset, offset + 200 ms] (the window
+it). Excursion per pulse and band: |envelope - mean| > 2 SD at some sample in [onset + 8 ms, offset + 200 ms]
+(no earlier sample can carry the pulse: 2 ms drive delay plus the 6 ms RWS timestamp shift, DERIVED; the window
 covers the filter, boxcar, RWS and synaptic delays, about 60-100 ms at 10-30 Hz, INFERRED); t_peak = the sample of
 largest |envelope - mean| in that window. Recovery time per pulse and band: from pulse offset to the start of the
 first 30 ms stay inside mean +- 2 SD that begins at or after max(t_peak, offset); no excursion gives 0 ms (the pulse
@@ -231,9 +238,12 @@ are reported per run. Pipeline delays are identical in every arm, so the paired 
 the recovery scalar includes them. D_pipe, the delay from a unit impulse in x_S to the envelope peak, is 61.7 ms
 (10-30 Hz) and 50.5 ms (50-150 Hz) (`envelope` on a synthetic impulse, OBSERVED); delta_rec = 0.10 x the off mean
 is computed on the scalar as defined, D_pipe included, and D_pipe is reported beside it. The estimator is tested on
-a synthetic trace with a known injected excursion and recovery (`tests/test_eph1_readouts.py`).
-Onset phase (covariate): alpha-beta phase of x_S 50 ms before onset (away from the segment edge), from
-`sosfiltfilt` with the same 10-30 Hz filter and Hilbert on the 1 s segment ending at onset; recorded per pulse and
+a synthetic trace with a known injected excursion and recovery (`tests/test_eph1_readouts.py`). The false-excursion
+rate (pulse-free windows of the stationary runs crossing 2 SD, the envelope being right-skewed) is reported per arm.
+Onset phase (covariate, `eph1_readouts.onset_phase`): alpha-beta phase of x_S 200 ms before onset, from
+`sosfiltfilt` with the same 10-30 Hz filter and Hilbert on the 1 s segment whose timestamps end before onset (a
+planted cosine gave edge errors up to 0.6 rad at 50 ms and at most 0.1 rad at 200 ms, 12-28 Hz, OBSERVED; rev 9 read
+it at 50 ms); recorded per pulse and
 reported per arm (circular histogram, recovery against phase); not tested, since 10 pulses per run cannot fill phase
 strata. Perturbation runs give recovery only; r_proto comes from stationary runs only.
 
@@ -246,9 +256,11 @@ finish, before any alpha arm is scored; an off-arm mean of 0 ms, i.e. pulses tha
 a ladder failure): "shortens" above +delta_rec, "lengthens" below -delta_rec. Qualifiers, r_proto only, on an enhances or
 disrupts outcome, each on the paired difference (alpha = 1 minus control) with its 95% t interval excluding 0 on
 the side of the main effect: "feedback-specific" against open loop; "inter-laminar" against local only. Each
-qualifier is reported held, not held, or inconclusive (a missing or stop-state seed in its control arm); with
-neither held the outcome is "unqualified" (no claim either way). Local
-only vs off is reported beside it (how much of the effect the local field alone carries). Zeroing cross-module C
+qualifier is reported held, not held, or inconclusive (a missing or stop-state seed in its control arm or donor;
+`eph1_readouts.qualifier`); with neither held the outcome is "unqualified" (no claim either way). Local only vs
+off and open loop vs off are reported beside them (how much of the effect the local field alone carries; whether
+the replayed field degrades the run below off), with donor-vs-host E_axis mean, SD and band peak frequency per pair,
+since a donor field mismatched to its host could lower open loop and so inflate closed minus open. Zeroing cross-module C
 removes the inter-laminar coupling operator; the realized local field still changes with the network state, so
 "inter-laminar" names the operator, not a field decomposition.
 t8b_ref r_proto per seed 0.332, 0.305, 0.381 (vlix, sum_over_cells, OBSERVED, `results/laminar_e2/t8b_ref_n4000_s{1,2,3}_T8_verdict.json`;
@@ -260,12 +272,18 @@ half-width with the pooled value 0.087, 0.043, 0.029, 0.025 at n 3, 5, 8, 10 (DE
 interventions (mean d -0.16 to -0.78), so the ephaptic SD_d may differ. n = 10 is fixed by the ruling and is not
 changed after any result; the realized half-width is reported. With delta = 0.05 a "no change" outcome needs the
 whole interval inside +-0.05: at n = 10 and SD_d 0.035 (half-width 0.025) that holds for |mean d| < 0.025. Positive control (stationary runs,
-`eph1_readouts.positive_control`): alpha = 3 seeds that hit a stop state count as acting and leave the interval; a
-non-finite log a_u on any other seed fails the control; with fewer than 3 non-stop seeds the control passes on the
-stop states; otherwise it passes when, for some module u, the paired t interval of log a_u(alpha = 3 vs same-seed
-off) over the non-stop seeds at level 1 - 0.05/3 (Bonferroni over the three modules) excludes 0. The acting
-module(s) and sign are reported. Stop-state seeds are excluded from every other readout. A fail is a STOP (the term
-does not act at the tested scale). T8 stays the uncoupled reference N'; T1
+`eph1_readouts.positive_control`, all 10 seeds required, off stop states already a STOP by the gate above): one
+family of four tests at 0.05, Bonferroni 0.0125 each. Stop excess: k alpha = 3 runs in a stop state against 0 off,
+one-sided Fisher exact p = C(10, k) / C(20, k) <= 0.0125, i.e. k >= 6. Interval, with at least 3 non-stop seeds: for
+some module u the paired t interval of log a_u(alpha = 3 vs same-seed off) over the non-stop seeds at level
+1 - 0.0125 excludes 0. The control passes by either route; a non-finite log a_u on a non-stop seed fails it. The
+route, acting module(s) and sign are reported; stop-state seeds are excluded from every other readout. A fail is a
+STOP (the term does not act at the tested scale). A pass licenses "the term acts detectably at alpha = 3"
+(broadband source amplitude or stop states), not a material effect: there is no effect floor, and spectral-shape or
+PLV effects without an amplitude change are not tested. Declared limitation: removing stopped seeds from the
+interval truncates the tail of log a_u. Rev 8 required every seed to exceed the full off-pair range with one shared
+module and sign; rev 9 and 10 relax it (Neon F1 on e60e028: that null was too strict at the derived alpha = 3
+polarization), before any alpha = 3 run exists. T8 stays the uncoupled reference N'; T1
 stays FAIL.
 
 In vivo field check (section 4) uses q at dt 0.1 ms and must pass in every module.
@@ -281,7 +299,7 @@ each before any score of that arm is read; V2 `raster_final.png`, alpha = 1, see
 Proposed in chat as "proposed rulings for owner approval"; asked whether they stand with a positive-control point,
 Hamm answered "Yes, add alpha 3". The table is therefore ruled, with the alpha grid 0, 0.25, 0.5, 0.75, 1, 3
 (alpha = 3 the supra-physical positive control required by the todo procedure). K_eph,PV and K_eph,SOM were not
-ruled.
+ruled in this set; the second set below rules them.
 
 | item | ruling | agent note |
 |---|---|---|
@@ -320,20 +338,21 @@ which seed count, Hamm answered "Adopt, n = 10" (chat, 2026-12-02). Ruled:
 |---|---|
 | depth source coordinates: check the 4.7 reading against `laminar_bounds` in `LANSA_processed_cyto.mat` (only copies under `/mnt/c/Quarantine/byod_2026-11-10/`, not opened) | Hamm: release a copy or name another source |
 | R_m geometry: per-module radii S 198, M 124, D 134 um give unequal disc areas for one column (a single column radius would be about 151 um, DERIVED from the summed N); keep the declared formula and declare the asymmetry (agent recommendation; the alpha = 0 fields are already observed, so a change now is outcome-informed) or rule a single radius | Hamm |
-| recovery scalar: keep D_pipe inside the scalar and delta_rec (section 5, as ruled) or subtract it before delta_rec | Hamm |
+| recovery scalar: keep D_pipe inside the scalar and delta_rec (section 5, as ruled; agent recommendation, it cancels in the paired difference but raises delta_rec by 10% of D_pipe) or subtract it: per pulse and band, recovery minus that band's D_pipe, clamped at 0, before the larger-band and median steps (no-excursion pulses stay 0) | Hamm |
 | `manifests/todo.json` SCI-LANSA-EPH-1: `frozen` lists "T8 reference layout, engine and seeds", amend to "engine JaxFNE 41beee6 (source_feedback), off arm bitwise equal to t8b_ref (T8B, vlix); seeds 1..10, donors 11..20"; `acceptance` "UNSET until sealed", set to section 5 decision rule and positive control | agent, with the seal |
 
 Closed in rev 9 (receipts in `docs/laminar_motif/EPH1_SEAL_PACKET_2026-12-02.md`): plane-model field scale
 (`scripts/eph1_record_check.py`) and V0 (`results/viz/eph1/jaxfne_network_hspice.png`); pulse ladder; analysis
 code with planted-case and mutation-checked tests (`jomission/laminar/eph1_readouts.py`, `jomission/laminar/eph1.py`);
-runner extension (`scripts/run_e2_stack.py`, `EPH1_SF`); 2-D `rate_schedule_hz` runtime check
+runner extension (`scripts/run_e2_stack.py`: `EPH1_SF` for the coupling arms, `EPH1_PULSE` for the pulse schedule
+from `eph1.pulse_schedule`, combinable, rev 10); 2-D `rate_schedule_hz` runtime check
 (`scripts/eph1_schedule_check.py`); engine SHA 41beee6 with off and record-only seed-1 bitwise parity against
 t8b_ref.
 
 After the seal, before any score is read (not seal blockers), in this order: off and alpha = 0 (record only)
 bitwise checks against t8b_ref, seeds 1-3 (`scripts/eph1_record_check.py`); new off runs at seeds 4..10 on
 41beee6; V1 (before any readout); the in vivo field check (section 4); the alpha = 3 positive control (a fail is a STOP); the pulse
-amplitude calibration on seed 1 (section 5); the off-arm perturbation runs at seeds 1-10 and delta_rec, committed
+amplitude calibration on seed 21 (alpha = 0, record only; section 5); the off-arm perturbation runs at seeds 1-10 and delta_rec, committed
 before any alpha-arm perturbation run is scored.
 
 ## Revision log
@@ -422,3 +441,20 @@ before any alpha-arm perturbation run is scored.
   7). Also: 2-D `rate_schedule_hz` mechanism, memory and the ladder declared from the schedule check at 41beee6; the
   m = 3 seed-99 probe disclosed; field scale from recorded q replaces the far-field script (removed); closed items
   moved out of section 7.
+- Rev 10 (2026-12-03), Gemini Neon review (agy, gemini-4-neon-high) of bc96149, REVISE 74/100 (physics 24/25,
+  controls 16/25, readouts 16/25, seal readiness 18/25), and Sonnet reviewer of e60e028..bc96149, PASS-WITH-MINORS;
+  findings checked by the lead against the code: the rev 9 positive control passed vacuously with fewer than 3
+  non-stop seeds, never checked off-arm stop states, and discarded 5-7 genuine stops into a small-n interval (fixed:
+  off stop state is a lineage STOP, all 10 seeds required, stop-excess Fisher route k >= 6 beside the interval route,
+  four tests at 0.0125); the runner had no pulse path although rev 9 listed it closed (fixed: `eph1.pulse_schedule`,
+  `EPH1_PULSE`, tests, runtime smoke); `qualifier` returned a bool and raised on a missing seed (fixed: held / not
+  held / inconclusive); onset phase and the pulse window were not implemented (fixed: `onset_phase`,
+  `pulse_window_rates` on the drive window [onset + 2 ms, + L)); no stop gate on off seeds 4-10 or donors (fixed);
+  open loop vs off and donor-host field mismatch unreported (fixed: reported); ladder calibrated on scored seed 1 with
+  a strict-increase saturation test and no excursion check (fixed: seed 21, 1.05 margin, >= 5 of 10 pulses with an
+  excursion); excursion window opened before the pulse can reach x_S (fixed: onset + 8 ms); K_eph,PV/SOM marked
+  "not ruled" although the second rulings set them (fixed); AC transfer phrasing (fixed); the D_pipe subtraction
+  option given an operational form. The planted onset-phase test found edge errors up to 0.6 rad at the rev 9 50 ms
+  lead (fixed: 200 ms, OBSERVED <= 0.1 rad). Sonnet minors: positive-control change declared a relaxation with what a
+  pass licenses; ladder cap wording; runtime estimate scoped to perturbation runs; discussion probe-sentence layout
+  mix (manuscript).

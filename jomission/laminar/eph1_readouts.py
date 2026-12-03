@@ -23,6 +23,11 @@ ONSETS_MS = tuple(2500.0 + 550.0 * k for k in range(10))
 PERIOD_MS = 550.0
 MAX_CENSORED = 5  # a run with this many censored pulses or more has no recovery scalar
 DELTA = 0.05
+ARRIVAL_MS = 8.0  # earliest x_S sample a pulse can reach: 2 ms drive delay + 6 ms RWS timestamp shift (DERIVED)
+LADDER_MARGIN = 1.05  # non-saturation: next step's mean pulse-window rate at least 5% higher
+LADDER_MIN_EXC = 5  # chosen step: at least this many of the 10 pulses with an excursion in some band
+PHASE_LEAD_MS = 200.0  # zero-phase edge error <= 0.1 rad at 12-28 Hz here, up to 0.6 rad at 50 ms (planted cosine)
+PHASE_SEG_MS = 1000.0
 
 
 def _sos(band):
@@ -74,7 +79,8 @@ def recovery_ms(env: np.ndarray, t_ms: np.ndarray, onset_ms: float, mean: float,
                 l_ms: float = L_MS, next_ms: float | None = None) -> dict:
     """One pulse, one band. t_ms[i] is the timestamp of env[i] (the caller applies the RWS shift).
 
-    Excursion: |env - mean| > N_SD sd somewhere in [onset, offset + EXC_TAIL_MS]; t_peak = argmax |env - mean| there.
+    Excursion: |env - mean| > N_SD sd somewhere in [onset + ARRIVAL_MS, offset + EXC_TAIL_MS] (no earlier sample can
+    carry the pulse); t_peak = argmax |env - mean| there.
     Recovery: offset -> start of the first STAY_MS stay inside mean +- N_SD sd beginning at or after
     max(t_peak, offset). No excursion -> 0 ms. Stay not complete by cap = (next onset or T_END_MS) - offset is
     censored at PERIOD_MS - l_ms."""
@@ -82,7 +88,7 @@ def recovery_ms(env: np.ndarray, t_ms: np.ndarray, onset_ms: float, mean: float,
     cap_t = next_ms if next_ms is not None else T_END_MS
     cens = PERIOD_MS - l_ms
     dev = np.abs(env - mean)
-    win = (t_ms >= onset_ms) & (t_ms <= off + EXC_TAIL_MS)
+    win = (t_ms >= onset_ms + ARRIVAL_MS) & (t_ms <= off + EXC_TAIL_MS)
     if not np.any(dev[win] > N_SD * sd):
         return {"ms": 0.0, "censored": False, "excursion": False}
     iw = np.flatnonzero(win)
@@ -117,6 +123,21 @@ def run_recovery(envs: dict, refs: dict, t_ms: np.ndarray, onsets=ONSETS_MS, l_m
 
 # ---- pulse ladder ------------------------------------------------------------------------------------------------
 
+DRIVE_DELAY_MS = 2.0  # caminos_e0.DELAY_MS, the Poisson drive delay
+
+
+def pulse_window_rates(counts: np.ndarray, n_cells: int, onsets=ONSETS_MS, l_ms: float = L_MS,
+                       dt_ms: float = DT_MS) -> np.ndarray:
+    """Per-pulse rate per cell (Hz) of a pooled count trace over the drive window [onset + DRIVE_DELAY_MS, + L)."""
+    c = np.asarray(counts, dtype=np.float64)
+    n = int(round(l_ms / dt_ms))
+    out = []
+    for on in onsets:
+        k = int(round((on + DRIVE_DELAY_MS) / dt_ms))
+        out.append(c[k:k + n].sum() / (n_cells * n * dt_ms / 1000.0))
+    return np.asarray(out)
+
+
 def ladder_z(pulse_rates: np.ndarray, rate_trace: np.ndarray, l_ms: float = L_MS, dt_ms: float = DT_MS) -> float:
     """z = (mean pulse-window rate - mean of floor(6000/L) non-overlapping L windows of the stationary trace over
     2-8 s) / SD of those windows (ddof 1). rate_trace sampled at dt_ms from t = 0."""
@@ -127,13 +148,28 @@ def ladder_z(pulse_rates: np.ndarray, rate_trace: np.ndarray, l_ms: float = L_MS
     return float((np.mean(pulse_rates) - w.mean()) / w.std(ddof=1))
 
 
-def ladder_choice(z: list[float], mean_rate: list[float]) -> int | None:
-    """Index of the smallest step with z >= 3 whose next step gives a strictly larger mean pulse-window rate;
-    None (STOP) when no step qualifies. The last step has no next step and cannot be chosen."""
+def ladder_choice(z: list[float], mean_rate: list[float], n_exc: list[int]) -> int | None:
+    """Index of the smallest step with z >= 3, at least LADDER_MIN_EXC of its pulses with an excursion (n_exc, per
+    run_recovery), and a next step whose mean pulse-window rate is >= LADDER_MARGIN x its own (not saturated); None
+    (STOP) when no step qualifies. The last step has no next step and cannot be chosen."""
     for i in range(len(z) - 1):
-        if z[i] >= 3.0 and mean_rate[i + 1] > mean_rate[i]:
+        if z[i] >= 3.0 and n_exc[i] >= LADDER_MIN_EXC and mean_rate[i + 1] >= LADDER_MARGIN * mean_rate[i]:
             return i
     return None
+
+
+def n_pulses_with_excursion(run: dict) -> int:
+    """Pulses of a run_recovery result with an excursion in at least one band."""
+    return sum(any(b["excursion"] for b in p["bands"].values()) for p in run["pulses"])
+
+
+def onset_phase(x: np.ndarray, t_ms: np.ndarray, onset_ms: float, band=BANDS_HZ["ab"]) -> float:
+    """Covariate: phase (rad) of x at onset - PHASE_LEAD_MS, from sosfiltfilt + Hilbert on the PHASE_SEG_MS segment of
+    x whose timestamps end at onset (samples with t < onset). t_ms[i] is the timestamp of x[i]."""
+    seg = (t_ms >= onset_ms - PHASE_SEG_MS) & (t_ms < onset_ms)
+    xs, ts = np.asarray(x, dtype=np.float64)[seg], t_ms[seg]
+    phi = np.angle(hilbert(sosfiltfilt(_sos(band), xs)))
+    return float(phi[int(np.argmin(np.abs(ts - (onset_ms - PHASE_LEAD_MS))))])
 
 
 # ---- decision rules ----------------------------------------------------------------------------------------------
@@ -178,38 +214,57 @@ def classify_recovery(rec_off: list, rec_a1: list) -> dict:
     return out
 
 
-def qualifier(d_main_sign: int, d_vs_control) -> bool:
-    """A qualifier holds when the 95% t interval of (alpha 1 minus control) excludes 0 on the side of the main
-    effect (d_main_sign +1 enhances, -1 disrupts)."""
+def qualifier(d_main_sign: int, d_vs_control) -> str:
+    """"held" when the 95% t interval of (alpha 1 minus control) excludes 0 on the side of the main effect
+    (d_main_sign +1 enhances, -1 disrupts), "not held" otherwise; "inconclusive" when a seed is missing (None or NaN,
+    e.g. a stop state in the control arm or its donor) or fewer than 2 pairs remain."""
+    if d_main_sign not in (1, -1):
+        raise ValueError("d_main_sign must be +1 or -1")
+    if len(d_vs_control) < 2 or any(v is None or not np.isfinite(v) for v in d_vs_control):
+        return "inconclusive"
     _, lo, hi = t_interval(d_vs_control)
-    return lo > 0 if d_main_sign > 0 else hi < 0
+    return "held" if (lo > 0 if d_main_sign > 0 else hi < 0) else "not held"
 
 
-PC_MIN_FREE = 3  # fewer non-stop seeds than this: the stop states alone decide (they count as acting)
+PC_SEEDS = tuple(range(1, 11))
+PC_MIN_FREE = 3  # the interval route needs at least this many non-stop seeds
 
 
-def positive_control(log_a_a3: dict, stopped: dict, modules=("S", "M", "D")) -> dict:
-    """alpha = 3 positive control (stationary, spec rev 9).
+def stop_excess_p(k: int, n: int = len(PC_SEEDS)) -> float:
+    """One-sided Fisher exact p for k of n alpha = 3 runs stopped against 0 of n off runs (hypergeometric tail
+    C(n, k) / C(2n, k)); 1 for k = 0."""
+    return float(stats.hypergeom.sf(k - 1, 2 * n, k, n)) if k > 0 else 1.0
 
-    log_a_a3[seed][u]: log a_u(alpha 3 vs same-seed off); stopped[seed]: the alpha 3 run hit a stop state. Stop-state
-    seeds count as acting and leave the interval. A non-finite log a_u on a non-stop seed fails the control. With
-    fewer than PC_MIN_FREE non-stop seeds the control passes (the rest acted by stopping). Otherwise it passes when,
-    for some module u, the paired t interval of log a_u over the non-stop seeds at level 1 - 0.05/len(modules)
-    (Bonferroni over modules) excludes 0; the module(s) and sign are reported."""
-    seeds = sorted(log_a_a3)
-    stop = [s for s in seeds if stopped.get(s, False)]
-    free = [s for s in seeds if s not in stop]
+
+def positive_control(log_a_a3: dict, stopped_a3: dict, stopped_off: dict, modules=("S", "M", "D")) -> dict:
+    """alpha = 3 positive control (stationary, spec rev 10). Seeds PC_SEEDS, all required.
+
+    log_a_a3[seed][u]: log a_u(alpha 3 vs same-seed off) (any value for a stopped seed); stopped_a3, stopped_off:
+    seed -> stop state. An off stop state at any seed is a STOP of the lineage (no paired baseline). Two routes, one
+    family of len(modules) + 1 tests at 0.05 (Bonferroni): stop excess, k alpha = 3 stops against 0 off stops, one-sided
+    Fisher exact p <= 0.05 / (len(modules) + 1); interval, with at least PC_MIN_FREE non-stop seeds, the paired t
+    interval of log a_u over the non-stop seeds at level 1 - 0.05 / (len(modules) + 1) excludes 0 for some module u.
+    Passes by either route; a non-finite log a_u on a non-stop seed fails. Reports the acting module(s) and sign."""
+    seeds = set(log_a_a3) | set(stopped_a3) | set(stopped_off)
+    if seeds != set(PC_SEEDS) or set(log_a_a3) != set(PC_SEEDS):
+        return {"pass": False, "reason": f"seeds must be exactly {PC_SEEDS}"}
+    off_stop = sorted(s for s in PC_SEEDS if stopped_off.get(s, False))
+    if off_stop:
+        return {"pass": False, "stop": True, "reason": f"off-arm stop state at seeds {off_stop}"}
+    stop = sorted(s for s in PC_SEEDS if stopped_a3.get(s, False))
+    free = [s for s in PC_SEEDS if s not in stop]
     for s in free:
         if not all(np.isfinite(log_a_a3[s][u]) for u in modules):
             return {"pass": False, "reason": f"non-finite log a_u at seed {s}", "stop_seeds": stop}
-    if len(free) < PC_MIN_FREE:
-        return {"pass": True, "reason": "stop states", "stop_seeds": stop, "acting": []}
-    level = 1 - 0.05 / len(modules)
+    alpha = 0.05 / (len(modules) + 1)
+    p_stop = stop_excess_p(len(stop))
     acting, ci = [], {}
-    for u in modules:
-        m, lo, hi = t_interval([log_a_a3[s][u] for s in free], level=level)
-        ci[u] = [m, lo, hi]
-        if lo > 0 or hi < 0:
-            acting.append((u, 1 if lo > 0 else -1))
-    return {"pass": bool(acting), "acting": acting, "ci": ci, "level": level, "n_free": len(free),
-            "stop_seeds": stop}
+    if len(free) >= PC_MIN_FREE:
+        for u in modules:
+            m, lo, hi = t_interval([log_a_a3[s][u] for s in free], level=1 - alpha)
+            ci[u] = [m, lo, hi]
+            if lo > 0 or hi < 0:
+                acting.append((u, 1 if lo > 0 else -1))
+    by_stop = p_stop <= alpha
+    return {"pass": bool(acting) or by_stop, "by_stop_excess": by_stop, "p_stop_excess": p_stop, "acting": acting,
+            "ci": ci, "alpha_per_test": alpha, "n_free": len(free), "stop_seeds": stop}

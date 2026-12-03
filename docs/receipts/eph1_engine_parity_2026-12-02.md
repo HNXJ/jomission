@@ -66,9 +66,25 @@ mis-assignment of planes that still conserves current. The channel-order and con
 
 Unit rate, PLV (zero-phase, after-discard spikes), causal band-power envelope, stationary reference, per-pulse
 recovery with censoring, run recovery scalar, ladder z and choice, paired t interval rule, recovery rule with
-delta_rec and its STOP, qualifiers, alpha = 3 positive control. `tests/test_eph1_readouts.py` covers each on a
-planted case (17 tests). Mutation check (scratch script, 12 single-line mutants of the rules: t_peak start, censor
-count, causal filter, interval vs mean, qualifier side, saturation, PLV phase index, max band, and for the rev 9
-positive control the Bonferroni level, the stop-state count rule, the two-sided exclusion and the non-finite fail):
-12 killed, 0 survivors. Before the tests were extended, 2 mutants survived, mean-vs-interval and the PLV phase
-index; tests were added for both. The rev 9 positive-control rule replaced the shared-module rule (Neon F1).
+delta_rec and its STOP, qualifiers, alpha = 3 positive control, and from rev 10 the pulse-window rates, the
+excursion count, the onset phase and the three-state qualifier. `tests/test_eph1_readouts.py` covers each on a
+planted case (21 tests). Mutation check (scratch script, 20 single-line mutants of the rules: t_peak start, censor
+count, causal filter, pulse window start, Bonferroni level, minimum free seeds, two-sided exclusion, non-finite
+fail, off-stop gate, Fisher tail index, seed-set check, excursion window start, minimum excursions, ladder margin,
+qualifier missing-seed state, phase segment leak, interval vs mean, qualifier side, PLV phase index, max band):
+20 killed, 0 survivors (rerun 2026-12-03 on the rev 10 code). Earlier survivors, each closed by a new test:
+mean-vs-interval and the PLV phase index (rev 8), the onset-phase segment leak (rev 10). The planted onset-phase
+test (12, 20, 28 Hz) measured edge errors up to 0.6 rad with a 50 ms lead and <= 0.1 rad at 200 ms, so rev 10
+reads the phase 200 ms before onset. `tests/test_eph1.py` (36 tests) adds `pulse_schedule` targets, windows and
+7 refusals.
+
+## Runner pulse smoke (rev 10), seed 99, 1 s, layout e2_3unit_n4000_dens_k1_kd1_sst15
+
+Config `{"m": 3.0, "onsets_ms": [500.0], "l_ms": 20.0}`. Run P: `EPH1_PULSE` only; run PR: `EPH1_PULSE` and
+`EPH1_SF` record-only; both rc 0 (simulate 61.1 s and 82.7 s). S E count in [500, 540) ms: 12,967, equal to
+`scripts/eph1_schedule_check.py` (base 108). P and PR npz equal in every array and key set (record-only parity under
+a pulse). PR q finite, shape (10000, 12). Both records carry `eph1_pulse` (n_targets 13,371, n_S_E_targets 5,785)
+and the `SOURCE.txt` line `jaxfne 41beee6aaafac839d6e97329c3781d2b507ce685 ...`. The first attempt (2026-12-03)
+wrote both npz files and then failed with AttributeError before the json: f5f2559 had moved the `git status` capture
+ahead of the raster loop, whose `st, cell = np.nonzero(...)` rebound `st`; renamed `git_st`, both reruns rc 0.
+Outputs were `_temp_` tags, deleted after the check.

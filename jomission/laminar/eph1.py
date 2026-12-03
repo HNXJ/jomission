@@ -27,7 +27,7 @@ N_AREAL_PER_MM2 = 200_000.0  # O'Kusky & Colonnier 1982
 LAYER_FRACTION = {"S": 0.28, "M": 0.45, "D": 0.27}
 DEPTH_REL_L4 = {"S": -0.4, "M": 0.0, "D": 0.3}  # module somata, caminos_stack layout
 SLAB_DEPTH_REL = {"S": (-0.6, -0.175), "M": (-0.175, 0.175), "D": (0.175, 0.4)}  # bins tiled at the half-bin
-K_EPH_MM = {"E": 0.12, "PV": 0.0, "SOM": 0.0}  # owner ruling for E; PV/SOM ASSUMED 0 (sensitivity arms)
+K_EPH_MM = {"E": 0.12, "PV": 0.0, "SOM": 0.0}  # owner rulings: E 0.12; PV/SOM 0 in the principal sweep (sensitivity arms)
 C_B, C_AP = 0.25, 0.75  # declared vertical projections (bracket midpoints)
 PLANE_NAMES = ("soma", "pv_dend", "basal", "apical")
 PLANES_UM = (0.0, -C_B * 82.5, -C_B * 82.0, C_AP * 145.0)  # 0, -20.625, -20.5, +108.75
@@ -206,3 +206,40 @@ def local_operator(e: np.ndarray) -> np.ndarray:
 def e_axis(q: np.ndarray, e: np.ndarray, local_only: bool = False) -> np.ndarray:
     """E_axis per module [n_steps, K] (mV/mm) from recorded q [n_steps, M] (pA); local_only uses local_operator(e)."""
     return np.asarray(q, dtype=np.float64) @ (local_operator(e) if local_only else e).T
+
+
+PULSE_KEYS = {"m", "onsets_ms", "l_ms"}
+
+
+def _finite_number(v) -> bool:
+    return not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(v)
+
+
+def pulse_schedule(cfg: dict, rows: list[dict], drive: dict, n_steps: int, dt_ms: float) -> tuple[np.ndarray, dict]:
+    """2-D `rate_schedule_hz` [n_steps, n_targets] for the S E pulse (spec section 5).
+
+    cfg {"m": multiplier > 0, "onsets_ms": [...], "l_ms": L > 0}: every drive target keeps drive["rate_hz"] except the
+    S E targets, which carry m x that rate during [onset, onset + L) at each onset (schedule time; the drive delay
+    follows). Target order is the drive's: rows whose cell_type is in drive["target_cell_types"], in row order.
+    Returns (schedule float64, record)."""
+    if set(cfg) != PULSE_KEYS:
+        raise ValueError(f"pulse config keys must be exactly {sorted(PULSE_KEYS)}")
+    m, l_ms, onsets = cfg["m"], cfg["l_ms"], cfg["onsets_ms"]
+    if not (_finite_number(m) and m > 0 and _finite_number(l_ms) and l_ms > 0):
+        raise ValueError("pulse m and l_ms must be finite numbers > 0")
+    if not isinstance(onsets, list) or not onsets or not all(_finite_number(o) for o in onsets):
+        raise ValueError("pulse onsets_ms must be a non-empty list of finite numbers")
+    tgt = [j for j, r in enumerate(rows) if r["cell_type"] in drive["target_cell_types"]]
+    s_e = np.array([rows[j]["layer"] == "S" and rows[j]["cell_type"] == "E" for j in tgt])
+    if not s_e.any():
+        raise ValueError("no S E drive targets")
+    sched = np.full((n_steps, len(tgt)), float(drive["rate_hz"]))
+    n_l = int(round(l_ms / dt_ms))
+    for on in onsets:
+        k = int(round(on / dt_ms))
+        if k < 0 or k + n_l > n_steps:
+            raise ValueError(f"pulse at {on} ms does not fit the run")
+        sched[k:k + n_l, s_e] *= float(m)
+    rec = {"m": float(m), "l_ms": float(l_ms), "onsets_ms": [float(o) for o in onsets], "n_targets": len(tgt),
+           "n_S_E_targets": int(s_e.sum())}
+    return sched, rec

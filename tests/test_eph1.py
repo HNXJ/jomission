@@ -200,3 +200,34 @@ def test_source_matrix_refuses_missing_receptor():
 def test_source_feedback_refusals(cfg, msg):
     with pytest.raises(ValueError, match=msg):
         _sf(cfg)
+
+
+_DRIVE = {"rate_hz": 4.0, "target_cell_types": ["E", "PV"]}
+
+
+def test_pulse_schedule_targets_and_windows():
+    sizes = {"S": {"E": 3, "PV": 2, "SOM": 1}, "M": {"E": 2, "PV": 1, "SOM": 1}}
+    rows = _rows(sizes)
+    cfg = {"m": 1.5, "onsets_ms": [1.0, 3.0], "l_ms": 0.5}
+    sched, rec = eph1.pulse_schedule(cfg, rows, _DRIVE, 50, 0.1)
+    assert sched.shape == (50, 8) and rec["n_targets"] == 8 and rec["n_S_E_targets"] == 3  # SOM not a target
+    pulsed = np.zeros((50, 8), dtype=bool)
+    for k in (10, 30):
+        pulsed[k:k + 5, :3] = True  # S E are the first 3 targets in row order
+    assert np.all(sched[pulsed] == 6.0) and np.all(sched[~pulsed] == 4.0)
+    flat, _ = eph1.pulse_schedule({**cfg, "m": 1.0}, rows, _DRIVE, 50, 0.1)
+    assert np.all(flat == 4.0)
+
+
+@pytest.mark.parametrize("cfg", [
+    {"m": 1.5, "onsets_ms": [1.0]},
+    {"m": 0.0, "onsets_ms": [1.0], "l_ms": 0.5},
+    {"m": float("nan"), "onsets_ms": [1.0], "l_ms": 0.5},
+    {"m": True, "onsets_ms": [1.0], "l_ms": 0.5},
+    {"m": 1.5, "onsets_ms": [], "l_ms": 0.5},
+    {"m": 1.5, "onsets_ms": [4.8], "l_ms": 0.5},
+    {"m": 1.5, "onsets_ms": [-1.0], "l_ms": 0.5},
+])
+def test_pulse_schedule_refusals(cfg):
+    with pytest.raises(ValueError):
+        eph1.pulse_schedule(cfg, _rows({"S": {"E": 2, "PV": 1, "SOM": 1}}), _DRIVE, 50, 0.1)

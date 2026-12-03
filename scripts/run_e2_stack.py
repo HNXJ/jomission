@@ -79,14 +79,30 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
             raise SystemExit("EPH-1 runs need JAXFNE_SITE with SOURCE.txt naming the engine commit")
         eph1_rec["jaxfne_site_source"] = site_src.read_text(encoding="utf-8").strip()
         sf_kw = {"source_feedback": sf}
+    # EPH-1 pulse: EPH1_PULSE names a JSON {"m", "onsets_ms", "l_ms"}; the scalar drive becomes the 2-D schedule of
+    # eph1.pulse_schedule (bitwise equal to the scalar drive at m = 1, scripts/eph1_schedule_check.py). Unset: unchanged.
+    drive, pulse_rec = c0.drive_spec(0.07, seed), None
+    if "EPH1_PULSE" in os.environ:
+        if not os.environ["EPH1_PULSE"]:
+            raise SystemExit("EPH1_PULSE is set but empty; unset it for a stationary run")
+        from jomission.laminar import eph1
+        p_cfg = json.loads(Path(os.environ["EPH1_PULSE"]).read_text(encoding="utf-8"))
+        sched, pulse_rec = eph1.pulse_schedule(p_cfg, rows, drive, int(round(T_s * 1000 / c0.DT_MS)), c0.DT_MS)
+        pulse_rec["config_file"] = os.environ["EPH1_PULSE"]
+        site_src = Path(os.environ.get("JAXFNE_SITE", "")) / "SOURCE.txt"
+        if not site_src.is_file():
+            raise SystemExit("EPH-1 runs need JAXFNE_SITE with SOURCE.txt naming the engine commit")
+        pulse_rec["jaxfne_site_source"] = site_src.read_text(encoding="utf-8").strip()
+        drive = {**{k: v for k, v in drive.items() if k != "rate_hz"}, "rate_schedule_hz": sched}
     # repo state before the run, so a commit landing mid-run cannot be recorded as the run's code
     sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    st = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True)
+    git_st = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True)
     # Drive per E and PV cell as E0: 560 private 4 Hz Poisson sources (round(0.07 * 8000)), any unit size
-    sim = jtfne.Simulation(duration_ms=T_s * 1000.0, dt_ms=c0.DT_MS, poisson_drive=c0.drive_spec(0.07, seed),
-                           **runtime_kw(jtfne), **sf_kw)
+    sim = jtfne.Simulation(duration_ms=T_s * 1000.0, dt_ms=c0.DT_MS, poisson_drive=drive, **runtime_kw(jtfne), **sf_kw)
     if str(sim.resolved_runtime.actual_dtype) != "float32":
         raise RuntimeError(f"runtime resolved {sim.resolved_runtime.actual_dtype}, float32 required")
+    if pulse_rec is not None and int(sim.n_steps) != drive["rate_schedule_hz"].shape[0]:
+        raise RuntimeError(f"n_steps {sim.n_steps} != schedule rows {drive['rate_schedule_hz'].shape[0]}")
     t1 = time.time()
     sig = model.simulate(sim)
     jax.block_until_ready(sig.spikes)
@@ -147,11 +163,13 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
         "jaxfne_git_sha": subprocess.run(["git", "-C", str(Path(jtfne.__file__).resolve().parent), "rev-parse", "HEAD"],
                                          capture_output=True, text=True).stdout.strip() or None,
         "jax_devices": [str(x) for x in jax.devices()], "git_sha": sha,
-        "git_dirty": bool(st.stdout.strip()) if st.returncode == 0 else None,  # None: git failed, unknown
+        "git_dirty": bool(git_st.stdout.strip()) if git_st.returncode == 0 else None,  # None: git failed, unknown
         "jaxfne_source": src.read_text(encoding="utf-8") if src.is_file() else None,
     }
     if eph1_rec is not None:
         rec["eph1"] = eph1_rec
+    if pulse_rec is not None:
+        rec["eph1_pulse"] = pulse_rec
     (OUT / f"{tag}.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     print(json.dumps({k: rec[k] for k in ("seed", "T_s", "wall_s", "jaxfne_version")}))
 

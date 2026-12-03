@@ -182,7 +182,7 @@
    },
   {
     "id": "SCI-LANSA-EPH-1",
-    "status": "OPEN",
+    "status": "BLOCKED",
     "trigger": "owner in chat 2026-12-02 (Hamm): Option 1; T8 is an alpha=0 reference (no ephaptic term in the code, grep 2026-12-02); gain named K_eph (code K_E is the E in-degree); sealed on owner approval 2026-12-03 (Hamm): \"Approve EPH-1 revision 13 ...\", \"Once resolved, seal and run\", \"Release the .mat\"",
     "goal": "test whether physiologically admissible ephaptic coupling, N_alpha = N' + alpha E(K_eph) with K_eph set to the biophysically calibrated K_phys, improves, disrupts or leaves unchanged the emerging SL motif and its recovery",
     "parent_authority": "owner 2026-12-02 (chat): Option 1; T8B review names H06 the next proposed intervention and advances 'the ephaptic implementation and calibration lineage' (docs/laminar_motif/DECISIONS_2026-12-02_T8B_REVIEW.md); docs/laminar_motif/SEAL_EPH1.md (spec rev 13, blob f8450581)",
@@ -214,7 +214,7 @@
      "SEAL_EPH1.md section 'Outputs'"
     ],
     "downstream_unlock": [],
-    "blocked_by": ""
+    "blocked_by": "sealed STOP at stage B (5af9eb2, dev 9a8b1a2): alpha = 3 positive control failed (results/laminar_e2/eph1_stage_b.json; log a_u CIs include 0 in S, M, D; field check in band; provenance 0 failures). Stage A passed (386d37b). Stages C-F not run. Owner ruling pending: record the STOP as the EPH-1 result with the 7/10 spontaneous-excursion limitation, or declare a new lineage (stronger alpha or more sensitive readout)"
    },
   {
     "id": "SCI-PROP-QUALIFIED-1",

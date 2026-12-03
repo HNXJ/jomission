@@ -144,7 +144,7 @@ def source_feedback(cfg: dict, rows: list[dict], receptor_names: list[str], gL_n
         raise ValueError(f"EPH-1 config keys {sorted(extra)} not in {sorted(allowed)}")
     mods = tuple(sizes)
     e = field_operator(sizes)
-    rec = {"mode": mode, "channels": [list(c) for c in channels(mods)], "e_mV_per_mm_per_pA": e.tolist(),
+    rec = {"mode": mode, "config": dict(cfg), "channels": [list(c) for c in channels(mods)], "e_mV_per_mm_per_pA": e.tolist(),
            "planes_um": list(PLANES_UM), "sigma_S_per_m": SIGMA_S_PER_M, "T_um": T_UM,
            "radius_um": {m: radius_um(sum(sizes[m].values()), m) for m in mods}}
     sf: dict = {"lag_steps": 1}
@@ -153,7 +153,9 @@ def source_feedback(cfg: dict, rows: list[dict], receptor_names: list[str], gL_n
     if mode in ("closed", "replay"):
         if "alpha" not in cfg:
             raise ValueError(f"EPH-1 mode {mode!r} needs alpha")
-        k_mm = cfg.get("k_mm") or K_EPH_MM
+        k_mm = cfg["k_mm"] if "k_mm" in cfg else K_EPH_MM
+        if not isinstance(k_mm, dict) or set(k_mm) != set(K_EPH_MM):
+            raise ValueError(f"EPH-1 k_mm must give exactly {sorted(K_EPH_MM)}")
         sf["C"] = coupling_matrix(rows, gL_nS, e, mods, float(cfg["alpha"]), k_mm, bool(cfg.get("local_only", False)))
         rec.update(alpha=float(cfg["alpha"]), local_only=bool(cfg.get("local_only", False)), k_mm=dict(k_mm))
     elif any(k in cfg for k in ("alpha", "local_only", "k_mm", "q_replay")):

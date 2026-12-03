@@ -49,5 +49,25 @@ Command: as Check 1 with `EPH1_SF=~/.cache/claude-tmp/eph1/record.json` (`{"mode
 
 Recording q does not perturb the trajectory. The network's own field (alpha 0) lies inside the declared in vivo band
 [0.236, 23.6] mV/mm in all three modules (p99). This is a pre-seal scale check, not the sealed in vivo check, which
-reads the alpha = 1 seed-1 run after the seal. It retires the inferred risk, from the per-pA operator alone, that
-the field falls below the band floor.
+reads the alpha = 1 seed-1 run after the seal; it lowers, without removing, the inferred risk (from the per-pA
+operator alone) that the field falls below the band floor. These alpha-0 field values were seen before the seal; every
+geometry constant was fixed in spec rev 8 before any field value existed and none changed after
+(`tests/test_eph1.py::test_declared_constants_pinned`). `<TAG>_q.npy` is gitignored: SHA-256
+`1a6f9068b853b483db28586a2966e1fea82c0538fb9234cb453e17c03a4bd232`, copy kept at
+`~/.cache/claude-tmp/eph1/keep/`.
+
+Sonnet review of e60e028 (2026-12-02): PASS-WITH-MINORS, no blocker or major. Minors repaired in the next commit:
+empty `EPH1_SF` refused; `k_mm` must name exactly E, PV, SOM (`{}` no longer falls back silently); arm config
+recorded inline in `rec["eph1"]["config"]`; tests pin the declared constants, module-major channel order,
+receptor-column order, and every `source_feedback` mode and refusal. Not repaired: the conservation check cannot see a
+mis-assignment of planes that still conserves current. The channel-order and constant tests cover that instead.
+
+## Analysis code (section 7 item), `jomission/laminar/eph1_readouts.py`
+
+Unit rate, PLV (zero-phase, after-discard spikes), causal band-power envelope, stationary reference, per-pulse
+recovery with censoring, run recovery scalar, ladder z and choice, paired t interval rule, recovery rule with
+delta_rec and its STOP, qualifiers, alpha = 3 positive control. `tests/test_eph1_readouts.py` covers each on a
+planted case (15 tests). Mutation check (scratch script, 9 single-line mutants of the rules: t_peak start, censor
+count, causal filter, shared module, interval vs mean, qualifier side, saturation, PLV phase index, max band): 9
+killed, 0 survivors. Before the tests were extended, 2 mutants survived, mean-vs-interval and the PLV phase index;
+tests were added for both.

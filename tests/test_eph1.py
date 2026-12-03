@@ -114,3 +114,66 @@ def test_coupling_matrix_units_local_only_and_interneurons():
     assert not C0.any()
     Ck = eph1.coupling_matrix(rows, gL, e, tuple(sizes), alpha=1.0, k_mm={"E": 0.12, "PV": 0.14, "SOM": 0.14})
     np.testing.assert_allclose(Ck[1], 10.0 * 0.14 * e[0], rtol=1e-6)
+
+
+def test_declared_constants_pinned():
+    # spec rev 8 section 4 and owner rulings; each change needs a new spec revision
+    assert eph1.SIGMA_S_PER_M == 0.3 and eph1.T_UM == 1750.0 and eph1.N_AREAL_PER_MM2 == 200_000.0
+    assert eph1.LAYER_FRACTION == {"S": 0.28, "M": 0.45, "D": 0.27}
+    assert eph1.K_EPH_MM == {"E": 0.12, "PV": 0.0, "SOM": 0.0}
+    assert eph1.RECEPTOR_PLANES == {"ampa": (1.0, 0.0, -0.70, -0.30), "gaba": (0.88, -0.88, 0.0, 0.0),
+                                    "gaba_sst": (1.0, 0.0, -0.5, -0.5)}
+    assert eph1.PLANE_NAMES == ("soma", "pv_dend", "basal", "apical")
+
+
+def test_channel_order_is_module_major():
+    e = eph1.field_operator(REF_SIZES)
+    for k, m in enumerate("SMD"):
+        rad = eph1.radius_um(sum(REF_SIZES[m].values()), m)
+        for p, d in enumerate(eph1.PLANES_UM):
+            for o, obs in enumerate("SMD"):
+                assert e[o, 4 * k + p] == eph1.slab_mean_E_axis(eph1.z_soma_um(m) + d, rad, *eph1.slab_um(obs))
+    assert eph1.channels(("S", "M"))[:5] == [("S", "soma"), ("S", "pv_dend"), ("S", "basal"), ("S", "apical"),
+                                             ("M", "soma")]
+
+
+def test_source_matrix_receptor_columns_follow_model_order():
+    R = eph1.source_matrix(_rows({"S": {"E": 1, "PV": 0, "SOM": 0}}), ["gaba_sst", "ampa", "gaba"], ("S",))
+    np.testing.assert_allclose(R[:, 0, 0], (1.0, 0.0, -0.5, -0.5))
+    np.testing.assert_allclose(R[:, 0, 1], (1.0, 0.0, -0.70, -0.30))
+    np.testing.assert_allclose(R[:, 0, 2], (0.88, -0.88, 0.0, 0.0))
+
+
+SF_SIZES = {"S": {"E": 2, "PV": 1, "SOM": 1}, "M": {"E": 1, "PV": 1, "SOM": 1}}
+
+
+def _sf(cfg):
+    rows = _rows(SF_SIZES)
+    return eph1.source_feedback(cfg, rows, ["ampa", "gaba", "gaba_sst"], np.full(len(rows), 10.0), SF_SIZES)
+
+
+def test_source_feedback_modes(tmp_path):
+    sf, rec = _sf({"mode": "record"})
+    assert set(sf) == {"lag_steps", "R"} and sf["lag_steps"] == 1 and rec["config"] == {"mode": "record"}
+    sf, rec = _sf({"mode": "closed", "alpha": 1.0})
+    assert set(sf) == {"lag_steps", "R", "C"} and rec["k_mm"] == eph1.K_EPH_MM
+    np.testing.assert_allclose(sf["C"][0], 10.0 * 0.12 * np.asarray(rec["e_mV_per_mm_per_pA"])[0], rtol=1e-6)
+    q = tmp_path / "q.npy"
+    np.save(q, np.ones((5, 8)))
+    sf, rec = _sf({"mode": "replay", "alpha": 1.0, "q_replay": str(q)})
+    assert set(sf) == {"lag_steps", "C", "q_replay"} and sf["q_replay"].dtype == np.float32
+
+
+@pytest.mark.parametrize("cfg, msg", [
+    ({"mode": "open"}, "mode"),
+    ({"mode": "record", "extra": 1}, "keys"),
+    ({"mode": "record", "alpha": 0.0}, "record mode"),
+    ({"mode": "closed"}, "needs alpha"),
+    ({"mode": "replay", "alpha": 1.0}, "needs q_replay"),
+    ({"mode": "closed", "alpha": 1.0, "q_replay": "x.npy"}, "only in replay"),
+    ({"mode": "closed", "alpha": 1.0, "k_mm": {}}, "k_mm"),
+    ({"mode": "closed", "alpha": 1.0, "k_mm": {"E": 0.12}}, "k_mm"),
+])
+def test_source_feedback_refusals(cfg, msg):
+    with pytest.raises(ValueError, match=msg):
+        _sf(cfg)

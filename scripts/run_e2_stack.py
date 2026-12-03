@@ -66,7 +66,9 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
     # EPH-1 (docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md): EPH1_SF names a JSON arm config; unset leaves the
     # Simulation call unchanged (off arm). q is saved beside the npz as <TAG>_q.npy, so the npz stays comparable.
     sf_kw, eph1_rec = {}, None
-    if os.environ.get("EPH1_SF"):
+    if "EPH1_SF" in os.environ:
+        if not os.environ["EPH1_SF"]:
+            raise SystemExit("EPH1_SF is set but empty; unset it for the off arm")
         from jomission.laminar import eph1
         sf_cfg = json.loads(Path(os.environ["EPH1_SF"]).read_text(encoding="utf-8"))
         sf, eph1_rec = eph1.source_feedback(sf_cfg, rows, list(model.static["adex"]["receptor_names"]),

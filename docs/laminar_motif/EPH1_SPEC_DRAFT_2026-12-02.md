@@ -121,3 +121,19 @@ filter matching the cable transfer, which needs an engine filter on q (not in th
 | alpha grid (expected: 0, 1, and a declared supra-physical point as a positive control) | to declare |
 | JaxFNE feature SHA and its alpha = 0 bitwise check | engine work (jaxfne owner session) |
 | decision rule per H06 outcome (enhances / disrupts / no change) | to declare from the four readouts |
+
+## 6. Proposed rulings (chat, 2026-12-02; marked "proposed rulings for owner approval"; NOT owner rulings yet)
+
+| item | proposal | agent note |
+|---|---|---|
+| engine | `source_feedback` in JaxFNE AdEx, target 0.5.11+; JaxFNE owns the physics implementation, jomission the geometry, intervention and interpretation | the jaxfne session still needs Hamm's word there; acceptance list below adds to section 2 |
+| d_r, s_r | published contact distributions | keeps the in vivo field amplitude as an independent check |
+| K_E | 0.12 nominal, subject to dimensional verification | units: mV per V/m = mm (polarization length); 0.12 mm, as in Bikson 2004 |
+| gamma transfer | option (a): accept and declare the underestimate (model/empirical at 50 Hz = 0.16/0.40 = 0.40); never compensate through alpha; frequency correction is a separate lineage | a null on superficial gamma then has limited interpretability, declared in advance |
+| z_m | resolve against the original density source (Mulvey et al. 2024, bioRxiv 10.1101/2024.03.27.587084), mandatory before sealing | full text not reached 2026-12-02 (bioRxiv HTTP 429 three times; Europe PMC PPR829833 has no full text); UNKNOWN |
+| alpha grid | 0, 0.25, 0.5, 0.75, 1 ("preserve the original experimental design") | CONFLICT: no supra-physical point, while the todo procedure requires "positive control showing the term acts" and section 4 expects a null to be plausible at alpha = 1; no earlier record of this grid found in `docs/` or `manifests/` (grep 2026-12-02) |
+| perturbation | transient excitatory input to S, 20 ms provisional, amplitude calibrated independently (measurable, nonsaturating), timing matched across arms with the initial oscillation phase controlled; primary LANSA composite; secondary recovery time, band power, rates, crossover; unit = paired seed; decision by effect intervals against prospectively declared meaningful-effect thresholds; stationary and perturbation analyses kept separate | replaces the silence pulse in section 3 (c); the Model path has a per-step Poisson `rate_schedule_hz` at a2d6985d (`_model_simulate.py:2335`), not checked at 351f6048 |
+| engine acceptance | exact legacy behavior when off; sign, dimensions and magnitude against an analytic source-receiver fixture; causal feedback without self-interaction; convergence as dt decreases; independent control of field generation, recording and feedback; no regression on existing AdEx routes | extends section 2 |
+| interpretation | T8 stays the uncoupled reference N'; T1 stays FAIL | as section 3 |
+
+Blockers before sealing (proposal): depth units, physical coupling calibration, source-receiver geometry, seed precision target, perturbation amplitude, decision thresholds.

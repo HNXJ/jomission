@@ -183,28 +183,38 @@
   {
     "id": "SCI-LANSA-EPH-1",
     "status": "OPEN",
-    "trigger": "owner in chat 2026-12-02 (Hamm): Option 1; T8 is an alpha=0 reference (no ephaptic term in the code, grep 2026-12-02); gain named K_eph (code K_E is the E in-degree)",
+    "trigger": "owner in chat 2026-12-02 (Hamm): Option 1; T8 is an alpha=0 reference (no ephaptic term in the code, grep 2026-12-02); gain named K_eph (code K_E is the E in-degree); sealed on owner approval 2026-12-03 (Hamm): \"Approve EPH-1 revision 13 ...\", \"Once resolved, seal and run\", \"Release the .mat\"",
     "goal": "test whether physiologically admissible ephaptic coupling, N_alpha = N' + alpha E(K_eph) with K_eph set to the biophysically calibrated K_phys, improves, disrupts or leaves unchanged the emerging SL motif and its recovery",
-    "parent_authority": "owner 2026-12-02 (chat): Option 1; T8B review names H06 the next proposed intervention and advances 'the ephaptic implementation and calibration lineage' (docs/laminar_motif/DECISIONS_2026-12-02_T8B_REVIEW.md); runs still need the sealed spec",
+    "parent_authority": "owner 2026-12-02 (chat): Option 1; T8B review names H06 the next proposed intervention and advances 'the ephaptic implementation and calibration lineage' (docs/laminar_motif/DECISIONS_2026-12-02_T8B_REVIEW.md); docs/laminar_motif/SEAL_EPH1.md (spec rev 13, blob f8450581)",
     "principal_delta": "add an ephaptic field-to-neuron term with gain K_eph to the frozen T8 reference",
     "required_inputs": [
      "docs/laminar_motif/SEAL_T8.md",
      "docs/laminar_motif/SEAL_T8B.md",
      "docs/laminar_motif/DECISIONS_2026-12-02_T8B_REVIEW.md",
      "docs/ltnc/RESEARCH_SCOPE.md",
-     "scripts/e2_t8a.py"
+     "scripts/e2_t8a.py",
+     "docs/laminar_motif/SEAL_EPH1.md",
+     "docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md",
+     "docs/laminar_motif/EPH1_SEAL_PACKET_2026-12-02.md",
+     "docs/laminar_motif/EPH1_PRESEAL_RECORD_2026-12-03.md",
+     "jomission/laminar/eph1.py",
+     "jomission/laminar/eph1_readouts.py",
+     "scripts/run_eph1.sh"
     ],
     "frozen": [
-     "T8 reference layout, engine and seeds",
+     "engine JaxFNE 41beee6 (source_feedback), off arm bitwise equal to t8b_ref (T8B, vlix); seeds 1..10, donors 11..20, ladder seed 21",
+     "spec rev 13 and the files listed in SEAL_EPH1.md section 'What is sealed'",
      "the T1 record and FAIL",
      "the scorer"
     ],
-    "procedure": "P0a code reads; calibrate K_phys from cited biophysical sources, never by LANSA score; positive control showing the term acts; seal the spec, whose readouts separate source amplitude, spectral composition, collective dynamics (phase, coherence, perturbation recovery) and motif organization and reuse the T8B decomposition (gain share, D_u, G, dC); then the alpha sweep, vlix only until the cross-host seed spread is resolved",
-    "acceptance": "UNSET until sealed",
-    "stop_condition": "K_phys without a cited biophysical source; any criterion change is a new lineage",
-    "artifacts_expected": [],
+    "procedure": "SEAL_EPH1.md section 'Execution': stages A-F with their gates, then the H06 decision, V2/V3, lineage record and non-writer review",
+    "acceptance": "spec rev 13 section 5: H06 decision rule on r_proto (alpha 1 vs off, delta 0.05, paired 95% t interval, n 10) with its qualifiers; recovery rule with delta_rec; alpha = 3 positive control (rev 11 rule) and in vivo field check as gates",
+    "stop_condition": "spec rev 13 section 5 stop states and STOPs (off-run stop state, positive-control fail, field outside the band, ladder failure, off-arm recovery mean 0 ms, twin difference before arrival); any criterion change is a new lineage",
+    "artifacts_expected": [
+     "SEAL_EPH1.md section 'Outputs'"
+    ],
     "downstream_unlock": [],
-    "blocked_by": "engine: JaxFNE AdEx source-feedback primitive (owner approved 2026-12-02; requested from the jaxfne owner session per docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md section 2; P0a in EPH1_P0A_CODE_READ_2026-12-02.md); K_phys and geometry from cited sources; sealed spec (owner approval)"
+    "blocked_by": ""
    },
   {
     "id": "SCI-PROP-QUALIFIED-1",

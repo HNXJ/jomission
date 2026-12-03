@@ -76,3 +76,36 @@ Options (ranked):
 3. Rule f = 0.6 and add a declared geometry sensitivity arm (alpha = 1 at f = 0.5 and 0.7, seeds 1-10, stationary
    and pulsed, 40 more runs) to the protocol before the seal. This changes the approved protocol.
 4. Name another source for f.
+
+## Resolution (2026-12-03)
+
+Owner ruling, verbatim: "Release the .mat" (option 1).
+
+Source. Both quarantined copies are ransomware artifacts (`_temp_scan_byod.ps1` header: "Read-only inventory of
+ransomware artifacts"): 9,026 bytes each, high-entropy content, SHA-256 `f95ea6ac...57089a2` and `0bacb309...13e6bce1`
+(equal to their `manifest.csv` rows), neither equal to the import digest; unreadable. A plaintext copy exists in Hamm's
+Google Drive (`lansa/LANSA_processed_cyto.mat`, 8,736 bytes, modified 2026-10-19, before the 2026-11-09 encryption),
+downloaded read-only to the session scratchpad (not committed; private data). SHA-256
+`232423401cca1c60974b0ff644ce4f966f9ca2e49c0224060d6def912f2c1f63`: equal to the import digest, so it is byte for
+byte the file X came from (OBSERVED). Header "MATLAB 5.0 MAT-file, written by Octave 8.4.0, 2026-10-14"; its
+`description` field: "laminar_bounds: mean normalized laminar boundaries of each area (pia to white matter, relative
+to mid-L4; PMD is agranular: L1, L2/3, L5/6)".
+
+Check: `python scripts/eph1_laminar_bounds_check.py <mat> docs/receipts/eph1_laminar_bounds_2026-12-03.json`, rc 0;
+known negative (the same file plus one byte) refused at the digest, rc 1.
+
+| result | value | class |
+|---|---|---|
+| span last - first, all 11 areas | 1.000000 (min = max to 1e-6) | OBSERVED |
+| first boundary (pia) | -0.465 (8A) to -0.676 (MST); never -0.6 in all areas | OBSERVED |
+| falsifier | reading (A): depth is a true proportion of thickness, no stretch | DERIVED |
+| f, mean over the 10 granular areas (PMD excluded, declared rule above) | 0.600167 (SD 0.0750, median 0.630, range 0.465-0.675); V1 alone 0.671 | DERIVED |
+| pia z at T = 1750 um | +1050.29 um vs declared S outer bound +1050 (delta +0.29) | DERIVED |
+| white matter z | -699.71 um vs declared D outer bound -700 (delta +0.29) | DERIVED |
+| module centers z_m | exact under (A) for any f; S +700, M 0, D -525 unchanged | DERIVED |
+
+The spec section 4 geometry stands as declared: no z_m, slab, h_k or R_m value changes (the slab bounds move by
+0.29 um, below the 0.025-bin tiling resolution of 43.75 um). Declared limitation, reported and not acted on: the
+column's f is a cross-area mean, while T is a V1 value and V1's own f is 0.671 (pia at +1174 um at T = 1750); the
+densities are cross-area medians too, so the column is a cross-area column at V1 thickness. No simulation output was
+read in this check. laminar_bounds is closed; the seal follows (`docs/laminar_motif/SEAL_EPH1.md`).

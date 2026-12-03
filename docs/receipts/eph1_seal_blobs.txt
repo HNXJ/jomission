@@ -1,4 +1,4 @@
-# EPH-1 frozen files: git ls-tree at 38739f3 (written 2026-12-03T18:05:22Z, before any EPH-1 run). Mode, type, blob, path.
+# EPH-1 frozen files: git ls-tree at cbf6a08 (written 2026-12-03T18:19:18Z, before any EPH-1 run). Mode, type, blob, path.
 100644 blob 7c7350bb16580ebaaafa9293ea3d976109077144	docs/laminar_motif/EPH1_SEAL_PACKET_2026-12-02.md
 100644 blob f8450581c528c1fc2bd835eb2781faf3a0e5cf30	docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md
 100644 blob 10344871aba4113d0fab587e159c294a52eef044	jomission/laminar/caminos_e0.py
@@ -12,16 +12,16 @@
 100644 blob 7a475096c839ea103498d11125ac5e5e5f9bd974	scripts/e2_scorer.py
 100644 blob 800547dccbde15ec5824e5fa1ebdf3454897a3d1	scripts/e2_t8a.py
 100644 blob 36d0013c323458af81579f269e9073256aee6a4a	scripts/e2_t8b_startup_raster.py
-100644 blob 0b8362b33fd93eaa5e6b079d2831b867f3f776ce	scripts/eph1_analysis.py
+100644 blob 5ce84a0c9617aaee94db908c38aca1096505a00c	scripts/eph1_analysis.py
 100644 blob c029df02b3dfae2525b399e3b141009a081b0aeb	scripts/eph1_field_check.py
 100644 blob 294c85439fca4eacc153373f6d2201645016663c	scripts/eph1_laminar_bounds_check.py
 100644 blob 82ff913be23986b1964a126749ed43b3b7c694f1	scripts/eph1_raster.py
 100644 blob 494afdbf335ee521891f4812fae07416a3c2c939	scripts/eph1_record_check.py
-100644 blob cfa01e1782d4a62598157936e5b69fbd581fd18c	scripts/eph1_stage_a.py
-100644 blob 5d0fcbac11aee5da5396d725774cecfc92eec062	scripts/eph1_stage_b.py
+100644 blob d0fa5921ffc66842af851972ddcf26360be7ef16	scripts/eph1_stage_a.py
+100644 blob a804d55939ddcac419212f299db8200a9b304b64	scripts/eph1_stage_b.py
 100644 blob 365a37ee1f3761238a33c8154e7bc1116cbd9734	scripts/eph1_twin_check.py
 100644 blob 677dcebe8a3f11a900fe6ffdf8bbad860622fafb	scripts/run_e2_scored_vlix.sh
 100644 blob c5e3b957952b89bfd689d55122e384acba6503c6	scripts/run_e2_stack.py
-100644 blob 48ff84c95dcb8acd5f1be9a7d8f534fb15a9d36c	scripts/run_eph1.sh
+100644 blob 289d68cf74eb653a901f6ab3ebebe931a706c506	scripts/run_eph1.sh
 100644 blob 684cad95020136434886e7959f7a8b2448260242	scripts/t8a_compare.py
-100644 blob cad8585ffb1d230c64ce7546ee8cf8317bd592eb	tests/test_eph1_drivers.py
+100644 blob acc5351d03d171cfe5d445ba3578724b9aa6d40a	tests/test_eph1_drivers.py

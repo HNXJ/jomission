@@ -21,8 +21,8 @@ the seal would freeze, the pre-seal evidence, and what stays open.
 |---|---|---|
 | engine SHA smoke: off arm seed 1 vs t8b_ref | npz bitwise equal, file SHA-256 identical; 527-commit engine migration leaves the event route bit-identical | parity receipt, Check 1 |
 | record-only arm seed 1 | npz bitwise equal to off and t8b_ref; q finite; channel sums <= 6.1e-7 of max \|q\| (float32); alpha-0 field p99 S 0.58, M 1.17, D 2.32 mV/mm, inside [0.236, 23.6] | parity receipt, Check 2 |
-| C builder, e @ q fixture, uniform-Phi invariance, signs, conservation, declared constants, channel and receptor order, config refusals, local-only operator, pulse schedule targets, windows and refusals | `tests/test_eph1.py`, 36 tests pass | Sonnet review PASS-WITH-MINORS, minors repaired; Neon F4/F7/F8 fixed in f5f2559 |
-| recovery estimator, PLV, rates, pulse-window rates, ladder rule, excursion count, onset phase, interval rules, three-state qualifier, positive control (rev 10 rule) | `tests/test_eph1_readouts.py`, 21 planted-case tests pass; 20 of 20 rule mutants killed | parity receipt, analysis section |
+| C builder, e @ q fixture, uniform-Phi invariance, signs, conservation, declared constants, channel and receptor order, config refusals, local-only operator, pulse schedule targets (row and target index differ), windows and refusals | `tests/test_eph1.py`, 37 tests pass | Sonnet review PASS-WITH-MINORS, minors repaired; Neon F4/F7/F8 fixed in f5f2559 |
+| recovery estimator, PLV, rates, pulse-window rates, ladder rule, excursion count, onset phase, interval rules, three-state qualifier, positive control (rev 10 rule) | `tests/test_eph1_readouts.py`, 21 planted-case tests pass; 20 of 20 rule mutants killed (`scripts/eph1_mutation_check.py`, exit 0) | parity receipt, analysis section |
 | record check as a gate | `scripts/eph1_record_check.py` exits 0 only on parity, q shape, finiteness and conservation; known negatives (NaN in q, short q, broken conservation) exit 1, the real seed-1 record exits 0 | parity receipt |
 | runner extension | `EPH1_SF` and `EPH1_PULSE` hooks; unset leaves the call identical (Check 1); empty values refused; git SHA and engine `SOURCE.txt` recorded before the run | `scripts/run_e2_stack.py` |
 | runner pulse smoke (seed 99, 1 s, x3 at 500 ms, L 20 ms) | see section 3 | parity receipt, runner pulse smoke |
@@ -58,7 +58,7 @@ Pulse (perturbation) runs carry the 2-D schedule, n_steps x 13,371 values (OBSER
 Linear in T (INFERRED from two points): 8 s about 8.6 GB schedule, 42 GB RSS, 7-8 min per run, so at most 3 pulse
 runs at once on vlix (184 GB). Pulse run count (DERIVED): off, alpha 0.25, 0.5, 0.75, 1, 3, local only and the two
 interneuron arms = 9 arms x seeds 1-10 = 90 runs, plus up to 8 ladder runs at seed 21; about 4 h at 3 at once.
-Stationary runs (scalar drive, at most 11 at once, simulate 136-157 s at 8 s, OBSERVED for the two seed-1 smokes):
+Stationary runs (scalar drive, at most 11 at once, simulate 135.9 s and 156.5 s at 8 s for the two seed-1 smokes, parity receipt Checks 1 and 2):
 the same 9 arms plus open loop at seeds 1-10, the 10 alpha = 1 donors at seeds 11-20 and the seed-21 off reference;
 off at seeds 1-3 and the record-only seed 1 are rechecked against t8b_ref, not new science.
 
@@ -90,7 +90,10 @@ Neon on bc96149 (rev 9), REVISE 74/100 (physics 24/25, controls 16/25, readouts 
 
 Sonnet reviewer on e60e028..bc96149, PASS-WITH-MINORS: positive-control relaxation disclosed (section 6 row);
 qualifier and ladder wording fixed; runtime scoped (section 4); the discussion probe sentence names the layout mix.
-Open: `import jomission` must resolve to the canonical checkout before post-seal runs (checked at integration).
+Sonnet on 6f8494b, PASS-WITH-MINORS: pulse-schedule test could not tell row from target index (fixed: added case);
+smoke wall times and mutation count lacked a repo source (fixed: receipt citation, `scripts/eph1_mutation_check.py`).
+`import jomission` under jomission058 resolves to `/mnt/d/repos/_jomission_clone_2` (.pth, observed) and
+`run_e2_stack.py` puts its own root first on `sys.path`; every post-seal script runs from that checkout.
 
 ## 6. Open before the seal
 

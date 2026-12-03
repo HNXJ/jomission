@@ -219,6 +219,15 @@ def test_pulse_schedule_targets_and_windows():
     assert np.all(flat == 4.0)
 
 
+def test_pulse_schedule_target_index_differs_from_row_index():
+    # rows M E 0-1, M PV 2, M SOM 3, S E 4-6, S PV 7-8; targets M E 0-1, M PV 2, S E 3-5, S PV 6-7
+    rows = _rows({"M": {"E": 2, "PV": 1, "SOM": 1}, "S": {"E": 3, "PV": 2, "SOM": 1}})
+    sched, rec = eph1.pulse_schedule({"m": 2.0, "onsets_ms": [1.0], "l_ms": 0.5}, rows, _DRIVE, 50, 0.1)
+    assert sched.shape == (50, 8) and rec["n_S_E_targets"] == 3
+    assert np.all(sched[10:15, 3:6] == 8.0)
+    assert np.all(sched[10:15, [0, 1, 2, 6, 7]] == 4.0) and np.all(sched[:10] == 4.0) and np.all(sched[15:] == 4.0)
+
+
 @pytest.mark.parametrize("cfg", [
     {"m": 1.5, "onsets_ms": [1.0]},
     {"m": 0.0, "onsets_ms": [1.0], "l_ms": 0.5},

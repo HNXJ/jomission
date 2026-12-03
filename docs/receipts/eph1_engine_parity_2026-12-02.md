@@ -67,17 +67,20 @@ mis-assignment of planes that still conserves current. The channel-order and con
 Unit rate, PLV (zero-phase, after-discard spikes), causal band-power envelope, stationary reference, per-pulse
 recovery with censoring, run recovery scalar, ladder z and choice, paired t interval rule, recovery rule with
 delta_rec and its STOP, qualifiers, alpha = 3 positive control, and from rev 10 the pulse-window rates, the
-excursion count, the onset phase and the three-state qualifier. `tests/test_eph1_readouts.py` covers each on a
-planted case (21 tests). Mutation check (`scripts/eph1_mutation_check.py`, 20 single-line mutants of the rules: t_peak start, censor
-count, causal filter, pulse window start, Bonferroni level, minimum free seeds, two-sided exclusion, non-finite
-fail, off-stop gate, Fisher tail index, seed-set check, excursion window start, minimum excursions, ladder margin,
-qualifier missing-seed state, phase segment leak, interval vs mean, qualifier side, PLV phase index, max band):
-20 killed, 0 survivors (rerun 2026-12-03 on the rev 10 code). Earlier survivors, each closed by a new test:
-mean-vs-interval and the PLV phase index (rev 8), the onset-phase segment leak (rev 10). The planted onset-phase
-test (12, 20, 28 Hz) measured edge errors up to 0.6 rad with a 50 ms lead and <= 0.1 rad at 200 ms, so rev 10
-reads the phase 200 ms before onset. `tests/test_eph1.py` (37 tests) adds `pulse_schedule` targets, windows and
-7 refusals; one case puts M rows first so S E row and target indices differ (a row-index mutant passes the
-first case and fails this one, Sonnet minor on 6f8494b).
+excursion count, the onset phase and the three-state qualifier, and from rev 11 the stop-state predicate, the band
+peak frequency, the ladder stop and censoring gates and the paired sign stop-excess test.
+`tests/test_eph1_readouts.py` covers each on a planted case (23 tests). Mutation check
+(`scripts/eph1_mutation_check.py`, 30 single-line mutants of the rules, listed in the script): 30 killed, 0
+survivors (2026-12-03, rev 11 code). Earlier survivors, each closed by a new test: mean-vs-interval and the PLV phase
+index (rev 8), the onset-phase segment leak (rev 10), the onset-phase start-edge refusal (rev 11).
+Onset phase on a real trace (rev 11, `scripts/eph1_phase_coherence.py`; t8b_ref seed 1 stationary, S unit RWS, 400 pseudo-onsets in 3-7.8 s, rng seed 0;
+phase statistics only, no EPH-1 readout): mean instantaneous frequency 20.3 Hz; zero-phase edge error of the causal
+1 s segment, median 1.53, 1.12, 0.47, 0.16, 0.045 rad at leads 0, 25, 50, 100, 200 ms; resultant length of
+phase(onset) - phase(onset - lead) - 2 pi f0 lead 0.34, 0.24, 0.15, 0.083 at 25, 50, 100, 200 ms. No lead gives
+both a small edge error and a phase related to onset, so rev 11 drops the pre-onset covariate and reads the first
+pulse's onset phase from the stationary twin. `tests/test_eph1.py` (39 tests) adds `pulse_schedule` targets, windows
+and 9 refusals (overlapping and unsorted onsets from rev 11); one case puts M rows first so S E row and target indices
+differ (a row-index mutant passes the first case and fails this one, Sonnet minor on 6f8494b).
 
 ## Runner pulse smoke (rev 10), seed 99, 1 s, layout e2_3unit_n4000_dens_k1_kd1_sst15
 

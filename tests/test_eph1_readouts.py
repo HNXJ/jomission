@@ -118,13 +118,20 @@ def test_ladder():
     z_small = r.ladder_z(np.full(10, 5.0), trace)
     z_big = r.ladder_z(np.full(10, 9.0), trace)
     assert abs(z_small) < 1 and z_big > 3
-    exc = [10, 10, 10, 10]
-    assert r.ladder_choice([1, 3.5, 5, 6], [6, 8, 10, 10], exc) == 1
-    assert r.ladder_choice([1, 3.5, 5, 6], [6, 8, 8, 10], exc) == 2  # step 1 saturates at the next step
-    assert r.ladder_choice([1, 3.5, 5, 6], [6, 8, 8.3, 10], exc) == 2  # +3.75% is below the 5% margin
-    assert r.ladder_choice([1, 3.5, 5, 6], [6, 8, 8.4, 10], exc) == 1  # +5% exactly passes
-    assert r.ladder_choice([1, 3.5, 5, 6], [6, 8, 10, 12], [0, 4, 5, 10]) == 2  # step 1 has 4 < 5 excursions
-    assert r.ladder_choice([1, 2, 2.5, 3.5], [1, 2, 3, 4], exc) is None  # last step cannot be chosen
+    exc, cen, ok = [10, 10, 10, 10], [0, 0, 0, 0], [False] * 4
+
+    def ch(z, rate, n_exc=exc, n_cen=cen, stopped=ok, ref=False):
+        return r.ladder_choice(z, rate, n_exc, n_cen, stopped, ref)
+
+    assert ch([1, 3.5, 5, 6], [6, 8, 10, 10]) == 1
+    assert ch([1, 3.5, 5, 6], [6, 8, 8, 10]) == 2  # step 1 saturates at the next step
+    assert ch([1, 3.5, 5, 6], [6, 8, 8.3, 10]) == 2  # +3.75% is below the 5% margin
+    assert ch([1, 3.5, 5, 6], [6, 8, 8.4, 10]) == 1  # +5% exactly passes
+    assert ch([1, 3.5, 5, 6], [6, 8, 10, 12], n_exc=[0, 4, 5, 10]) == 2  # step 1 has 4 < 5 excursions
+    assert ch([1, 2, 2.5, 3.5], [1, 2, 3, 4]) is None  # last step cannot be chosen
+    assert ch([1, 3.5, 5, 6], [6, 8, 10, 12], stopped=[False, True, False, False]) == 2  # step 1 in a stop state
+    assert ch([1, 3.5, 5, 6], [6, 8, 10, 12], n_cen=[0, 5, 4, 0]) == 2  # step 1 censored 5, step 2 censored 4 ok
+    assert ch([1, 3.5, 5, 6], [6, 8, 10, 12], ref=True) is None  # seed-21 reference in a stop state
 
 
 def test_pulse_window_rates_use_drive_window():
@@ -148,18 +155,28 @@ def test_recovery_ignores_samples_before_arrival():
     assert r.recovery_ms(env2, T, 2500.0, m, s, next_ms=3050.0)["excursion"] is True
 
 
+def test_arrival_bound_is_the_gaba_path():
+    # rws(t) = |I_ampa(t - 6 ms)| - 1.65 |I_gaba(t)|; the pulse drives S E; recurrent g carries a DELAY_MS delay
+    from jomission.laminar import caminos_e0 as c0
+    gaba = r.DRIVE_DELAY_MS + 2 * c0.DELAY_MS  # drive, E->PV, PV->E
+    ampa = r.DRIVE_DELAY_MS + c0.DELAY_MS + 6.0  # drive, E->E, RWS shift
+    assert r.DRIVE_DELAY_MS == c0.DELAY_MS and r.ARRIVAL_MS == min(gaba, ampa) == 6.0
+
+
 def test_onset_phase_planted():
+    rng = np.random.default_rng(7)
     for f in (12.0, 20.0, 28.0):
         for ph0 in (0.0, 1.0, -2.0):
-            x = np.cos(2 * np.pi * f * T / 1000 + ph0)
-            expect = 2 * np.pi * f * (2500.0 - r.PHASE_LEAD_MS) / 1000 + ph0
-            got = r.onset_phase(x, T, 2500.0)
-            assert abs(np.angle(np.exp(1j * (got - expect)))) < 0.15
+            x = np.cos(2 * np.pi * f * T / 1000 + ph0) + 0.2 * rng.standard_normal(T.size)
+            expect = 2 * np.pi * f * 3050.0 / 1000 + ph0
+            got = r.onset_phase(x, T, 3050.0)
+            assert abs(np.angle(np.exp(1j * (got - expect)))) < 0.1
     x = np.cos(2 * np.pi * 20 * T / 1000)
-    assert abs(np.angle(np.exp(1j * (r.onset_phase(x, T, 2525.0) - r.onset_phase(x, T, 2500.0)) - 1j * np.pi))) < 0.3
-    pulsed = x.copy()
-    pulsed[(T >= 2500.0) & (T < 2520.0)] += 50.0  # samples at or after onset must not enter the estimate
-    assert r.onset_phase(pulsed, T, 2500.0) == r.onset_phase(x, T, 2500.0)
+    assert abs(np.angle(np.exp(1j * (r.onset_phase(x, T) - 2 * np.pi * 20 * r.ONSETS_MS[0] / 1000)))) < 0.05
+    with pytest.raises(ValueError):
+        r.onset_phase(x, T, 7500.0)  # too close to the trace end
+    with pytest.raises(ValueError):
+        r.onset_phase(x, T, 500.0)  # too close to the trace start
     run = {"pulses": [{"bands": {"ab": {"excursion": k % 2 == 0}, "gamma": {"excursion": k < 2}}} for k in range(10)]}
     assert r.n_pulses_with_excursion(run) == 6
 
@@ -181,6 +198,22 @@ def test_classify_recovery():
     assert r.classify_recovery([100.0] * 5, [120.0, 121, 119, 120, 120])["label"] == "lengthens"
     assert r.classify_recovery([0.0] * 5, [1.0] * 5)["label"] == "STOP"
     assert r.classify_recovery([100.0, None], [90.0, 90.0])["label"] == "inconclusive"
+    with pytest.raises(ValueError):
+        r.classify_recovery([100.0] * 5, [90.0] * 4)
+
+
+def test_stop_state_and_band_peak():
+    assert r.is_stop_state({"S": 10.0, "M": 5.0, "D": 2.0}) is False
+    assert r.is_stop_state({"S": 50.1, "M": 5.0, "D": 2.0}) is True
+    assert r.is_stop_state({"S": 50.0, "M": 5.0, "D": 0.1}) is False  # both bounds strict
+    assert r.is_stop_state({"S": 10.0, "M": 5.0, "D": 0.09}) is True
+    assert r.is_stop_state({"S": 10.0, "M": 0.05, "D": 2.0}) is False  # low bound only on the deep unit
+    with pytest.raises(ValueError):
+        r.is_stop_state({"S": 10.0, "M": 5.0})
+    rng = np.random.default_rng(8)
+    x = np.cos(2 * np.pi * 17 * T / 1000) + 3 * np.cos(2 * np.pi * 90 * T / 1000) + 0.5 * rng.standard_normal(T.size)
+    x[T < 2000.0] += 20 * np.cos(2 * np.pi * 25 * T[T < 2000.0] / 1000)  # discarded
+    assert r.band_peak_hz(x, r.BANDS_HZ["ab"]) == 17.0 and r.band_peak_hz(x, r.BANDS_HZ["gamma"]) == 90.0
 
 
 def test_qualifier_side_and_states():
@@ -207,15 +240,21 @@ def _null_pc():
     return {s: {u: v - np.mean([d[k][u] for k in d]) for u, v in x.items()} for s, x in d.items()}  # means exactly 0
 
 
+def _pcrun(vals, a3=(), off=()):
+    return r.positive_control(vals, {s: s in a3 for s in r.PC_SEEDS}, {s: s in off for s in r.PC_SEEDS})
+
+
 def test_positive_control_interval_route():
     rng = np.random.default_rng(4)
     acting = _pc(list(0.10 + 0.02 * rng.standard_normal(10)))
-    out = r.positive_control(acting, {}, {})
+    out = _pcrun(acting)
     assert out["pass"] is True and out["acting"] == [("S", 1)] and out["n_free"] == 10
     assert out["alpha_per_test"] == pytest.approx(0.05 / 4) and out["by_stop_excess"] is False
-    assert r.positive_control(_null_pc(), {}, {})["pass"] is False
+    assert out["sign_confounded"] is False
+    assert _pcrun(_null_pc())["pass"] is False
     neg = _pc(list(-0.10 + 0.02 * rng.standard_normal(10)))
-    assert r.positive_control(neg, {}, {})["acting"] == [("S", -1)]
+    assert _pcrun(neg)["acting"] == [("S", -1)]
+    assert _pcrun(acting, a3=(1,))["sign_confounded"] is True  # interval over a truncated seed set
 
 
 def test_positive_control_bonferroni_level_matters():
@@ -228,28 +267,30 @@ def test_positive_control_bonferroni_level_matters():
     assert lo95 > 0 > lob
     one = {s + 1: {"S": d[s], "M": 0.01 * (-1) ** s, "D": 0.01 * (-1) ** s} for s in range(10)}
     one = {s: {"S": v["S"], "M": v["M"] - 0.0, "D": v["D"]} for s, v in one.items()}
-    assert r.positive_control(one, {}, {})["pass"] is False
+    assert _pcrun(one)["pass"] is False
 
 
 def test_positive_control_stop_excess_route():
-    # Fisher one-sided: k = 5 gives 252/15504 = 0.0163 > 0.0125, k = 6 gives 210/38760 = 0.0054
-    assert r.stop_excess_p(5) == pytest.approx(252 / 15504) and r.stop_excess_p(6) == pytest.approx(210 / 38760)
-    assert r.stop_excess_p(0) == 1.0
+    # paired sign test, one-sided: k = 6 gives 1/64 = 0.0156 > 0.0125, k = 7 gives 1/128 = 0.0078
+    assert r.stop_excess_p(6) == 1 / 64 and r.stop_excess_p(7) == 1 / 128 and r.stop_excess_p(0) == 1.0
     base = _null_pc()
-    out5 = r.positive_control(base, {s: s <= 5 for s in base}, {})
-    assert out5["pass"] is False and out5["n_free"] == 5
-    out6 = r.positive_control(base, {s: s <= 6 for s in base}, {})
-    assert out6["pass"] is True and out6["by_stop_excess"] is True and out6["acting"] == []
-    out9 = r.positive_control(base, {s: s <= 9 for s in base}, {})  # one free seed: interval route skipped
+    out6 = _pcrun(base, a3=range(1, 7))
+    assert out6["pass"] is False and out6["by_stop_excess"] is False and out6["n_free"] == 4
+    out7 = _pcrun(base, a3=range(1, 8))
+    assert out7["pass"] is True and out7["by_stop_excess"] is True and out7["n_free"] == 3
+    out9 = _pcrun(base, a3=range(1, 10))  # one free seed: interval route skipped
     assert out9["pass"] is True and out9["ci"] == {}
 
 
 def test_positive_control_gates():
     base = _null_pc()
-    off = r.positive_control(base, {s: s <= 9 for s in base}, {3: True})
+    off = _pcrun(base, a3=range(1, 10), off=(3,))
     assert off["pass"] is False and off["stop"] is True  # an off stop state is a lineage STOP, never a pass
     short = {s: v for s, v in base.items() if s <= 2}
-    assert r.positive_control(short, {}, {})["pass"] is False  # fewer than 10 seeds never passes
+    assert _pcrun(short)["pass"] is False  # fewer than 10 seeds never passes
+    full = {s: s in range(1, 10) for s in r.PC_SEEDS}
+    assert r.positive_control(base, full, {})["pass"] is False  # an omitted off stop dict never passes
+    assert r.positive_control(base, {}, {s: False for s in r.PC_SEEDS})["pass"] is False
     bad = _pc([0.1] * 9 + [float("nan")])
-    assert r.positive_control(bad, {}, {})["pass"] is False
-    assert r.positive_control(bad, {10: True}, {})["stop_seeds"] == [10]  # a stopped seed's value is ignored
+    assert _pcrun(bad)["pass"] is False
+    assert _pcrun(bad, a3=(10,))["stop_seeds"] == [10]  # a stopped seed's value is ignored

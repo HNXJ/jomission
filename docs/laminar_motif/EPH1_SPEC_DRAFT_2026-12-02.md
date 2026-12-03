@@ -5,7 +5,7 @@ coupling enhances, stabilizes, disrupts or leaves unchanged the motif. Owner dec
 the JaxFNE AdEx kernel (`EPH1_P0A_CODE_READ_2026-12-02.md`); owner rulings in section 6. Order per RESEARCH_SCOPE R5:
 Q -> Phi under declared geometry, conductivity, reference and boundaries, then feedback. No symbol may be chosen by a
 LANSA score. Symbol note: the polarization gain is K_eph,c (code `K_E` in `caminos_stack.py` is the E in-degree).
-Revision 10 (2026-12-03); revisions 2-10 and their receipts in the revision log at the end.
+Revision 11 (2026-12-03); revisions 2-11 and their receipts in the revision log at the end.
 
 ## 1. Chain (one step, lag 1)
 
@@ -174,12 +174,13 @@ Resources (pulse runs, 2-D schedule, OBSERVED at 1 s and 2 s, seed 99): peak RSS
 1.07 and 2.14 GB (float64); linear extrapolation to 8 s, INFERRED: about 42 GB and 8.6 GB, so at most 3 pulse runs
 at once on vlix (184 GB); stationary runs keep the 11-run limit.
 Stop-state gates, applied before any alpha arm is scored: a stop state in an off run at any seed 1-10 is a STOP of
-the lineage (no paired baseline); a stop state in a donor run (seeds 11-20) makes that open-loop pair missing. Engine and host as SEAL_T8B "Engine and
+the lineage (no paired baseline); a stop state in a donor run (seeds 11-20) makes that open-loop pair missing; a
+stop state in the seed-21 stationary off run is a STOP (no ladder reference). Engine and host as SEAL_T8B "Engine and
 host" except the engine: vlix CPU, jomission058 interpreter, JaxFNE 41beee6 (0.5.10) via `JAXFNE_SITE` (the
 install's `SOURCE.txt` line is copied into every run record),
 `JAXFNE_EDGE_DELIVERY=event`, float32, dt 0.1 ms, 8 s, 2 s discard, at most 11 runs at once, BLAS threads 1; the
 off arm bitwise equal to t8b_ref for seeds 1-3. Stop states as SEAL_T8 (SEAL_T1): any unit E rate above 50 Hz or
-deep-unit E rate below 0.1 Hz, run means over 2-8 s; the run is reported and does not count; a missing seed makes
+deep-unit E rate below 0.1 Hz, run means over 2-8 s (`eph1_readouts.is_stop_state`); the run is reported and does not count; a missing seed makes
 that arm inconclusive (exception: the alpha = 3 positive control, below). A stop state in the alpha = 1 arm is not
 read as "disrupts": H06 is then inconclusive, with the stop count and the stop rates reported. EPH-1 runs go through
 `scripts/run_e2_stack.py` (no scoring); no run is scored before its V1 raster exists (below).
@@ -213,9 +214,10 @@ last step has no next step), so the effective cap is 2.5.
 Amplitude, set once on seed 21 at alpha = 0 (record only) and then fixed for every arm and seed: for each ladder
 step, z = (mean over the 10 pulses of the S E rate in the L pulse window [onset + 2 ms, onset + 2 ms + L), the
 drive window after its delay - mean of the S E rate in the floor(6000 / L) non-overlapping L windows over 2-8 s of
-the seed-21 stationary off run) / SD of those windows (ddof 1); the chosen step is the smallest with z >= 3, at
-least 5 of its 10 pulses with an excursion (below) in some band, and a next step whose mean pulse-window rate is at
-least 1.05 x its own (not saturated); no such step on the declared ladder is a STOP. Onsets
+the seed-21 stationary off run) / SD of those windows (ddof 1); the chosen step is the smallest with z >= 3, no stop
+state, fewer than 5 censored pulses, at least 5 of its 10 pulses with an excursion (below) in some band, and a next
+step whose mean pulse-window rate is at least 1.05 x its own (not saturated; `eph1_readouts.ladder_choice`); no such
+step on the declared ladder, or a stop state in the seed-21 stationary off run, is a STOP. Onsets
 fixed, identical in every arm and seed: 10 pulses at 2.5 s + 0.55 k s (k = 0..9); timing is matched across arms
 by construction. Signal x_S: the S column of the RWS proxy `rws` (`scripts/e2_motif_figure.py:60`) at dt 0.1 ms,
 not downsampled; rws[i] = |I_ampa(i dt)| - 1.65 |I_gaba((i + d) dt)|, d = 6 ms (`:74`, `:229`), so sample i is
@@ -224,8 +226,11 @@ Band power envelope per band b (10-30, 50-150 Hz): causal band-pass `sosfilt` wi
 `butter(4, band, "bandpass", fs=10000, output="sos")` from zero initial state at the first rws sample (6 ms),
 squared, causal 50 ms boxcar mean; the 2 s discard is the filter warm-up. Reference per band: mean and SD of the
 same envelope over 2-8 s of the same arm and seed's stationary run (SD ddof 1; reported; no pulse can contaminate
-it). Excursion per pulse and band: |envelope - mean| > 2 SD at some sample in [onset + 8 ms, offset + 200 ms]
-(no earlier sample can carry the pulse: 2 ms drive delay plus the 6 ms RWS timestamp shift, DERIVED; the window
+it). Excursion per pulse and band: |envelope - mean| > 2 SD at some sample in [onset + 6 ms, offset + 200 ms]
+(no earlier sample can carry the pulse, DERIVED: the pulse drives S E only, the proxy is recurrent with a 2 ms
+synaptic delay, and rws at timestamp t uses I_gaba(t) and I_ampa(t - 6 ms), so GABA arrives no earlier than
+2 + 2 + 2 = 6 ms (drive, E to PV, PV to E) and AMPA no earlier than 2 + 2 + 6 = 10 ms; rev 10 used 8 ms from a wrong
+derivation; the window
 covers the filter, boxcar, RWS and synaptic delays, about 60-100 ms at 10-30 Hz, INFERRED); t_peak = the sample of
 largest |envelope - mean| in that window. Recovery time per pulse and band: from pulse offset to the start of the
 first 30 ms stay inside mean +- 2 SD that begins at or after max(t_peak, offset); no excursion gives 0 ms (the pulse
@@ -239,13 +244,18 @@ the recovery scalar includes them. D_pipe, the delay from a unit impulse in x_S 
 (10-30 Hz) and 50.5 ms (50-150 Hz) (`envelope` on a synthetic impulse, OBSERVED); delta_rec = 0.10 x the off mean
 is computed on the scalar as defined, D_pipe included, and D_pipe is reported beside it. The estimator is tested on
 a synthetic trace with a known injected excursion and recovery (`tests/test_eph1_readouts.py`). The false-excursion
-rate (pulse-free windows of the stationary runs crossing 2 SD, the envelope being right-skewed) is reported per arm.
-Onset phase (covariate, `eph1_readouts.onset_phase`): alpha-beta phase of x_S 200 ms before onset, from
-`sosfiltfilt` with the same 10-30 Hz filter and Hilbert on the 1 s segment whose timestamps end before onset (a
-planted cosine gave edge errors up to 0.6 rad at 50 ms and at most 0.1 rad at 200 ms, 12-28 Hz, OBSERVED; rev 9 read
-it at 50 ms); recorded per pulse and
-reported per arm (circular histogram, recovery against phase); not tested, since 10 pulses per run cannot fill phase
-strata. Perturbation runs give recovery only; r_proto comes from stationary runs only.
+count (the envelope being right-skewed) is `run_recovery` applied to the same arm and seed's stationary run at the
+same 10 onsets, counted by `n_pulses_with_excursion`; reported per run and arm.
+Onset phase. Phase control is by design: onsets are fixed and identical in every arm and seed, 550 ms apart, and the
+alpha-beta phase of x_S decorrelates within tens of ms (t8b_ref seed 1 stationary, 400 pseudo-onsets: resultant
+length of phase(onset) - phase(onset - lag) - 2 pi f0 lag 0.34 at 25 ms, 0.24 at 50 ms, 0.083 at 200 ms; zero-phase
+edge error of a causal 1 s segment, median 1.53 rad at 0 ms, 0.47 at 50 ms, OBSERVED), so onset phase is not
+estimable from samples before onset and is effectively random across pulses. Covariate (first pulse only,
+`eph1_readouts.onset_phase`): the 10-30 Hz phase at onset of the same arm and seed's stationary run, which is
+bitwise identical to the perturbation run until the pulse reaches it (OBSERVED at seed 99, alpha 0, schedule
+check: first difference at step 5037), from `sosfiltfilt`
+and Hilbert over the whole run; reported per arm (circular histogram over seeds, recovery against phase); not
+tested. Rev 9 and 10 read the phase 200 ms before onset, which carries almost no information on the phase at onset. Perturbation runs give recovery only; r_proto comes from stationary runs only.
 
 Decision rule (H06). Primary contrast alpha = 1 vs off on r_proto; the other alpha values give the dose-response,
 reported, not tested. Effect = paired mean difference (alpha = 1 minus off) with its 95% t interval: enhances if the
@@ -259,7 +269,8 @@ the side of the main effect: "feedback-specific" against open loop; "inter-lamin
 qualifier is reported held, not held, or inconclusive (a missing or stop-state seed in its control arm or donor;
 `eph1_readouts.qualifier`); with neither held the outcome is "unqualified" (no claim either way). Local only vs
 off and open loop vs off are reported beside them (how much of the effect the local field alone carries; whether
-the replayed field degrades the run below off), with donor-vs-host E_axis mean, SD and band peak frequency per pair,
+the replayed field degrades the run below off), with donor-vs-host E_axis mean, SD and band peak frequency per pair
+(`eph1_readouts.band_peak_hz`: Welch PSD over 2-8 s, 1 s Hann segments, 50% overlap, argmax in each band),
 since a donor field mismatched to its host could lower open loop and so inflate closed minus open. Zeroing cross-module C
 removes the inter-laminar coupling operator; the realized local field still changes with the network state, so
 "inter-laminar" names the operator, not a field decomposition.
@@ -273,17 +284,21 @@ interventions (mean d -0.16 to -0.78), so the ephaptic SD_d may differ. n = 10 i
 changed after any result; the realized half-width is reported. With delta = 0.05 a "no change" outcome needs the
 whole interval inside +-0.05: at n = 10 and SD_d 0.035 (half-width 0.025) that holds for |mean d| < 0.025. Positive control (stationary runs,
 `eph1_readouts.positive_control`, all 10 seeds required, off stop states already a STOP by the gate above): one
-family of four tests at 0.05, Bonferroni 0.0125 each. Stop excess: k alpha = 3 runs in a stop state against 0 off,
-one-sided Fisher exact p = C(10, k) / C(20, k) <= 0.0125, i.e. k >= 6. Interval, with at least 3 non-stop seeds: for
+family of four tests at 0.05, Bonferroni 0.0125 each. Stop excess: k seeds with the alpha = 3 run in a stop state
+(every pair discordant, since off stops are a STOP), one-sided exact paired sign (McNemar) test p = 0.5^k <= 0.0125,
+i.e. k >= 7. Interval, with at least 3 non-stop seeds: for
 some module u the paired t interval of log a_u(alpha = 3 vs same-seed off) over the non-stop seeds at level
-1 - 0.0125 excludes 0. The control passes by either route; a non-finite log a_u on a non-stop seed fails it. The
-route, acting module(s) and sign are reported; stop-state seeds are excluded from every other readout. A fail is a
+1 - 0.0125 excludes 0. The control passes by either route; a non-finite log a_u on a non-stop seed, or a stop-state
+record missing for any seed in either arm, fails it. The route, acting module(s) and sign are reported, the sign
+flagged as confounded when any seed stopped (the interval then covers a truncated set); stop-state seeds are
+excluded from every other readout. A fail is a
 STOP (the term does not act at the tested scale). A pass licenses "the term acts detectably at alpha = 3"
 (broadband source amplitude or stop states), not a material effect: there is no effect floor, and spectral-shape or
 PLV effects without an amplitude change are not tested. Declared limitation: removing stopped seeds from the
 interval truncates the tail of log a_u. Rev 8 required every seed to exceed the full off-pair range with one shared
-module and sign; rev 9 and 10 relax it (Neon F1 on e60e028: that null was too strict at the derived alpha = 3
-polarization), before any alpha = 3 run exists. T8 stays the uncoupled reference N'; T1
+module and sign; rev 9 to 11 relax it (Neon F1 on e60e028: that null was too strict at the derived alpha = 3
+polarization), before any alpha = 3 run exists; rev 11 tightens the rev 10 stop-excess route from an unpaired
+Fisher test (k >= 6) to the paired sign test (k >= 7). T8 stays the uncoupled reference N'; T1
 stays FAIL.
 
 In vivo field check (section 4) uses q at dt 0.1 ms and must pass in every module.
@@ -350,8 +365,9 @@ from `eph1.pulse_schedule`, combinable, rev 10); 2-D `rate_schedule_hz` runtime 
 t8b_ref.
 
 After the seal, before any score is read (not seal blockers), in this order: off and alpha = 0 (record only)
-bitwise checks against t8b_ref, seeds 1-3 (`scripts/eph1_record_check.py`); new off runs at seeds 4..10 on
-41beee6; V1 (before any readout); the in vivo field check (section 4); the alpha = 3 positive control (a fail is a STOP); the pulse
+bitwise checks against t8b_ref, seeds 1-3 (`scripts/eph1_record_check.py`); new off and alpha = 0 (record only,
+which writes the q the alpha = 0 PLV needs) runs at seeds 4..10 on 41beee6, each record-only run checked bitwise
+against its off run with the same script, and the stop-state gate on every off run; V1 (before any readout); the in vivo field check (section 4); the alpha = 3 positive control (a fail is a STOP); the pulse
 amplitude calibration on seed 21 (alpha = 0, record only; section 5); the off-arm perturbation runs at seeds 1-10 and delta_rec, committed
 before any alpha-arm perturbation run is scored.
 
@@ -458,3 +474,15 @@ before any alpha-arm perturbation run is scored.
   lead (fixed: 200 ms, OBSERVED <= 0.1 rad). Sonnet minors: positive-control change declared a relaxation with what a
   pass licenses; ladder cap wording; runtime estimate scoped to perturbation runs; discussion probe-sentence layout
   mix (manuscript).
+- Rev 11 (2026-12-03), Gemini Neon review of 6f8494b, REVISE 83/100 (physics 21/25, controls 21/25, readouts 20/25,
+  seal readiness 21/25), and Sonnet reviewer, PASS-WITH-MINORS (fixed in 620c50e); findings checked by the lead: the
+  stop-excess route used an unpaired Fisher null on paired seeds (fixed: exact paired sign test, p = 0.5^k, k >= 7,
+  a tightening); the onset phase read 200 ms before onset is nearly independent of the phase at onset (confirmed on
+  t8b_ref seed 1 stationary: resultant length 0.083 at 200 ms, 0.34 at 25 ms; fixed: phase control by design, first
+  pulse covariate from the stationary twin; Neon's causal AR extension rejected, since the coherence time limits any
+  forecast); the 8 ms arrival bound was derived wrongly (fixed: 6 ms via the GABA path, test pins it to the delays);
+  the ladder had no stop-state, censoring or seed-21 reference gate (fixed); `positive_control` defaulted missing
+  stop records to False (fixed: complete records required; sign flagged confounded when seeds stop); stop-state
+  predicate, false-excursion count and band peak frequency named in code (`is_stop_state`, `run_recovery` on the
+  stationary run, `band_peak_hz`); alpha = 0 runs at seeds 4-10 in record mode; overlapping pulses refused;
+  `classify_recovery` length check. 30 of 30 rule mutants killed.

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 from scipy import stats
-from scipy.signal import butter, hilbert, sosfilt, sosfiltfilt
+from scipy.signal import butter, hilbert, sosfilt, sosfiltfilt, welch
 
 DT_MS = 0.1
 FS_HZ = 1000.0 / DT_MS
@@ -23,11 +23,15 @@ ONSETS_MS = tuple(2500.0 + 550.0 * k for k in range(10))
 PERIOD_MS = 550.0
 MAX_CENSORED = 5  # a run with this many censored pulses or more has no recovery scalar
 DELTA = 0.05
-ARRIVAL_MS = 8.0  # earliest x_S sample a pulse can reach: 2 ms drive delay + 6 ms RWS timestamp shift (DERIVED)
+# Earliest x_S timestamp a pulse can reach (DERIVED): rws at timestamp t uses I_gaba(t) and I_ampa(t - 6 ms); the
+# pulse drives S E only, the g proxy is recurrent only (2 ms synaptic delay). GABA: drive 2 + E->PV 2 + PV->E 2 = 6 ms;
+# AMPA: drive 2 + E->E 2 + RWS shift 6 = 10 ms.
+ARRIVAL_MS = 6.0
 LADDER_MARGIN = 1.05  # non-saturation: next step's mean pulse-window rate at least 5% higher
 LADDER_MIN_EXC = 5  # chosen step: at least this many of the 10 pulses with an excursion in some band
-PHASE_LEAD_MS = 200.0  # zero-phase edge error <= 0.1 rad at 12-28 Hz here, up to 0.6 rad at 50 ms (planted cosine)
-PHASE_SEG_MS = 1000.0
+STOP_HI_HZ = 50.0  # stop state (SEAL_T8): any unit E rate above this, run mean over 2-8 s
+STOP_LO_HZ = 0.1  # ... or the deep unit's E rate below this
+PHASE_EDGE_MS = 1000.0  # onset_phase: minimum distance of the onset from either trace edge (zero-phase filter)
 
 
 def _sos(band):
@@ -148,12 +152,17 @@ def ladder_z(pulse_rates: np.ndarray, rate_trace: np.ndarray, l_ms: float = L_MS
     return float((np.mean(pulse_rates) - w.mean()) / w.std(ddof=1))
 
 
-def ladder_choice(z: list[float], mean_rate: list[float], n_exc: list[int]) -> int | None:
-    """Index of the smallest step with z >= 3, at least LADDER_MIN_EXC of its pulses with an excursion (n_exc, per
-    run_recovery), and a next step whose mean pulse-window rate is >= LADDER_MARGIN x its own (not saturated); None
-    (STOP) when no step qualifies. The last step has no next step and cannot be chosen."""
+def ladder_choice(z: list[float], mean_rate: list[float], n_exc: list[int], n_censored: list[int],
+                  stopped: list[bool], ref_stopped: bool) -> int | None:
+    """Index of the smallest step with z >= 3, no stop state, fewer than MAX_CENSORED censored pulses, at least
+    LADDER_MIN_EXC of its pulses with an excursion (n_exc, per run_recovery), and a next step whose mean pulse-window
+    rate is >= LADDER_MARGIN x its own (not saturated); None (STOP) when no step qualifies or the seed-21 stationary
+    reference run is in a stop state. The last step has no next step and cannot be chosen."""
+    if ref_stopped:
+        return None
     for i in range(len(z) - 1):
-        if z[i] >= 3.0 and n_exc[i] >= LADDER_MIN_EXC and mean_rate[i + 1] >= LADDER_MARGIN * mean_rate[i]:
+        if (z[i] >= 3.0 and not stopped[i] and n_censored[i] < MAX_CENSORED and n_exc[i] >= LADDER_MIN_EXC
+                and mean_rate[i + 1] >= LADDER_MARGIN * mean_rate[i]):
             return i
     return None
 
@@ -163,13 +172,33 @@ def n_pulses_with_excursion(run: dict) -> int:
     return sum(any(b["excursion"] for b in p["bands"].values()) for p in run["pulses"])
 
 
-def onset_phase(x: np.ndarray, t_ms: np.ndarray, onset_ms: float, band=BANDS_HZ["ab"]) -> float:
-    """Covariate: phase (rad) of x at onset - PHASE_LEAD_MS, from sosfiltfilt + Hilbert on the PHASE_SEG_MS segment of
-    x whose timestamps end at onset (samples with t < onset). t_ms[i] is the timestamp of x[i]."""
-    seg = (t_ms >= onset_ms - PHASE_SEG_MS) & (t_ms < onset_ms)
-    xs, ts = np.asarray(x, dtype=np.float64)[seg], t_ms[seg]
-    phi = np.angle(hilbert(sosfiltfilt(_sos(band), xs)))
-    return float(phi[int(np.argmin(np.abs(ts - (onset_ms - PHASE_LEAD_MS))))])
+def onset_phase(x_stationary: np.ndarray, t_ms: np.ndarray, onset_ms: float = ONSETS_MS[0],
+                band=BANDS_HZ["ab"]) -> float:
+    """Covariate for the first pulse: phase (rad) at onset of the same arm and seed's stationary run, which is
+    bitwise identical to the perturbation run until the pulse reaches it; sosfiltfilt + Hilbert over the whole run,
+    so the onset sample is at least PHASE_EDGE_MS from both edges. t_ms[i] is the timestamp of x[i]."""
+    t_ms = np.asarray(t_ms, dtype=np.float64)
+    if not (t_ms[0] + PHASE_EDGE_MS <= onset_ms <= t_ms[-1] - PHASE_EDGE_MS):
+        raise ValueError(f"onset must lie at least {PHASE_EDGE_MS} ms inside the trace")
+    phi = np.angle(hilbert(sosfiltfilt(_sos(band), np.asarray(x_stationary, dtype=np.float64))))
+    return float(phi[int(np.argmin(np.abs(t_ms - onset_ms)))])
+
+
+def is_stop_state(e_rate_hz: dict, deep: str = "D") -> bool:
+    """Stop state (spec section 5, as SEAL_T8): any unit's E rate above STOP_HI_HZ or the deep unit's below
+    STOP_LO_HZ, rates as run means over 2-8 s (unit_rate_hz)."""
+    if deep not in e_rate_hz or not all(np.isfinite(v) for v in e_rate_hz.values()):
+        raise ValueError("needs finite E rates including the deep unit")
+    return any(v > STOP_HI_HZ for v in e_rate_hz.values()) or e_rate_hz[deep] < STOP_LO_HZ
+
+
+def band_peak_hz(x: np.ndarray, band, dt_ms: float = DT_MS, discard_ms: float = DISCARD_MS) -> float:
+    """Peak frequency of x within band: Welch PSD over t >= discard, 1 s Hann segments, 50% overlap."""
+    fs = 1000.0 / dt_ms
+    k0 = int(round(discard_ms / dt_ms))
+    f, p = welch(np.asarray(x, dtype=np.float64)[k0:], fs=fs, window="hann", nperseg=int(fs), noverlap=int(fs) // 2)
+    m = (f >= band[0]) & (f <= band[1])
+    return float(f[m][np.argmax(p[m])])
 
 
 # ---- decision rules ----------------------------------------------------------------------------------------------
@@ -203,6 +232,8 @@ def classify(d, delta: float, labels=("enhances", "disrupts", "no change", "inco
 
 def classify_recovery(rec_off: list, rec_a1: list) -> dict:
     """Effect = off minus alpha 1 recovery scalar per seed; delta_rec = 0.10 x mean off scalar. Off mean 0 -> STOP."""
+    if len(rec_off) != len(rec_a1):
+        raise ValueError("off and alpha 1 need one value per paired seed")
     if any(v is None for v in rec_off) or any(v is None for v in rec_a1):
         return {"label": "inconclusive", "reason": "missing recovery scalar"}
     m_off = float(np.mean(rec_off))
@@ -230,28 +261,29 @@ PC_SEEDS = tuple(range(1, 11))
 PC_MIN_FREE = 3  # the interval route needs at least this many non-stop seeds
 
 
-def stop_excess_p(k: int, n: int = len(PC_SEEDS)) -> float:
-    """One-sided Fisher exact p for k of n alpha = 3 runs stopped against 0 of n off runs (hypergeometric tail
-    C(n, k) / C(2n, k)); 1 for k = 0."""
-    return float(stats.hypergeom.sf(k - 1, 2 * n, k, n)) if k > 0 else 1.0
+def stop_excess_p(k: int) -> float:
+    """One-sided exact paired sign (McNemar) p for k seeds with alpha = 3 stopped and off not stopped (off stops are
+    a lineage STOP, so every stop pair is discordant): under within-seed exchangeability each discordant pair falls
+    on the alpha = 3 side with probability 1/2, p = 0.5^k; 1 for k = 0."""
+    return 0.5 ** k if k > 0 else 1.0
 
 
 def positive_control(log_a_a3: dict, stopped_a3: dict, stopped_off: dict, modules=("S", "M", "D")) -> dict:
-    """alpha = 3 positive control (stationary, spec rev 10). Seeds PC_SEEDS, all required.
+    """alpha = 3 positive control (stationary, spec rev 11). Seeds PC_SEEDS, all required in every argument.
 
     log_a_a3[seed][u]: log a_u(alpha 3 vs same-seed off) (any value for a stopped seed); stopped_a3, stopped_off:
     seed -> stop state. An off stop state at any seed is a STOP of the lineage (no paired baseline). Two routes, one
-    family of len(modules) + 1 tests at 0.05 (Bonferroni): stop excess, k alpha = 3 stops against 0 off stops, one-sided
-    Fisher exact p <= 0.05 / (len(modules) + 1); interval, with at least PC_MIN_FREE non-stop seeds, the paired t
-    interval of log a_u over the non-stop seeds at level 1 - 0.05 / (len(modules) + 1) excludes 0 for some module u.
-    Passes by either route; a non-finite log a_u on a non-stop seed fails. Reports the acting module(s) and sign."""
-    seeds = set(log_a_a3) | set(stopped_a3) | set(stopped_off)
-    if seeds != set(PC_SEEDS) or set(log_a_a3) != set(PC_SEEDS):
-        return {"pass": False, "reason": f"seeds must be exactly {PC_SEEDS}"}
-    off_stop = sorted(s for s in PC_SEEDS if stopped_off.get(s, False))
+    family of len(modules) + 1 tests at 0.05 (Bonferroni): stop excess, k seeds with alpha = 3 stopped, one-sided
+    paired sign p = 0.5^k <= 0.05 / (len(modules) + 1); interval, with at least PC_MIN_FREE non-stop seeds, the paired
+    t interval of log a_u over the non-stop seeds at level 1 - 0.05 / (len(modules) + 1) excludes 0 for some module u.
+    Passes by either route; a non-finite log a_u on a non-stop seed fails. Reports the acting module(s) and sign; with
+    stopped seeds the interval is over a truncated set, so its sign is reported as confounded."""
+    if not (set(log_a_a3) == set(stopped_a3) == set(stopped_off) == set(PC_SEEDS)):
+        return {"pass": False, "reason": f"seeds must be exactly {PC_SEEDS} in every argument"}
+    off_stop = sorted(s for s in PC_SEEDS if stopped_off[s])
     if off_stop:
         return {"pass": False, "stop": True, "reason": f"off-arm stop state at seeds {off_stop}"}
-    stop = sorted(s for s in PC_SEEDS if stopped_a3.get(s, False))
+    stop = sorted(s for s in PC_SEEDS if stopped_a3[s])
     free = [s for s in PC_SEEDS if s not in stop]
     for s in free:
         if not all(np.isfinite(log_a_a3[s][u]) for u in modules):
@@ -267,4 +299,5 @@ def positive_control(log_a_a3: dict, stopped_a3: dict, stopped_off: dict, module
                 acting.append((u, 1 if lo > 0 else -1))
     by_stop = p_stop <= alpha
     return {"pass": bool(acting) or by_stop, "by_stop_excess": by_stop, "p_stop_excess": p_stop, "acting": acting,
-            "ci": ci, "alpha_per_test": alpha, "n_free": len(free), "stop_seeds": stop}
+            "ci": ci, "alpha_per_test": alpha, "n_free": len(free), "stop_seeds": stop,
+            "sign_confounded": bool(stop) and bool(acting)}

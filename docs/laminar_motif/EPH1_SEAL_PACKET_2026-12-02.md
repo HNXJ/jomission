@@ -1,4 +1,4 @@
-# EPH-1 seal packet (2026-12-02, spec rev 10 2026-12-03): DRAFT for the owner, not a seal
+# EPH-1 seal packet (2026-12-02, spec rev 11 2026-12-03): DRAFT for the owner, not a seal
 
 Lineage SCI-LANSA-EPH-1, spec `docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md`. The seal itself is the owner's
 (campaign ruling: "Scientific seals and consequential claim changes remain owner-controlled"). This packet lists what
@@ -21,8 +21,9 @@ the seal would freeze, the pre-seal evidence, and what stays open.
 |---|---|---|
 | engine SHA smoke: off arm seed 1 vs t8b_ref | npz bitwise equal, file SHA-256 identical; 527-commit engine migration leaves the event route bit-identical | parity receipt, Check 1 |
 | record-only arm seed 1 | npz bitwise equal to off and t8b_ref; q finite; channel sums <= 6.1e-7 of max \|q\| (float32); alpha-0 field p99 S 0.58, M 1.17, D 2.32 mV/mm, inside [0.236, 23.6] | parity receipt, Check 2 |
-| C builder, e @ q fixture, uniform-Phi invariance, signs, conservation, declared constants, channel and receptor order, config refusals, local-only operator, pulse schedule targets (row and target index differ), windows and refusals | `tests/test_eph1.py`, 37 tests pass | Sonnet review PASS-WITH-MINORS, minors repaired; Neon F4/F7/F8 fixed in f5f2559 |
-| recovery estimator, PLV, rates, pulse-window rates, ladder rule, excursion count, onset phase, interval rules, three-state qualifier, positive control (rev 10 rule) | `tests/test_eph1_readouts.py`, 21 planted-case tests pass; 20 of 20 rule mutants killed (`scripts/eph1_mutation_check.py`, exit 0) | parity receipt, analysis section |
+| C builder, e @ q fixture, uniform-Phi invariance, signs, conservation, declared constants, channel and receptor order, config refusals, local-only operator, pulse schedule targets (row and target index differ), windows and refusals (incl. overlapping onsets) | `tests/test_eph1.py`, 39 tests pass | Sonnet review PASS-WITH-MINORS, minors repaired; Neon F4/F7/F8 fixed in f5f2559 |
+| recovery estimator, PLV, rates, pulse-window rates, ladder rule, excursion count, onset phase, interval rules, three-state qualifier, stop-state predicate, band peak frequency, positive control (rev 11 rule) | `tests/test_eph1_readouts.py`, 23 planted-case tests pass; 30 of 30 rule mutants killed (`scripts/eph1_mutation_check.py`, exit 0) | parity receipt, analysis section |
+| onset-phase covariate on a real stationary trace | pre-onset phase decorrelates from onset phase within tens of ms (resultant length 0.34 at 25 ms, 0.083 at 200 ms); covariate moved to the first pulse's stationary twin | `scripts/eph1_phase_coherence.py`; parity receipt |
 | record check as a gate | `scripts/eph1_record_check.py` exits 0 only on parity, q shape, finiteness and conservation; known negatives (NaN in q, short q, broken conservation) exit 1, the real seed-1 record exits 0 | parity receipt |
 | runner extension | `EPH1_SF` and `EPH1_PULSE` hooks; unset leaves the call identical (Check 1); empty values refused; git SHA and engine `SOURCE.txt` recorded before the run | `scripts/run_e2_stack.py` |
 | runner pulse smoke (seed 99, 1 s, x3 at 500 ms, L 20 ms) | see section 3 | parity receipt, runner pulse smoke |
@@ -31,13 +32,14 @@ the seal would freeze, the pre-seal evidence, and what stays open.
 | V0 | `results/viz/eph1/jaxfne_network_hspice.png` from `scripts/eph1_v0.py` (declared values only) | file |
 | R_m checks | spec values 198, 124, 134 um pinned by test; dimension check in the test (mm^2 -> um) | `tests/test_eph1.py` |
 
-## 3. Pulse ladder (declared in spec rev 10, section 5)
+## 3. Pulse ladder (declared in spec rev 11, section 5)
 
 The pulse multiplies the external Poisson rate of every S E target by m in [onset, onset + L); every other target and
 time keeps the base rate (`rate_schedule_hz`, 2-D, target order of the drive, built by `eph1.pulse_schedule`).
 Declared ladder m = 1.1, 1.2, 1.35, 1.5, 1.75, 2.0, 2.5, 3.0; the spec section 5 rule picks the step on seed 21,
-alpha 0 (record only; seed 21 is never scored and never a donor): smallest step with z >= 3, at least 5 of 10
-pulses with an excursion, and the next step's pulse-window rate at least 1.05 x this one's.
+alpha 0 (record only; seed 21 is never scored and never a donor): smallest step with z >= 3, no stop state, fewer
+than 5 censored pulses, at least 5 of 10 pulses with an excursion, and the next step's pulse-window rate at least
+1.05 x this one's; a stop state in the seed-21 stationary off run is a STOP.
 Disclosure: the runtime check used a x3 probe at seed 99 (outside the EPH-1 seeds) and saw the S E spike count in
 [onset, onset + 40 ms) rise from 108 to 12,967; the ladder was widened downward from that observation. No EPH-1 seed
 and no readout was used.
@@ -85,8 +87,20 @@ Neon on bc96149 (rev 9), REVISE 74/100 (physics 24/25, controls 16/25, readouts 
 | M1 no stop gate on off seeds 4-10 or donors | rev 10: off stop = lineage STOP, donor stop = missing pair |
 | M2 open loop vs off and donor-host mismatch unreported | rev 10: both reported |
 | M3 ladder on scored seed 1, weak saturation test, no excursion check | rev 10: seed 21, 1.05 margin, >= 5 of 10 excursions |
-| m1 excursion window before pulse arrival | rev 10: window opens at onset + 8 ms; false-excursion rate reported |
+| m1 excursion window before pulse arrival | rev 10: window opens at onset + 8 ms (bound corrected to 6 ms in rev 11); false-excursion rate reported |
 | m2 AC transfer phrasing; broadband-only positive control | phrasing fixed; the limitation is declared in what a pass licenses |
+
+Neon on 6f8494b (rev 10), REVISE 83/100 (physics 21/25, controls 21/25, readouts 20/25, seal readiness 21/25), no
+blocker beyond the owner items; each finding checked against code or data before acting:
+
+| finding | disposition |
+|---|---|
+| Major 1: unpaired Fisher null on paired seeds (k >= 6) | rev 11: exact paired sign test p = 0.5^k, k >= 7 (a tightening) |
+| Major 2: phase 200 ms before onset decorrelated from onset phase | confirmed on t8b_ref seed 1 (R 0.083 at 200 ms); rev 11: phase control by design, first-pulse covariate from the stationary twin; the proposed causal AR forecast rejected (coherence about 25 ms limits any forecast) |
+| Major 3: 8 ms arrival bound wrongly derived | confirmed in `e2_motif_figure.rws`; rev 11: 6 ms via the GABA path, pinned to the delays by a test |
+| Major 4: ladder without stop, censoring or reference gates | rev 11: all three added |
+| Minor 1: missing stop records defaulted to False; sign under truncation | rev 11: complete records required; sign flagged confounded |
+| Minor 2: uncoded diagnostics; seeds 4-10 q; packet cross-reference; input guards | rev 11: `is_stop_state`, `band_peak_hz`, false-excursion count defined; alpha = 0 record runs at seeds 4-10; reference fixed; overlapping onsets and length mismatch refused |
 
 Sonnet reviewer on e60e028..bc96149, PASS-WITH-MINORS: positive-control relaxation disclosed (section 6 row);
 qualifier and ladder wording fixed; runtime scoped (section 4); the discussion probe sentence names the layout mix.
@@ -100,10 +114,11 @@ smoke wall times and mutation count lacked a repo source (fixed: receipt citatio
 | item | owner |
 |---|---|
 | seal authorization | Hamm |
-| positive control relaxed from rev 8 (every seed beyond the off-pair range, one shared module and sign) to the rev 10 rule (four Bonferroni tests, stop-excess or interval route), before any alpha = 3 run; a pass licenses only "the term acts detectably at alpha = 3" | Hamm: acknowledge |
+| positive control relaxed from rev 8 (every seed beyond the off-pair range, one shared module and sign) to the rev 11 rule (four Bonferroni tests, paired stop-excess k >= 7 or interval route), before any alpha = 3 run; a pass licenses only "the term acts detectably at alpha = 3" | Hamm: acknowledge |
+| "initial oscillation phase controlled" (ruling) met by design (fixed onsets, phase coherence about 25 ms, OBSERVED) with the first-pulse phase reported, since onset phase cannot be estimated from pre-onset samples | Hamm: acknowledge |
 | laminar_bounds check of the 4.7 depth reading (`LANSA_processed_cyto.mat`, quarantined copies only) | Hamm: release a copy or name another source |
 | R_m: keep per-module radii (agent recommendation) or one column radius | Hamm |
-| D_pipe: keep in the recovery scalar (as ruled; agent recommendation, it cancels in the paired difference) or subtract per band before delta_rec (spec section 6 form) | Hamm |
+| D_pipe: keep in the recovery scalar (as ruled; agent recommendation, it cancels in the paired difference) or subtract per band before delta_rec (spec section 7 form) | Hamm |
 | `manifests/todo.json` amendment (spec section 7 text) | agent, with the seal |
 
 ## 7. After the seal (spec section 7 order)

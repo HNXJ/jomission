@@ -229,7 +229,9 @@ def pulse_schedule(cfg: dict, rows: list[dict], drive: dict, n_steps: int, dt_ms
         raise ValueError("pulse m and l_ms must be finite numbers > 0")
     if not isinstance(onsets, list) or not onsets or not all(_finite_number(o) for o in onsets):
         raise ValueError("pulse onsets_ms must be a non-empty list of finite numbers")
-    tgt = [j for j, r in enumerate(rows) if r["cell_type"] in drive["target_cell_types"]]
+    if any(b - a < l_ms for a, b in zip(onsets, onsets[1:])):
+        raise ValueError("pulse onsets_ms must increase by at least l_ms (no overlapping pulses)")
+    tgt =[j for j, r in enumerate(rows) if r["cell_type"] in drive["target_cell_types"]]
     s_e = np.array([rows[j]["layer"] == "S" and rows[j]["cell_type"] == "E" for j in tgt])
     if not s_e.any():
         raise ValueError("no S E drive targets")

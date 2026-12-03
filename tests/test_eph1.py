@@ -236,6 +236,8 @@ def test_pulse_schedule_target_index_differs_from_row_index():
     {"m": 1.5, "onsets_ms": [], "l_ms": 0.5},
     {"m": 1.5, "onsets_ms": [4.8], "l_ms": 0.5},
     {"m": 1.5, "onsets_ms": [-1.0], "l_ms": 0.5},
+    {"m": 1.5, "onsets_ms": [1.0, 1.3], "l_ms": 0.5},  # overlapping pulses would compound m
+    {"m": 1.5, "onsets_ms": [2.0, 1.0], "l_ms": 0.5},  # unsorted
 ])
 def test_pulse_schedule_refusals(cfg):
     with pytest.raises(ValueError):

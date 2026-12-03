@@ -73,6 +73,6 @@ Options (ranked):
    slabs are re-derived before the seal; under (B), the file cannot give f and option 2 or 3 applies. No simulation
    output is seen in either case.
 2. Rule f = 0.6 as ASSUMED: declared, never compensated, like sigma and T (spec section 6 option (a)); seal now.
-3. Rule f = 0.6 and add a declared geometry sensitivity arm (alpha = 1 at f = 0.5 and 0.7, seeds 1-10, 20 more
-   stationary runs) to the protocol before the seal. This changes the approved protocol.
+3. Rule f = 0.6 and add a declared geometry sensitivity arm (alpha = 1 at f = 0.5 and 0.7, seeds 1-10, stationary
+   and pulsed, 40 more runs) to the protocol before the seal. This changes the approved protocol.
 4. Name another source for f.

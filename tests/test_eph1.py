@@ -144,7 +144,7 @@ def test_source_matrix_receptor_columns_follow_model_order():
     np.testing.assert_allclose(R[:, 0, 2], (0.88, -0.88, 0.0, 0.0))
 
 
-SF_SIZES = {"S": {"E": 2, "PV": 1, "SOM": 1}, "M": {"E": 1, "PV": 1, "SOM": 1}}
+SF_SIZES = {"S": {"E": 2, "PV": 1, "SOM": 1}, "M": {"E": 1, "PV": 1, "SOM": 1}, "D": {"E": 1, "PV": 1, "SOM": 1}}
 
 
 def _sf(cfg):
@@ -159,9 +159,27 @@ def test_source_feedback_modes(tmp_path):
     assert set(sf) == {"lag_steps", "R", "C"} and rec["k_mm"] == eph1.K_EPH_MM
     np.testing.assert_allclose(sf["C"][0], 10.0 * 0.12 * np.asarray(rec["e_mV_per_mm_per_pA"])[0], rtol=1e-6)
     q = tmp_path / "q.npy"
-    np.save(q, np.ones((5, 8)))
+    np.save(q, np.ones((5, 12)))
     sf, rec = _sf({"mode": "replay", "alpha": 1.0, "q_replay": str(q)})
     assert set(sf) == {"lag_steps", "C", "q_replay"} and sf["q_replay"].dtype == np.float32
+    sf, rec = _sf({"mode": "closed", "alpha": 1.0, "local_only": True})
+    el = np.asarray(rec["e_effective_mV_per_mm_per_pA"])
+    assert not el[0, 4:].any() and not el[1, :4].any() and not el[1, 8:].any() and not el[2, :8].any()
+    np.testing.assert_array_equal(el[1, 4:8], np.asarray(rec["e_mV_per_mm_per_pA"])[1, 4:8])
+
+
+def test_e_axis_local_only_uses_own_module_channels():
+    e = eph1.field_operator(REF_SIZES)
+    q = np.zeros((1, 12))
+    q[0, 0] = 1.0  # unit source on the S soma plane
+    assert eph1.e_axis(q, e)[0, 1] == e[1, 0] != 0  # M sees S in the full operator
+    assert eph1.e_axis(q, e, local_only=True)[0, 1] == 0  # and not in the local-only arm
+    assert eph1.e_axis(q, e, local_only=True)[0, 0] == e[0, 0]
+
+
+def test_source_matrix_refuses_missing_receptor():
+    with pytest.raises(ValueError, match="exactly"):
+        eph1.source_matrix(_rows({"S": {"E": 1, "PV": 0, "SOM": 0}}), ["ampa", "gaba"], ("S",))
 
 
 @pytest.mark.parametrize("cfg, msg", [
@@ -173,6 +191,11 @@ def test_source_feedback_modes(tmp_path):
     ({"mode": "closed", "alpha": 1.0, "q_replay": "x.npy"}, "only in replay"),
     ({"mode": "closed", "alpha": 1.0, "k_mm": {}}, "k_mm"),
     ({"mode": "closed", "alpha": 1.0, "k_mm": {"E": 0.12}}, "k_mm"),
+    ({"mode": "closed", "alpha": 1.0, "k_mm": {"E": "0.12", "PV": 0, "SOM": 0}}, "k_mm"),
+    ({"mode": "closed", "alpha": 1.0, "local_only": "false"}, "boolean"),
+    ({"mode": "closed", "alpha": float("nan")}, "alpha"),
+    ({"mode": "closed", "alpha": -1.0}, "alpha"),
+    ({"mode": "closed", "alpha": True}, "alpha"),
 ])
 def test_source_feedback_refusals(cfg, msg):
     with pytest.raises(ValueError, match=msg):

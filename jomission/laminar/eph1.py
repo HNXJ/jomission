@@ -32,7 +32,9 @@ C_B, C_AP = 0.25, 0.75  # declared vertical projections (bracket midpoints)
 PLANE_NAMES = ("soma", "pv_dend", "basal", "apical")
 PLANES_UM = (0.0, -C_B * 82.5, -C_B * 82.0, C_AP * 145.0)  # 0, -20.625, -20.5, +108.75
 W_SOMA_PV = 0.12
-# receptor -> weight per plane (soma, pv_dend, basal, apical); soma entry = 1 - (synaptic share placed at d != 0)
+MODULES = ("S", "M", "D")
+# receptor -> weight per plane (soma, pv_dend, basal, apical); soma entry = 1 - (synaptic share placed at d == 0),
+# i.e. the +1 somatic return current merged with any synaptic share on the soma plane (PV: 0.12)
 RECEPTOR_PLANES = {
     "ampa": (1.0, 0.0, -0.70, -0.30),
     "gaba": (1.0 - W_SOMA_PV, -(1.0 - W_SOMA_PV), 0.0, 0.0),
@@ -93,6 +95,9 @@ def source_matrix(rows: list[dict], receptor_names: list[str], modules: tuple[st
     unknown = [r for r in receptor_names if r not in RECEPTOR_PLANES]
     if unknown:
         raise ValueError(f"receptors {unknown} have no declared planes; EPH-1 needs {sorted(RECEPTOR_PLANES)}")
+    if set(receptor_names) != set(RECEPTOR_PLANES) or len(receptor_names) != len(RECEPTOR_PLANES):
+        raise ValueError(f"receptors {receptor_names}: EPH-1 needs exactly {sorted(RECEPTOR_PLANES)} (a layout "
+                         "without gaba_sst would place SST currents on the PV plane)")
     N = len(rows)
     R = np.zeros((len(modules) * N_PLANES, N, len(receptor_names)), dtype=np.float32)
     mod_idx = {m: i for i, m in enumerate(modules)}
@@ -110,6 +115,10 @@ def coupling_matrix(rows: list[dict], gL_nS: np.ndarray, e: np.ndarray, modules:
     """C [N, M] float32: alpha gL_j K_eph,c(j) e[k(j), :]; local_only zeroes every cross-module entry."""
     k_mm = dict(K_EPH_MM if k_mm is None else k_mm)
     gL = np.asarray(gL_nS, dtype=np.float64)
+    if gL.shape != (len(rows),) or not np.isfinite(gL).all():
+        raise ValueError(f"gL shape {gL.shape} != ({len(rows)},) or non-finite")
+    if e.shape != (len(modules), len(modules) * N_PLANES):
+        raise ValueError(f"e shape {e.shape} != ({len(modules)}, {len(modules) * N_PLANES})")
     C = np.zeros((len(rows), len(modules) * N_PLANES))
     mod_idx = {m: i for i, m in enumerate(modules)}
     for j, row in enumerate(rows):
@@ -143,6 +152,13 @@ def source_feedback(cfg: dict, rows: list[dict], receptor_names: list[str], gL_n
     if extra:
         raise ValueError(f"EPH-1 config keys {sorted(extra)} not in {sorted(allowed)}")
     mods = tuple(sizes)
+    if mods != MODULES:
+        raise ValueError(f"modules {mods}: EPH-1 declares {MODULES} in that order")
+    if not isinstance(cfg.get("local_only", False), bool):
+        raise ValueError("EPH-1 local_only must be a JSON boolean")
+    if "alpha" in cfg and (isinstance(cfg["alpha"], bool) or not isinstance(cfg["alpha"], (int, float))
+                           or not math.isfinite(cfg["alpha"]) or cfg["alpha"] < 0):
+        raise ValueError(f"EPH-1 alpha {cfg['alpha']!r}: a finite number >= 0")
     e = field_operator(sizes)
     rec = {"mode": mode, "config": dict(cfg), "channels": [list(c) for c in channels(mods)], "e_mV_per_mm_per_pA": e.tolist(),
            "planes_um": list(PLANES_UM), "sigma_S_per_m": SIGMA_S_PER_M, "T_um": T_UM,
@@ -156,20 +172,37 @@ def source_feedback(cfg: dict, rows: list[dict], receptor_names: list[str], gL_n
         k_mm = cfg["k_mm"] if "k_mm" in cfg else K_EPH_MM
         if not isinstance(k_mm, dict) or set(k_mm) != set(K_EPH_MM):
             raise ValueError(f"EPH-1 k_mm must give exactly {sorted(K_EPH_MM)}")
-        sf["C"] = coupling_matrix(rows, gL_nS, e, mods, float(cfg["alpha"]), k_mm, bool(cfg.get("local_only", False)))
-        rec.update(alpha=float(cfg["alpha"]), local_only=bool(cfg.get("local_only", False)), k_mm=dict(k_mm))
+        if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+                   for v in k_mm.values()):
+            raise ValueError("EPH-1 k_mm values must be finite numbers")
+        local = cfg.get("local_only", False)
+        sf["C"] = coupling_matrix(rows, gL_nS, e, mods, float(cfg["alpha"]), k_mm, local)
+        rec.update(alpha=float(cfg["alpha"]), local_only=local, k_mm=dict(k_mm))
+        if local:
+            rec["e_effective_mV_per_mm_per_pA"] = local_operator(e).tolist()
     elif any(k in cfg for k in ("alpha", "local_only", "k_mm", "q_replay")):
         raise ValueError("record mode takes no alpha, local_only, k_mm or q_replay")
     if mode == "replay":
         if "q_replay" not in cfg:
             raise ValueError("replay mode needs q_replay")
-        sf["q_replay"] = np.load(cfg["q_replay"]).astype(np.float32)
+        qr = np.load(cfg["q_replay"])
+        if qr.ndim != 2 or qr.shape[1] != len(mods) * N_PLANES or not np.isfinite(qr).all():
+            raise ValueError(f"q_replay shape {qr.shape} (need [n_steps, {len(mods) * N_PLANES}]) or non-finite")
+        sf["q_replay"] = qr.astype(np.float32)
         rec["q_replay"] = str(cfg["q_replay"])
     elif "q_replay" in cfg:
         raise ValueError("q_replay only in replay mode")
     return sf, rec
 
 
-def e_axis(q: np.ndarray, e: np.ndarray) -> np.ndarray:
-    """E_axis per module [n_steps, K] (mV/mm) from recorded q [n_steps, M] (pA)."""
-    return np.asarray(q, dtype=np.float64) @ e.T
+def local_operator(e: np.ndarray) -> np.ndarray:
+    """e with every cross-module entry zeroed: the field each module receives in the local-only arm."""
+    out = np.zeros_like(e)
+    for k in range(e.shape[0]):
+        out[k, k * N_PLANES:(k + 1) * N_PLANES] = e[k, k * N_PLANES:(k + 1) * N_PLANES]
+    return out
+
+
+def e_axis(q: np.ndarray, e: np.ndarray, local_only: bool = False) -> np.ndarray:
+    """E_axis per module [n_steps, K] (mV/mm) from recorded q [n_steps, M] (pA); local_only uses local_operator(e)."""
+    return np.asarray(q, dtype=np.float64) @ (local_operator(e) if local_only else e).T

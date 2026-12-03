@@ -74,7 +74,14 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
         sf, eph1_rec = eph1.source_feedback(sf_cfg, rows, list(model.static["adex"]["receptor_names"]),
                                             np.asarray(model.params["emitter"].gL_nS), sizes)
         eph1_rec["config_file"] = os.environ["EPH1_SF"]
+        site_src = Path(os.environ.get("JAXFNE_SITE", "")) / "SOURCE.txt"
+        if not site_src.is_file():
+            raise SystemExit("EPH-1 runs need JAXFNE_SITE with SOURCE.txt naming the engine commit")
+        eph1_rec["jaxfne_site_source"] = site_src.read_text(encoding="utf-8").strip()
         sf_kw = {"source_feedback": sf}
+    # repo state before the run, so a commit landing mid-run cannot be recorded as the run's code
+    sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    st = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True)
     # Drive per E and PV cell as E0: 560 private 4 Hz Poisson sources (round(0.07 * 8000)), any unit size
     sim = jtfne.Simulation(duration_ms=T_s * 1000.0, dt_ms=c0.DT_MS, poisson_drive=c0.drive_spec(0.07, seed),
                            **runtime_kw(jtfne), **sf_kw)
@@ -119,9 +126,12 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
     np.savez_compressed(OUT / f"{tag}.npz", counts=counts, block_keys=np.array([f"{m}_{t}" for m, t in keys]),
                         lfp_pA=lfp, g_nS=g.astype(np.float32), **raster)
     if eph1_rec is not None:
-        np.save(OUT / f"{tag}_q.npy", np.asarray(sig.q, dtype=np.float32))
-    sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    st = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True)
+        if getattr(sig, "q", None) is None:
+            raise RuntimeError("EPH-1 run returned no q")
+        q = np.asarray(sig.q, dtype=np.float32)
+        if q.shape != (n_steps, len(eph1_rec["channels"])) or not np.isfinite(q).all():
+            raise RuntimeError(f"EPH-1 q shape {q.shape} or non-finite values")
+        np.save(OUT / f"{tag}_q.npy", q)
     src = Path(jtfne.__file__).resolve().parent.parent / "SOURCE.txt"  # beside the jaxfne package dir
     rec = {
         "experiment": "E2 stack, first pass (unsealed; owner rulings 2026-11-09)",

@@ -33,6 +33,10 @@ Provenance note: the run started on the tree at 4899b93 plus uncommitted manuscr
 `git_sha` bd3c1d2, `git_dirty` false, because the commit bd3c1d2 landed during the run. 4899b93..bd3c1d2 changes only
 `paper/` and `docs/receipts/`, no code read by the run (`git diff --stat 4899b93 bd3c1d2`).
 
+Run records: `results/laminar_e2/eph1smoke_off_n4000_s1_T8.json` and `eph1smoke_rec_n4000_s1_T8.json` were tracked
+from e60e028 and untracked on 2026-12-03 (pre-seal smokes, named by no lineage record, so `results_coverage` failed
+tier 0); retrievable as `e60e028:<path>`.
+
 ## Check 2: record-only arm, seed 1 (PASS)
 
 Command: as Check 1 with `EPH1_SF=~/.cache/claude-tmp/eph1/record.json` (`{"mode": "record"}`), tag

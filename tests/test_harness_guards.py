@@ -193,6 +193,7 @@ PASS_ASSERT_ALLOWLIST = {
     "tests/test_e2_scorer.py": "known-answer tests of the shared motif scorer's pass rule on synthetic planted spectra (tmp_path runs); runs no simulation and reads no result verdict",
     "tests/test_ei_recruitment.py": "EQUAL_G realization acceptance is a construction precondition for the read-only measurement, not a scientific verdict; the lineage verdict is UNRESOLVED either way",
     "tests/test_allen_v1_units.py": "known-answer tests of the shared motif scorer's pass rule and of the four-unit adapter on synthetic fixtures (tmp_path runs); runs no simulation and reads no result verdict",
+    "tests/test_eph1_readouts.py": "known-answer tests of the EPH-1 positive-control rule (eph1_readouts.positive_control) on planted per-seed arrays, both pass and fail cases; runs no simulation and reads no result verdict",
 }
 
 

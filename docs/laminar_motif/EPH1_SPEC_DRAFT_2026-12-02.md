@@ -20,8 +20,8 @@ chosen by a LANSA score.
    extracellular space), s < 0 for a sink. On the axis, with Delta = z_obs - z_disc, a disc gives
    Phi = (s / 2 sigma)(sqrt(R^2 + Delta^2) - |Delta|) and E_z = (s / 2 sigma)(sgn Delta - Delta / sqrt(R^2 + Delta^2)),
    discontinuous by s / sigma across the disc. The field at a cell is the sum over all planes of all modules,
-   averaged over the cell's depth within its slab; a cell's own contribution is excluded (ASSUMED: both the depth
-   average and the O(1/N) size of the self term are modelling choices, not checked). The dipole
+   averaged over the cell's depth within its slab; a cell's own contribution is excluded by the engine (section 2;
+   ASSUMED: the depth average is a modelling choice). The dipole
    form below is the far-field limit (|Delta| much larger than d_r) and holds only between modules.
 3. Membrane. Cell j at module depth z_j receives an equivalent current
    I_eph,j(t + dt) = alpha * gL_j * [K_c(j)] * E_axis(z_j, t),
@@ -50,6 +50,20 @@ beside I_ext. jomission builds R from (s_r, d_r, module membership) and C from (
 Requirements: absent `source_feedback` takes the unchanged code path; C = 0 equals the absent case bit for bit;
 the receptor currents use the same V and g as the step's own current; Model-level `Simulation` passes it through;
 an analytic test (one cell pair, known C) and a refusal for shape errors.
+
+Interface clarifications (answers to the JaxFNE session's questions, 2026-12-02; agent picks, reversible until the
+feature lands):
+- Self-interaction: the engine subtracts each cell's own term, I_fb,j -= sum_r (sum_m C[j, m] R[m, j, r]) I_jr
+  (O(N M n_r) per step), because R and C are module-level (rank M) and jomission cannot zero a per-cell diagonal
+  through them; the ruled acceptance list (section 6) requires feedback without self-interaction. The analytic
+  fixture checks it (a lone cell receives zero feedback); C = 0 stays bitwise equal to absent. "Causal" means
+  lag_steps >= 1 only.
+- Convergence in dt: the physical coupling is instantaneous, so the limit is the zero-lag closed loop and lag_steps
+  stays in steps. Fixture: two-cell analytic case at dt 0.1, 0.05, 0.025 ms; norm max |V(t) - V_ref(t)| over the run;
+  expected first-order error (ratio about 2 per halving).
+- Generation, recording, feedback: "R without C" is a required mode (q computed and returned, no feedback). The only
+  recorded quantity is q[n_steps, M] (a new Signals field); I_fb per cell is not recorded (jomission recomputes
+  C @ q offline).
 
 ## 3. Controls (R5) and readouts
 

@@ -209,7 +209,7 @@
     ],
     "procedure": "SEAL_EPH1.md section 'Execution': stages A-F with their gates, then the H06 decision, V2/V3, lineage record and non-writer review",
     "acceptance": "spec rev 13 section 5: H06 decision rule on r_proto (alpha 1 vs off, delta 0.05, paired 95% t interval, n 10) with its qualifiers; recovery rule with delta_rec; alpha = 3 positive control (rev 11 rule) and in vivo field check as gates",
-    "stop_condition": "spec rev 13 section 5 stop states and STOPs (off-run stop state, positive-control fail, field outside the band, ladder failure, off-arm recovery mean 0 ms, twin difference before arrival); any criterion change is a new lineage",
+    "stop_condition": "spec rev 13 section 5 stop states and STOPs (stage A provenance, off-vs-t8b_ref bitwise or record-only parity failure, off-run stop state, positive-control fail, field outside the band, ladder failure or seed-21 stop state, off-arm recovery mean 0 ms, twin difference before arrival); any criterion change is a new lineage",
     "artifacts_expected": [
      "SEAL_EPH1.md section 'Outputs'"
     ],

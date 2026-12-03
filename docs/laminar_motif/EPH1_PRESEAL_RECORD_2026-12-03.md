@@ -97,7 +97,7 @@ known negative (the same file plus one byte) refused at the digest, rc 1.
 | result | value | class |
 |---|---|---|
 | span last - first, all 11 areas | 1.000000 (min = max to 1e-6) | OBSERVED |
-| first boundary (pia) | -0.465 (8A) to -0.676 (MST); never -0.6 in all areas | OBSERVED |
+| first boundary (pia) | -0.465 (8A) to -0.675 (MST); never -0.6 in all areas | OBSERVED |
 | falsifier | reading (A): depth is a true proportion of thickness, no stretch | DERIVED |
 | f, mean over the 10 granular areas (PMD excluded, declared rule above) | 0.600167 (SD 0.0750, median 0.630, range 0.465-0.675); V1 alone 0.671 | DERIVED |
 | pia z at T = 1750 um | +1050.29 um vs declared S outer bound +1050 (delta +0.29) | DERIVED |
@@ -107,5 +107,7 @@ known negative (the same file plus one byte) refused at the digest, rc 1.
 The spec section 4 geometry stands as declared: no z_m, slab, h_k or R_m value changes (the slab bounds move by
 0.29 um, below the 0.025-bin tiling resolution of 43.75 um). Declared limitation, reported and not acted on: the
 column's f is a cross-area mean, while T is a V1 value and V1's own f is 0.671 (pia at +1174 um at T = 1750); the
-densities are cross-area medians too, so the column is a cross-area column at V1 thickness. No simulation output was
+densities are cross-area medians too, so the column is a cross-area column at V1 thickness. In 6 of the 10 granular
+areas (V1, V3, MT, MST, LIP, PFC) f > 0.6, so their white matter lies above +0.4 (at 1 - f) and the declared D slab,
+clipped at +0.4, extends past their cortex; in the other 4 the S slab, clipped at -0.6, extends past their pia. No simulation output was
 read in this check. laminar_bounds is closed; the seal follows (`docs/laminar_motif/SEAL_EPH1.md`).

@@ -49,15 +49,15 @@ def main() -> int:
     stretched = all(np.isclose(p["first"], -0.6, atol=1e-9) and np.isclose(p["last"], 0.4, atol=1e-9)
                     for p in per.values())
     proportion = bool(np.allclose(spans, 1.0, atol=1e-6))
-    if stretched == proportion:
-        print("FAIL reading undecided: stretched", stretched, "proportion", proportion)
+    if not proportion:  # both readings have span 1; B also pins every area to -0.6 and +0.4
+        print("FAIL reading undecided: spans", spans.min(), spans.max(), "stretched", stretched)
         return 1
     fg = np.array([p["f"] for p in per.values() if p["granular"]])
     f_mean = float(fg.mean())
     out = {
         "schema": "jomission.eph1_laminar_bounds.v1",
         "source": {"file": a.mat.name, "sha256": sha, "bytes": len(raw), "digest_matches_import": True},
-        "reading": "A (true proportion of thickness, no stretch)" if proportion else "B (stretch)",
+        "reading": "B (stretch)" if stretched else "A (true proportion of thickness, no stretch)",
         "span_min": float(spans.min()), "span_max": float(spans.max()),
         "areas": per,
         "f_granular": {"n": int(fg.size), "mean": f_mean, "sd": float(fg.std(ddof=1)),

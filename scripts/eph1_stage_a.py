@@ -4,7 +4,7 @@ Usage: python scripts/eph1_stage_a.py [OUT_JSON]   (default results/laminar_e2/e
 
 Per seed s, off = eph1_off_n4000_s<s>_T8, rec = eph1_rec_n4000_s<s>_T8:
 - provenance: both records name JaxFNE 41beee6 in `jaxfne_source`, edge delivery `event`, `git_dirty` false;
-- s = 1-3: off bitwise equal to t8b_ref_n4000_s<s>_T8 (`scripts/t8a_compare.py --npz`, `npz_bitwise_equal`);
+- s = 1-3: off npz bitwise equal to t8b_ref_n4000_s<s>_T8.npz (every array, `t8a_compare.same`; runs unscored);
 - every s: rec bitwise equal to off, q finite and conserving (`scripts/eph1_record_check.py`, its "pass");
 - stop-state gate on off (`eph1_readouts.is_stop_state` on E rates, `unit_rate_hz` over 2-8 s): a stop is a STOP.
 Reads no score. Exit 0 only when every check holds; 1 otherwise (the JSON names each failure).
@@ -20,7 +20,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
 from jomission.laminar.eph1_readouts import MODULES, is_stop_state, unit_rate_hz  # noqa: E402
+from t8a_compare import same  # noqa: E402  (npz arrays only; no verdict is read: off runs are unscored here)
 
 E2 = ROOT / "results" / "laminar_e2"
 PIN = "41beee6aaafac839d6e97329c3781d2b507ce685"
@@ -65,15 +67,11 @@ def main(out: Path) -> int:
             res["seeds"][s] = row
             continue
         if s in REF_SEEDS:
-            c = subprocess.run([py, str(ROOT / "scripts/t8a_compare.py"), off, f"t8b_ref_n4000_s{s}_T8", "--npz"],
-                               capture_output=True, text=True, cwd=ROOT)
-            try:
-                cmp_ = json.loads(c.stdout.strip().splitlines()[-1])
-            except (IndexError, json.JSONDecodeError):
-                cmp_ = {"error": c.stderr[-500:]}
-            row["off_vs_t8b_ref"] = {"rc": c.returncode, "npz_bitwise_equal": cmp_.get("npz_bitwise_equal"),
-                                     "npz_differing": cmp_.get("npz_differing")}
-            if cmp_.get("npz_bitwise_equal") is not True:
+            zn, zo = np.load(E2 / f"{off}.npz"), np.load(E2 / f"t8b_ref_n4000_s{s}_T8.npz")
+            differing = [k for k in zo.files if k not in zn.files or not same(zn[k], zo[k])]
+            eq = sorted(zn.files) == sorted(zo.files) and not differing
+            row["off_vs_t8b_ref"] = {"npz_bitwise_equal": eq, "npz_differing": differing}
+            if not eq:
                 res["failures"].append(f"s{s}: off not bitwise equal to t8b_ref")
         oj = E2 / f"eph1_stage_a_reccheck_s{s}.json"
         c = subprocess.run([py, str(ROOT / "scripts/eph1_record_check.py"), rec, off, str(oj)],

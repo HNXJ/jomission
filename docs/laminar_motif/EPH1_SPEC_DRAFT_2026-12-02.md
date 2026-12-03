@@ -64,7 +64,8 @@ an analytic test (one cell pair, known C) and a refusal for shape errors.
 Readouts per arm vs off, n = 3 paired seeds: (a) source amplitude (per-unit gain a_u); (b) spectral composition
 (D_u, G, and phi for r_ab, r_gm) from `scripts/e2_t8a.py`; (c) collective dynamics: coherence change dC, band phase
 locking of spikes to E_axis, and perturbation recovery (time for band power and coherence to return within the
-off-arm seed range after a declared brief silence pulse via `Simulation(silence=...)`); (d) motif organization:
+off-arm seed range after the transient excitatory pulse to S ruled in section 6, analysed apart from the stationary
+readouts); (d) motif organization:
 the sealed T8 map scores. T1 stays FAIL whatever the result.
 
 ## 4. Calibration (sources: `EPH1_CALIBRATION_SOURCES_2026-12-02.md`)

@@ -164,14 +164,16 @@ n_freq_used == 150): primary r_proto (mean over f of r over the 21 bins against 
 composite" of the ruling, agent mapping to confirm; equal to the `e2_motif_similarity.py` value on t8b_ref seeds
 1-3, OBSERVED); secondary r_ab, r_gm (verdict bands 10-30, 50-150 Hz), r_ab_manuscript, r_gm_manuscript (8-30,
 31-150 Hz), crossing_2se (from `<TAG>_motif.json`, as the verdict reads it); also mid-depth gamma (`scripts/e2_mid_gamma.py`),
-unit E rates (run record) and band power (`scripts/e2_t8a.py` spectra).
+unit E rates (npz `counts` block `<unit>_E` summed over 2-8 s / (N_E x 6 s)) and band power (`<TAG>_motif.json`
+sum_over_cells `unit_power_ab`, `unit_power_gamma`: band means of the unit auto-spectrum, `scripts/e2_motif_figure.py:237-242`).
 
 Perturbation (separate runs; arms: the alpha grid, alpha = 0 (record only) serving as off, local only, interneuron
 arms; no open loop): excitatory pulse to
-S E cells through a precomputed `rate_schedule_hz` on S's external drive, 20 ms (provisional, ruled). Amplitude,
+S E cells through a precomputed `rate_schedule_hz` on S's external drive, duration L = 20 ms (provisional, ruled;
+every quantity below is written in L). Amplitude,
 set once on seed 1 at alpha = 0 (record only) and then fixed for every arm and seed: for each step of a declared
-ladder, z = (mean over the 10 pulses of the S E rate in the 20 ms pulse window - mean of the S E rate in the 300
-non-overlapping 20 ms windows over 2-8 s of the seed-1 stationary off run) / SD of those windows (ddof 1); the
+ladder, z = (mean over the 10 pulses of the S E rate in the L pulse window - mean of the S E rate in the
+floor(6000 / L) non-overlapping L windows over 2-8 s of the seed-1 stationary off run) / SD of those windows (ddof 1); the
 chosen step is the smallest with z >= 3 whose next step gives a strictly larger mean pulse-window rate (not
 saturated); no such step on the declared ladder is a STOP (ladder to declare). Onsets
 fixed, identical in every arm and seed: 10 pulses at 2.5 s + 0.55 k s (k = 0..9); timing is matched across arms
@@ -181,15 +183,16 @@ timestamped (i + d) dt, the latest time it uses, which keeps every readout causa
 Band power envelope per band b (10-30, 50-150 Hz): causal band-pass `sosfilt` with scipy
 `butter(4, band, "bandpass", fs=10000, output="sos")` from zero initial state at the first rws sample (6 ms),
 squared, causal 50 ms boxcar mean; the 2 s discard is the filter warm-up. Reference per band: mean and SD of the
-same envelope over 2-8 s of the same arm and seed's stationary run (reported; no pulse can contaminate it).
-Excursion per pulse and band: the first time in [onset, offset + 200 ms] the envelope leaves mean +- 2 SD (the
-window covers the filter, boxcar, RWS and synaptic delays, about 60-100 ms at 10-30 Hz, INFERRED). Recovery time per
-pulse and band: from pulse offset to the start of the first 30 ms stay inside mean +- 2 SD that begins after the
-excursion (0 if that start precedes the offset); a band with no excursion gives no value for that pulse; a stay not
-complete by 530 ms after offset (the next onset, or 8 s for the last pulse) is censored at 530 ms. Per pulse the
-larger of the bands that have a value (censored if either is; "no excursion" if neither has one); per run the
-median over pulses with a value (primary recovery scalar); a run with 5 or more censored or no-excursion pulses has
-no recovery scalar, and a seed without one makes that arm's recovery inconclusive. Pipeline delays are identical in
+same envelope over 2-8 s of the same arm and seed's stationary run (SD ddof 1; reported; no pulse can contaminate
+it). Excursion per pulse and band: |envelope - mean| > 2 SD at some sample in [onset, offset + 200 ms] (the window
+covers the filter, boxcar, RWS and synaptic delays, about 60-100 ms at 10-30 Hz, INFERRED); t_peak = the sample of
+largest |envelope - mean| in that window. Recovery time per pulse and band: from pulse offset to the start of the
+first 30 ms stay inside mean +- 2 SD that begins at or after max(t_peak, offset); no excursion gives 0 ms (the pulse
+left the band undisturbed); a stay not complete by 550 - L ms after offset (the next onset, or 8 s for the last
+pulse) is censored at 550 - L ms. Per pulse the larger of the two bands (censored if either is); per run the median
+over all 10 pulses (primary recovery scalar); a run with 5 or more censored pulses has no recovery scalar, and a seed
+without one makes that arm's recovery inconclusive. Per-band recovery, censored and no-excursion counts are reported
+per run. Pipeline delays are identical in
 every arm, so the paired difference compares like with like; the estimator is tested before sealing on a synthetic
 trace with a known injected excursion and recovery (section 7).
 Onset phase (covariate): alpha-beta phase of x_S 50 ms before onset (away from the segment edge), from
@@ -260,17 +263,18 @@ ruled.
 | primary contrast alpha = 1 (agent pick: the ruled nominal K_eph,E; other alpha values descriptive) | Hamm confirms |
 | sigma 0.3 S/m, T 1750 um, R_m patch mapping (section 4) | Hamm ratifies |
 | pulse amplitude ladder (section 5) | agent proposes |
-| analysis code with synthetic tests, committed before the seal: C builder and e @ q against the analytic fixture, uniform-Phi invariance, recovery estimator on a synthetic trace with known excursion and recovery, positive-control rule | agent |
+| analysis code with synthetic tests, committed before the seal: C builder and e @ q against the analytic fixture, uniform-Phi invariance, recovery estimator on a synthetic trace with known excursion and recovery, PLV and rate readouts on a planted case, positive-control rule | agent |
+| EPH-1 runner (`scripts/run_e2_stack.py` has no `source_feedback`, q save or `rate_schedule_hz`): extension with tests | agent |
 | a short runtime check of a 2-D `rate_schedule_hz` pulse at the pin (git grep only so far) | agent |
 | K_eph,PV = K_eph,SOM = 0 with two sensitivity arms | Hamm rules |
-| engine feature SHA with `source_feedback` modes (section 2) and the off-arm bitwise check; the SHA enters the env freeze | jaxfne session, after Hamm's word |
+| engine feature SHA with `source_feedback` modes (section 2), with a seed-1 off-arm bitwise smoke against t8b_ref; the SHA enters the env freeze | jaxfne session, after Hamm's word |
 | pulse duration 20 ms (ruled provisional): lock or change | Hamm |
 | `manifests/todo.json` SCI-LANSA-EPH-1: `frozen` lists "T8 reference layout, engine and seeds", amend to "engine except the source_feedback bump, off arm bitwise equal to t8b_ref (T8B, vlix); seeds 1..n"; `acceptance` "UNSET until sealed", set to section 5 decision rule and positive control | agent, with the seal |
 
 After the seal, before any score is read (not seal blockers), in this order: off and alpha = 0 (record only)
-bitwise checks against t8b_ref; new off runs at seeds 4..n on the feature SHA if n > 3; the in vivo field check
-(section 4); the alpha = 3 positive control (a fail is a STOP); the pulse amplitude calibration on seed 1
-(section 5); V1.
+bitwise checks against t8b_ref, seeds 1-3; new off runs at seeds 4..n on the feature SHA if n > 3; V1 (before any
+readout); the in vivo field check (section 4); the alpha = 3 positive control (a fail is a STOP); the pulse
+amplitude calibration on seed 1 (section 5).
 
 ## Revision log
 
@@ -326,3 +330,11 @@ bitwise checks against t8b_ref; new off runs at seeds 4..n on the feature SHA if
   ladder failure (fixed: 300 non-overlapping windows, ddof 1, STOP); readout sources, filter start at the first rws
   sample, PLV filtering before the discard, off = alpha = 0 in perturbation; section 7: synthetic analysis tests and a
   rate_schedule_hz runtime check before the seal, bitwise and positive-control checks first after it.
+- Rev 7 (2026-12-02), Gemini Neon review of 5b11349, 90/100 REVISE (physics 30/30, controls 25/25); findings checked
+  by the lead: "leaves" undefined when already outside at onset, and a baseline blip could end recovery before the
+  pulse response (fixed: exceedance |env - mean| > 2 SD, stay starts at or after max(t_peak, offset), no 0 clamp);
+  dropping no-excursion pulses biased the median upward (fixed: they count as 0 ms in the 10-pulse median); window
+  count and censor written for L = 20 ms only (fixed: floor(6000 / L), 550 - L ms); unit E rates and band power
+  cited to files that do not hold them (fixed: npz `counts`, `_motif.json` unit power, OBSERVED); V1 after readouts
+  in the post-seal order (fixed: V1 first); runner extension and readout tests missing from section 7 (added);
+  duplicate bitwise check split into a seed-1 smoke before the seal and seeds 1-3 after it.

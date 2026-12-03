@@ -108,7 +108,7 @@ Same-seed replay would reproduce the closed loop (deterministic run), so it is n
 | K_eph,E | 0.12 mm | owner ruling (section 6); Bikson 2004 mean (rat CA1 slice); alternatives 0.18 (Deans 2007), 0.27 (Radman 2009 L5 example), 0.25-0.32 (Fröhlich 2010, 0.49 +/- 0.12 mV at 2 mV/mm and 1.29 +/- 0.20 mV at 4 mV/mm, ferret slice infragranular neurons, n 11, ratio DERIVED) | ruled |
 | K_eph,PV, K_eph,SOM | 0 | Radman interneurons -0.29 to 0.14 mm, FS example -0.02; no class mean | ASSUMED, not ruled; sensitivity arms in section 3 |
 | thickness T | 1750 um (bracket 1500-2000) | macaque V1 in vivo 1.5-2.0 mm (Zhang, Li, Callaway 2024 bioRxiv) | cited range; point value a choice |
-| z_m | -depth_rel_L4 x T: S +700, M 0, D -525 um | Mulvey et al. 2024 (bioRxiv 10.1101/2024.03.27.587084v1) Methods 4.7: depth = (cell depth - mid-L4 depth) / total thickness, pia to white matter = 1, negative superficial; the axis -0.6..+0.4 spans 1, so mid-L4 lies at 0.6 of depth and S, M, D at 0.2, 0.6, 0.9 (L2/3, L4, L6) | INFERRED; conflict: `scripts/import_lansa_density.py` labels the source "uniform space", which Methods 4.11 defines as +-0.5 rescaled separately above and below L4 and which cannot hold -0.6; confirm which space `standard_edges` in `LANSA_processed_cyto.mat` uses |
+| z_m | -depth_rel_L4 x T: S +700, M 0, D -525 um | Mulvey et al. 2024 (bioRxiv 10.1101/2024.03.27.587084v1) Methods 4.7: depth = (cell depth - mid-L4 depth) / total thickness, pia to white matter = 1, negative superficial; the axis -0.6..+0.4 spans 1, so mid-L4 lies at 0.6 of depth and S, M, D at 0.2, 0.6, 0.9 (L2/3, L4, L6) | Methods 4.7 space, two concordant sources: the LANSA pipeline reads `standardEdges = pub.standard_edges; % laminar bin positions (proportion of depth from mid-L4)` (`/mnt/e/repos/_omission_scratch_731e0f41_20261022/manuscript/lansa/LANSA_Analysis_Pipeline.m:42`, OBSERVED, author comment), and the -0.6..0.4 range cannot fit the 4.11 +-0.5 space (DERIVED). The README's "standardized laminar space" and the importer's "uniform space" are labels, not the 4.11 definition. Not checked against data: `laminar_bounds` in the .mat (only copies under `/mnt/c/Quarantine/byod_2026-11-10/`, not opened) |
 | slab a_k < z < b_k, h_k | module bins of `scripts/lansa_module_density.py` (bin centers depth_rel_L4 S -0.6..-0.2, M -0.15..0.15, D 0.2..0.4), tiled at the half-bin (+-0.025) and clipped to the cortex -0.6..0.4, then z = -depth_rel_L4 x T: S +306.25 < z < +1050, M -306.25 < z < +306.25, D -700 < z < -306.25 um, h = 744, 612, 394 um (DERIVED, T 1750) | declared before any field value | DERIVED from a sealed declaration; slab centers +678, 0, -503 um differ from z_m by at most 22 um |
 | R_m | sqrt(N_m / (pi n_A f_m)): S 198, M 124, D 134 um | n_A 200,000 neurons/mm^2, f 28/45/27% (O'Kusky & Colonnier 1982) | arithmetic DERIVED; equating model cell counts with a real-density patch is a choice |
 
@@ -213,8 +213,14 @@ only vs off is reported beside it (how much of the effect the local field alone 
 removes the inter-laminar coupling operator; the realized local field still changes with the network state, so
 "inter-laminar" names the operator, not a field decomposition.
 t8b_ref r_proto per seed 0.332, 0.305, 0.381 (vlix, sum_over_cells, OBSERVED, `results/laminar_e2/t8b_ref_n4000_s{1,2,3}_T8_verdict.json`;
-SD 0.0386); taking SD_d = SD x sqrt(2) = 0.055 (conservative, ASSUMED), the half-width t_{n-1} SD_d / sqrt n is
-0.136 at n 3, 0.068 at n 5, 0.046 at n 8 (DERIVED from SD_d 0.0546). Positive control (stationary runs): a seed
+SD 0.0386); taking SD_d = SD x sqrt(2) = 0.055 (baseline seed spread, independent arms, ASSUMED), the half-width
+t_{n-1} SD_d / sqrt n is 0.136 at n 3, 0.068 at n 5, 0.046 at n 8 (DERIVED from SD_d 0.0546). Paired intervention
+differences measured on the T8B arms (arm minus t8b_ref, same seed, seeds 1-3, sealed scorer r_proto, OBSERVED from
+the `_similarity.json` files): SD_d 0.023 (dflat), 0.037 (drev), 0.035 (rflat), 0.041 (rrev), pooled 0.035 (8 df);
+half-width with the pooled value 0.087, 0.043, 0.029, 0.025 at n 3, 5, 8, 10 (DERIVED). Those arms are large
+interventions (mean d -0.16 to -0.78), so the ephaptic SD_d may differ; the sealed n uses the larger of 0.035 and
+the first paired estimate from seeds 1-3, never a smaller one. With delta = 0.05 a "no change" outcome needs the whole
+interval inside +-0.05: at half-width 0.029 only |mean d| < 0.021 qualifies, at 0.046 only |mean d| < 0.004. Positive control (stationary runs): a seed
 passes if its alpha = 3 run hits a stop state, or if, for a module u, |log a_u(alpha = 3 vs same-seed off)| exceeds
 that module's largest |log a_u(off s vs off s')| over all ordered seed pairs s != s' (seed noise as the null). The
 control passes if every seed passes and the seeds that pass by a_u share one module u and one sign; stop-state seeds
@@ -253,7 +259,7 @@ ruled.
 
 | item | owner |
 |---|---|
-| z_m: which space `standard_edges` uses (4.7 vs 4.11) | Hamm (private tree) |
+| z_m: Methods 4.7 space from the pipeline comment and the bin range (section 4); a data check against `laminar_bounds` needs the quarantined .mat released | Hamm (release or accept) |
 | SOM->E planes, PV apical/basal split, PV soma share as a point value (0.10-0.37 cited), projection factors c_ap, c_b: new sources or a declared assumption | agent proposes, Hamm rules |
 | E-only sources (R = 0 for PV and SOM, section 1, ASSUMED) | Hamm ratifies |
 | phase control: the ruling asks for the initial phase controlled; section 5 matches onsets and records phase as a covariate. Stratified control needs about 20 pulses per stratum, so 8 or more stationary-length perturbation runs per arm and seed | Hamm rules (trade-off: runs vs phase control) |
@@ -271,6 +277,25 @@ ruled.
 | engine feature SHA with `source_feedback` modes (section 2), with a seed-1 off-arm bitwise smoke against t8b_ref; the SHA enters the env freeze | jaxfne session, after Hamm's word |
 | pulse duration 20 ms (ruled provisional): lock or change | Hamm |
 | `manifests/todo.json` SCI-LANSA-EPH-1: `frozen` lists "T8 reference layout, engine and seeds", amend to "engine except the source_feedback bump, off arm bitwise equal to t8b_ref (T8B, vlix); seeds 1..n"; `acceptance` "UNSET until sealed", set to section 5 decision rule and positive control | agent, with the seal |
+
+Recommended rulings (pasted in chat 2026-12-02, marked by its author "Recommended rulings, not owner
+authorization"; pending Hamm's word, not ruled):
+
+| item | recommendation | agent note |
+|---|---|---|
+| depth axis | resolve from the `standard_edges` implementation (factual) | done as far as the code allows: Methods 4.7 (section 4) |
+| primary metric, contrast | r_proto; r_proto(alpha 1) - r_proto(alpha 0) | matches section 5 (alpha 0 = record only = off) |
+| delta, n | delta 0.05 absolute; n 8 paired seeds, conditional on the precision estimate, which must concern paired intervention differences | the 0.0546 was baseline spread (ASSUMED); measured paired SD_d 0.035 on T8B arms (section 5). At n 8 a "no change" outcome is reachable only for |mean d| < 0.021 (pooled) or < 0.004 (assumed); a half-width of 0.025 (delta / 2) needs n 10 at SD_d 0.035 |
+| recovery threshold | 10% relative change in recovery latency, not a correlation threshold | proposed operational form: delta_rec = 0.10 x mean over seeds of the off arm's recovery scalar, fixed when the off perturbation runs finish and before any alpha arm is scored; recovery may be 0 ms, so no log scale |
+| classification | interval above +delta enhancement, below -delta disruption, inside +-delta negligible, otherwise inconclusive; recovery direction-adjusted; stationary motif and dynamical stabilization kept apart | matches section 5 |
+| phase control | fixed onsets, pre-pulse phase as covariate | matches section 5 |
+| pulse duration | 20 ms | |
+| sigma, T, R_m | 0.3 S/m nominal; 1750 um reference; R_m mapping provisional, subject to dimensional and geometric checks | |
+| sources, K_PV, K_SOM | pyramidal only; K_PV = K_SOM = 0 in the principal sweep with both sensitivity arms | |
+| synaptic planes | accept provisionally; anatomical assumptions documented apart from measured quantities | the planes table marks DERIVED vs ASSUMED; SOM planes are still NOT FOUND and need a declared assumption |
+| JaxFNE | start `source_feedback` under the 0.5.11+ scope as a generic primitive; LANSA planes, populations and C stay in jomission | matches section 2 |
+| order | depth, engine, pulse schedule and ladder, analysis code and synthetic controls, independent review and seal, paired sweep | |
+| boundary | EPH-1 tests whether ephaptic coupling contributes to the existing spectrolaminar organization, not computational superiority or evolutionary advantage | |
 
 After the seal, before any score is read (not seal blockers), in this order: off and alpha = 0 (record only)
 bitwise checks against t8b_ref, seeds 1-3; new off runs at seeds 4..n on the feature SHA if n > 3; V1 (before any

@@ -18,8 +18,11 @@ D4 spectral redistribution: log ratio a300/off of band power (10-30 Hz, 50-150 H
 D5 rates: E, PV, SOM rate per module, a300 - off, paired.
 D6 field-spike timing: magnitude-squared coherence (Welch, 1 ms bins, 1 s segments) between E_axis_k and the E
    population count of module k, a300 (closed) - rec (open, alpha 0), band means, paired.
-D7 pairing: log a_u for a300_s vs off_s (paired) against a300_s vs off_(s mod 10 + 1) (unpaired) and off_s vs
-   off_(s mod 10 + 1) (seed-to-seed null); SD over seeds.
+D7 pairing: correlation over seeds of log 1-150 Hz power, off_s vs a300_s; spectral-shape residual rho paired vs
+   off_s vs off_(s mod 10 + 1). (The cyclic-pair SDs are kept in the JSON; the review found them a biased comparator.)
+D3 also: inter-module index var(E_k) / sum_m var(E_k from m) and a soma-referenced (dipole) index; the first D3
+   index depends on the channel decomposition and is kept only for the record.
+D8 GABA share of the RWS readout's variance per module.
 """
 from __future__ import annotations
 
@@ -73,6 +76,21 @@ def syn_per_cell(z, rec):
                   for u in MODULES], axis=1)
     gm = np.array([g[:, unit == u].sum(axis=1).mean() / rec["sizes"][u]["E"] for u in MODULES])
     return I, gm
+
+
+def syn_parts(z, rec) -> list:
+    """Per module, share of the RWS signal's variance (2-8 s) carried by its GABA term: var(alpha_rws I_gaba) /
+    (var(I_ampa) + var(alpha_rws I_gaba)), the two terms of e2_motif_figure.rws without the 6 ms shift."""
+    g = z["g_nS"].astype(np.float64)[I0:]
+    cols, rev = rec["g_columns"], np.asarray(rec["g_reversal_mV"])
+    unit = np.array([c[0] for c in cols])
+    out = []
+    for u in MODULES:
+        I = np.abs(g * (V_REF_MV - rev)[None])
+        ia = I[:, (unit == u) & (rev > -40)].sum(axis=1)
+        ig = t8a.mf.RWS_ALPHA * I[:, (unit == u) & (rev <= -40)].sum(axis=1)
+        out.append(float(ig.var() / (ia.var() + ig.var())))
+    return out
 
 
 def rates(z, rec) -> dict:
@@ -134,7 +152,21 @@ def main(out: Path) -> int:
         e = np.asarray(ra["eph1"]["e_mV_per_mm_per_pA"])
         qq = qr[I0:]
         contrib_var = np.stack([(e[k][None] * qq).var(axis=0) for k in range(len(MODULES))])  # [k, channel]
+        # gauge-free variants (Neon review): per source module, and soma-referenced (dipole) terms
+        Ekm = np.stack([np.stack([qq[:, 4 * m:4 * m + 4] @ e[k, 4 * m:4 * m + 4] for m in range(len(MODULES))], axis=1)
+                        for k in range(len(MODULES))])  # [k, T, m]
+        inter = Er.var(axis=0) / Ekm.var(axis=1).sum(axis=1)
+        dip = []
+        for k in range(len(MODULES)):
+            terms = [(e[k, 4 * m + p] - e[k, 4 * m]) * qq[:, 4 * m + p] for m in range(len(MODULES)) for p in (1, 2, 3)]
+            resid = Er[:, k] - sum(terms)  # soma-plane remainder: sum_m e_k,soma(m) * sum_p q_(m,p)
+            dip.append(float(Er[:, k].var() / (sum(t.var() for t in terms) + resid.var())))
+        per[s]["D1"]["E_mean_mV_mm_a300"] = Ea.mean(axis=0).tolist()
+        per[s]["D1"]["I_feedback_mean_pA"] = (alpha * GL_NS * K * Ea.mean(axis=0)).tolist()
+        rws_src = syn_parts(za, ra)
+        per[s]["D8_gaba_share_of_rws_var"] = rws_src
         per[s]["D3"] = {"cancellation_index_rec": (Er.var(axis=0) / contrib_var.sum(axis=1)).tolist(),
+                        "intermodule_index_rec": inter.tolist(), "dipole_referenced_index_rec": dip,
                         "source_module_var_share_rec": [[float(contrib_var[k, 4 * m:4 * m + 4].sum() / contrib_var[k].sum())
                                                          for m in range(len(MODULES))] for k in range(len(MODULES))]}
         rate_a, rate_o = rates(za, ra), rates(zo, ro)
@@ -151,7 +183,9 @@ def main(out: Path) -> int:
             "unpaired": np.log(t8a.gain_null(S[nxt]["off"], S[s]["a300"])[0]).tolist(),
             "off_vs_off": np.log(t8a.gain_null(S[nxt]["off"], S[s]["off"])[0]).tolist(),
             "rho_paired": t8a.gain_null(S[s]["off"], S[s]["a300"])[2].tolist(),
-            "rho_off_vs_off": t8a.gain_null(S[nxt]["off"], S[s]["off"])[2].tolist()}
+            "rho_off_vs_off": t8a.gain_null(S[nxt]["off"], S[s]["off"])[2].tolist(),
+            "log_power_off": np.log(np.real(np.einsum("fuu->u", S[s]["off"][t8a.F]))).tolist(),
+            "log_power_a300": np.log(np.real(np.einsum("fuu->u", S[s]["a300"][t8a.F]))).tolist()}
 
     def agg(path):
         return {u: tint([path(per[s])[i] for s in SEEDS]) for i, u in enumerate(MODULES)}
@@ -175,6 +209,16 @@ def main(out: Path) -> int:
         "D7_sd_log_a": {k: {u: float(np.std([per[s]["D7"][k][i] for s in SEEDS], ddof=1)) for i, u in enumerate(MODULES)}
                         for k in ("paired", "unpaired", "off_vs_off")},
         "D7_rho": {k: agg(lambda p, k=k: p["D7"][k]) for k in ("rho_paired", "rho_off_vs_off")},
+        "D7_paired_corr_log_power": {u: float(np.corrcoef([per[s]["D7"]["log_power_off"][i] for s in SEEDS],
+                                                          [per[s]["D7"]["log_power_a300"][i] for s in SEEDS])[0, 1])
+                                     for i, u in enumerate(MODULES)},
+        "D7_sd_log_power": {arm: {u: float(np.std([per[s]["D7"][f"log_power_{arm}"][i] for s in SEEDS], ddof=1))
+                                  for i, u in enumerate(MODULES)} for arm in ("off", "a300")},
+        "D3_intermodule_index_rec": agg(lambda p: p["D3"]["intermodule_index_rec"]),
+        "D3_dipole_referenced_index_rec": agg(lambda p: p["D3"]["dipole_referenced_index_rec"]),
+        "D1_E_mean_a300": agg(lambda p: p["D1"]["E_mean_mV_mm_a300"]),
+        "D1_I_feedback_mean_pA": agg(lambda p: p["D1"]["I_feedback_mean_pA"]),
+        "D8_gaba_share_of_rws_var": agg(lambda p: p["D8_gaba_share_of_rws_var"]),
     }
     res = {"schema": "jomission.eph1_diagnostics.v1", "status": "EXPLORATORY (no verdict; sealed STOP unchanged)",
            "constants": {"C_pF": C_PF, "gL_nS": GL_NS, "g_ext_nS": G_EXT_NS, "V_ref_mV": V_REF_MV, "window_ms": [T0_MS, 8000.0],

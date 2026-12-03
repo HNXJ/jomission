@@ -45,7 +45,7 @@ that lacked a DOI Crossref has received one at integration.
 | B9 | dip p = 0.99 CB and CR; AUC 0.635-0.700; TPR 0.33-0.40, FPR 0.05-0.15; cost ratios 3:1-5:1 | OBSERVED | Results, criterion 2 (IF dip) and MERFISH ROC |
 | B10 | PV/CB/CR leaves 25% V1, 33% V2; PV/SST/VIP 22%, 30% | OBSERVED | criterion 3 |
 | B11 | macaque VIP+ cells lack 5-HT3R | OBSERVED with caveats | Discussion: "unpublished data"; the sentence's subject is "putatively inhibitory CB+ neurons ... express VIP" (likely CR+); not a published measurement |
-| B12 | SST and VIP rare in layers 4-6 | OBSERVED | Discussion |
+| B12 | SST and VIP rare in layers 4-6 | OBSERVED | Discussion statement on macaque cortex ("rarely found in layers 4-6"), not a V1/V2 laminar count |
 | B13 | 46-49% of GAD1+/VGAT+ co-express VGLUT1 mRNA | OBSERVED | Table 6 (MERFISH) |
 | R1 | lansa_density_X.json used only to scale module size N_E | DERIVED, incomplete | caminos_stack.lansa_bins: median over areas of X summed over types scales N_E per bin; in-degree follows through p = K/N_E (results.tex:18-19) |
 | R2 | SST/PV ramp 0.25/1/2 imposed, against CB profile; built PV 868/344/159 vs PV L4 peak | OBSERVED | results.tex:18-26; caminos_stack.py RHO, RHO_LO/HI |

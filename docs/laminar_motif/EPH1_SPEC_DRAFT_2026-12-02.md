@@ -5,8 +5,7 @@ coupling enhances, stabilizes, disrupts or leaves unchanged the motif. Owner dec
 the JaxFNE AdEx kernel (`EPH1_P0A_CODE_READ_2026-12-02.md`); owner rulings in section 6. Order per RESEARCH_SCOPE R5:
 Q -> Phi under declared geometry, conductivity, reference and boundaries, then feedback. No symbol may be chosen by a
 LANSA score. Symbol note: the polarization gain is K_eph,c (code `K_E` in `caminos_stack.py` is the E in-degree).
-Revision 2 (2026-12-02) applies the Gemini Neon review (41/100, REVISE; findings verified by the lead, receipts in
-the revision log at the end).
+Revision 8 (2026-12-02); revisions 2-8 and their receipts in the revision log at the end.
 
 ## 1. Chain (one step, lag 1)
 
@@ -48,8 +47,8 @@ JaxFNE owns the implementation of the primitive; jomission owns the geometry (R 
 interpretation (owner ruling, section 6).
 
 `simulate_adex(..., source_feedback={"R": [M, N, n_r], "C": [N, M], "lag_steps": 1})`, M = source channels, one
-per (module, plane): the soma plane and each synaptic plane of each module (3 modules x 4 planes now, up to 7
-once the SOM planes are set).
+per (module, plane): the soma plane and each synaptic plane of each module (3 modules x 4 planes, 12 channels;
+section 4).
 q(t) = sum_r R[:, :, r] @ I_r(t) (pA, extracellular source current per channel; R dimensionless). For an E cell j
 of module m and receptor r, R carries +1 at m's soma plane and -w at each of r's synaptic planes in m (a synaptic
 plane at d = 0 is merged into the soma plane, which then carries 1 - w_soma); R is 0 for PV and SOM cells (no
@@ -94,7 +93,7 @@ k (the field its cells receive); in the open-loop arm q is the replayed trace.
 | off | `source_feedback` absent | bitwise equal to the t8b_ref npz (351f6048), as T8B check 1 |
 | record only (= the alpha = 0 arm) | R present, C None | bitwise equal to off in every array; q gives the alpha = 0 field |
 | uniform Phi | C-builder unit test: a constant added to every Phi leaves C unchanged (only gradients enter) | no simulation arm |
-| open loop | stationary runs only: alpha = 1, `q_replay` (D off) with the q trace of the alpha = 1 closed-loop run of seed s' = s mod n + 1, into seed s | same field statistics, no causal loop: separates feedback from field presence |
+| open loop | stationary runs only: alpha = 1, `q_replay` (D off) with the q trace of the alpha = 1 closed-loop run of seed s' = s mod 10 + 1, into seed s | same field statistics, no causal loop: separates feedback from field presence |
 | local only | alpha = 1, C with every cross-module entry set to 0 (a cell feels only its own module's planes; its own-module entries unchanged) | no simulation constant changes and nothing is rescaled; separates the inter-laminar field from the local field (a permutation of module rows was rejected in rev 4: it swaps strong local feedback for a cross-module cycle and changes each module's field size) |
 | interneuron sensitivity | alpha = 1, K_eph,PV = K_eph,SOM = +0.14 and -0.29 mm (Radman 2009 interneuron range ends), two arms | bounds the K = 0 assumption |
 
@@ -174,7 +173,7 @@ of a module pooled, to that module's E_axis filtered 10-30 and 50-150 Hz (4th-or
 Hilbert phase; scipy `butter(4, band, "bandpass", fs=10000, output="sos")`, as `scripts/e2_t8a.py:139`, applied
 to the whole trace, spikes and phases after the discard only); (d) motif, sum_over_cells row, all from `scripts/e2_scorer.py` `verdict` (a run counts only with
 n_freq_used == 150): primary r_proto (mean over f of r over the 21 bins against the area-mean map; the "LANSA
-composite" of the ruling, agent mapping to confirm; equal to the `e2_motif_similarity.py` value on t8b_ref seeds
+composite" of the first ruling, mapped to r_proto by the second ruling, section 6; equal to the `e2_motif_similarity.py` value on t8b_ref seeds
 1-3, OBSERVED); secondary r_ab, r_gm (verdict bands 10-30, 50-150 Hz), r_ab_manuscript, r_gm_manuscript (8-30,
 31-150 Hz), crossing_2se (from `<TAG>_motif.json`, as the verdict reads it); also mid-depth gamma (`scripts/e2_mid_gamma.py`),
 unit E rates (npz `counts` block `<unit>_E`, `scripts/run_e2_stack.py:80, :107`, summed over 2-8 s / (N_E x 6 s),
@@ -219,7 +218,8 @@ reported, not tested. Effect = paired mean difference (alpha = 1 minus off) with
 interval lies above +delta, disrupts if below -delta, no change if inside +-delta, inconclusive otherwise; delta = 0.05
 (ruled). Recovery (secondary): effect = paired mean of off minus alpha = 1 recovery scalar, same interval rule with
 delta_rec = 0.10 x the mean over seeds of the off arm's recovery scalar (ruled; fixed when the off perturbation runs
-finish, before any alpha arm is scored): "shortens" above +delta_rec, "lengthens" below -delta_rec. Qualifiers, r_proto only, on an enhances or
+finish, before any alpha arm is scored; an off-arm mean of 0 ms, i.e. pulses that never left the band, is a STOP like
+a ladder failure): "shortens" above +delta_rec, "lengthens" below -delta_rec. Qualifiers, r_proto only, on an enhances or
 disrupts outcome, each on the paired difference (alpha = 1 minus control) with its 95% t interval excluding 0 on
 the side of the main effect: "feedback-specific" against open loop; "inter-laminar" against local only. Each
 qualifier is reported held or not held; with neither held the outcome is "unqualified" (no claim either way). Local
@@ -261,7 +261,7 @@ ruled.
 |---|---|---|
 | engine | `source_feedback` in JaxFNE AdEx, target 0.5.11+; JaxFNE owns the physics implementation, jomission the geometry, intervention and interpretation | the jaxfne session still needs Hamm's word there |
 | d_r, s_r | published contact distributions | keeps the in vivo field amplitude an independent check |
-| K_E (K_eph,E) | 0.12 nominal, subject to dimensional verification | mV per V/m = mm; 0.12 mm as in Bikson 2004 |
+| K_E (K_eph,E) | 0.12 nominal, subject to dimensional verification | mV per V/m = mm (checked: 1 mV / (1 V/m) = 1e-3 m); 0.12 mm as in Bikson 2004 |
 | gamma transfer | option (a): accept and declare the underestimate (0.16/0.40 = 0.40 at 50 Hz); never compensate through alpha; frequency correction is a separate lineage | a null on superficial gamma has limited interpretability, declared in advance |
 | z_m | resolve against the original density source (Mulvey et al. 2024), mandatory before sealing | Methods 4.7 read 2026-12-02; one confirmation left (section 4) |
 | alpha grid | 0, 0.25, 0.5, 0.75, 1, 3; alpha = 3 is the positive control | |
@@ -305,7 +305,8 @@ which seed count, Hamm answered "Adopt, n = 10" (chat, 2026-12-02). Ruled:
 After the seal, before any score is read (not seal blockers), in this order: off and alpha = 0 (record only)
 bitwise checks against t8b_ref, seeds 1-3; new off runs at seeds 4..10 on the feature SHA; V1 (before any
 readout); the in vivo field check (section 4); the alpha = 3 positive control (a fail is a STOP); the pulse
-amplitude calibration on seed 1 (section 5).
+amplitude calibration on seed 1 (section 5); the off-arm perturbation runs at seeds 1-10 and delta_rec, committed
+before any alpha-arm perturbation run is scored.
 
 ## Revision log
 
@@ -376,3 +377,7 @@ amplitude calibration on seed 1 (section 5).
   recovery, the rest as listed. Section 4 declares the plane point values (c_b, c_ap, AMPA/PV/SOM planes, 4 channels
   per module); section 5 drops the "larger of 0.035 and the seeds 1-3 estimate" n rule (n fixed, realized
   half-width reported); section 7 keeps only agent items, the depth source-coordinate check and the engine SHA.
+  Reviewer subagent (non-writer) on cb34a80: PASS, arithmetic recomputed (half-width 0.0250, net moment -18.275 um);
+  minors fixed: stale plane count, header revision, open-loop n, r_proto mapping, delta_rec = 0 declared a STOP,
+  off perturbation runs and delta_rec added to the post-seal order, K_eph,E dimension check written out. Not changed:
+  c_b, c_ap and the PV soma share stay fixed provisional values with no sensitivity arm (no symbol is tuned).

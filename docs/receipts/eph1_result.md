@@ -44,6 +44,11 @@ seed-1 smoke pair with alpha 0 and no pulse, 7 of 10 declared onset windows show
 0 censored). The ladder's excursion criterion (at least 5 of 10) is met by unperturbed activity at that seed, so a
 recovery readout from this protocol would not be specific to the pulse. Stage C, where it applies, did not run.
 
+Additive correction (non-writer review of 62b323e, 93/100): "the readouts can detect the coupling, and it did not"
+leaves two readings open, a null effect of the term at alpha = 3 and readout insensitivity; they are not
+distinguished (INFERRED that either holds). The specificity limitation rests on one seed (seed 1); "would not be
+specific to the pulse" is INFERRED from that seed, not observed across seeds.
+
 ## Visualization (contract `manifests/visualization_contract.json`)
 
 - V0 `results/viz/eph1/jaxfne_network_hspice.png`

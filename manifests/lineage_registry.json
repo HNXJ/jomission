@@ -4092,7 +4092,7 @@
    ],
    "inferred": [
     {
-     "claim": "the sealed readouts cannot resolve the coupling at the calibrated scale, so H06 is not testable by this protocol; a test needs stronger coupling or a more sensitive readout, as a new lineage",
+     "claim": "no detectable per-module amplitude change at alpha = 3 (three times K_phys); a null effect of the term and readout insensitivity are not distinguished, so H06 is not testable by this protocol; a test needs stronger coupling or a more sensitive readout, as a new lineage",
      "evidence_class": "INFERRED"
     }
    ],

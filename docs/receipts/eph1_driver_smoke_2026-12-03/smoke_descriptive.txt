@@ -1,0 +1,5 @@
+verdict present {'off': [True, True], 'a100': [True, True], 'open': [True, True]}
+{"dose_response_r_proto": ["a100", "open"], "r_ab": ["a100", "open"], "r_gm": ["a100", "open"], "r_ab_manuscript": ["a100", "open"], "r_gm_manuscript": ["a100", "open"], "crossing_2se": ["off", "a100", "open"], "E_rate_hz": ["a100", "open"], "band_power": ["a100", "open"], "mid_gamma": ["a100", "open"], "t8b_decomposition": ["a100", "open"], "t8b_summary": ["a100", "open"], "plv": ["a100", "open"], "plv_open_to_replayed_field": ["S", "M", "D"], "donor_vs_host_E_axis": [1, 2]}
+plv a100 S {'ab': {'d': [0.0, 0.0, None, None, None, None, None, None, None, None], 'n': 2, 'mean': 0.0, 'ci': [0.0, 0.0]}, 'gamma': {'d': [0.0, 0.0, None, None, None, None, None, None, None, None], 'n': 2, 'mean': 0.0, 'ci': [0.0, 0.0]}}
+t8b keys ['a', 'power_ratio_1_150', 'nE_ratio', 'rho', 'D', 'e', 'phi', 'X']
+donor_vs_host s1 S {'donor': {'mean': -0.28132543241934743, 'sd': 0.1994336618803098, 'peak_hz': {'ab': 13.0, 'gamma': 57.0}}, 'host': {'mean': -0.28132543241934743, 'sd': 0.1994336618803098, 'peak_hz': {'ab': 13.0, 'gamma': 57.0}}}

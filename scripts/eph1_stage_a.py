@@ -35,8 +35,8 @@ def tag(arm: str, s: int) -> str:
     return f"eph1_{arm}_n4000_s{s}_T8"
 
 
-def provenance(t: str) -> list[str]:
-    p = E2 / f"{t}.json"
+def provenance(t: str, rd: Path | None = None) -> list[str]:
+    p = (rd or E2) / f"{t}.json"
     if not p.is_file():
         return [f"{t}: no run record"]
     r = json.loads(p.read_text(encoding="utf-8"))

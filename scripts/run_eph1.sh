@@ -11,7 +11,7 @@
 #   E2 stationary: open (replay of donor s + 10) seeds 1-10 (after E)
 #   F  pulsed: a025 a050 a075 a100 a300 local ipos ineg seeds 1-10 at the ladder choice   (80 runs, 3 at once)
 #   score ARM [ARM ...]  the sealed E2 chain (motif figure, similarity, scorer) on eph1_<arm>_n4000_s1..10_T8
-# The ladder choice is results/laminar_e2/eph1_ladder_choice.json {"chosen_index": 0-7, "chosen_m": LADDER[i], ...}, by the
+# The ladder choice is results/laminar_e2/eph1_ladder_choice.json {"chosen_index": 0-6, "chosen_m": LADDER[i], ...}, by the
 # stage C driver; nothing else sets m. Tags: eph1_<arm>_n4000_s<seed>_T8, eph1p_<arm>_..., eph1lad_m<m, . as p>_rec_...
 cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
 : "${PY:?set PY to the interpreter}" "${JAXFNE_SITE:?set JAXFNE_SITE to the 41beee6 side-install}"
@@ -86,7 +86,7 @@ pulsed() {  # stdin lines "prefix arm seed m"; spec section 5 resources: 3 pulse
 
 chosen_m() {  # the ladder step named by chosen_index; chosen_m must equal it numerically
   local i m; i=$(jq -er '.chosen_index' "$R/eph1_ladder_choice.json") || { echo "no ladder choice" >&2; return 1; }
-  [[ $i =~ ^[0-7]$ ]] || { echo "chosen_index $i is not a ladder index" >&2; return 1; }
+  [[ $i =~ ^[0-6]$ ]] || { echo "chosen_index $i is not a ladder index" >&2; return 1; }
   m=${LADDER[$i]}
   jq -e --argjson m "$m" '.chosen_m == $m' "$R/eph1_ladder_choice.json" > /dev/null \
     || { echo "chosen_m differs from LADDER[$i] = $m" >&2; return 1; }

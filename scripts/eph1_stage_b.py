@@ -2,8 +2,8 @@
 
 Usage: python scripts/eph1_stage_b.py [OUT_JSON]   (default results/laminar_e2/eph1_stage_b.json)
 
-Needs stage A passed (results/laminar_e2/eph1_stage_a.json "pass") and the V1 rasters of alpha 1 and alpha 3, seed 1
-(results/viz/eph1/raster_initial_1000ms_alpha1.png, _alpha3.png) on disk before it reads anything.
+Needs stage A passed (results/laminar_e2/eph1_stage_a.json "pass") and the V1 rasters of off, alpha 1 and alpha 3,
+seed 1 (results/viz/eph1/raster_initial_1000ms.png, _alpha1.png, _alpha3.png) on disk before it reads anything.
 - in vivo field check: `scripts/eph1_field_check.py eph1_a100_n4000_s1_T8` (spec section 4); outside the band: STOP.
 - positive control (spec section 5, `eph1_readouts.positive_control`): per seed 1-10, stop states of off and a300
   (`is_stop_state` on E rates over 2-8 s), log a_u from `scripts/e2_t8a.py` `gain_null` (a300 spectra vs same-seed off
@@ -59,9 +59,9 @@ def main(out: Path) -> int:
     sa = E2 / "eph1_stage_a.json"
     if not sa.is_file() or json.loads(sa.read_text(encoding="utf-8")).get("pass") is not True:
         pre.append("stage A not passed")
-    for a in ("alpha1", "alpha3"):
-        if not (VIZ / f"raster_initial_1000ms_{a}.png").is_file():
-            pre.append(f"V1 raster {a} missing")
+    for f in ("raster_initial_1000ms", "raster_initial_1000ms_alpha1", "raster_initial_1000ms_alpha3"):
+        if not (VIZ / f"{f}.png").is_file():
+            pre.append(f"V1 raster {f} missing")
     runs = ["eph1_a100_n4000_s1_T8"] + [f"eph1_{a}_n4000_s{s}_T8" for s in SEEDS for a in ("off", "a300")]
     missing = [t for t in runs if not ((E2 / f"{t}.json").is_file() and (E2 / f"{t}.npz").is_file())]
     if missing:

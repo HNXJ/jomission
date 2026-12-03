@@ -46,12 +46,21 @@ Scoring and drivers (tightened after the Sonnet review of a9dc77d, REVISE 75/100
   `scripts/eph1_stage_b.py`, frozen here; stage B computes log a_u on unscored runs with the 2 s discard).
 - The pulse amplitude comes only from `results/laminar_e2/eph1_ladder_choice.json`
   `{"chosen_index": i, "chosen_m": LADDER[i], ...}`, written by the stage C driver; the launcher refuses an index
-  outside 0-7 or a chosen_m that differs from its ladder step. No override exists.
+  outside 0-6 (the last step cannot be chosen, `ladder_choice`) or a chosen_m that differs from its ladder step. No override exists.
 - The drivers (ladder choice, per-arm recovery with twin checks, off-arm delta_rec, the H06 decision, qualifiers,
   dose-response and descriptive readouts) are `scripts/eph1_analysis.py`, frozen above with planted-case tests
-  (`tests/test_eph1_drivers.py`: stop states, donor stops, missing pairs, twin-check failure, off mean 0, ladder STOPs;
-  each decision rule mutated in turn makes at least one test fail). They only call `eph1_readouts`, the E2 scorers
-  and `e2_t8a`, and choose no constant. Every script used on EPH-1 outputs that is not listed as frozen here (V2/V3
+  (`tests/test_eph1_drivers.py`: stop states, donor stops, missing pairs, twin-check failure, off mean 0, ladder STOPs,
+  saturation and last-step rules, provenance, preconditions, and the real readout wiring: stage B log a_u sign and
+  argument order, the S column of the recovery signal, twin JSON parsing, pulse-schedule refusal; each decision rule,
+  and each wiring swap, mutated in turn makes at least one test fail). They only call `eph1_readouts`, the E2 scorers
+  and `e2_t8a`, and choose no constant. Further consequences fixed in the drivers: a twin failure is checked before
+  any readout of that run; provenance (as stage A) of every run read in stages C-F and of every scored run is a STOP;
+  a recovery file's STOP is a STOP of the summary; a missing run or ladder choice is a precondition (nothing is
+  written); an alpha-arm recovery needs `eph1_off_recovery.json` without a STOP; a donor stop removes its open-loop
+  pair from every readout; the donor-vs-host field statistics compare the donor field with the host seed's own
+  alpha = 1 field (the open run's q is the donor's replayed q in JaxFNE replay mode, so it cannot serve as the host).
+  Crash smokes of the recovery and descriptive paths on the alpha 0 smoke pair:
+  `docs/receipts/eph1_driver_smoke_2026-12-03/`. Every script used on EPH-1 outputs that is not listed as frozen here (V2/V3
   figures, recovery-against-phase plots, the lineage record) is descriptive, chooses no rule, and is committed,
   pushed and reviewed by a non-writer before its output is cited. Stage B is launched only after these drivers are
   pushed and reviewed by a non-writer, so no driver is written after any alpha > 0 output exists (stage A outputs are

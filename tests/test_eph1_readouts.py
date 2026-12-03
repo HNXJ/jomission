@@ -200,6 +200,25 @@ def test_first_diff_step():
         r.first_diff_step(a, b.astype(np.float64))
     with pytest.raises(ValueError):
         r.first_diff_step(a, b[:10])
+    assert r.first_diff_step(a[:0], b[:0]) is None
+
+
+def test_twin_verdict():
+    good = {"counts": 5029, "lfp_pA": 5049, "g_nS": 5049, "q": 5020}
+    ras = {"S_E": True, "D_SOM": True}
+
+    def v(first=good, arrival=5020, n=10000, raster=ras, n_pre=900, eph1=True):
+        return r.twin_verdict(first, arrival, n, raster, n_pre, eph1)
+
+    assert v()["ok"] is True and v()["first"] == 5020  # a change exactly at arrival passes
+    assert v(first={**good, "q": 5019})["ok"] is False  # one step before arrival fails
+    assert v(first={k: x for k, x in good.items() if k != "q"})["ok"] is False  # EPH-1 run without q
+    assert v(first={k: x for k, x in good.items() if k != "q"}, eph1=False)["ok"] is True  # off-arm pair
+    assert v(first={k: x for k, x in good.items() if k != "g_nS"})["ok"] is False
+    assert v(first={k: None for k in good})["ok"] is False  # the pulse changed nothing
+    assert v(arrival=0)["ok"] is False and v(arrival=10000)["ok"] is False
+    assert v(n_pre=0)["ok"] is False and v(raster={})["ok"] is False  # empty examined set
+    assert v(raster={"S_E": True, "D_SOM": False})["ok"] is False
 
 
 def test_in_vivo_field_check():

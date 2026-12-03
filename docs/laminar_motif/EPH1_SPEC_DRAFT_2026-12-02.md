@@ -5,7 +5,7 @@ coupling enhances, stabilizes, disrupts or leaves unchanged the motif. Owner dec
 the JaxFNE AdEx kernel (`EPH1_P0A_CODE_READ_2026-12-02.md`); owner rulings in section 6. Order per RESEARCH_SCOPE R5:
 Q -> Phi under declared geometry, conductivity, reference and boundaries, then feedback. No symbol may be chosen by a
 LANSA score. Symbol note: the polarization gain is K_eph,c (code `K_E` in `caminos_stack.py` is the E in-degree).
-Revision 12 (2026-12-03); revisions 2-12 and their receipts in the revision log at the end.
+Revision 13 (2026-12-03); revisions 2-13 and their receipts in the revision log at the end.
 
 ## 1. Chain (one step, lag 1)
 
@@ -222,7 +222,9 @@ step on the declared ladder, or a stop state in the seed-21 stationary off run, 
 fixed, identical in every arm and seed: 10 pulses at 2.5 s + 0.55 k s (k = 0..9); timing is matched across arms
 by construction. Signal x_S: the S column of the RWS proxy `rws` (`scripts/e2_motif_figure.py:60`) at dt 0.1 ms,
 not downsampled; rws[i] = |I_ampa(i dt)| - 1.65 |I_gaba((i + d) dt)|, d = 6 ms (`:74`, `:229`), so sample i is
-timestamped (i + d) dt, the latest time it uses, which keeps every readout causal (OBSERVED in the code).
+timestamped (i + d) dt, the latest time it uses, which keeps every readout causal (OBSERVED in the code); at
+timestamp t = (i + d) dt it reads |I_ampa(t - 6 ms)| - 1.65 |I_gaba(t)|, the form used below and in
+`eph1_readouts` (`rws_time_ms`).
 Band power envelope per band b (10-30, 50-150 Hz): causal band-pass `sosfilt` with scipy
 `butter(4, band, "bandpass", fs=10000, output="sos")` from zero initial state at the first rws sample (6 ms),
 squared, causal 50 ms boxcar mean; the 2 s discard is the filter warm-up. Reference per band: mean and SD of the
@@ -233,8 +235,8 @@ synaptic delay, and rws at timestamp t uses I_gaba(t) and I_ampa(t - 6 ms); syna
 than 2 + 2 + 2 = 6 ms (drive, E to PV, PV to E) and AMPA no earlier than 2 + 2 + 6 = 10 ms; in the interneuron
 arms the field reaches PV and SOM one step (0.1 ms) after the drive changes q, so GABA can arrive at
 2 + 0.1 + 2 = 4.1 ms; one bound for every arm, drive plus one synaptic delay, 4 ms (`eph1_readouts.ARRIVAL_MS`;
-OBSERVED at seed 99, 1 s, alpha 1 closed loop: first S PV change 5.1 ms, E only, and 4.7 ms, interneuron
-+0.14 mm, after onset, `scripts/eph1_twin_check.py`); rev 10 used 8 ms and rev 11 6 ms, which missed the
+OBSERVED at seed 99, 1 s, alpha 1 closed loop: first S PV spike change 5.1 ms, E only, and 4.7 ms,
+interneuron +0.14 mm, after onset, so their GABA reaches x_S at 7.1 and 6.7 ms; `docs/receipts/eph1_twin_smoke_2026-12-03/`); rev 10 used 8 ms and rev 11 6 ms, which missed the
 interneuron-arm path; the window
 covers the filter, boxcar, RWS and synaptic delays, about 60-100 ms at 10-30 Hz, INFERRED); t_peak = the sample of
 largest |envelope - mean| in that window. Recovery time per pulse and band: from pulse offset to the start of the
@@ -261,7 +263,8 @@ bitwise identical to the perturbation run until the pulse arrives, so the covari
 unperturbed phase (OBSERVED at seed 99, 1 s: alpha 0, schedule check, first difference at step 5037; alpha 1
 closed loop, E only and interneuron arms, first difference at the arrival step 5020 in q and later in every
 other array, `scripts/eph1_twin_check.py`; checked on every perturbation run against its stationary run before
-the covariate is read, and a difference before the arrival step is a STOP), from `sosfiltfilt` and Hilbert
+the covariate is read; a difference before the arrival step is a STOP, and `eph1_readouts.twin_verdict` also
+fails a pair without q, without spikes before arrival, or with no difference at all), from `sosfiltfilt` and Hilbert
 over the whole run, the onset at least 1 s (`PHASE_EDGE_MS`) from both trace edges; reported per arm (circular histogram over seeds, recovery against phase); not
 tested. Rev 9 and 10 read the phase 200 ms before onset, which carries almost no information on the phase at onset. Perturbation runs give recovery only; r_proto comes from stationary runs only.
 
@@ -508,3 +511,13 @@ before any alpha-arm perturbation run is scored. Every perturbation run is check
   finite scalars in `classify_recovery`; the mutation check runs on a temporary copy, never on the tracked
   module. 41 of 41 rule mutants killed. Not changed: the packet's seeds 4-10 record runs were already in this
   spec (packet synced).
+- Rev 13 (2026-12-03), Gemini Neon review of 04ed980, REVISE 93/100 (physics 24/25, controls 24/25, readouts
+  24/25, seal readiness 21/25), and Sonnet reviewer, PASS-WITH-MINORS; findings checked by the lead: the twin
+  check read the onset from a config file (the record has no `config` key), skipped q when both files were
+  missing, passed a pair with no difference at all, and had no test (fixed: onset from the run record;
+  `twin_verdict` requires q for EPH-1 runs, arrival inside the run, spikes before arrival and some
+  difference, with a planted test and six mutants); the 4.7 ms value is an S PV spike time, its GABA reaches
+  x_S at 6.7 ms (wording fixed; the 4 ms bound stands on the 4.1 ms derivation); `first_diff_step` docstring
+  (NaN bit patterns) and zero-row case; `eph1_field_check.py` refuses another dt, local-only runs and a wrong
+  q shape; the smoke was rerun at 04ed980 and its twin-check JSONs committed (first-difference steps equal to
+  the first run). 47 of 47 rule mutants killed.

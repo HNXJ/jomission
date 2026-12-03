@@ -1,4 +1,4 @@
-# EPH-1 seal packet (2026-12-02, spec rev 12 2026-12-03): DRAFT for the owner, not a seal
+# EPH-1 seal packet (2026-12-02, spec rev 13 2026-12-03): DRAFT for the owner, not a seal
 
 Lineage SCI-LANSA-EPH-1, spec `docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md`. The seal itself is the owner's
 (campaign ruling: "Scientific seals and consequential claim changes remain owner-controlled"). This packet lists what
@@ -22,13 +22,13 @@ the seal would freeze, the pre-seal evidence, and what stays open.
 | engine SHA smoke: off arm seed 1 vs t8b_ref | npz bitwise equal, file SHA-256 identical; 527-commit engine migration leaves the event route bit-identical | parity receipt, Check 1 |
 | record-only arm seed 1 | npz bitwise equal to off and t8b_ref; q finite; channel sums <= 6.1e-7 of max \|q\| (float32); alpha-0 field p99 S 0.58, M 1.17, D 2.32 mV/mm, inside [0.236, 23.6] | parity receipt, Check 2 |
 | C builder, e @ q fixture, uniform-Phi invariance, signs, conservation, declared constants, channel and receptor order, config refusals, local-only operator, pulse schedule targets (row and target index differ), windows and refusals (incl. overlapping onsets) | `tests/test_eph1.py`, 39 tests pass | Sonnet review PASS-WITH-MINORS, minors repaired; Neon F4/F7/F8 fixed in f5f2559 |
-| recovery estimator, PLV, rates, pulse-window rates, ladder rule, excursion count, onset phase, interval rules, three-state qualifier, stop-state predicate, band peak frequency, positive control (rev 11 rule), in vivo field check, twin first difference, D_pipe | `tests/test_eph1_readouts.py`, 26 planted-case tests pass; 41 of 41 rule mutants killed on a temporary copy (`scripts/eph1_mutation_check.py`, exit 0) | parity receipt, analysis section |
+| recovery estimator, PLV, rates, pulse-window rates, ladder rule, excursion count, onset phase, interval rules, three-state qualifier, stop-state predicate, band peak frequency, positive control (rev 11 rule), in vivo field check, twin first difference and verdict, D_pipe | `tests/test_eph1_readouts.py`, 27 planted-case tests pass; 47 of 47 rule mutants killed on a temporary copy (`scripts/eph1_mutation_check.py`, exit 0) | parity receipt, analysis section |
 | onset-phase covariate on a real stationary trace | resultant length of onset phase against the phase L earlier: 0.34 at 25 ms, 0.24 at 50 ms, 0.083 at 200 ms; covariate moved to the first pulse's stationary twin | `scripts/eph1_phase_coherence.py`; parity receipt |
 | record check as a gate | `scripts/eph1_record_check.py` exits 0 only on parity, q shape, finiteness and conservation; known negatives (NaN in q, short q, broken conservation) exit 1, the real seed-1 record exits 0 | parity receipt |
 | runner extension | `EPH1_SF` and `EPH1_PULSE` hooks; unset leaves the call identical (Check 1); empty values refused; git SHA and engine `SOURCE.txt` recorded before the run | `scripts/run_e2_stack.py` |
 | runner pulse smoke (seed 99, 1 s, x3 at 500 ms, L 20 ms) | see section 3 | parity receipt, runner pulse smoke |
 | 2-D `rate_schedule_hz` runtime check | constant [n_steps, 13,371] schedule reproduces the scalar drive bitwise at 1 s and 2 s; probe pulse (500-520 ms) first changes the run at step 5037, after arrival step 5020; S E first, other blocks from step 5064 | `scripts/eph1_schedule_check.py` |
-| closed-loop twin smoke (seed 99, 1 s, alpha 1; E only and interneuron +0.14 mm; stationary vs pulse 500-520 ms) | bitwise equal in every array and raster block before arrival step 5020; q first differs at 5020, spikes at 5029 / 5025, g at 5049 / 5045; first S PV change 5.1 / 4.7 ms after onset | `scripts/eph1_twin_check.py`; parity receipt |
+| closed-loop twin smoke (seed 99, 1 s, alpha 1; E only and interneuron +0.14 mm; stationary vs pulse 500-520 ms) | bitwise equal in every array and raster block before arrival step 5020; q first differs at 5020, spikes at 5029 / 5025, g at 5049 / 5045; first S PV spike change 5.1 / 4.7 ms after onset (GABA at x_S 7.1 / 6.7 ms); spikes before arrival in every block; reproduced at 04ed980 | `scripts/eph1_twin_check.py`; `docs/receipts/eph1_twin_smoke_2026-12-03/`; parity receipt |
 | envelope pipeline delay D_pipe | impulse to envelope peak 61.7 ms (10-30 Hz), 50.5 ms (50-150 Hz) | spec section 5 |
 | V0 | `results/viz/eph1/jaxfne_network_hspice.png` from `scripts/eph1_v0.py` (declared values only) | file |
 | R_m checks | spec values 198, 124, 134 um pinned by test; dimension check in the test (mm^2 -> um) | `tests/test_eph1.py` |
@@ -111,12 +111,24 @@ Sonnet on 86f45a4, PASS-WITH-MINORS; both named the same major:
 | finding | disposition |
 |---|---|
 | Major (both): stationary twin equal to the perturbation run before arrival unshown for closed-loop arms; no closed-mode runner smoke | rev 12: seed-99 closed-loop smoke, bitwise equal before arrival in both arms (section 2 row); `scripts/eph1_twin_check.py` on every perturbation run after the seal |
-| Neon minor 1: 6 ms bound misses the interneuron-arm ephaptic path (4.1 ms) | confirmed from the code; rev 12: 4 ms for every arm; observed first S PV change 4.7 ms in that arm |
+| Neon minor 1: 6 ms bound misses the interneuron-arm ephaptic path (4.1 ms) | confirmed from the code; rev 12: 4 ms for every arm; observed first S PV spike change 4.7 ms in that arm (GABA at x_S 6.7 ms) |
 | Neon minor 2: packet omitted the seeds 4-10 record runs | synced (sections 4 and 7) |
 | Neon minor 3: in vivo check, RWS timestamps, D_pipe without code or test; `PHASE_EDGE_MS` unstated; input guards | `field_p99`, `in_vivo_field_ok`, `scripts/eph1_field_check.py`, `rws_time_ms`, D_pipe test, spec text, five guards with tests |
 | Neon minor 4: mutation check wrote the tracked module | runs on a temporary copy and checks the module unchanged |
 | Sonnet minor: arrival test hard-coded the RWS shift | pinned to `scripts/e2_motif_figure.py` `RWS_DELAY_MS` (Sonnet reported no such constant; it exists at `:49`) |
 | Sonnet minors: `tgt =[` spacing; "coherence about 25 ms" | fixed; R values stated instead |
+
+Neon on 04ed980 (rev 12), REVISE 93/100 (physics 24/25, controls 24/25, readouts 24/25, seal readiness
+21/25); Sonnet on 04ed980, PASS-WITH-MINORS (39 + 26 tests, 41 mutants, field check reproduced):
+
+| finding | disposition |
+|---|---|
+| Major (Neon; Sonnet minors 1-3): twin check read the onset from a config file, skipped q when both files were missing, passed a pair with no difference, no examined-set or arrival bound check, no test | rev 13: onset from the run record; `eph1_readouts.twin_verdict` with a planted test and six mutants; smoke rerun, JSONs committed |
+| Neon minor 1: 4.7 ms is a spike time, compared with x_S bounds | wording fixed (GABA at x_S 6.7 ms) |
+| Neon minor 2: `first_diff_step` NaN wording, zero rows | fixed |
+| Neon minor 3: field check without dt, local-only or q-shape guards; receipt omitted OUT_JSON | fixed |
+| Sonnet minor 4: two notations of rws | one sentence ties them (spec section 5) |
+| Sonnet minor 5: smoke numbers not re-derivable | rerun; twin-check JSONs in `docs/receipts/eph1_twin_smoke_2026-12-03/` |
 
 Sonnet reviewer on e60e028..bc96149, PASS-WITH-MINORS: positive-control relaxation disclosed (section 6 row);
 qualifier and ladder wording fixed; runtime scoped (section 4); the discussion probe sentence names the layout mix.

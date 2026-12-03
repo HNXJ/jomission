@@ -23,7 +23,14 @@ def main(tag: str, out: str, rdir: str = str(ROOT / "results/laminar_e2")) -> in
     mods = list(rec["radius_um"])
     if tuple(mods) != er.MODULES:
         raise SystemExit(f"modules {mods}: expected {er.MODULES}")
+    if float(run["dt_ms"]) != er.DT_MS:
+        raise SystemExit(f"dt {run['dt_ms']} ms: the check is declared at {er.DT_MS} ms")
+    if rec.get("local_only"):
+        raise SystemExit("local-only run: the in vivo check reads the full-operator alpha = 1 run")
     q = np.load(d / f"{tag}_q.npy").astype(np.float64)
+    expected = (int(round(run["T_s"] * 1000 / er.DT_MS)), len(rec["channels"]))
+    if q.shape != expected or not np.isfinite(q).all():
+        raise SystemExit(f"q shape {q.shape} (expected {expected}) or non-finite")
     E = q @ np.asarray(rec["e_mV_per_mm_per_pA"]).T
     p99 = dict(zip(mods, (float(v) for v in er.field_p99(E, dt_ms=float(run["dt_ms"])))))
     ok = er.in_vivo_field_ok(p99)

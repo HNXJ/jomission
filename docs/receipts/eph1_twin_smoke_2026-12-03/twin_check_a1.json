@@ -1,0 +1,70 @@
+{
+ "stat": "_temp_twin_a1_stat",
+ "pert": "_temp_twin_a1_pulse",
+ "seed": 99,
+ "config": {
+  "mode": "closed",
+  "alpha": 1.0
+ },
+ "git_sha": [
+  "04ed980f612fe552a1f1378a8dc43f4fdcc494b8",
+  "04ed980f612fe552a1f1378a8dc43f4fdcc494b8"
+ ],
+ "onset_ms": 500.0,
+ "arrival_step": 5020,
+ "first_diff_step": {
+  "counts": 5029,
+  "lfp_pA": 5049,
+  "g_nS": 5049,
+  "q": 5020
+ },
+ "first_diff_ms_after_onset": 2.0,
+ "per_block_first_diff_ms_after_onset": {
+  "S_E": 2.9,
+  "S_PV": 5.1,
+  "S_SOM": 6.4,
+  "M_E": 6.3,
+  "M_PV": 5.9,
+  "M_SOM": 7.6,
+  "D_E": 9.3,
+  "D_PV": 10.1,
+  "D_SOM": 10.8
+ },
+ "pre_arrival_spikes_all_cells": {
+  "S_E": 1774,
+  "S_PV": 3564,
+  "S_SOM": 1171,
+  "M_E": 8865,
+  "M_PV": 3067,
+  "M_SOM": 1867,
+  "D_E": 9070,
+  "D_PV": 2178,
+  "D_SOM": 1953
+ },
+ "pre_arrival_raster_spikes": {
+  "S_E": 51,
+  "S_PV": 198,
+  "S_SOM": 267,
+  "M_E": 480,
+  "M_PV": 439,
+  "M_SOM": 273,
+  "D_E": 692,
+  "D_PV": 692,
+  "D_SOM": 305
+ },
+ "raster_equal_before_arrival": {
+  "S_E": true,
+  "S_PV": true,
+  "S_SOM": true,
+  "M_E": true,
+  "M_PV": true,
+  "M_SOM": true,
+  "D_E": true,
+  "D_PV": true,
+  "D_SOM": true
+ },
+ "verdict": {
+  "ok": true,
+  "first": 5020
+ }
+}

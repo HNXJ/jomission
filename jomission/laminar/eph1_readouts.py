@@ -49,13 +49,43 @@ def rws_time_ms(n: int, dt_ms: float = DT_MS) -> np.ndarray:
 
 
 def first_diff_step(a: np.ndarray, b: np.ndarray) -> int | None:
-    """First row index where two equal-shape arrays differ bitwise (NaN equal to NaN), None if none."""
+    """First row index where two equal-shape arrays differ in their bytes (so -0.0 differs from 0.0, and NaNs are
+    equal only with equal bit patterns), None if none or no rows."""
     a, b = np.ascontiguousarray(a), np.ascontiguousarray(b)
     if a.shape != b.shape or a.dtype != b.dtype or a.ndim == 0:
         raise ValueError(f"shape or dtype differs, or no axis: {a.shape} {a.dtype} vs {b.shape} {b.dtype}")
+    if a.shape[0] == 0:
+        return None
     ne = a.view(np.uint8).reshape(a.shape[0], -1) != b.view(np.uint8).reshape(b.shape[0], -1)
     rows = np.flatnonzero(ne.any(axis=1))
     return int(rows[0]) if rows.size else None
+
+
+TWIN_KEYS = ("counts", "lfp_pA", "g_nS")  # time-indexed npz arrays; q is added for EPH-1 runs
+
+
+def twin_verdict(first: dict, arrival: int, n_steps: int, raster_equal: dict, n_pre_spikes: int,
+                 eph1: bool) -> dict:
+    """Twin check (spec section 5): a stationary run and its perturbation run must be bitwise equal before the arrival
+    step and differ somewhere at or after it. first: array name -> first_diff_step; every TWIN_KEYS array, and q for
+    an EPH-1 run, must be present. raster_equal: block -> pre-arrival raster equality; n_pre_spikes: spikes examined
+    before arrival (must be > 0)."""
+    need = set(TWIN_KEYS) | ({"q"} if eph1 else set())
+    if not need <= set(first):
+        return {"ok": False, "reason": f"arrays missing: {sorted(need - set(first))}"}
+    if not 0 < arrival < n_steps:
+        return {"ok": False, "reason": f"arrival step {arrival} outside (0, {n_steps})"}
+    if not raster_equal or n_pre_spikes <= 0:
+        return {"ok": False, "reason": "empty examined set before arrival"}
+    found = [s for s in first.values() if s is not None]
+    if not found:
+        return {"ok": False, "reason": "the pulse changed nothing"}
+    overall = min(found)
+    if overall < arrival:
+        return {"ok": False, "reason": f"difference at step {overall} before arrival {arrival}", "first": overall}
+    if not all(raster_equal.values()):
+        return {"ok": False, "reason": "raster differs before arrival", "first": overall}
+    return {"ok": True, "first": overall}
 
 
 def field_p99(E_axis: np.ndarray, dt_ms: float = DT_MS, discard_ms: float = DISCARD_MS) -> np.ndarray:

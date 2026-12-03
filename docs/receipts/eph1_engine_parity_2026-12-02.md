@@ -70,9 +70,9 @@ delta_rec and its STOP, qualifiers, alpha = 3 positive control, and from rev 10 
 excursion count, the onset phase and the three-state qualifier, and from rev 11 the stop-state predicate, the band
 peak frequency, the ladder stop and censoring gates and the paired sign stop-excess test, and from rev 12 the
 RWS timestamps, the twin first difference, the in vivo field check, D_pipe and five input guards.
-`tests/test_eph1_readouts.py` covers each on a planted case (26 tests). Mutation check
-(`scripts/eph1_mutation_check.py`, 41 single-line mutants of the rules, listed in the script, on a temporary
-copy after the unmutated copy passes): 41 killed, 0 survivors (2026-12-03, rev 12 code; the first rev 12 run left the
+`tests/test_eph1_readouts.py` covers each on a planted case (27 tests). Mutation check
+(`scripts/eph1_mutation_check.py`, 47 single-line mutants of the rules, listed in the script, on a temporary
+copy after the unmutated copy passes): 47 killed, 0 survivors (2026-12-03, rev 13 code; the first rev 12 run left the
 p99-vs-p95 mutant alive, closed by a skewed test column). Earlier survivors, each closed by a new test: mean-vs-interval and the PLV phase
 index (rev 8), the onset-phase segment leak (rev 10), the onset-phase start-edge refusal (rev 11).
 Onset phase on a real trace (rev 11, `scripts/eph1_phase_coherence.py`; t8b_ref seed 1 stationary, S unit RWS, 400 pseudo-onsets in 3-7.8 s, rng seed 0;
@@ -99,22 +99,24 @@ Outputs were `_temp_` tags, deleted after the check.
 
 Neon and Sonnet on 86f45a4 both found the stationary-twin claim (spec section 5, onset phase) shown only at alpha 0,
 and no `mode="closed"` runner run. Four runs through `scripts/run_e2_stack.py` at 86f45a4 (the uncommitted rev 12 edits
-touched no file the runner imports): `EPH1_SF` `{"mode": "closed", "alpha": 1.0}` (E only) and the same with
+touched no file the runner imports; rerun at 04ed980 after the rev 13 twin-check fixes, same
+steps, JSONs in `docs/receipts/eph1_twin_smoke_2026-12-03/`): `EPH1_SF` `{"mode": "closed", "alpha": 1.0}` (E only) and the same with
 `"k_mm": {"E": 0.12, "PV": 0.14, "SOM": 0.14}` (interneuron arm), each without and with `EPH1_PULSE`
 `{"m": 3.0, "onsets_ms": [500.0], "l_ms": 20.0}`; all rc 0, simulate 45.6 / 101.0 s (E only, stationary / pulse) and
 47.5 / 105.0 s (interneuron). `scripts/eph1_twin_check.py` (arrival step 5020 = onset + 2 ms drive delay), both rc 0:
 
-| arm | first differing step: q, counts, lfp_pA, g_nS | raster blocks equal before 5020 | first change after onset, S E / S PV / S SOM |
+| arm | first differing step: q, counts, lfp_pA, g_nS | raster blocks equal before 5020 | first spike change after onset, S E / S PV / S SOM |
 |---|---|---|---|
 | alpha 1, E only | 5020, 5029, 5049, 5049 | 9 of 9 | 2.9 / 5.1 / 6.4 ms |
 | alpha 1, interneuron +0.14 mm | 5020, 5025, 5045, 5045 | 9 of 9 | 2.5 / 4.7 / 5.1 ms |
 
-q includes the drive current, so it changes exactly at arrival; nothing differs earlier in either arm. The S PV change
-at 4.7 ms in the interneuron arm sits between Neon's ephaptic minimum (4.1 ms) and the rev 11 bound (6 ms); rev 12 uses
-4 ms. Only bitwise identity and first-change times were read: no field, rate, envelope or other readout of these runs.
+q includes the drive current, so it changes exactly at arrival; nothing differs earlier in either arm, and every
+block has spikes before arrival (1171-9082 over all cells). The first S PV spike change, 4.7 ms in the
+interneuron arm (5.1 ms E only), puts its GABA on x_S at 6.7 ms (7.1 ms); the bound (4 ms) rests on the
+ephaptic minimum 4.1 ms, not on these times. Only bitwise identity and first-change times were read: no field, rate, envelope or other readout of these runs.
 Outputs were `_temp_` tags, deleted after the check.
 
-In vivo field check code (rev 12), known positive: `scripts/eph1_field_check.py eph1smoke_rec_n4000_s1_T8` (alpha 0,
+In vivo field check code (rev 12), known positive: `scripts/eph1_field_check.py eph1smoke_rec_n4000_s1_T8 OUT_JSON` (alpha 0,
 q SHA-256 `1a6f9068...`) gives p99 0.583, 1.173, 2.318 mV/mm, equal to Check 2's numbers from
 `scripts/eph1_record_check.py`, inside the band, rc 0; the outside case is covered by
 `tests/test_eph1_readouts.py::test_in_vivo_field_check`.

@@ -125,8 +125,21 @@ projection (ASSUMED bracket: apical oblique c_ap in [0.5, 1], upward; basal c_b 
 | gaba_sst (SOM->E) | tuft, apical, basal | NOT FOUND | NOT FOUND | NOT FOUND | Wang 2004 names targets only |
 
 Net AMPA moment per unit inward current, -sum w d: from +6.95 um (c_b 0.5, c_ap 0.5) to -43.5 um (c_b 0, c_ap 1)
-(DERIVED); its sign rests on the projection assumption, while the plane model keeps the planes apart. Gaps before C
-can be built: the SOM->E planes, the PV apical/basal split, and c_ap, c_b.
+(DERIVED); its sign rests on the projection assumption, while the plane model keeps the planes apart.
+
+Declared point values (owner ruling "accept the proposed geometry provisionally", section 6; each ASSUMED unless
+marked, chosen before any field value and never tuned):
+- c_b = 0.25, c_ap = 0.75: the midpoints of the declared brackets.
+- AMPA: basal w 0.70 at d = -0.25 x 82 = -20.5 um; apical oblique w 0.30 at d = +0.75 x 145 = +108.75 um (DERIVED
+  from the c values); net moment -sum w d = -18.3 um.
+- PV->E: soma share w_soma 0.12 (monkey V1 figure, the closest species and area of the cited values; rat frontal
+  10-37% kept as the range), merged into the soma plane (1 - 0.12 = 0.88); dendritic w 0.88 on the basal side at
+  d = -0.25 x 82.5 = -20.6 um (apical/basal split NOT FOUND; basal side assumed).
+- SOM->E: no contact-distance source. Split 0.5 apical oblique (+108.75 um) and 0.5 basal (-20.5 um), the AMPA
+  plane depths; the Martinotti tuft input (Wang 2004 names tuft targets) is omitted, because the tuft depth depends
+  on each module's distance to pia (up to about 1.6 mm for D at T 1750) and no source gives its share. Declared
+  limitation: a tuft-dominated SOM dipole would be missed.
+- Planes at the same depth share one channel, so each module has 4: soma, -20.6, -20.5, +108.75 um.
 
 Field scale (to redo with the plane model and slab average, `scripts/eph1_field_scale.py`). The far-field values that
 script prints at Delta = 0 are invalid inside a module and the ratios built on them are withdrawn. Order of magnitude
@@ -146,8 +159,8 @@ high-conductance state; not computed). Ruled option (a), section 6: declared, ne
 
 ## 5. Readouts and decision rules (stationary and perturbation analysed apart)
 
-Runs: alpha grid 0, 0.25, 0.5, 0.75, 1, 3 plus the section 3 arms; seeds 1..n paired (n per the precision target
-below; seeds above 3 need new off runs, since t8b_ref has seeds 1-3 only). Engine and host as SEAL_T8B "Engine and
+Runs: alpha grid 0, 0.25, 0.5, 0.75, 1, 3 plus the section 3 arms; seeds 1..10 paired (n = 10, ruled;
+seeds 4-10 need new off runs, since t8b_ref has seeds 1-3 only). Engine and host as SEAL_T8B "Engine and
 host" except the engine: vlix CPU, jomission058 interpreter, JaxFNE at the feature SHA via `JAXFNE_SITE`,
 `JAXFNE_EDGE_DELIVERY=event`, float32, dt 0.1 ms, 8 s, 2 s discard, at most 11 runs at once, BLAS threads 1; the
 off arm bitwise equal to t8b_ref for seeds 1-3. Stop states as SEAL_T8 (SEAL_T1): any unit E rate above 50 Hz or
@@ -203,9 +216,10 @@ strata. Perturbation runs give recovery only; r_proto comes from stationary runs
 
 Decision rule (H06). Primary contrast alpha = 1 vs off on r_proto; the other alpha values give the dose-response,
 reported, not tested. Effect = paired mean difference (alpha = 1 minus off) with its 95% t interval: enhances if the
-interval lies above +delta, disrupts if below -delta, no change if inside +-delta, inconclusive otherwise; delta to
-declare. Recovery (secondary): effect = paired mean of off minus alpha = 1 recovery scalar, same interval rule with
-delta_rec: "shortens" above +delta_rec, "lengthens" below -delta_rec. Qualifiers, r_proto only, on an enhances or
+interval lies above +delta, disrupts if below -delta, no change if inside +-delta, inconclusive otherwise; delta = 0.05
+(ruled). Recovery (secondary): effect = paired mean of off minus alpha = 1 recovery scalar, same interval rule with
+delta_rec = 0.10 x the mean over seeds of the off arm's recovery scalar (ruled; fixed when the off perturbation runs
+finish, before any alpha arm is scored): "shortens" above +delta_rec, "lengthens" below -delta_rec. Qualifiers, r_proto only, on an enhances or
 disrupts outcome, each on the paired difference (alpha = 1 minus control) with its 95% t interval excluding 0 on
 the side of the main effect: "feedback-specific" against open loop; "inter-laminar" against local only. Each
 qualifier is reported held or not held; with neither held the outcome is "unqualified" (no claim either way). Local
@@ -218,9 +232,9 @@ t_{n-1} SD_d / sqrt n is 0.136 at n 3, 0.068 at n 5, 0.046 at n 8 (DERIVED from 
 differences measured on the T8B arms (arm minus t8b_ref, same seed, seeds 1-3, sealed scorer r_proto, OBSERVED from
 the `_similarity.json` files): SD_d 0.023 (dflat), 0.037 (drev), 0.035 (rflat), 0.041 (rrev), pooled 0.035 (8 df);
 half-width with the pooled value 0.087, 0.043, 0.029, 0.025 at n 3, 5, 8, 10 (DERIVED). Those arms are large
-interventions (mean d -0.16 to -0.78), so the ephaptic SD_d may differ; the sealed n uses the larger of 0.035 and
-the first paired estimate from seeds 1-3, never a smaller one. With delta = 0.05 a "no change" outcome needs the whole
-interval inside +-0.05: at half-width 0.029 only |mean d| < 0.021 qualifies, at 0.046 only |mean d| < 0.004. Positive control (stationary runs): a seed
+interventions (mean d -0.16 to -0.78), so the ephaptic SD_d may differ. n = 10 is fixed by the ruling and is not
+changed after any result; the realized half-width is reported. With delta = 0.05 a "no change" outcome needs the
+whole interval inside +-0.05: at n = 10 and SD_d 0.035 (half-width 0.025) that holds for |mean d| < 0.025. Positive control (stationary runs): a seed
 passes if its alpha = 3 run hits a stop state, or if, for a module u, |log a_u(alpha = 3 vs same-seed off)| exceeds
 that module's largest |log a_u(off s vs off s')| over all ordered seed pairs s != s' (seed noise as the null). The
 control passes if every seed passes and the seeds that pass by a_u share one module u and one sign; stop-state seeds
@@ -255,50 +269,41 @@ ruled.
 | engine acceptance | exact legacy behavior when off; sign, dimensions and magnitude against an analytic source-receiver fixture; causal feedback without self-interaction; convergence as dt decreases; independent control of field generation, recording and feedback; no regression on existing AdEx routes | section 2 |
 | interpretation | T8 stays the uncoupled reference N'; T1 stays FAIL | |
 
+Second set. Pasted in chat as "Recommended rulings, not owner authorization"; asked whether to adopt them and with
+which seed count, Hamm answered "Adopt, n = 10" (chat, 2026-12-02). Ruled:
+
+| item | ruling | agent note |
+|---|---|---|
+| depth axis | resolve from the `standard_edges` implementation and source coordinates (factual) | implementation read: Methods 4.7 (section 4); the source-coordinate check (`laminar_bounds`) stays open (section 7) |
+| primary metric, contrast | r_proto; r_proto(alpha 1) - r_proto(alpha 0) | alpha 0 = record only = off (section 3) |
+| delta, n | delta 0.05 absolute on r_proto; n = 10 paired seeds | half-width 0.025 at the measured paired SD_d 0.035 (section 5); seeds 4-10 need new off runs |
+| recovery threshold | 10% relative change in recovery latency | operational form adopted with it: delta_rec = 0.10 x mean over seeds of the off arm's recovery scalar, fixed when the off perturbation runs finish and before any alpha arm is scored |
+| classification | interval above +delta enhancement, below -delta disruption, inside +-delta negligible, otherwise inconclusive; recovery direction-adjusted; stationary motif and dynamical stabilization kept apart | section 5 |
+| phase control | fixed onsets, pre-pulse phase as covariate | section 5 |
+| pulse duration | L = 20 ms | |
+| sigma, T, R_m | 0.3 S/m nominal homogeneous medium; 1750 um reference geometry; R_m mapping provisional, subject to dimensional and geometric checks | |
+| field sources, K_PV, K_SOM | pyramidal cells only (minimal model); K_eph,PV = K_eph,SOM = 0 in the principal sweep, both sensitivity arms kept | |
+| synaptic planes | accept the proposed geometry provisionally; anatomical assumptions documented apart from measured quantities | point values declared in section 4 |
+| JaxFNE | start `source_feedback` under the 0.5.11+ scope as a generic, independently verified primitive; LANSA planes, populations and C stay in jomission | the jaxfne session acts on Hamm's words there |
+| order | depth and geometry, engine, pulse schedule and ladder, analysis code and synthetic controls, independent review and seal, paired sweep | |
+| boundary | EPH-1 tests whether ephaptic coupling contributes to the existing spectrolaminar organization, not computational superiority or evolutionary advantage | |
+
 ## 7. Open before sealing (one list)
 
 | item | owner |
 |---|---|
-| z_m: Methods 4.7 space from the pipeline comment and the bin range (section 4); a data check against `laminar_bounds` needs the quarantined .mat released | Hamm (release or accept) |
-| SOM->E planes, PV apical/basal split, PV soma share as a point value (0.10-0.37 cited), projection factors c_ap, c_b: new sources or a declared assumption | agent proposes, Hamm rules |
-| E-only sources (R = 0 for PV and SOM, section 1, ASSUMED) | Hamm ratifies |
-| phase control: the ruling asks for the initial phase controlled; section 5 matches onsets and records phase as a covariate. Stratified control needs about 20 pulses per stratum, so 8 or more stationary-length perturbation runs per arm and seed | Hamm rules (trade-off: runs vs phase control) |
+| depth source coordinates: check the 4.7 reading against `laminar_bounds` in `LANSA_processed_cyto.mat` (only copies under `/mnt/c/Quarantine/byod_2026-11-10/`, not opened) | Hamm: release a copy or name another source |
+| R_m mapping dimensional and geometric checks (ruled provisional) | agent |
 | plane-model field scale and V0 schematic (`scripts/eph1_field_scale.py`) | agent |
-| delta (meaningful effect on r_proto) and n (precision target) | Hamm |
-| "LANSA composite" = r_proto | Hamm confirms |
-| delta_rec (meaningful effect on recovery time) | Hamm |
-| primary contrast alpha = 1 (agent pick: the ruled nominal K_eph,E; other alpha values descriptive) | Hamm confirms |
-| sigma 0.3 S/m, T 1750 um, R_m patch mapping (section 4) | Hamm ratifies |
 | pulse amplitude ladder (section 5) | agent proposes |
 | analysis code with synthetic tests, committed before the seal: C builder and e @ q against the analytic fixture, uniform-Phi invariance, recovery estimator on a synthetic trace with known excursion and recovery, PLV and rate readouts on a planted case, positive-control rule | agent |
 | EPH-1 runner (`scripts/run_e2_stack.py` has no `source_feedback`, q save or `rate_schedule_hz`): extension with tests | agent |
 | a short runtime check of a 2-D `rate_schedule_hz` pulse at the pin (git grep only so far) | agent |
-| K_eph,PV = K_eph,SOM = 0 with two sensitivity arms | Hamm rules |
-| engine feature SHA with `source_feedback` modes (section 2), with a seed-1 off-arm bitwise smoke against t8b_ref; the SHA enters the env freeze | jaxfne session, after Hamm's word |
-| pulse duration 20 ms (ruled provisional): lock or change | Hamm |
-| `manifests/todo.json` SCI-LANSA-EPH-1: `frozen` lists "T8 reference layout, engine and seeds", amend to "engine except the source_feedback bump, off arm bitwise equal to t8b_ref (T8B, vlix); seeds 1..n"; `acceptance` "UNSET until sealed", set to section 5 decision rule and positive control | agent, with the seal |
-
-Recommended rulings (pasted in chat 2026-12-02, marked by its author "Recommended rulings, not owner
-authorization"; pending Hamm's word, not ruled):
-
-| item | recommendation | agent note |
-|---|---|---|
-| depth axis | resolve from the `standard_edges` implementation (factual) | done as far as the code allows: Methods 4.7 (section 4) |
-| primary metric, contrast | r_proto; r_proto(alpha 1) - r_proto(alpha 0) | matches section 5 (alpha 0 = record only = off) |
-| delta, n | delta 0.05 absolute; n 8 paired seeds, conditional on the precision estimate, which must concern paired intervention differences | the 0.0546 was baseline spread (ASSUMED); measured paired SD_d 0.035 on T8B arms (section 5). At n 8 a "no change" outcome is reachable only for |mean d| < 0.021 (pooled) or < 0.004 (assumed); a half-width of 0.025 (delta / 2) needs n 10 at SD_d 0.035 |
-| recovery threshold | 10% relative change in recovery latency, not a correlation threshold | proposed operational form: delta_rec = 0.10 x mean over seeds of the off arm's recovery scalar, fixed when the off perturbation runs finish and before any alpha arm is scored; recovery may be 0 ms, so no log scale |
-| classification | interval above +delta enhancement, below -delta disruption, inside +-delta negligible, otherwise inconclusive; recovery direction-adjusted; stationary motif and dynamical stabilization kept apart | matches section 5 |
-| phase control | fixed onsets, pre-pulse phase as covariate | matches section 5 |
-| pulse duration | 20 ms | |
-| sigma, T, R_m | 0.3 S/m nominal; 1750 um reference; R_m mapping provisional, subject to dimensional and geometric checks | |
-| sources, K_PV, K_SOM | pyramidal only; K_PV = K_SOM = 0 in the principal sweep with both sensitivity arms | |
-| synaptic planes | accept provisionally; anatomical assumptions documented apart from measured quantities | the planes table marks DERIVED vs ASSUMED; SOM planes are still NOT FOUND and need a declared assumption |
-| JaxFNE | start `source_feedback` under the 0.5.11+ scope as a generic primitive; LANSA planes, populations and C stay in jomission | matches section 2 |
-| order | depth, engine, pulse schedule and ladder, analysis code and synthetic controls, independent review and seal, paired sweep | |
-| boundary | EPH-1 tests whether ephaptic coupling contributes to the existing spectrolaminar organization, not computational superiority or evolutionary advantage | |
+| engine feature SHA with `source_feedback` modes (section 2), with a seed-1 off-arm bitwise smoke against t8b_ref; the SHA enters the env freeze | jaxfne session, on Hamm's words there |
+| `manifests/todo.json` SCI-LANSA-EPH-1: `frozen` lists "T8 reference layout, engine and seeds", amend to "engine except the source_feedback bump, off arm bitwise equal to t8b_ref (T8B, vlix); seeds 1..10"; `acceptance` "UNSET until sealed", set to section 5 decision rule and positive control | agent, with the seal |
 
 After the seal, before any score is read (not seal blockers), in this order: off and alpha = 0 (record only)
-bitwise checks against t8b_ref, seeds 1-3; new off runs at seeds 4..n on the feature SHA if n > 3; V1 (before any
+bitwise checks against t8b_ref, seeds 1-3; new off runs at seeds 4..10 on the feature SHA; V1 (before any
 readout); the in vivo field check (section 4); the alpha = 3 positive control (a fail is a STOP); the pulse
 amplitude calibration on seed 1 (section 5).
 
@@ -366,3 +371,8 @@ amplitude calibration on seed 1 (section 5).
   duplicate bitwise check split into a seed-1 smoke before the seal and seeds 1-3 after it. Reviewer subagent
   (non-writer) on the rev-7 diff: PASS; its three minors fixed (V1 off raster first, alpha rasters before that
   arm's scores; rate formula tagged DERIVED; line citation).
+- Rev 8 (2026-12-02), owner rulings: Hamm answered "Adopt, n = 10" to the pasted sealing recommendations; recorded
+  as the second rulings table (section 6): n = 10 paired seeds, delta = 0.05, delta_rec = 0.10 x off-arm mean
+  recovery, the rest as listed. Section 4 declares the plane point values (c_b, c_ap, AMPA/PV/SOM planes, 4 channels
+  per module); section 5 drops the "larger of 0.035 and the seeds 1-3 estimate" n rule (n fixed, realized
+  half-width reported); section 7 keeps only agent items, the depth source-coordinate check and the engine SHA.

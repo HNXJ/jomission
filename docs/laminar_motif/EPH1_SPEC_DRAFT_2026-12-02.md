@@ -56,8 +56,10 @@ feature lands):
 - Self-interaction: the engine subtracts each cell's own term, I_fb,j -= sum_r (sum_m C[j, m] R[m, j, r]) I_jr
   (O(N M n_r) per step), because R and C are module-level (rank M) and jomission cannot zero a per-cell diagonal
   through them; the ruled acceptance list (section 6) requires feedback without self-interaction. The analytic
-  fixture checks it (a lone cell receives zero feedback); C = 0 stays bitwise equal to absent. "Causal" means
-  lag_steps >= 1 only.
+  fixture checks it (a lone cell receives zero feedback). C = 0 must stay bitwise equal to absent, compared as bit
+  patterns; the engine must guard the 0 * inf / NaN and -0.0 cases (signed zero added to I_ext) rather than rely on
+  finite inputs. The subtraction removes the cell's module share of q, a model choice for the self term, not the
+  disc field at the cell's own position. "Causal" means lag_steps >= 1 only.
 - Convergence in dt: the physical coupling is instantaneous, so the limit is the zero-lag closed loop and lag_steps
   stays in steps. Fixture: two-cell analytic case at dt 0.1, 0.05, 0.025 ms; norm max |V(t) - V_ref(t)| over the run;
   expected first-order error (ratio about 2 per halving).

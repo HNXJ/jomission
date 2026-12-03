@@ -9,7 +9,7 @@ Producer: `scripts/eph1_diagnostics.py` (definitions D1-D7 in its docstring). Ou
 (npz, json, `_q.npy`), window 2-8 s. Seeds 1-10, paired. Intervals: 95% t over seeds, n = 10, uncorrected;
 these are descriptive, not tests.
 
-## Results (OBSERVED from the JSON unless tagged)
+## Results (values OBSERVED in the JSON; D1 field SD, D4-D7 measured from saved arrays; D1 current ratio, D2 and D3 DERIVED by first-order formulas with K, V_ref and the drive conductance as declared constants)
 
 | | S | M | D |
 |---|---|---|---|
@@ -29,7 +29,7 @@ these are descriptive, not tests.
 | D7 spectral-shape residual rho: paired / off vs off | 0.356 / 0.364 | 0.361 / 0.367 | 0.360 / 0.356 |
 
 D5 rates, a300 - off (Hz; off rate in brackets): every one of the 9 populations has an interval containing 0; largest
-are D SOM -0.28 [-0.58, 0.03] (off 9.31) and M SOM -0.09 [-0.25, 0.06] (off 6.71); E cells |diff| <= 0.02 Hz.
+are D SOM -0.28 [-0.58, 0.03] (off 9.31) and M SOM -0.09 [-0.25, 0.06] (off 6.71); E cells |diff| <= 0.021 Hz.
 
 ## Reading (INFERRED; each line names its basis)
 
@@ -49,10 +49,11 @@ are D SOM -0.28 [-0.58, 0.03] (off 9.31) and M SOM -0.09 [-0.25, 0.06] (off 6.71
    from its same-seed off run, so the sealed paired design has close to independent-seed power.
 5. Scale, linear extrapolation (DERIVED from 1 and 4, ASSUMED linear): a 1% common-mode current perturbation
    predicts a log a_u change of order 0.01, about one tenth of the detection half-width (about 0.12 in S and M).
-   Detecting it at this design would need of order 100 times more seeds ((0.12 / 0.01)^2), or alpha about 10
-   times larger. Alpha scales the polarization per unit field, not the field (D1: a300 and rec field SDs agree),
-   so the sealed field band does not bound alpha; the physiological K_eph does. Readout insensitivity at this
-   coupling scale is the reading the diagnostics support; a null effect of the term is not excluded.
+   Detecting it at this design would need of order 100 times more seeds ((0.12 / 0.01)^2). A larger alpha is
+   excluded by the owner order ("do not increase coupling arbitrarily"); alpha scales the polarization per unit
+   field, not the field (D1: a300 and rec field SDs agree), so the physiological K_eph, not the field band, bounds
+   it. The diagnostics are consistent with readout insensitivity at this coupling scale; they do not select it over a
+   null effect of the term, since the linear extrapolation cannot separate a small effect from none.
 
 ## UNKNOWN (not recorded, not reconstructable from saved arrays)
 

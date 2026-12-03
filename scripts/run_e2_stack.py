@@ -63,9 +63,19 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
                                deep_size=mods.get("dsz", 1.0), gaba_scale=mods.get("gi", 1.0), triple_drive=tdrive,
                                w_scales=mods.get("w"))
     t_construct = time.time() - t0
+    # EPH-1 (docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md): EPH1_SF names a JSON arm config; unset leaves the
+    # Simulation call unchanged (off arm). q is saved beside the npz as <TAG>_q.npy, so the npz stays comparable.
+    sf_kw, eph1_rec = {}, None
+    if os.environ.get("EPH1_SF"):
+        from jomission.laminar import eph1
+        sf_cfg = json.loads(Path(os.environ["EPH1_SF"]).read_text(encoding="utf-8"))
+        sf, eph1_rec = eph1.source_feedback(sf_cfg, rows, list(model.static["adex"]["receptor_names"]),
+                                            np.asarray(model.params["emitter"].gL_nS), sizes)
+        eph1_rec["config_file"] = os.environ["EPH1_SF"]
+        sf_kw = {"source_feedback": sf}
     # Drive per E and PV cell as E0: 560 private 4 Hz Poisson sources (round(0.07 * 8000)), any unit size
     sim = jtfne.Simulation(duration_ms=T_s * 1000.0, dt_ms=c0.DT_MS, poisson_drive=c0.drive_spec(0.07, seed),
-                           **runtime_kw(jtfne))
+                           **runtime_kw(jtfne), **sf_kw)
     if str(sim.resolved_runtime.actual_dtype) != "float32":
         raise RuntimeError(f"runtime resolved {sim.resolved_runtime.actual_dtype}, float32 required")
     t1 = time.time()
@@ -106,6 +116,8 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
 
     np.savez_compressed(OUT / f"{tag}.npz", counts=counts, block_keys=np.array([f"{m}_{t}" for m, t in keys]),
                         lfp_pA=lfp, g_nS=g.astype(np.float32), **raster)
+    if eph1_rec is not None:
+        np.save(OUT / f"{tag}_q.npy", np.asarray(sig.q, dtype=np.float32))
     sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     st = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True)
     src = Path(jtfne.__file__).resolve().parent.parent / "SOURCE.txt"  # beside the jaxfne package dir
@@ -126,6 +138,8 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
         "git_dirty": bool(st.stdout.strip()) if st.returncode == 0 else None,  # None: git failed, unknown
         "jaxfne_source": src.read_text(encoding="utf-8") if src.is_file() else None,
     }
+    if eph1_rec is not None:
+        rec["eph1"] = eph1_rec
     (OUT / f"{tag}.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
     print(json.dumps({k: rec[k] for k in ("seed", "T_s", "wall_s", "jaxfne_version")}))
 

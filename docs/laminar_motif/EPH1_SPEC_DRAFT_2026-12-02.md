@@ -48,7 +48,8 @@ JaxFNE owns the implementation of the primitive; jomission owns the geometry (R 
 interpretation (owner ruling, section 6).
 
 `simulate_adex(..., source_feedback={"R": [M, N, n_r], "C": [N, M], "lag_steps": 1})`, M = source channels, one
-per (module, plane): the soma plane and each synaptic plane of each module (3 modules x up to 6 planes).
+per (module, plane): the soma plane and each synaptic plane of each module (3 modules x 4 planes now, up to 7
+once the SOM planes are set).
 q(t) = sum_r R[:, :, r] @ I_r(t) (pA, extracellular source current per channel; R dimensionless). For an E cell j
 of module m and receptor r, R carries +1 at m's soma plane and -w at each of r's synaptic planes in m (a synaptic
 plane at d = 0 is merged into the soma plane, which then carries 1 - w_soma); R is 0 for PV and SOM cells (no
@@ -65,7 +66,11 @@ Requirements:
   other array.
 - `q_replay` mode: a supplied q trace [n_steps, M] replaces the computed q in the feedback and the self term D is
   off (open-loop control, section 3), so no [n_steps, N] input is needed.
+- Modes, the only accepted combinations: absent; record only (R, C absent or 0); closed loop (R, C); replay
+  (C, `q_replay`, R absent). Refused: `q_replay` with R, `q_replay` without C, C without R or `q_replay`.
 - Recorded output: q[n_steps, M] (new Signals field) only; I_fb per cell is not recorded.
+- Pulses need no engine work: the AdEx Poisson drive takes `rate_schedule_hz` [n_steps] or [n_steps, M] in place
+  of `rate_hz` (1-D, or 2-D with one column per target) at the 351f6048 pin (`jaxfne/_construct_adex.py:379, :453, :1130`; OBSERVED by git grep, not run).
 - Model-level `Simulation` passes all modes through.
 - Analytic source-receiver fixture: sign, units and magnitude for one disc and one observer; a lone cell receives
   zero feedback; lag_steps >= 1 only ("causal").
@@ -84,7 +89,7 @@ declared).
 | record only | R present, C = 0 | bitwise equal to off in every array; q gives the alpha = 0 field |
 | uniform Phi | C-builder unit test: a constant added to every Phi leaves C unchanged (only gradients enter) | no simulation arm |
 | open loop | stationary runs only: alpha = 1, `q_replay` (D off) with the q trace of the alpha = 1 closed-loop run of seed s' = s mod n + 1, into seed s | same field statistics, no causal loop: separates feedback from field presence |
-| geometry shuffled | alpha = 1, module-block derangement of C: S E cells take M's row, M takes D's, D takes S's | rows stay uniform within a module (C has one row per module, all E cells of a module share it) and every cell loses its laminar row: separates laminar geometry from field size |
+| local only | alpha = 1, C with every cross-module entry set to 0 (a cell feels only its own module's planes; its own-module entries unchanged) | no simulation constant changes and nothing is rescaled; separates the inter-laminar field from the local field (a permutation of module rows was rejected in rev 4: it swaps strong local feedback for a cross-module cycle and changes each module's field size) |
 | interneuron sensitivity | alpha = 1, K_eph,PV = K_eph,SOM = +0.14 and -0.29 mm (Radman 2009 interneuron range ends), two arms | bounds the K = 0 assumption |
 
 Same-seed replay would reproduce the closed loop (deterministic run), so it is not used.
@@ -140,48 +145,61 @@ below; seeds above 3 need new off runs, since t8b_ref has seeds 1-3 only). Engin
 host" except the engine: vlix CPU, jomission058 interpreter, JaxFNE at the feature SHA via `JAXFNE_SITE`,
 `JAXFNE_EDGE_DELIVERY=event`, float32, dt 0.1 ms, 8 s, 2 s discard, at most 11 runs at once, BLAS threads 1; the
 off arm bitwise equal to t8b_ref for seeds 1-3. Stop states as SEAL_T8 (SEAL_T1): any unit E rate above 50 Hz or
-deep-unit E rate below 0.1 Hz; the run is reported and does not count; a missing seed makes that arm inconclusive.
+deep-unit E rate below 0.1 Hz, run means over 2-8 s; the run is reported and does not count; a missing seed makes
+that arm inconclusive (exception: the alpha = 3 positive control, below).
 
 Stationary readouts (runs without pulses) per arm vs off, per paired seed: (a) source amplitude a_u
 (`scripts/e2_t8a.py` gain_null, a gain against the same seed's off run); (b) spectral composition D_u, G, gain
 share phi for r_ab and r_gm (T8B decomposition); (c) coherence change dC; spike phase locking: PLV of all E spikes
 of a module pooled, to that module's E_axis filtered 10-30 and 50-150 Hz (4th-order zero-phase Butterworth,
-Hilbert phase), after the discard; (d) motif: the sealed scorer on `sum_over_cells`
-(`scripts/e2_motif_similarity.py`): primary r_proto (mean over f of r over the 21 bins against the area-mean map;
-the "LANSA composite" of the ruling, agent mapping to confirm), secondary r_ab, r_gm, mid-depth gamma,
-crossing_2se, rates, band power.
+Hilbert phase), after the discard; (d) motif, sum_over_cells row: primary r_proto (`scripts/e2_motif_similarity.py`,
+mean over f of r over the 21 bins against the area-mean map; the "LANSA composite" of the ruling, agent mapping to
+confirm); secondary r_ab, r_gm (same script, 8-30 and 31-150 Hz), crossing_2se (`scripts/e2_scorer.py`, verdict
+bands), mid-depth gamma (`scripts/e2_mid_gamma.py`), unit E rates, band power.
 
-Perturbation (separate runs, same arms except open loop): excitatory pulse to S E cells through a precomputed
-`rate_schedule_hz` (availability at the feature SHA to check), 20 ms (provisional, ruled), amplitude set at
-alpha = 0 only, as the smallest step on a declared ladder whose S E rate change over the pulse exceeds 3 SD of its
-pre-pulse 20 ms windows and stays below the 50 Hz stop state (ladder to declare). The schedule cannot trigger on
-phase online, so onsets are fixed: 10 pulses at 2.5 s + 0.55 k s (k = 0..9), identical in every arm and seed; the
-pre-pulse alpha-beta phase of S's signal is measured afterwards and the effect is reported per phase quartile and
-as the mean over quartiles (phase control by stratification, the ruling's "initial oscillatory phase"). Recovery:
-S band power in 50 ms windows stepped by 10 ms, per band (10-30, 50-150 Hz); reference = the 200 ms before each
-pulse, pooled over the run's pulses; recovery time = pulse offset to the first of 3 consecutive windows inside
-+-2 SD of the reference; censored at the next onset (counted, reported); per run the median over pulses, the
-larger of the two bands. Perturbation runs give recovery only; r_proto comes from stationary runs only.
+Perturbation (separate runs; arms off, alpha grid, local only, interneuron arms; no open loop): excitatory pulse to
+S E cells through a precomputed `rate_schedule_hz` on S's external drive, 20 ms (provisional, ruled). Amplitude set
+at alpha = 0 only: the smallest step of a declared ladder whose S E rate in the pulse window exceeds the mean of the
+pre-pulse 20 ms windows (stationary off run, same seed) by 3 SD, provided the next ladder step raises it further
+(not saturated); ladder to declare. Onsets fixed, identical in every arm and seed: 10 pulses at 2.5 s + 0.55 k s
+(k = 0..9); timing is matched across arms by construction. Signal x_S: the S column of the RWS proxy
+`rws` (`scripts/e2_motif_figure.py:60`), as `scripts/e2_t8a.py` `load_x` and `e2_scorer.unit_spectra` read it
+(OBSERVED).
+Band power envelope per band b (10-30, 50-150 Hz): causal 4th-order Butterworth band-pass (`sosfilt`), squared,
+causal 50 ms boxcar mean, so no value depends on samples after its time. Reference per band: mean and SD of the same
+envelope over 2-8 s of the same arm and seed's stationary run (no pulse can contaminate it). Recovery time per pulse
+and band: from pulse offset to the first sample from which the envelope stays inside mean +- 2 SD for 30 ms;
+censored at 530 ms (the next onset), set to 530 ms and counted. Per pulse the larger of the two bands; per run the
+median over the 10 pulses (primary recovery scalar); runs with 5 or more censored pulses are reported, scalar
+inconclusive. Onset phase: alpha-beta phase of x_S at onset from the causal 10-30 Hz filter (Hilbert on the causal
+output up to the onset) and the onset envelope, recorded per pulse and reported per arm as a covariate (circular
+histogram, recovery against phase); not tested, since 10 pulses per run cannot fill phase strata. Perturbation runs
+give recovery only; r_proto comes from stationary runs only.
 
 Decision rule (H06). Primary contrast alpha = 1 vs off on r_proto; the other alpha values give the dose-response,
-reported, not tested. Effect = paired mean difference with its 95% t interval: enhances if the interval lies above
-+delta, disrupts if below -delta, no change if inside +-delta, inconclusive otherwise; delta to declare. The
-recovery time follows the same rule with its own delta_rec (to declare). Qualifiers on an enhances or disrupts
-outcome, same interval rule against 0: "feedback-specific" if alpha = 1 differs from open loop in the same
-direction, "laminar-specific" if it differs from geometry shuffled in the same direction, otherwise "non-specific".
+reported, not tested. Effect = paired mean difference (alpha = 1 minus off) with its 95% t interval: enhances if the
+interval lies above +delta, disrupts if below -delta, no change if inside +-delta, inconclusive otherwise; delta to
+declare. Recovery (secondary): effect = paired mean of off minus alpha = 1 recovery scalar, same interval rule with
+delta_rec: "shortens" above +delta_rec, "lengthens" below -delta_rec. Qualifiers, r_proto only, on an enhances or
+disrupts outcome, each by the same interval rule against 0 on the paired difference: "feedback-specific" if
+alpha = 1 differs from open loop in the same direction; "inter-laminar" if alpha = 1 differs from local only in the
+same direction; both, one or neither are reported as they hold (neither = "non-specific").
 t8b_ref r_proto per seed 0.332, 0.305, 0.381 (vlix, sum_over_cells, OBSERVED from the untracked similarity files;
 SD 0.0386); taking SD_d = SD x sqrt(2) = 0.055 (conservative, ASSUMED), the half-width t_{n-1} SD_d / sqrt n is
-0.136 at n 3, 0.068 at n 5, 0.046 at n 8 (DERIVED). Positive control: alpha = 3 passes if, in every seed, at least
-one module's |log a_u| (alpha = 3 against the same seed's off run) exceeds the largest |log a_u| between off runs
-of different seeds (seed noise as the null), with one sign across seeds; a fail is a STOP (the term does not act at
-the tested scale). T8 stays the uncoupled reference N'; T1 stays FAIL.
+0.136 at n 3, 0.068 at n 5, 0.046 at n 8 (DERIVED from SD_d 0.0546). Positive control: alpha = 3 passes if one
+module u, the same in every seed, has |log a_u(alpha = 3 vs same-seed off)| above that module's largest
+|log a_u(off s vs off s')| over all ordered seed pairs s != s' (seed noise as the null), with one sign across seeds;
+an alpha = 3 run that hits a stop state also counts as the term acting (recorded as such, excluded from every other
+readout). A fail is a STOP (the term does not act at the tested scale). T8 stays the uncoupled reference N'; T1
+stays FAIL.
 
 In vivo field check (section 4) uses q at dt 0.1 ms and must pass in every module.
 
 Visualization contract (`manifests/visualization_contract.json`, AGENTS.md), `results/viz/eph1/`: V0
 `jaxfne_network_hspice.png` (HSPICE-style block schematic of the construction, with the source planes, slabs and
-the C coupling drawn as blocks) before any run; V1 `raster_initial_1000ms.png` of each new arm, seed 1, before any
-score is read; V2 final rasters; V3 atlas.
+the C coupling drawn as blocks) before any run; V1 `raster_initial_1000ms.png`, the off arm, seed 1, at the
+feature SHA, plus `raster_initial_1000ms_alpha1.png` and `raster_initial_1000ms_alpha3.png` (seed 1) before any
+score is read; V2 `raster_final.png`, alpha = 1, seed 1, V1 conventions; V3 `atlas/index.html`.
 
 ## 6. Owner rulings (Hamm, chat, 2026-12-02)
 
@@ -207,18 +225,22 @@ ruled.
 | item | owner |
 |---|---|
 | z_m: which space `standard_edges` uses (4.7 vs 4.11) | Hamm (private tree) |
-| SOM->E planes, PV apical/basal split, projection factors c_ap, c_b: new sources or a declared assumption | agent proposes, Hamm rules |
-| plane-model field scale and V0 schematic (`scripts/eph1_field_scale.py`), then the in vivo check | agent |
+| SOM->E planes, PV apical/basal split, PV soma share as a point value (0.10-0.37 cited), projection factors c_ap, c_b: new sources or a declared assumption | agent proposes, Hamm rules |
+| E-only sources (R = 0 for PV and SOM, section 1, ASSUMED) | Hamm ratifies |
+| phase control: the ruling asks for the initial phase controlled; section 5 matches onsets and records phase as a covariate. Stratified control needs about 20 pulses per stratum, so 8 or more stationary-length perturbation runs per arm and seed | Hamm rules (trade-off: runs vs phase control) |
+| plane-model field scale and V0 schematic (`scripts/eph1_field_scale.py`) | agent |
 | delta (meaningful effect on r_proto) and n (precision target) | Hamm |
 | "LANSA composite" = r_proto | Hamm confirms |
 | delta_rec (meaningful effect on recovery time) | Hamm |
 | primary contrast alpha = 1 (agent pick: the ruled nominal K_eph,E; other alpha values descriptive) | Hamm confirms |
 | sigma 0.3 S/m, T 1750 um, R_m patch mapping (section 4) | Hamm ratifies |
 | pulse amplitude ladder (section 5) | agent proposes |
-| new off runs at seeds 4..n on the feature SHA, if n > 3 | agent, after the seal |
 | K_eph,PV = K_eph,SOM = 0 with two sensitivity arms | Hamm rules |
-| engine feature SHA, `q_replay` and `rate_schedule_hz` on it, off-arm bitwise check; the SHA enters the env freeze | jaxfne session, after Hamm's word |
-| `manifests/todo.json` SCI-LANSA-EPH-1 `frozen` still lists the engine; amend to "engine except the source_feedback bump, off arm bitwise equal to T8" | agent, with the seal |
+| engine feature SHA with `source_feedback` modes (section 2) and the off-arm bitwise check; the SHA enters the env freeze | jaxfne session, after Hamm's word |
+| `manifests/todo.json` SCI-LANSA-EPH-1 `frozen` lists "T8 reference layout, engine and seeds"; amend to "engine except the source_feedback bump, off arm bitwise equal to T8; seeds 1..n" | agent, with the seal |
+
+After the seal, before any score is read (not seal blockers): new off runs at seeds 4..n on the feature SHA if
+n > 3; the in vivo field check (section 4); V0 and V1.
 
 ## Revision log
 
@@ -236,9 +258,22 @@ ruled.
 - Rev 3 (2026-12-02), Gemini Neon review of 1f14232, 65/100 REVISE; findings checked by the lead: slab bounds
   written in depth while z is pia-positive (fixed: slabs in z, a_k < z < b_k, sign of the Phi difference); q units
   and the R entries for soma and synaptic planes unstated (fixed, section 2: q in pA, R +1 soma, -w synapse, 0 for
-  PV/SOM until ruled, d = 0 merged into the soma plane); open-loop replay had no seed map and mixed perturbation runs
+  PV/SOM per the section 1 assumption, d = 0 merged into the soma plane); open-loop replay had no seed map and mixed perturbation runs
   (fixed: s' = s mod n + 1, stationary only, q_replay turns D off); C row permutation kept each module's self row
   (fixed: module-block derangement); phase-triggered onset not implementable with a static `rate_schedule_hz`
   (fixed: fixed onsets, phase stratified afterwards); recovery estimator, primary alpha, qualifiers, PLV filter,
   positive-control null and runtime freeze left choices open (fixed, section 5); arithmetic: slab spans and
   centers, AMPA moment +6.95 um, half-widths 0.136/0.068/0.046 (SD_d 0.055) recomputed.
+- Rev 4 (2026-12-02), Gemini Neon review of 7a7731e, 70/100 REVISE; findings checked by the lead: the module-row
+  derangement replaced local feedback by a cross-module cycle and changed each module's field size (fixed: "local
+  only" control, cross-module C entries zeroed, qualifier "inter-laminar"); recovery used 50 ms windows (20 Hz
+  resolution, below the 10-30 Hz band), zero-phase filtering that leaks the pulse backward, pre-pulse references
+  contaminated by slow recovery, empty phase quartiles and no sign convention (fixed: causal band-power envelope on
+  x_S, reference from the same arm-seed stationary run, censoring value 530 ms, one primary scalar, phase as a
+  covariate with the control trade-off sent to Hamm, "shortens"/"lengthens" signed off minus alpha);
+  "feedback-specific" applied to recovery with no perturbation open-loop arm (fixed: qualifiers on r_proto only);
+  positive control did not fix the module across seeds and collided with stop states (fixed: one module, per-module
+  null, stop state at alpha = 3 counts as acting); scorer citations (fixed: e2_scorer.py, e2_mid_gamma.py); pulse
+  saturation tied to the run-mean stop state (fixed: ladder monotonicity); plane count; V1-V3 paths per contract;
+  section 7 completeness (PV soma point value, E-only sources, seeds in `frozen`; post-seal items split off). From the
+  jaxfne session: mode combinations stated; `rate_schedule_hz` exists at the pin.

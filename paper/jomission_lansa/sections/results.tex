@@ -305,7 +305,7 @@ The reference column changes density and SST/PV ratio together across depth, so 
 them. We rebuilt the reference with one construction rule changed at a time, at fixed total cell count
 in the T8 arms, sealed as \rec{S7}: flat density, with equal unit sizes and one in-degree rule, density permuted, with S
 and D exchanged, SST/PV flat, at 0.79 in every unit, the geometric mean of the ramp, and SST/PV reversed, at 2, 1, 0.25
-from S to D, each on seeds 1--3 at 8 s; the panels label SST/PV as SOM/PV. The delivery route of the control arms is unknown in this checkout, as described in Methods, and the T8 controls lie outside both version rulings. The seal fixes the arms, seeds, outcomes and decision rule.
+from S to D, each on seeds 1--3 at 8 s; the panels label SST/PV as SOM/PV. The delivery route of the control arms is unknown in this checkout, as described in Methods, and the T8 controls lie outside both version rulings; their regeneration with recorded event delivery is the next subsection (T8B). The seal fixes the arms, seeds, outcomes and decision rule.
 
 Of the two band correlations, flat density moved only the gamma correlation, though it also lowered mid-depth relative gamma; permuted density and SST/PV flat moved alpha-beta and gamma, and SST/PV reversed moved alpha-beta, with its gamma correlation shift under the consistency bound (Fig.~\ref{fig:t8}; Table~\ref{tab:t8}).
 Seed means are in Table~\ref{tab:t8}; per-seed values are in \rec{D8}.
@@ -369,6 +369,38 @@ reversed; $r_\text{proto}$ and mid-depth $\gamma$ reference higher for all four.
 SD: \rec{D8}.}
 \label{tab:t8}
 \end{table}
+
+\subsection{Gain decomposition of the T8 controls (T8B)}
+
+T8 does not say whether a control changed each unit's power as a whole or its spectral shape. We regenerated all
+five T8 arms on one Linux host, seeds 1--3, 8 s, at JaxFNE 351f6048 with event delivery recorded in every run
+record, under a protocol committed and pushed before the first run (\rec{S9}); every number below is in \rec{D23}.
+The seed-1 reference run under 11-way load equalled a solo run on the same host bit for bit. All eight arm-outcome
+differences of Table~\ref{tab:t8} kept their T8 sign; the reference seed means were $r_{ab}$ 0.850 and $r_{gm}$
+0.348, against 0.841 and 0.315 in the T8 runs on their original host.
+
+Four quantities are reported apart (Methods): source amplitude, as one frequency-independent power gain $a_u$ per
+unit; within-unit spectral composition, as the change $D_u$ in each unit's log alpha-beta/gamma power ratio, and the
+change in $G$, the superficial-minus-deep difference of the within-depth band ratio before depth normalization;
+collective dynamics, as the change $dC_{uv}$ in inter-unit band coherence; and the scored map, $r_{ab}$ and $r_{gm}$.
+A gain-only null applies $a_u$ to the reference spectra, and $\varphi$ is the fraction of a reference-to-control
+change that the null reproduces.
+
+In the density arms the null reproduced the loss of $r_{gm}$, $-1.17$ with flat and $-1.20$ with permuted density
+($\varphi$ 1.00--1.02 on every seed), and 66--79\% of the $r_{ab}$ change with permuted density. It reproduced none
+of the change in $G$ ($\varphi$ $-0.23$ to $-0.09$), and $D_u$ was nonzero in S and D. With permuted density the deep
+unit's gain, 22.8, exceeded both its E-cell ratio, 2.27, and that ratio squared, so power per deep cell also rose. In
+the SST/PV arms the null reproduced 83--95\% of the $r_{gm}$ change and 37--44\% (flat) and 86--93\% (reversed) of
+the $r_{ab}$ collapse, $-1.56$ and $-1.59$; S shifted toward alpha-beta ($D_S$ $-2.6$ and $-3.0$) and D toward gamma
+($D_D$ 1.7 and 4.3), and $\varphi$ for $G$ was $-0.01$. Inter-unit coherence screened nonzero, uncorrected, in 7 of the 24 pair, band and
+arm screens, but no arm met the coherence row of the sealed outcome table, so collective dynamics is not identified.
+Under the sealed class table every arm is a ``composition change'', because $D_u$ is nonzero in S and D in all four;
+the class does not separate the arms, and $\varphi$, reported but not screened, carries the separation.
+
+We infer that, within this model, density changes the scored gamma map mostly through which unit dominates the
+probe, while also changing each unit's band composition, and that the SST/PV ratio changes each unit's spectral
+composition in part, alongside its amplitude, in the direction of the E1 slope. These readings rest on three paired seeds, use the descriptive rule of
+T8 without multiplicity correction, and leave the T8 labels, the T8 classes and the T1 FAIL unchanged.
 
 \subsection{What the readout can and cannot identify}
 

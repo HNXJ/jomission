@@ -1,0 +1,2 @@
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+{"seed": 6, "T_s": 8.0, "wall_s": {"construct": 26.194506406784058, "simulate": 955.8873820304871, "total": 996.8831603527069}, "jaxfne_version": "0.5.10"}

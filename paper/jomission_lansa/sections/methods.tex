@@ -21,7 +21,7 @@ one neighbour, so every cell receives 160 inter-unit E inputs.
 
 Modifiers. A layout name lists its modifiers. \texttt{n}$N$: $N$ E cells per unit on average.
 \texttt{dens}: E cells per unit proportional to $D_u$, the LANSA density summed over PV, CB, CR and NG, averaged over the
-unit's depth bins, with the median over areas, of \texttt{docs/laminar\_motif/data/lansa\_density\_X.json}, which has 21 bins from $-0.6$ to $+0.4$ of cortical thickness about mid-L4 and 11 areas, sourced from \texttt{LANSA\_processed\_cyto.mat}. The sum over types is a size proxy only, so the model is density-informed, not density-derived: unit sizes and the in-degree scaling come
+unit's depth bins, with the median over areas, of \texttt{docs/laminar\_motif/data/lansa\_density\_X.json}, which has 21 bins from $-0.6$ to $+0.4$ of cortical thickness about mid-L4 and 11 areas, sourced from \texttt{LANSA\_processed\_cyto.mat}. The unit's bins are those with centres below $-0.175$ for S (9 bins, $-0.60$ to $-0.20$), from $-0.175$ to $+0.175$ for M (7 bins) and above $+0.175$ for D (5 bins, $+0.20$ to $+0.40$), as \texttt{MODULE\_BINS} in \texttt{jomission/laminar/caminos\_stack.py}. The sum over types is a size proxy only, so the model is density-informed, not density-derived: unit sizes and the in-degree scaling come
 from LANSA; the SST/PV ramp, E:I, weights, unit depths and inter-unit coupling are imposed. \texttt{kd}$B$: local in-degree scaled by
 density. Together,
 \begin{equation*}

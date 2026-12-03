@@ -67,7 +67,8 @@ mis-assignment of planes that still conserves current. The channel-order and con
 Unit rate, PLV (zero-phase, after-discard spikes), causal band-power envelope, stationary reference, per-pulse
 recovery with censoring, run recovery scalar, ladder z and choice, paired t interval rule, recovery rule with
 delta_rec and its STOP, qualifiers, alpha = 3 positive control. `tests/test_eph1_readouts.py` covers each on a
-planted case (15 tests). Mutation check (scratch script, 9 single-line mutants of the rules: t_peak start, censor
-count, causal filter, shared module, interval vs mean, qualifier side, saturation, PLV phase index, max band): 9
-killed, 0 survivors. Before the tests were extended, 2 mutants survived, mean-vs-interval and the PLV phase index;
-tests were added for both.
+planted case (17 tests). Mutation check (scratch script, 12 single-line mutants of the rules: t_peak start, censor
+count, causal filter, interval vs mean, qualifier side, saturation, PLV phase index, max band, and for the rev 9
+positive control the Bonferroni level, the stop-state count rule, the two-sided exclusion and the non-finite fail):
+12 killed, 0 survivors. Before the tests were extended, 2 mutants survived, mean-vs-interval and the PLV phase
+index; tests were added for both. The rev 9 positive-control rule replaced the shared-module rule (Neon F1).

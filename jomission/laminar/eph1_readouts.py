@@ -185,25 +185,31 @@ def qualifier(d_main_sign: int, d_vs_control) -> bool:
     return lo > 0 if d_main_sign > 0 else hi < 0
 
 
-def positive_control(log_a_a3: dict, log_a_off_pairs: dict, stopped: dict) -> dict:
-    """alpha = 3 positive control (stationary).
+PC_MIN_FREE = 3  # fewer non-stop seeds than this: the stop states alone decide (they count as acting)
 
-    log_a_a3[seed][u]: log a_u(alpha 3 vs same-seed off); log_a_off_pairs[u]: log a_u(off s vs off s') over all
-    ordered pairs s != s'; stopped[seed]: alpha 3 run hit a stop state. A seed passes if stopped, or if for some
-    module u |log a_u| > max |off-pair log a_u|. The control passes if every seed passes and the seeds passing by a_u
-    share one module and one sign (a seed may pass by several modules; one common (u, sign) must cover all)."""
-    null = {u: float(np.max(np.abs(v))) for u, v in log_a_off_pairs.items()}
-    hits = {}
-    for s, la in log_a_a3.items():
-        if stopped.get(s, False):
-            hits[s] = "stop"
-            continue
-        hits[s] = {(u, int(np.sign(v))) for u, v in la.items() if abs(v) > null[u]}
-    if any(h != "stop" and not h for h in hits.values()):
-        return {"pass": False, "reason": "a seed with no module above its null", "null": null}
-    sets = [h for h in hits.values() if h != "stop"]
-    common = set.intersection(*sets) if sets else set()
-    if sets and not common:
-        return {"pass": False, "reason": "no shared module and sign", "null": null}
-    return {"pass": True, "common": sorted(common), "stop_seeds": sorted(s for s, h in hits.items() if h == "stop"),
-            "null": null}
+
+def positive_control(log_a_a3: dict, stopped: dict, modules=("S", "M", "D")) -> dict:
+    """alpha = 3 positive control (stationary, spec rev 9).
+
+    log_a_a3[seed][u]: log a_u(alpha 3 vs same-seed off); stopped[seed]: the alpha 3 run hit a stop state. Stop-state
+    seeds count as acting and leave the interval. A non-finite log a_u on a non-stop seed fails the control. With
+    fewer than PC_MIN_FREE non-stop seeds the control passes (the rest acted by stopping). Otherwise it passes when,
+    for some module u, the paired t interval of log a_u over the non-stop seeds at level 1 - 0.05/len(modules)
+    (Bonferroni over modules) excludes 0; the module(s) and sign are reported."""
+    seeds = sorted(log_a_a3)
+    stop = [s for s in seeds if stopped.get(s, False)]
+    free = [s for s in seeds if s not in stop]
+    for s in free:
+        if not all(np.isfinite(log_a_a3[s][u]) for u in modules):
+            return {"pass": False, "reason": f"non-finite log a_u at seed {s}", "stop_seeds": stop}
+    if len(free) < PC_MIN_FREE:
+        return {"pass": True, "reason": "stop states", "stop_seeds": stop, "acting": []}
+    level = 1 - 0.05 / len(modules)
+    acting, ci = [], {}
+    for u in modules:
+        m, lo, hi = t_interval([log_a_a3[s][u] for s in free], level=level)
+        ci[u] = [m, lo, hi]
+        if lo > 0 or hi < 0:
+            acting.append((u, 1 if lo > 0 else -1))
+    return {"pass": bool(acting), "acting": acting, "ci": ci, "level": level, "n_free": len(free),
+            "stop_seeds": stop}

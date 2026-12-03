@@ -148,17 +148,44 @@ def test_qualifier_side():
     assert r.qualifier(+1, [0.1, -0.1, 0.0]) is False
 
 
-def test_positive_control():
-    null = {"S": [0.1, -0.2], "M": [0.05], "D": [0.3]}
-    ok = {1: {"S": 0.5, "M": 0.0, "D": 0.0}, 2: {"S": 0.4, "M": 0.2, "D": 0.0}}
-    assert r.positive_control(ok, null, {})["pass"] is True
-    assert r.positive_control(ok, null, {})["common"] == [("S", 1)]
-    sign_flip = {1: {"S": 0.5, "M": 0, "D": 0}, 2: {"S": -0.5, "M": 0, "D": 0}}
-    assert r.positive_control(sign_flip, null, {})["pass"] is False
-    module_split = {1: {"S": 0.5, "M": 0, "D": 0}, 2: {"S": 0, "M": 0.5, "D": 0}}
-    assert r.positive_control(module_split, null, {})["pass"] is False
-    one_null = {1: {"S": 0.5, "M": 0, "D": 0}, 2: {"S": 0.1, "M": 0, "D": 0}}
-    assert r.positive_control(one_null, null, {})["pass"] is False
-    stop_seed = {1: {"S": 0.5, "M": 0, "D": 0}, 2: {"S": 0, "M": 0, "D": 0}}
-    out = r.positive_control(stop_seed, null, {2: True})
-    assert out["pass"] is True and out["stop_seeds"] == [2]
+def _pc(vals_s, vals_m=None, vals_d=None):
+    n = len(vals_s)
+    z = [0.01 * ((-1) ** i) * (1 + i % 3) for i in range(n)]  # zero-mean jitter
+    return {s + 1: {"S": vals_s[s], "M": (vals_m or z)[s], "D": (vals_d or z)[s]} for s in range(n)}
+
+
+def test_positive_control_paired_rule():
+    rng = np.random.default_rng(4)
+    acting = _pc(list(0.10 + 0.02 * rng.standard_normal(10)))
+    out = r.positive_control(acting, {})
+    assert out["pass"] is True and out["acting"] == [("S", 1)] and out["n_free"] == 10
+    assert out["level"] == pytest.approx(1 - 0.05 / 3)
+    null = _pc(list(0.02 * rng.standard_normal(10) - 0.0))
+    null = {s: {u: v - np.mean([null[k][u] for k in null]) for u, v in d.items()} for s, d in null.items()}
+    assert r.positive_control(null, {})["pass"] is False  # every module mean exactly 0
+    neg = _pc(list(-0.10 + 0.02 * rng.standard_normal(10)))
+    assert r.positive_control(neg, {})["acting"] == [("S", -1)]
+
+
+def test_positive_control_bonferroni_level_matters():
+    # mean/SE = 2.6, between t_0.975,9 = 2.262 and t_(1-0.05/6),9 = 2.93: 95% excludes 0, 98.33% does not
+    z = np.array([-1.5, -1.0, -0.6, -0.3, 0.0, 0.1, 0.4, 0.7, 1.0, 1.2])
+    z = (z - z.mean()) / z.std(ddof=1)
+    d = list(0.1 * (z + 2.6 / np.sqrt(10)))
+    m, lo95, _ = r.t_interval(d, 0.95)
+    _, lob, _ = r.t_interval(d, 1 - 0.05 / 3)
+    assert lo95 > 0 > lob
+    zero = {s + 1: {"S": d[s], "M": 0.0, "D": 0.0} for s in range(10)}
+    zero = {s: {"S": v["S"], "M": 0.01 * (-1) ** s, "D": 0.01 * (-1) ** s} for s, v in zero.items()}
+    assert r.positive_control(zero, {})["pass"] is False
+
+
+def test_positive_control_stop_states_and_nonfinite():
+    base = _pc([0.0] * 10)
+    stop8 = {s: s <= 8 for s in base}
+    out = r.positive_control(base, stop8)
+    assert out["pass"] is True and out["reason"] == "stop states" and len(out["stop_seeds"]) == 8
+    bad = _pc([0.1] * 9 + [float("nan")])
+    assert r.positive_control(bad, {})["pass"] is False
+    bad_but_stopped = r.positive_control(bad, {10: True})
+    assert bad_but_stopped["stop_seeds"] == [10] and "acting" in bad_but_stopped

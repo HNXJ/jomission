@@ -61,6 +61,9 @@ neither of the others.
 Each row above needs its own declaration, seal and visualization stages (V0-V3); none runs inside EPH-1. Order
 proposal: H08 and H09 first (they test the imposed ramp directly), then H11, H10, H12.
 
+Superseded in part (owner, 2026-12-03): H08 is folded into H02 as contradicted within the tested model configurations,
+H12 is held, and the next lineage centres on H05 and H03 (`DECISIONS_2026-12-03_EPH1_CLOSURE.md`).
+
 ## 6. Supersession: `lansa_density_X.json` `mapping_note`
 
 The note "CB maps to SST and CR to VIP by overlap" is superseded for interpretation by Brigande Tables 7-9 (B7, B8):

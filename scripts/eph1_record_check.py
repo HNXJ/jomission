@@ -19,6 +19,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from jomission.laminar.eph1_readouts import IN_VIVO_MV_PER_MM  # noqa: E402
+
 E2 = ROOT / "results" / "laminar_e2"
 DISCARD_S = 2.0
 CONS_TOL = 1e-5  # relative channel-sum residual; float32 rounding gave <= 6.1e-7 on seed 1 (parity receipt)
@@ -51,7 +54,7 @@ def main(rec_tag: str, off_tag: str, out: str) -> int:
     res = {"rec": rec_tag, "off": off_tag, "npz_keys_equal": keys_equal, "npz_differing": differing,
            "npz_bitwise_equal": keys_equal and not differing, "q_shape": list(q.shape), "q_shape_expected": expected,
            "q_finite": bool(np.isfinite(q).all()), "conservation": cons, "conservation_tol": CONS_TOL,
-           "E_axis_mV_per_mm_alpha0": field, "in_vivo_band_mV_per_mm": [0.236, 23.6]}
+           "E_axis_mV_per_mm_alpha0": field, "in_vivo_band_mV_per_mm": list(IN_VIVO_MV_PER_MM)}
     res["pass"] = bool(res["npz_bitwise_equal"] and res["q_finite"] and list(q.shape) == expected
                        and all(c["relative"] < CONS_TOL for c in cons.values()))
     Path(out).write_text(json.dumps(res, indent=1), encoding="utf-8")

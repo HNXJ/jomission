@@ -1,4 +1,4 @@
-# EPH-1 seal packet (2026-12-02, spec rev 11 2026-12-03): DRAFT for the owner, not a seal
+# EPH-1 seal packet (2026-12-02, spec rev 12 2026-12-03): DRAFT for the owner, not a seal
 
 Lineage SCI-LANSA-EPH-1, spec `docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md`. The seal itself is the owner's
 (campaign ruling: "Scientific seals and consequential claim changes remain owner-controlled"). This packet lists what
@@ -22,12 +22,13 @@ the seal would freeze, the pre-seal evidence, and what stays open.
 | engine SHA smoke: off arm seed 1 vs t8b_ref | npz bitwise equal, file SHA-256 identical; 527-commit engine migration leaves the event route bit-identical | parity receipt, Check 1 |
 | record-only arm seed 1 | npz bitwise equal to off and t8b_ref; q finite; channel sums <= 6.1e-7 of max \|q\| (float32); alpha-0 field p99 S 0.58, M 1.17, D 2.32 mV/mm, inside [0.236, 23.6] | parity receipt, Check 2 |
 | C builder, e @ q fixture, uniform-Phi invariance, signs, conservation, declared constants, channel and receptor order, config refusals, local-only operator, pulse schedule targets (row and target index differ), windows and refusals (incl. overlapping onsets) | `tests/test_eph1.py`, 39 tests pass | Sonnet review PASS-WITH-MINORS, minors repaired; Neon F4/F7/F8 fixed in f5f2559 |
-| recovery estimator, PLV, rates, pulse-window rates, ladder rule, excursion count, onset phase, interval rules, three-state qualifier, stop-state predicate, band peak frequency, positive control (rev 11 rule) | `tests/test_eph1_readouts.py`, 23 planted-case tests pass; 30 of 30 rule mutants killed (`scripts/eph1_mutation_check.py`, exit 0) | parity receipt, analysis section |
-| onset-phase covariate on a real stationary trace | pre-onset phase decorrelates from onset phase within tens of ms (resultant length 0.34 at 25 ms, 0.083 at 200 ms); covariate moved to the first pulse's stationary twin | `scripts/eph1_phase_coherence.py`; parity receipt |
+| recovery estimator, PLV, rates, pulse-window rates, ladder rule, excursion count, onset phase, interval rules, three-state qualifier, stop-state predicate, band peak frequency, positive control (rev 11 rule), in vivo field check, twin first difference, D_pipe | `tests/test_eph1_readouts.py`, 26 planted-case tests pass; 41 of 41 rule mutants killed on a temporary copy (`scripts/eph1_mutation_check.py`, exit 0) | parity receipt, analysis section |
+| onset-phase covariate on a real stationary trace | resultant length of onset phase against the phase L earlier: 0.34 at 25 ms, 0.24 at 50 ms, 0.083 at 200 ms; covariate moved to the first pulse's stationary twin | `scripts/eph1_phase_coherence.py`; parity receipt |
 | record check as a gate | `scripts/eph1_record_check.py` exits 0 only on parity, q shape, finiteness and conservation; known negatives (NaN in q, short q, broken conservation) exit 1, the real seed-1 record exits 0 | parity receipt |
 | runner extension | `EPH1_SF` and `EPH1_PULSE` hooks; unset leaves the call identical (Check 1); empty values refused; git SHA and engine `SOURCE.txt` recorded before the run | `scripts/run_e2_stack.py` |
 | runner pulse smoke (seed 99, 1 s, x3 at 500 ms, L 20 ms) | see section 3 | parity receipt, runner pulse smoke |
 | 2-D `rate_schedule_hz` runtime check | constant [n_steps, 13,371] schedule reproduces the scalar drive bitwise at 1 s and 2 s; probe pulse (500-520 ms) first changes the run at step 5037, after arrival step 5020; S E first, other blocks from step 5064 | `scripts/eph1_schedule_check.py` |
+| closed-loop twin smoke (seed 99, 1 s, alpha 1; E only and interneuron +0.14 mm; stationary vs pulse 500-520 ms) | bitwise equal in every array and raster block before arrival step 5020; q first differs at 5020, spikes at 5029 / 5025, g at 5049 / 5045; first S PV change 5.1 / 4.7 ms after onset | `scripts/eph1_twin_check.py`; parity receipt |
 | envelope pipeline delay D_pipe | impulse to envelope peak 61.7 ms (10-30 Hz), 50.5 ms (50-150 Hz) | spec section 5 |
 | V0 | `results/viz/eph1/jaxfne_network_hspice.png` from `scripts/eph1_v0.py` (declared values only) | file |
 | R_m checks | spec values 198, 124, 134 um pinned by test; dimension check in the test (mm^2 -> um) | `tests/test_eph1.py` |
@@ -62,7 +63,9 @@ runs at once on vlix (184 GB). Pulse run count (DERIVED): off, alpha 0.25, 0.5, 
 interneuron arms = 9 arms x seeds 1-10 = 90 runs, plus up to 8 ladder runs at seed 21; about 4 h at 3 at once.
 Stationary runs (scalar drive, at most 11 at once, simulate 135.9 s and 156.5 s at 8 s for the two seed-1 smokes, parity receipt Checks 1 and 2):
 the same 9 arms plus open loop at seeds 1-10, the 10 alpha = 1 donors at seeds 11-20 and the seed-21 off reference;
-off at seeds 1-3 and the record-only seed 1 are rechecked against t8b_ref, not new science.
+off at seeds 1-3 and the record-only seed 1 are rechecked against t8b_ref, not new science. Off and alpha 0
+(record only, for the alpha = 0 PLV) at seeds 4-10 are new runs; each record-only run is checked bitwise against
+its off run (`scripts/eph1_record_check.py`).
 
 ## 5. Reviews and disposition
 
@@ -87,7 +90,7 @@ Neon on bc96149 (rev 9), REVISE 74/100 (physics 24/25, controls 16/25, readouts 
 | M1 no stop gate on off seeds 4-10 or donors | rev 10: off stop = lineage STOP, donor stop = missing pair |
 | M2 open loop vs off and donor-host mismatch unreported | rev 10: both reported |
 | M3 ladder on scored seed 1, weak saturation test, no excursion check | rev 10: seed 21, 1.05 margin, >= 5 of 10 excursions |
-| m1 excursion window before pulse arrival | rev 10: window opens at onset + 8 ms (bound corrected to 6 ms in rev 11); false-excursion rate reported |
+| m1 excursion window before pulse arrival | rev 10: window opens at onset + 8 ms (bound corrected to 6 ms in rev 11 and 4 ms in rev 12); false-excursion rate reported |
 | m2 AC transfer phrasing; broadband-only positive control | phrasing fixed; the limitation is declared in what a pass licenses |
 
 Neon on 6f8494b (rev 10), REVISE 83/100 (physics 21/25, controls 21/25, readouts 20/25, seal readiness 21/25), no
@@ -96,11 +99,24 @@ blocker beyond the owner items; each finding checked against code or data before
 | finding | disposition |
 |---|---|
 | Major 1: unpaired Fisher null on paired seeds (k >= 6) | rev 11: exact paired sign test p = 0.5^k, k >= 7 (a tightening) |
-| Major 2: phase 200 ms before onset decorrelated from onset phase | confirmed on t8b_ref seed 1 (R 0.083 at 200 ms); rev 11: phase control by design, first-pulse covariate from the stationary twin; the proposed causal AR forecast rejected (coherence about 25 ms limits any forecast) |
-| Major 3: 8 ms arrival bound wrongly derived | confirmed in `e2_motif_figure.rws`; rev 11: 6 ms via the GABA path, pinned to the delays by a test |
+| Major 2: phase 200 ms before onset decorrelated from onset phase | confirmed on t8b_ref seed 1 (R 0.083 at 200 ms); rev 11: phase control by design, first-pulse covariate from the stationary twin; the proposed causal AR forecast rejected (R 0.34 at 25 ms and 0.24 at 50 ms limit any forecast) |
+| Major 3: 8 ms arrival bound wrongly derived | confirmed in `e2_motif_figure.rws`; rev 11: 6 ms via the GABA path, pinned to the delays by a test; rev 12: 4 ms, covering the interneuron-arm ephaptic path |
 | Major 4: ladder without stop, censoring or reference gates | rev 11: all three added |
 | Minor 1: missing stop records defaulted to False; sign under truncation | rev 11: complete records required; sign flagged confounded |
 | Minor 2: uncoded diagnostics; seeds 4-10 q; packet cross-reference; input guards | rev 11: `is_stop_state`, `band_peak_hz`, false-excursion count defined; alpha = 0 record runs at seeds 4-10; reference fixed; overlapping onsets and length mismatch refused |
+
+Neon on 86f45a4 (rev 11), REVISE 90/100 (physics 23/25, controls 23/25, readouts 22/25, seal readiness 22/25);
+Sonnet on 86f45a4, PASS-WITH-MINORS; both named the same major:
+
+| finding | disposition |
+|---|---|
+| Major (both): stationary twin equal to the perturbation run before arrival unshown for closed-loop arms; no closed-mode runner smoke | rev 12: seed-99 closed-loop smoke, bitwise equal before arrival in both arms (section 2 row); `scripts/eph1_twin_check.py` on every perturbation run after the seal |
+| Neon minor 1: 6 ms bound misses the interneuron-arm ephaptic path (4.1 ms) | confirmed from the code; rev 12: 4 ms for every arm; observed first S PV change 4.7 ms in that arm |
+| Neon minor 2: packet omitted the seeds 4-10 record runs | synced (sections 4 and 7) |
+| Neon minor 3: in vivo check, RWS timestamps, D_pipe without code or test; `PHASE_EDGE_MS` unstated; input guards | `field_p99`, `in_vivo_field_ok`, `scripts/eph1_field_check.py`, `rws_time_ms`, D_pipe test, spec text, five guards with tests |
+| Neon minor 4: mutation check wrote the tracked module | runs on a temporary copy and checks the module unchanged |
+| Sonnet minor: arrival test hard-coded the RWS shift | pinned to `scripts/e2_motif_figure.py` `RWS_DELAY_MS` (Sonnet reported no such constant; it exists at `:49`) |
+| Sonnet minors: `tgt =[` spacing; "coherence about 25 ms" | fixed; R values stated instead |
 
 Sonnet reviewer on e60e028..bc96149, PASS-WITH-MINORS: positive-control relaxation disclosed (section 6 row);
 qualifier and ladder wording fixed; runtime scoped (section 4); the discussion probe sentence names the layout mix.
@@ -115,7 +131,7 @@ smoke wall times and mutation count lacked a repo source (fixed: receipt citatio
 |---|---|
 | seal authorization | Hamm |
 | positive control relaxed from rev 8 (every seed beyond the off-pair range, one shared module and sign) to the rev 11 rule (four Bonferroni tests, paired stop-excess k >= 7 or interval route), before any alpha = 3 run; a pass licenses only "the term acts detectably at alpha = 3" | Hamm: acknowledge |
-| "initial oscillation phase controlled" (ruling) met by design (fixed onsets, phase coherence about 25 ms, OBSERVED) with the first-pulse phase reported, since onset phase cannot be estimated from pre-onset samples | Hamm: acknowledge |
+| "initial oscillation phase controlled" (ruling) met by design (fixed onsets; resultant length 0.34 at 25 ms, 0.083 at 200 ms, OBSERVED) with the first-pulse phase reported, since onset phase cannot be estimated from pre-onset samples | Hamm: acknowledge |
 | laminar_bounds check of the 4.7 depth reading (`LANSA_processed_cyto.mat`, quarantined copies only) | Hamm: release a copy or name another source |
 | R_m: keep per-module radii (agent recommendation) or one column radius | Hamm |
 | D_pipe: keep in the recovery scalar (as ruled; agent recommendation, it cancels in the paired difference) or subtract per band before delta_rec (spec section 7 form) | Hamm |
@@ -123,8 +139,10 @@ smoke wall times and mutation count lacked a repo source (fixed: receipt citatio
 
 ## 7. After the seal (spec section 7 order)
 
-All runs through `scripts/run_e2_stack.py`, unscored until V1. Off and alpha 0 bitwise vs t8b_ref seeds 1-3; off at
-seeds 4-10 (stop gate); V1; in vivo field check (alpha 1, seed 1); alpha 3 positive control (fail = STOP); ladder
+All runs through `scripts/run_e2_stack.py`, unscored until V1. Off and alpha 0 bitwise vs t8b_ref seeds 1-3; off and alpha 0
+(record only) at seeds 4-10 (stop gate; record-only bitwise against off); V1; in vivo field check (alpha 1, seed 1,
+`scripts/eph1_field_check.py`); alpha 3 positive control (fail = STOP); ladder
 calibration (seed 21, alpha 0); off perturbation runs seeds 1-10 and delta_rec, committed before any alpha-arm
-perturbation run is scored; then the arms and donors. Results integrate whatever their direction; T8 stays the
+perturbation run is scored; then the arms and donors. Every perturbation run is checked against its
+stationary run before its readouts (`scripts/eph1_twin_check.py`; a difference before arrival is a STOP). Results integrate whatever their direction; T8 stays the
 uncoupled reference, T1 stays FAIL.

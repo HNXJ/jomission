@@ -23,10 +23,15 @@ ONSETS_MS = tuple(2500.0 + 550.0 * k for k in range(10))
 PERIOD_MS = 550.0
 MAX_CENSORED = 5  # a run with this many censored pulses or more has no recovery scalar
 DELTA = 0.05
-# Earliest x_S timestamp a pulse can reach (DERIVED): rws at timestamp t uses I_gaba(t) and I_ampa(t - 6 ms); the
-# pulse drives S E only, the g proxy is recurrent only (2 ms synaptic delay). GABA: drive 2 + E->PV 2 + PV->E 2 = 6 ms;
-# AMPA: drive 2 + E->E 2 + RWS shift 6 = 10 ms.
-ARRIVAL_MS = 6.0
+# Earliest x_S timestamp a pulse can reach (DERIVED, rev 12): rws at timestamp t uses I_gaba(t) and I_ampa(t - 6 ms);
+# the pulse drives S E only, the g proxy is recurrent only (2 ms synaptic delay). Synaptic paths: GABA drive 2 + E->PV
+# 2 + PV->E 2 = 6 ms, AMPA drive 2 + E->E 2 + RWS shift 6 = 10 ms. Ephaptic path in the interneuron arms
+# (K_eph,PV/SOM != 0): the pulse changes q at drive 2 ms, C acts after lag_steps 1 (0.1 ms), an interneuron spike
+# reaches E's GABA after 2 ms: 4.1 ms. One bound for every arm: drive + one synaptic delay = 4 ms.
+ARRIVAL_MS = 4.0
+RWS_DELAY_MS = 6.0  # scripts/e2_motif_figure.py RWS_DELAY_MS: rws[i] is timestamped (i + RWS_DELAY_MS / dt) dt
+IN_VIVO_MV_PER_MM = (0.236, 23.6)  # spec section 4: p99 |E_axis - mean| per module, alpha 1 seed 1, outside is a STOP
+MODULES = ("S", "M", "D")
 LADDER_MARGIN = 1.05  # non-saturation: next step's mean pulse-window rate at least 5% higher
 LADDER_MIN_EXC = 5  # chosen step: at least this many of the 10 pulses with an excursion in some band
 STOP_HI_HZ = 50.0  # stop state (SEAL_T8): any unit E rate above this, run mean over 2-8 s
@@ -36,6 +41,35 @@ PHASE_EDGE_MS = 1000.0  # onset_phase: minimum distance of the onset from either
 
 def _sos(band):
     return butter(4, band, "bandpass", fs=FS_HZ, output="sos")
+
+
+def rws_time_ms(n: int, dt_ms: float = DT_MS) -> np.ndarray:
+    """Timestamps of the n samples of scripts/e2_motif_figure.py `rws`: (i + RWS_DELAY_MS / dt) dt."""
+    return (np.arange(n) + int(round(RWS_DELAY_MS / dt_ms))) * dt_ms
+
+
+def first_diff_step(a: np.ndarray, b: np.ndarray) -> int | None:
+    """First row index where two equal-shape arrays differ bitwise (NaN equal to NaN), None if none."""
+    a, b = np.ascontiguousarray(a), np.ascontiguousarray(b)
+    if a.shape != b.shape or a.dtype != b.dtype or a.ndim == 0:
+        raise ValueError(f"shape or dtype differs, or no axis: {a.shape} {a.dtype} vs {b.shape} {b.dtype}")
+    ne = a.view(np.uint8).reshape(a.shape[0], -1) != b.view(np.uint8).reshape(b.shape[0], -1)
+    rows = np.flatnonzero(ne.any(axis=1))
+    return int(rows[0]) if rows.size else None
+
+
+def field_p99(E_axis: np.ndarray, dt_ms: float = DT_MS, discard_ms: float = DISCARD_MS) -> np.ndarray:
+    """Per column (module) 99th percentile of |E_axis - mean| over t >= discard (spec section 4)."""
+    E = np.asarray(E_axis, dtype=np.float64)[int(round(discard_ms / dt_ms)):]
+    return np.percentile(np.abs(E - E.mean(axis=0)), 99, axis=0)
+
+
+def in_vivo_field_ok(p99: dict) -> bool:
+    """Spec section 4 in vivo check: every module's p99 inside IN_VIVO_MV_PER_MM (inclusive); else a STOP."""
+    if set(p99) != set(MODULES) or not all(np.isfinite(v) for v in p99.values()):
+        raise ValueError(f"needs finite p99 for exactly {MODULES}")
+    lo, hi = IN_VIVO_MV_PER_MM
+    return all(lo <= v <= hi for v in p99.values())
 
 
 # ---- stationary readouts ------------------------------------------------------------------------------------------
@@ -65,6 +99,8 @@ def plv(counts: np.ndarray, x: np.ndarray, band, dt_ms: float = DT_MS, discard_m
 def envelope(x: np.ndarray, band, dt_ms: float = DT_MS) -> np.ndarray:
     """Causal band-power envelope: sosfilt from zero state, squared, causal BOXCAR_MS mean (first samples average
     over what exists)."""
+    if dt_ms != DT_MS:
+        raise ValueError("filters are declared at fs 10 kHz")
     y = sosfilt(_sos(band), np.asarray(x, dtype=np.float64)) ** 2
     w = int(round(BOXCAR_MS / dt_ms))
     cs = np.concatenate([[0.0], np.cumsum(y)])
@@ -158,6 +194,8 @@ def ladder_choice(z: list[float], mean_rate: list[float], n_exc: list[int], n_ce
     LADDER_MIN_EXC of its pulses with an excursion (n_exc, per run_recovery), and a next step whose mean pulse-window
     rate is >= LADDER_MARGIN x its own (not saturated); None (STOP) when no step qualifies or the seed-21 stationary
     reference run is in a stop state. The last step has no next step and cannot be chosen."""
+    if not len(z) == len(mean_rate) == len(n_exc) == len(n_censored) == len(stopped):
+        raise ValueError("one value per ladder step in every list")
     if ref_stopped:
         return None
     for i in range(len(z) - 1):
@@ -174,9 +212,11 @@ def n_pulses_with_excursion(run: dict) -> int:
 
 def onset_phase(x_stationary: np.ndarray, t_ms: np.ndarray, onset_ms: float = ONSETS_MS[0],
                 band=BANDS_HZ["ab"]) -> float:
-    """Covariate for the first pulse: phase (rad) at onset of the same arm and seed's stationary run, which is
-    bitwise identical to the perturbation run until the pulse reaches it; sosfiltfilt + Hilbert over the whole run,
-    so the onset sample is at least PHASE_EDGE_MS from both edges. t_ms[i] is the timestamp of x[i]."""
+    """Covariate for the first pulse: phase (rad) at onset of the same arm and seed's stationary run, the
+    counterfactual unperturbed phase; valid where that run is bitwise equal to the perturbation run before the pulse
+    arrives (first_diff_step, scripts/eph1_twin_check.py, checked per run before this is read). sosfiltfilt +
+    Hilbert over the whole run, so the onset sample is at least PHASE_EDGE_MS from both edges. t_ms[i] is the
+    timestamp of x[i]."""
     t_ms = np.asarray(t_ms, dtype=np.float64)
     if not (t_ms[0] + PHASE_EDGE_MS <= onset_ms <= t_ms[-1] - PHASE_EDGE_MS):
         raise ValueError(f"onset must lie at least {PHASE_EDGE_MS} ms inside the trace")
@@ -187,8 +227,8 @@ def onset_phase(x_stationary: np.ndarray, t_ms: np.ndarray, onset_ms: float = ON
 def is_stop_state(e_rate_hz: dict, deep: str = "D") -> bool:
     """Stop state (spec section 5, as SEAL_T8): any unit's E rate above STOP_HI_HZ or the deep unit's below
     STOP_LO_HZ, rates as run means over 2-8 s (unit_rate_hz)."""
-    if deep not in e_rate_hz or not all(np.isfinite(v) for v in e_rate_hz.values()):
-        raise ValueError("needs finite E rates including the deep unit")
+    if set(e_rate_hz) != set(MODULES) or deep not in MODULES or not all(np.isfinite(v) for v in e_rate_hz.values()):
+        raise ValueError(f"needs finite E rates for exactly {MODULES}")
     return any(v > STOP_HI_HZ for v in e_rate_hz.values()) or e_rate_hz[deep] < STOP_LO_HZ
 
 
@@ -236,6 +276,8 @@ def classify_recovery(rec_off: list, rec_a1: list) -> dict:
         raise ValueError("off and alpha 1 need one value per paired seed")
     if any(v is None for v in rec_off) or any(v is None for v in rec_a1):
         return {"label": "inconclusive", "reason": "missing recovery scalar"}
+    if not all(np.isfinite(v) for v in list(rec_off) + list(rec_a1)):
+        raise ValueError("recovery scalars must be finite or None")
     m_off = float(np.mean(rec_off))
     if m_off == 0.0:
         return {"label": "STOP", "reason": "off-arm mean recovery 0 ms"}
@@ -280,6 +322,8 @@ def positive_control(log_a_a3: dict, stopped_a3: dict, stopped_off: dict, module
     stopped seeds the interval is over a truncated set, so its sign is reported as confounded."""
     if not (set(log_a_a3) == set(stopped_a3) == set(stopped_off) == set(PC_SEEDS)):
         return {"pass": False, "reason": f"seeds must be exactly {PC_SEEDS} in every argument"}
+    if not all(isinstance(d[s], (bool, np.bool_)) for d in (stopped_a3, stopped_off) for s in PC_SEEDS):
+        return {"pass": False, "reason": "stop states must be booleans"}
     off_stop = sorted(s for s in PC_SEEDS if stopped_off[s])
     if off_stop:
         return {"pass": False, "stop": True, "reason": f"off-arm stop state at seeds {off_stop}"}

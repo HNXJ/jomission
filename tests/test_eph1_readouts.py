@@ -132,6 +132,8 @@ def test_ladder():
     assert ch([1, 3.5, 5, 6], [6, 8, 10, 12], stopped=[False, True, False, False]) == 2  # step 1 in a stop state
     assert ch([1, 3.5, 5, 6], [6, 8, 10, 12], n_cen=[0, 5, 4, 0]) == 2  # step 1 censored 5, step 2 censored 4 ok
     assert ch([1, 3.5, 5, 6], [6, 8, 10, 12], ref=True) is None  # seed-21 reference in a stop state
+    with pytest.raises(ValueError):
+        ch([1, 3.5, 5, 6], [6, 8, 10])  # one list short
 
 
 def test_pulse_window_rates_use_drive_window():
@@ -155,12 +157,75 @@ def test_recovery_ignores_samples_before_arrival():
     assert r.recovery_ms(env2, T, 2500.0, m, s, next_ms=3050.0)["excursion"] is True
 
 
-def test_arrival_bound_is_the_gaba_path():
-    # rws(t) = |I_ampa(t - 6 ms)| - 1.65 |I_gaba(t)|; the pulse drives S E; recurrent g carries a DELAY_MS delay
+def _script_const(name):
+    import ast
+    from pathlib import Path
+    src = (Path(__file__).resolve().parent.parent / "scripts/e2_motif_figure.py").read_text(encoding="utf-8")
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Tuple):
+            for t, v in zip(node.targets[0].elts, node.value.elts):
+                if t.id == name:
+                    return ast.literal_eval(v)
+        elif isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == name:
+            return ast.literal_eval(node.value)
+    raise KeyError(name)
+
+
+def test_arrival_bound_covers_every_path():
+    # rws(t) = |I_ampa(t - RWS delay)| - 1.65 |I_gaba(t)|; the pulse drives S E; recurrent g carries DELAY_MS;
+    # in the interneuron arms the field reaches PV/SOM after lag_steps (0.1 ms) with no synaptic delay
     from jomission.laminar import caminos_e0 as c0
+    from jomission.laminar import eph1
+    assert r.RWS_DELAY_MS == _script_const("RWS_DELAY_MS")
+    assert r.DRIVE_DELAY_MS == c0.DELAY_MS
     gaba = r.DRIVE_DELAY_MS + 2 * c0.DELAY_MS  # drive, E->PV, PV->E
-    ampa = r.DRIVE_DELAY_MS + c0.DELAY_MS + 6.0  # drive, E->E, RWS shift
-    assert r.DRIVE_DELAY_MS == c0.DELAY_MS and r.ARRIVAL_MS == min(gaba, ampa) == 6.0
+    ampa = r.DRIVE_DELAY_MS + c0.DELAY_MS + r.RWS_DELAY_MS  # drive, E->E, RWS shift
+    ephaptic = r.DRIVE_DELAY_MS + 1 * c0.DT_MS + c0.DELAY_MS  # drive, q -> C on PV/SOM, PV/SOM->E
+    assert eph1.K_EPH_MM["E"] > 0  # E feels the field in every arm; E's own spike change still needs the drive
+    assert r.ARRIVAL_MS <= min(gaba, ampa, ephaptic) and r.ARRIVAL_MS == r.DRIVE_DELAY_MS + c0.DELAY_MS == 4.0
+    np.testing.assert_allclose(r.rws_time_ms(3), [6.0, 6.1, 6.2], rtol=1e-12)
+
+
+def test_first_diff_step():
+    a = np.zeros((50, 3), dtype=np.float32)
+    b = a.copy()
+    assert r.first_diff_step(a, b) is None
+    b[17, 2] = -0.0  # bitwise, not numeric: -0.0 differs from 0.0
+    assert r.first_diff_step(a, b) == 17
+    b[9, 0] = 1.0
+    assert r.first_diff_step(a, b) == 9
+    n = np.full((4, 2), np.nan)
+    assert r.first_diff_step(n, n.copy()) is None
+    with pytest.raises(ValueError):
+        r.first_diff_step(a, b.astype(np.float64))
+    with pytest.raises(ValueError):
+        r.first_diff_step(a, b[:10])
+
+
+def test_in_vivo_field_check():
+    E = np.zeros((T.size, 3))
+    E[:, 0] = 1.0 * np.sign(np.sin(2 * np.pi * 10 * T / 1000))  # |dev| ~ 1 throughout
+    E[np.arange(T.size) % 50 == 0, 1] = 10.0  # 2% of samples: p99 sees them, p95 does not
+    E[T < 2000.0, 1] = 1e3  # discarded
+    E[:, 2] = 30.0 * (np.arange(T.size) % 2)  # |dev| 15
+    p = r.field_p99(E)
+    assert p[0] == pytest.approx(1.0, abs=0.01) and p[1] == pytest.approx(9.8) and p[2] == pytest.approx(15.0)
+    assert r.in_vivo_field_ok({"S": 1.0, "M": 0.236, "D": 23.6}) is True  # inclusive bounds
+    assert r.in_vivo_field_ok({"S": 1.0, "M": 0.235, "D": 2.0}) is False
+    assert r.in_vivo_field_ok({"S": 23.7, "M": 1.0, "D": 2.0}) is False
+    with pytest.raises(ValueError):
+        r.in_vivo_field_ok({"S": 1.0, "M": 1.0})
+
+
+def test_d_pipe_is_the_declared_envelope_delay():
+    # spec section 5: unit impulse in x_S to envelope peak, 61.7 ms (10-30 Hz) and 50.5 ms (50-150 Hz)
+    for band, d_pipe in (("ab", 61.7), ("gamma", 50.5)):
+        x = np.zeros(T.size)
+        x[int(3000 / DT)] = 1.0
+        env = r.envelope(x, r.BANDS_HZ[band])
+        assert T[np.argmax(env)] - 3000.0 == pytest.approx(d_pipe, abs=0.05)
+    with pytest.raises(ValueError):
+        r.envelope(x, r.BANDS_HZ["ab"], dt_ms=0.2)
 
 
 def test_onset_phase_planted():
@@ -200,6 +265,8 @@ def test_classify_recovery():
     assert r.classify_recovery([100.0, None], [90.0, 90.0])["label"] == "inconclusive"
     with pytest.raises(ValueError):
         r.classify_recovery([100.0] * 5, [90.0] * 4)
+    with pytest.raises(ValueError):
+        r.classify_recovery([100.0] * 5, [90.0] * 4 + [float("nan")])
 
 
 def test_stop_state_and_band_peak():
@@ -210,6 +277,8 @@ def test_stop_state_and_band_peak():
     assert r.is_stop_state({"S": 10.0, "M": 0.05, "D": 2.0}) is False  # low bound only on the deep unit
     with pytest.raises(ValueError):
         r.is_stop_state({"S": 10.0, "M": 5.0})
+    with pytest.raises(ValueError):
+        r.is_stop_state({"S": 10.0, "D": 5.0})  # a missing non-deep unit is refused too
     rng = np.random.default_rng(8)
     x = np.cos(2 * np.pi * 17 * T / 1000) + 3 * np.cos(2 * np.pi * 90 * T / 1000) + 0.5 * rng.standard_normal(T.size)
     x[T < 2000.0] += 20 * np.cos(2 * np.pi * 25 * T[T < 2000.0] / 1000)  # discarded
@@ -294,3 +363,5 @@ def test_positive_control_gates():
     bad = _pc([0.1] * 9 + [float("nan")])
     assert _pcrun(bad)["pass"] is False
     assert _pcrun(bad, a3=(10,))["stop_seeds"] == [10]  # a stopped seed's value is ignored
+    none_off = {s: (None if s == 3 else False) for s in r.PC_SEEDS}  # unknown stop state is not "not stopped"
+    assert r.positive_control(base, {s: s in range(1, 8) for s in r.PC_SEEDS}, none_off)["pass"] is False

@@ -24,8 +24,7 @@ z = np.load(base.with_suffix(".npz"))
 dt = rec["dt_ms"]
 units = rec["units"]
 x = mf.rws(z["g_nS"].astype(np.float64), dt, rec, units)[:, 0]  # first unit; printed below
-d = int(round(mf.RWS_DELAY_MS / dt))
-t_ms = (np.arange(x.size) + d) * dt
+t_ms = er.rws_time_ms(x.size, dt)
 print("unit", units[0], "n", x.size, "dt", dt)
 sos = er._sos(er.BANDS_HZ["ab"])
 k2 = t_ms >= 2000.0

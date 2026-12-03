@@ -5,7 +5,7 @@ coupling enhances, stabilizes, disrupts or leaves unchanged the motif. Owner dec
 the JaxFNE AdEx kernel (`EPH1_P0A_CODE_READ_2026-12-02.md`); owner rulings in section 6. Order per RESEARCH_SCOPE R5:
 Q -> Phi under declared geometry, conductivity, reference and boundaries, then feedback. No symbol may be chosen by a
 LANSA score. Symbol note: the polarization gain is K_eph,c (code `K_E` in `caminos_stack.py` is the E in-degree).
-Revision 11 (2026-12-03); revisions 2-11 and their receipts in the revision log at the end.
+Revision 12 (2026-12-03); revisions 2-12 and their receipts in the revision log at the end.
 
 ## 1. Chain (one step, lag 1)
 
@@ -156,7 +156,8 @@ Checks against physical observables (not fitted; d comes from the contact distri
 independent): per module, the 99th percentile of |E_axis - mean| over 2-8 s of the alpha = 1 seed-1 run (from
 recorded q) must lie in [0.236, 23.6] mV/mm, ten times either side of the in vivo median peak 2.36 mV/mm (Fröhlich
 2010, ferret slow oscillation; typical under 5 mV/mm, Anastassiou 2011; no gamma-band amplitude found). Outside is a
-STOP, not a reason to retune K, sigma or d.
+STOP, not a reason to retune K, sigma or d (`eph1_readouts.field_p99`, `in_vivo_field_ok`,
+`scripts/eph1_field_check.py`).
 
 Frequency transfer (DERIVED, ADEX_CELL_TYPE_DEFAULTS at 351f6048: C 200 pF, gL 10 nS, tau_m 20 ms at rest): a
 passive point membrane passes 1 / sqrt(1 + (2 pi f tau_m)^2) of the DC polarization, 0.157 at 50 Hz and 0.131 at
@@ -226,11 +227,15 @@ Band power envelope per band b (10-30, 50-150 Hz): causal band-pass `sosfilt` wi
 `butter(4, band, "bandpass", fs=10000, output="sos")` from zero initial state at the first rws sample (6 ms),
 squared, causal 50 ms boxcar mean; the 2 s discard is the filter warm-up. Reference per band: mean and SD of the
 same envelope over 2-8 s of the same arm and seed's stationary run (SD ddof 1; reported; no pulse can contaminate
-it). Excursion per pulse and band: |envelope - mean| > 2 SD at some sample in [onset + 6 ms, offset + 200 ms]
+it). Excursion per pulse and band: |envelope - mean| > 2 SD at some sample in [onset + 4 ms, offset + 200 ms]
 (no earlier sample can carry the pulse, DERIVED: the pulse drives S E only, the proxy is recurrent with a 2 ms
-synaptic delay, and rws at timestamp t uses I_gaba(t) and I_ampa(t - 6 ms), so GABA arrives no earlier than
-2 + 2 + 2 = 6 ms (drive, E to PV, PV to E) and AMPA no earlier than 2 + 2 + 6 = 10 ms; rev 10 used 8 ms from a wrong
-derivation; the window
+synaptic delay, and rws at timestamp t uses I_gaba(t) and I_ampa(t - 6 ms); synaptic paths give GABA no earlier
+than 2 + 2 + 2 = 6 ms (drive, E to PV, PV to E) and AMPA no earlier than 2 + 2 + 6 = 10 ms; in the interneuron
+arms the field reaches PV and SOM one step (0.1 ms) after the drive changes q, so GABA can arrive at
+2 + 0.1 + 2 = 4.1 ms; one bound for every arm, drive plus one synaptic delay, 4 ms (`eph1_readouts.ARRIVAL_MS`;
+OBSERVED at seed 99, 1 s, alpha 1 closed loop: first S PV change 5.1 ms, E only, and 4.7 ms, interneuron
++0.14 mm, after onset, `scripts/eph1_twin_check.py`); rev 10 used 8 ms and rev 11 6 ms, which missed the
+interneuron-arm path; the window
 covers the filter, boxcar, RWS and synaptic delays, about 60-100 ms at 10-30 Hz, INFERRED); t_peak = the sample of
 largest |envelope - mean| in that window. Recovery time per pulse and band: from pulse offset to the start of the
 first 30 ms stay inside mean +- 2 SD that begins at or after max(t_peak, offset); no excursion gives 0 ms (the pulse
@@ -247,14 +252,17 @@ a synthetic trace with a known injected excursion and recovery (`tests/test_eph1
 count (the envelope being right-skewed) is `run_recovery` applied to the same arm and seed's stationary run at the
 same 10 onsets, counted by `n_pulses_with_excursion`; reported per run and arm.
 Onset phase. Phase control is by design: onsets are fixed and identical in every arm and seed, 550 ms apart, and the
-alpha-beta phase of x_S decorrelates within tens of ms (t8b_ref seed 1 stationary, 400 pseudo-onsets: resultant
+alpha-beta phase of x_S keeps little relation to its value tens of ms earlier (INFERRED from t8b_ref seed 1 stationary, 400 pseudo-onsets: resultant
 length of phase(onset) - phase(onset - lag) - 2 pi f0 lag 0.34 at 25 ms, 0.24 at 50 ms, 0.083 at 200 ms; zero-phase
 edge error of a causal 1 s segment, median 1.53 rad at 0 ms, 0.47 at 50 ms, OBSERVED), so onset phase is not
 estimable from samples before onset and is effectively random across pulses. Covariate (first pulse only,
 `eph1_readouts.onset_phase`): the 10-30 Hz phase at onset of the same arm and seed's stationary run, which is
-bitwise identical to the perturbation run until the pulse reaches it (OBSERVED at seed 99, alpha 0, schedule
-check: first difference at step 5037), from `sosfiltfilt`
-and Hilbert over the whole run; reported per arm (circular histogram over seeds, recovery against phase); not
+bitwise identical to the perturbation run until the pulse arrives, so the covariate is the counterfactual
+unperturbed phase (OBSERVED at seed 99, 1 s: alpha 0, schedule check, first difference at step 5037; alpha 1
+closed loop, E only and interneuron arms, first difference at the arrival step 5020 in q and later in every
+other array, `scripts/eph1_twin_check.py`; checked on every perturbation run against its stationary run before
+the covariate is read, and a difference before the arrival step is a STOP), from `sosfiltfilt` and Hilbert
+over the whole run, the onset at least 1 s (`PHASE_EDGE_MS`) from both trace edges; reported per arm (circular histogram over seeds, recovery against phase); not
 tested. Rev 9 and 10 read the phase 200 ms before onset, which carries almost no information on the phase at onset. Perturbation runs give recovery only; r_proto comes from stationary runs only.
 
 Decision rule (H06). Primary contrast alpha = 1 vs off on r_proto; the other alpha values give the dose-response,
@@ -367,9 +375,10 @@ t8b_ref.
 After the seal, before any score is read (not seal blockers), in this order: off and alpha = 0 (record only)
 bitwise checks against t8b_ref, seeds 1-3 (`scripts/eph1_record_check.py`); new off and alpha = 0 (record only,
 which writes the q the alpha = 0 PLV needs) runs at seeds 4..10 on 41beee6, each record-only run checked bitwise
-against its off run with the same script, and the stop-state gate on every off run; V1 (before any readout); the in vivo field check (section 4); the alpha = 3 positive control (a fail is a STOP); the pulse
+against its off run with the same script, and the stop-state gate on every off run; V1 (before any readout); the in vivo field check (section 4, `scripts/eph1_field_check.py`); the alpha = 3 positive control (a fail is a STOP); the pulse
 amplitude calibration on seed 21 (alpha = 0, record only; section 5); the off-arm perturbation runs at seeds 1-10 and delta_rec, committed
-before any alpha-arm perturbation run is scored.
+before any alpha-arm perturbation run is scored. Every perturbation run is checked against its stationary run
+(`scripts/eph1_twin_check.py`) before any of its readouts; a difference before the arrival step is a STOP.
 
 ## Revision log
 
@@ -486,3 +495,16 @@ before any alpha-arm perturbation run is scored.
   predicate, false-excursion count and band peak frequency named in code (`is_stop_state`, `run_recovery` on the
   stationary run, `band_peak_hz`); alpha = 0 runs at seeds 4-10 in record mode; overlapping pulses refused;
   `classify_recovery` length check. 30 of 30 rule mutants killed.
+- Rev 12 (2026-12-03), Gemini Neon review of 86f45a4, REVISE 90/100 (physics 23/25, controls 23/25, readouts
+  22/25, seal readiness 22/25), and Sonnet reviewer, PASS-WITH-MINORS; findings checked by the lead: the claim
+  that a stationary run equals its perturbation run before arrival had no closed-loop evidence (fixed: seed-99
+  1 s closed-loop smoke, alpha 1, E only and interneuron +0.14 mm, bitwise equal before arrival step 5020;
+  `scripts/eph1_twin_check.py` added to the post-seal order for every perturbation run); the 6 ms arrival bound
+  missed the interneuron-arm ephaptic path at 4.1 ms (fixed: 4 ms for every arm; observed first S PV change
+  4.7 ms in that arm); the in vivo field check had no code (fixed: `field_p99`, `in_vivo_field_ok`,
+  `scripts/eph1_field_check.py`); RWS timestamps moved to `rws_time_ms` with the delay pinned to
+  `scripts/e2_motif_figure.py`; D_pipe pinned by a test; `PHASE_EDGE_MS` stated; guards: boolean stop states
+  in `positive_control`, all three units in `is_stop_state`, list lengths in `ladder_choice`, dt in `envelope`,
+  finite scalars in `classify_recovery`; the mutation check runs on a temporary copy, never on the tracked
+  module. 41 of 41 rule mutants killed. Not changed: the packet's seeds 4-10 record runs were already in this
+  spec (packet synced).

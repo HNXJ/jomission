@@ -1,0 +1,56 @@
+{
+ "rec": "eph1_rec_n4000_s5_T8",
+ "off": "eph1_off_n4000_s5_T8",
+ "npz_keys_equal": true,
+ "npz_differing": [],
+ "npz_bitwise_equal": true,
+ "q_shape": [
+  80000,
+  12
+ ],
+ "q_shape_expected": [
+  80000,
+  12
+ ],
+ "q_finite": true,
+ "conservation": {
+  "S": {
+   "max_abs_channel_sum_pA": 4.25,
+   "max_abs_q_pA": 8304540.5,
+   "relative": 5.117682308852609e-07
+  },
+  "M": {
+   "max_abs_channel_sum_pA": 2.40625,
+   "max_abs_q_pA": 5093676.0,
+   "relative": 4.7239950087127647e-07
+  },
+  "D": {
+   "max_abs_channel_sum_pA": 2.375,
+   "max_abs_q_pA": 4152911.5,
+   "relative": 5.718879393408696e-07
+  }
+ },
+ "conservation_tol": 1e-05,
+ "E_axis_mV_per_mm_alpha0": {
+  "S": {
+   "mean": -0.29259893762767475,
+   "sd": 0.2227108349152973,
+   "p99_abs_dev": 0.6274727169146067
+  },
+  "M": {
+   "mean": 0.023028818220549647,
+   "sd": 0.35094146269717,
+   "p99_abs_dev": 1.1824436951921224
+  },
+  "D": {
+   "mean": -0.5128725093872761,
+   "sd": 0.9832506442725435,
+   "p99_abs_dev": 2.395308590037484
+  }
+ },
+ "in_vivo_band_mV_per_mm": [
+  0.236,
+  23.6
+ ],
+ "pass": true
+}

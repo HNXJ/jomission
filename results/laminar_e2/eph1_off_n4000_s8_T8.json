@@ -1,0 +1,170 @@
+{
+ "experiment": "E2 stack, first pass (unsealed; owner rulings 2026-11-09)",
+ "layout": "e2_3unit_n4000_dens_k1_kd1_sst15",
+ "units": [
+  "S",
+  "M",
+  "D"
+ ],
+ "depth_rel_L4": {
+  "S": -0.4,
+  "M": 0.0,
+  "D": 0.3
+ },
+ "seed": 8,
+ "T_s": 8.0,
+ "dt_ms": 0.1,
+ "p_inter": null,
+ "k_inter": 80.0,
+ "rho": {
+  "S": 0.25,
+  "M": 1.0,
+  "D": 2.0
+ },
+ "sizes": {
+  "S": {
+   "E": 5785,
+   "PV": 868,
+   "SOM": 217
+  },
+  "M": {
+   "E": 3668,
+   "PV": 344,
+   "SOM": 344
+  },
+  "D": {
+   "E": 2547,
+   "PV": 159,
+   "SOM": 319
+  }
+ },
+ "edges": {
+  "e_e_S": 4684690,
+  "e_pv_S": 702293,
+  "e_sst_S": 176068,
+  "pv_e_S": 702374,
+  "pv_pv_S": 105117,
+  "sst_e_S": 175108,
+  "sst_pv_S": 26494,
+  "e_e_M": 1883028,
+  "e_pv_M": 176986,
+  "e_sst_M": 176628,
+  "pv_e_M": 176585,
+  "pv_pv_M": 16593,
+  "sst_e_M": 176953,
+  "sst_pv_M": 16444,
+  "e_e_D": 906050,
+  "e_pv_D": 56478,
+  "e_sst_D": 114074,
+  "pv_e_D": 56847,
+  "pv_pv_D": 3558,
+  "sst_e_D": 113619,
+  "sst_pv_D": 7129,
+  "x_S_M_e_e": 293435,
+  "x_S_M_e_pv": 27322,
+  "x_S_M_e_som": 27395,
+  "x_M_S_e_e": 927150,
+  "x_M_S_e_pv": 139868,
+  "x_M_S_e_som": 34478,
+  "x_M_D_e_e": 407808,
+  "x_M_D_e_pv": 25246,
+  "x_M_D_e_som": 51212,
+  "x_D_M_e_e": 293136,
+  "x_D_M_e_pv": 27471,
+  "x_D_M_e_som": 27476
+ },
+ "tau_sst_e_ms": {
+  "S": 15.0,
+  "M": 15.0,
+  "D": 15.0
+ },
+ "modifiers": {
+  "n": 4000.0,
+  "dens": 1.0,
+  "k": 1.0,
+  "kd": 1.0,
+  "sst": 15.0
+ },
+ "p_local": {
+  "S": 0.13999660483390391,
+  "M": 0.13999990985175864,
+  "D": 0.14000784126408145
+ },
+ "triple_drive": null,
+ "g_columns": [
+  [
+   "S",
+   "ampa"
+  ],
+  [
+   "S",
+   "gaba"
+  ],
+  [
+   "S",
+   "gaba_sst"
+  ],
+  [
+   "M",
+   "ampa"
+  ],
+  [
+   "M",
+   "gaba"
+  ],
+  [
+   "M",
+   "gaba_sst"
+  ],
+  [
+   "D",
+   "ampa"
+  ],
+  [
+   "D",
+   "gaba"
+  ],
+  [
+   "D",
+   "gaba_sst"
+  ]
+ ],
+ "g_reversal_mV": [
+  0.0,
+  -80.0,
+  -80.0,
+  0.0,
+  -80.0,
+  -80.0,
+  0.0,
+  -80.0,
+  -80.0
+ ],
+ "g_tau_ms": [
+  2.0,
+  8.0,
+  15.0,
+  2.0,
+  8.0,
+  15.0,
+  2.0,
+  8.0,
+  15.0
+ ],
+ "lfp_proxy": "|g_ampa (V-0)| + |g_gaba (V+80)| onto E cells per module, V fixed -65.0 mV, recurrent only",
+ "wall_s": {
+  "construct": 16.990901470184326,
+  "simulate": 359.2799735069275,
+  "total": 384.437912940979
+ },
+ "jaxfne_version": "0.5.10",
+ "jaxfne_file": "/home/hamm/.cache/claude-tmp/jaxfne_site_41beee6/jaxfne/__init__.py",
+ "edge_delivery": "event",
+ "jaxfne_git_sha": null,
+ "jax_devices": [
+  "cpu:0"
+ ],
+ "git_sha": "449d31e73d0d0444897c9e9c76b18e0e327b9c40",
+ "git_dirty": false,
+ "jaxfne_source": "jaxfne 41beee6aaafac839d6e97329c3781d2b507ce685 (git archive 41beee6 jaxfne; 208 files; version string 0.5.10; written 2026-12-02 for EPH-1)\n"
+}

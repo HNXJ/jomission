@@ -1,0 +1,149 @@
+{
+ "schema": "jomission.eph1_stage_a.v1",
+ "seeds": {
+  "1": {
+   "provenance": [],
+   "off_vs_t8b_ref": {
+    "npz_bitwise_equal": true,
+    "npz_differing": []
+   },
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.39504465571881303,
+    "M": 0.7424118502362778,
+    "D": 1.5087684858002879
+   },
+   "off_stop_state": false
+  },
+  "2": {
+   "provenance": [],
+   "off_vs_t8b_ref": {
+    "npz_bitwise_equal": true,
+    "npz_differing": []
+   },
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.41063094209161627,
+    "M": 0.7129680116321337,
+    "D": 1.5049077345897135
+   },
+   "off_stop_state": false
+  },
+  "3": {
+   "provenance": [],
+   "off_vs_t8b_ref": {
+    "npz_bitwise_equal": true,
+    "npz_differing": []
+   },
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.4062229904926534,
+    "M": 0.7429571065067249,
+    "D": 1.397722811150373
+   },
+   "off_stop_state": false
+  },
+  "4": {
+   "provenance": [],
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.40342840679919334,
+    "M": 0.7358233369683751,
+    "D": 1.4840335034681325
+   },
+   "off_stop_state": false
+  },
+  "5": {
+   "provenance": [],
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.4024488619994238,
+    "M": 0.698791348600509,
+    "D": 1.542926318544693
+   },
+   "off_stop_state": false
+  },
+  "6": {
+   "provenance": [],
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.41100547392682224,
+    "M": 0.7187386404943656,
+    "D": 1.3927496400994634
+   },
+   "off_stop_state": false
+  },
+  "7": {
+   "provenance": [],
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.422990492653414,
+    "M": 0.6737095601599419,
+    "D": 1.5310823190681848
+   },
+   "off_stop_state": false
+  },
+  "8": {
+   "provenance": [],
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.40930567559781045,
+    "M": 0.7095147219193021,
+    "D": 1.5336343410548356
+   },
+   "off_stop_state": false
+  },
+  "9": {
+   "provenance": [],
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.40302506482281764,
+    "M": 0.6916575790621592,
+    "D": 1.5104043973301924
+   },
+   "off_stop_state": false
+  },
+  "10": {
+   "provenance": [],
+   "rec_vs_off": {
+    "rc": 0,
+    "pass": true
+   },
+   "off_E_rate_hz": {
+    "S": 0.3990492653414002,
+    "M": 0.7411395856052344,
+    "D": 1.4415652401518126
+   },
+   "off_stop_state": false
+  }
+ },
+ "failures": [],
+ "pass": true
+}

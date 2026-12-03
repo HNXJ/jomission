@@ -61,7 +61,7 @@ feature lands):
   finite inputs. The subtraction removes the cell's module share of q, a model choice for the self term, not the
   disc field at the cell's own position. "Causal" means lag_steps >= 1 only.
 - Convergence in dt: the physical coupling is instantaneous, so the limit is the zero-lag closed loop and lag_steps
-  stays in steps. Fixture: two-cell analytic case at dt 0.1, 0.05, 0.025 ms; norm max |V(t) - V_ref(t)| over the run;
+  stays in steps. Fixture: two-cell analytic case, subthreshold throughout (spike and reset break the order), at dt 0.1, 0.05, 0.025 ms; norm max |V(t) - V_ref(t)| over the run;
   expected first-order error (ratio about 2 per halving).
 - Generation, recording, feedback: "R without C" is a required mode (q computed and returned, no feedback). The only
   recorded quantity is q[n_steps, M] (a new Signals field); I_fb per cell is not recorded (jomission recomputes

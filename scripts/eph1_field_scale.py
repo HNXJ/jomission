@@ -8,6 +8,8 @@ E cells, recurrent only, V fixed at the run's V_ref), so the external Poisson dr
 Module m is a disc of radius R_m = sqrt(N_m / (pi n_A f_m)) at depth z_m = depth_rel_L4 * T. Prints, for each
 observer module k, source module m and receptor r, the mean, the SD and the 99th percentile of |E_z - mean| over
 2-8 s in mV/mm per um of soma-synapse separation d (E scales linearly with d). Sources: EPH1_CALIBRATION_SOURCES_2026-12-02.md.
+Far-field magnitudes only: z here is positive deep and only Delta^2 enters, so signs are not physical (spec rev 2,
+p = -sum w d I); rows with k == m (Delta = 0) are invalid inside a module and are superseded by the plane model.
 """
 from __future__ import annotations
 

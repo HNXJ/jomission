@@ -40,7 +40,7 @@ time keeps the base rate (`rate_schedule_hz`, 2-D, target order of the drive, bu
 Declared ladder m = 1.1, 1.2, 1.35, 1.5, 1.75, 2.0, 2.5, 3.0; the spec section 5 rule picks the step on seed 21,
 alpha 0 (record only; seed 21 is never scored and never a donor): smallest step with z >= 3, no stop state, fewer
 than 5 censored pulses, at least 5 of 10 pulses with an excursion, and the next step's pulse-window rate at least
-1.05 x this one's; a stop state in the seed-21 stationary off run is a STOP.
+1.05 x this one's; a stop state in the seed-21 stationary alpha = 0 (record only) run is a STOP.
 Disclosure: the runtime check used a x3 probe at seed 99 (outside the EPH-1 seeds) and saw the S E spike count in
 [onset, onset + 40 ms) rise from 108 to 12,967; the ladder was widened downward from that observation. No EPH-1 seed
 and no readout was used.
@@ -62,7 +62,7 @@ Linear in T (INFERRED from two points): 8 s about 8.6 GB schedule, 42 GB RSS, 7-
 runs at once on vlix (184 GB). Pulse run count (DERIVED): off, alpha 0.25, 0.5, 0.75, 1, 3, local only and the two
 interneuron arms = 9 arms x seeds 1-10 = 90 runs, plus up to 8 ladder runs at seed 21; about 4 h at 3 at once.
 Stationary runs (scalar drive, at most 11 at once, simulate 135.9 s and 156.5 s at 8 s for the two seed-1 smokes, parity receipt Checks 1 and 2):
-the same 9 arms plus open loop at seeds 1-10, the 10 alpha = 1 donors at seeds 11-20 and the seed-21 off reference;
+the same 9 arms plus open loop at seeds 1-10, the 10 alpha = 1 donors at seeds 11-20 and the seed-21 stationary alpha = 0 (record only) run;
 off at seeds 1-3 and the record-only seed 1 are rechecked against t8b_ref, not new science. Off and alpha 0
 (record only, for the alpha = 0 PLV) at seeds 4-10 are new runs; each record-only run is checked bitwise against
 its off run (`scripts/eph1_record_check.py`).

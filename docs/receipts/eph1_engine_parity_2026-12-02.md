@@ -100,7 +100,7 @@ Outputs were `_temp_` tags, deleted after the check.
 Neon and Sonnet on 86f45a4 both found the stationary-twin claim (spec section 5, onset phase) shown only at alpha 0,
 and no `mode="closed"` runner run. Four runs through `scripts/run_e2_stack.py` at 86f45a4 (the uncommitted rev 12 edits
 touched no file the runner imports; rerun at 04ed980 after the rev 13 twin-check fixes, same
-steps, JSONs in `docs/receipts/eph1_twin_smoke_2026-12-03/`): `EPH1_SF` `{"mode": "closed", "alpha": 1.0}` (E only) and the same with
+steps, `docs/receipts/eph1_twin_smoke_2026-12-03/twin_check_a1.json` and `twin_check_a1_in.json`): `EPH1_SF` `{"mode": "closed", "alpha": 1.0}` (E only) and the same with
 `"k_mm": {"E": 0.12, "PV": 0.14, "SOM": 0.14}` (interneuron arm), each without and with `EPH1_PULSE`
 `{"m": 3.0, "onsets_ms": [500.0], "l_ms": 20.0}`; all rc 0, simulate 45.6 / 101.0 s (E only, stationary / pulse) and
 47.5 / 105.0 s (interneuron). `scripts/eph1_twin_check.py` (arrival step 5020 = onset + 2 ms drive delay), both rc 0:

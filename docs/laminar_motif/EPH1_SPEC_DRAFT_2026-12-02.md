@@ -170,13 +170,14 @@ is computed. Ruled option (a), section 6: declared, never compensated through al
 
 Runs: alpha grid 0, 0.25, 0.5, 0.75, 1, 3 plus the section 3 arms; seeds 1..10 paired (n = 10, ruled;
 seeds 4-10 need new off runs, since t8b_ref has seeds 1-3 only); open-loop q donors at alpha = 1, seeds 11-20;
-pulse calibration at seed 21 (alpha = 0, record only; never scored, never a donor).
+pulse calibration at seed 21 (alpha = 0, record only, stationary and pulsed, so each pulsed run has a
+record-only twin for `scripts/eph1_twin_check.py`; never scored, never a donor).
 Resources (pulse runs, 2-D schedule, OBSERVED at 1 s and 2 s, seed 99): peak RSS 7.68 and 12.61 GB, schedule
 1.07 and 2.14 GB (float64); linear extrapolation to 8 s, INFERRED: about 42 GB and 8.6 GB, so at most 3 pulse runs
 at once on vlix (184 GB); stationary runs keep the 11-run limit.
 Stop-state gates, applied before any alpha arm is scored: a stop state in an off run at any seed 1-10 is a STOP of
 the lineage (no paired baseline); a stop state in a donor run (seeds 11-20) makes that open-loop pair missing; a
-stop state in the seed-21 stationary off run is a STOP (no ladder reference). Engine and host as SEAL_T8B "Engine and
+stop state in the seed-21 stationary alpha = 0 (record only) run is a STOP (no ladder reference). Engine and host as SEAL_T8B "Engine and
 host" except the engine: vlix CPU, jomission058 interpreter, JaxFNE 41beee6 (0.5.10) via `JAXFNE_SITE` (the
 install's `SOURCE.txt` line is copied into every run record),
 `JAXFNE_EDGE_DELIVERY=event`, float32, dt 0.1 ms, 8 s, 2 s discard, at most 11 runs at once, BLAS threads 1; the
@@ -215,10 +216,10 @@ last step has no next step), so the effective cap is 2.5.
 Amplitude, set once on seed 21 at alpha = 0 (record only) and then fixed for every arm and seed: for each ladder
 step, z = (mean over the 10 pulses of the S E rate in the L pulse window [onset + 2 ms, onset + 2 ms + L), the
 drive window after its delay - mean of the S E rate in the floor(6000 / L) non-overlapping L windows over 2-8 s of
-the seed-21 stationary off run) / SD of those windows (ddof 1); the chosen step is the smallest with z >= 3, no stop
+the seed-21 stationary alpha = 0 (record only) run) / SD of those windows (ddof 1); the chosen step is the smallest with z >= 3, no stop
 state, fewer than 5 censored pulses, at least 5 of its 10 pulses with an excursion (below) in some band, and a next
 step whose mean pulse-window rate is at least 1.05 x its own (not saturated; `eph1_readouts.ladder_choice`); no such
-step on the declared ladder, or a stop state in the seed-21 stationary off run, is a STOP. Onsets
+step on the declared ladder, or a stop state in the seed-21 stationary alpha = 0 (record only) run, is a STOP. Onsets
 fixed, identical in every arm and seed: 10 pulses at 2.5 s + 0.55 k s (k = 0..9); timing is matched across arms
 by construction. Signal x_S: the S column of the RWS proxy `rws` (`scripts/e2_motif_figure.py:60`) at dt 0.1 ms,
 not downsampled; rws[i] = |I_ampa(i dt)| - 1.65 |I_gaba((i + d) dt)|, d = 6 ms (`:74`, `:229`), so sample i is
@@ -520,4 +521,6 @@ before any alpha-arm perturbation run is scored. Every perturbation run is check
   x_S at 6.7 ms (wording fixed; the 4 ms bound stands on the 4.1 ms derivation); `first_diff_step` docstring
   (NaN bit patterns) and zero-row case; `eph1_field_check.py` refuses another dt, local-only runs and a wrong
   q shape; the smoke was rerun at 04ed980 and its twin-check JSONs committed (first-difference steps equal to
-  the first run). 47 of 47 rule mutants killed.
+  the first run). 47 of 47 rule mutants killed. Neon closure review of 9e0d7c8: PASS-WITH-MINORS 98/100; its
+  minors fixed: the seed-21 reference is the alpha = 0 (record only) stationary run, the mode of its pulsed
+  twins (the twin check refuses differing arm configs), and the receipt names the twin-check JSON files.

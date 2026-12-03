@@ -62,15 +62,19 @@ dimensionless (nS x mm x mV/mm per pA = pA per pA). I_fb (pA) is added to the st
 Requirements:
 - `source_feedback` absent: unchanged code path, bitwise equal to the current engine (bit patterns; guard 0 x inf,
   NaN and -0.0 rather than rely on finite inputs).
-- "R without C" mode (C absent or zero): q computed and returned, no feedback, bitwise equal to absent in every
-  other array.
+- Record-only mode (R present, C absent, i.e. None): q computed and returned, no feedback term in the update,
+  bitwise equal to absent in every other array. A traced C of zeros is closed loop at alpha = 0 and need only be
+  numerically equal (x + (-0.0) can flip the sign bit of a -0.0 state).
 - `q_replay` mode: a supplied q trace [n_steps, M] replaces the computed q in the feedback and the self term D is
   off (open-loop control, section 3), so no [n_steps, N] input is needed.
-- Modes, the only accepted combinations: absent; record only (R, C absent or 0); closed loop (R, C); replay
+- Modes, the only accepted combinations: absent; record only (R, C None); closed loop (R, C); replay
   (C, `q_replay`, R absent). Refused: `q_replay` with R, `q_replay` without C, C without R or `q_replay`.
-- Recorded output: q[n_steps, M] (new Signals field) only; I_fb per cell is not recorded.
-- Pulses need no engine work: the AdEx Poisson drive takes `rate_schedule_hz` [n_steps] or [n_steps, M] in place
-  of `rate_hz` (1-D, or 2-D with one column per target) at the 351f6048 pin (`jaxfne/_construct_adex.py:379, :453, :1130`; OBSERVED by git grep, not run).
+- I_fb = 0 for the first lag_steps steps (no q yet).
+- Recorded output: q[n_steps, M] (new Signals field) only; I_fb per cell is not recorded. In replay mode the
+  recorded q is the replayed trace, so E_axis for open-loop readouts is the field the cells received.
+- Pulses need no engine work: the AdEx Poisson drive takes `rate_schedule_hz` in place of `rate_hz` (1-D
+  [n_steps], or 2-D with one column per target) at the 351f6048 pin (`jaxfne/_construct_adex.py:379, :453,
+  :1130`; OBSERVED by git grep, not run).
 - Model-level `Simulation` passes all modes through.
 - Analytic source-receiver fixture: sign, units and magnitude for one disc and one observer; a lone cell receives
   zero feedback; lag_steps >= 1 only ("causal").
@@ -86,7 +90,7 @@ declared).
 | control | construction | expected |
 |---|---|---|
 | off | `source_feedback` absent | bitwise equal to the t8b_ref npz (351f6048), as T8B check 1 |
-| record only | R present, C = 0 | bitwise equal to off in every array; q gives the alpha = 0 field |
+| record only (= the alpha = 0 arm) | R present, C None | bitwise equal to off in every array; q gives the alpha = 0 field |
 | uniform Phi | C-builder unit test: a constant added to every Phi leaves C unchanged (only gradients enter) | no simulation arm |
 | open loop | stationary runs only: alpha = 1, `q_replay` (D off) with the q trace of the alpha = 1 closed-loop run of seed s' = s mod n + 1, into seed s | same field statistics, no causal loop: separates feedback from field presence |
 | local only | alpha = 1, C with every cross-module entry set to 0 (a cell feels only its own module's planes; its own-module entries unchanged) | no simulation constant changes and nothing is rescaled; separates the inter-laminar field from the local field (a permutation of module rows was rejected in rev 4: it swaps strong local feedback for a cross-module cycle and changes each module's field size) |
@@ -152,45 +156,56 @@ Stationary readouts (runs without pulses) per arm vs off, per paired seed: (a) s
 (`scripts/e2_t8a.py` gain_null, a gain against the same seed's off run); (b) spectral composition D_u, G, gain
 share phi for r_ab and r_gm (T8B decomposition); (c) coherence change dC; spike phase locking: PLV of all E spikes
 of a module pooled, to that module's E_axis filtered 10-30 and 50-150 Hz (4th-order zero-phase Butterworth,
-Hilbert phase), after the discard; (d) motif, sum_over_cells row: primary r_proto (`scripts/e2_motif_similarity.py`,
-mean over f of r over the 21 bins against the area-mean map; the "LANSA composite" of the ruling, agent mapping to
-confirm); secondary r_ab, r_gm (same script, 8-30 and 31-150 Hz), crossing_2se (`scripts/e2_scorer.py`, verdict
-bands), mid-depth gamma (`scripts/e2_mid_gamma.py`), unit E rates, band power.
+Hilbert phase; scipy `butter(4, band, "bandpass", fs=10000, output="sos")`, as `scripts/e2_t8a.py:139`), after
+the discard; (d) motif, sum_over_cells row, all from `scripts/e2_scorer.py` `verdict` (a run counts only with
+n_freq_used == 150): primary r_proto (mean over f of r over the 21 bins against the area-mean map; the "LANSA
+composite" of the ruling, agent mapping to confirm; equal to the `e2_motif_similarity.py` value on t8b_ref seeds
+1-3, OBSERVED); secondary r_ab, r_gm (verdict bands 10-30, 50-150 Hz), r_ab_manuscript, r_gm_manuscript (8-30,
+31-150 Hz), crossing_2se, mid-depth gamma (`scripts/e2_mid_gamma.py`), unit E rates, band power.
 
 Perturbation (separate runs; arms off, alpha grid, local only, interneuron arms; no open loop): excitatory pulse to
-S E cells through a precomputed `rate_schedule_hz` on S's external drive, 20 ms (provisional, ruled). Amplitude set
-at alpha = 0 only: the smallest step of a declared ladder whose S E rate in the pulse window exceeds the mean of the
-pre-pulse 20 ms windows (stationary off run, same seed) by 3 SD, provided the next ladder step raises it further
-(not saturated); ladder to declare. Onsets fixed, identical in every arm and seed: 10 pulses at 2.5 s + 0.55 k s
-(k = 0..9); timing is matched across arms by construction. Signal x_S: the S column of the RWS proxy
-`rws` (`scripts/e2_motif_figure.py:60`), as `scripts/e2_t8a.py` `load_x` and `e2_scorer.unit_spectra` read it
-(OBSERVED).
-Band power envelope per band b (10-30, 50-150 Hz): causal 4th-order Butterworth band-pass (`sosfilt`), squared,
-causal 50 ms boxcar mean, so no value depends on samples after its time. Reference per band: mean and SD of the same
-envelope over 2-8 s of the same arm and seed's stationary run (no pulse can contaminate it). Recovery time per pulse
-and band: from pulse offset to the first sample from which the envelope stays inside mean +- 2 SD for 30 ms;
-censored at 530 ms (the next onset), set to 530 ms and counted. Per pulse the larger of the two bands; per run the
-median over the 10 pulses (primary recovery scalar); runs with 5 or more censored pulses are reported, scalar
-inconclusive. Onset phase: alpha-beta phase of x_S at onset from the causal 10-30 Hz filter (Hilbert on the causal
-output up to the onset) and the onset envelope, recorded per pulse and reported per arm as a covariate (circular
-histogram, recovery against phase); not tested, since 10 pulses per run cannot fill phase strata. Perturbation runs
-give recovery only; r_proto comes from stationary runs only.
+S E cells through a precomputed `rate_schedule_hz` on S's external drive, 20 ms (provisional, ruled). Amplitude,
+set once on seed 1 at alpha = 0 (record only) and then fixed for every arm and seed: for each step of a declared
+ladder, z = (mean over the 10 pulses of the S E rate in the 20 ms pulse window - mean of the S E rate in 20 ms
+windows over 2-8 s of the seed-1 stationary off run) / SD of those windows; the chosen step is the smallest with
+z >= 3 whose next step gives a strictly larger mean pulse-window rate (not saturated); ladder to declare. Onsets
+fixed, identical in every arm and seed: 10 pulses at 2.5 s + 0.55 k s (k = 0..9); timing is matched across arms
+by construction. Signal x_S: the S column of the RWS proxy `rws` (`scripts/e2_motif_figure.py:60`) at dt 0.1 ms,
+not downsampled; rws[i] = |I_ampa(i dt)| - 1.65 |I_gaba((i + d) dt)|, d = 6 ms (`:74`, `:229`), so sample i is
+timestamped (i + d) dt, the latest time it uses, which keeps every readout causal (OBSERVED in the code).
+Band power envelope per band b (10-30, 50-150 Hz): causal band-pass `sosfilt` with scipy
+`butter(4, band, "bandpass", fs=10000, output="sos")` from zero initial state at t = 0, squared, causal 50 ms boxcar
+mean; the 2 s discard is the filter warm-up. The causal filter delay is the same in every arm and cancels in the
+paired difference. Reference per band: mean and SD of the same envelope over 2-8 s of the same arm and seed's
+stationary run (reported; no pulse can contaminate it). Recovery time per pulse and band: from pulse offset to the
+first sample from which the envelope stays inside mean +- 2 SD for 30 ms; a pulse whose 30 ms stay is not complete
+by 530 ms after offset (the next onset, or 8 s for the last pulse) is censored at 530 ms. Per pulse the larger of the
+two bands (censored if either band is); per run the median over the 10 pulses (primary recovery scalar); a run with
+5 or more censored pulses has no recovery scalar, and a seed without one makes that arm's recovery inconclusive.
+Onset phase (covariate): alpha-beta phase of x_S 50 ms before onset (away from the segment edge), from
+`sosfiltfilt` with the same 10-30 Hz filter and Hilbert on the 1 s segment ending at onset; recorded per pulse and
+reported per arm (circular histogram, recovery against phase); not tested, since 10 pulses per run cannot fill phase
+strata. Perturbation runs give recovery only; r_proto comes from stationary runs only.
 
 Decision rule (H06). Primary contrast alpha = 1 vs off on r_proto; the other alpha values give the dose-response,
 reported, not tested. Effect = paired mean difference (alpha = 1 minus off) with its 95% t interval: enhances if the
 interval lies above +delta, disrupts if below -delta, no change if inside +-delta, inconclusive otherwise; delta to
 declare. Recovery (secondary): effect = paired mean of off minus alpha = 1 recovery scalar, same interval rule with
 delta_rec: "shortens" above +delta_rec, "lengthens" below -delta_rec. Qualifiers, r_proto only, on an enhances or
-disrupts outcome, each by the same interval rule against 0 on the paired difference: "feedback-specific" if
-alpha = 1 differs from open loop in the same direction; "inter-laminar" if alpha = 1 differs from local only in the
-same direction; both, one or neither are reported as they hold (neither = "non-specific").
-t8b_ref r_proto per seed 0.332, 0.305, 0.381 (vlix, sum_over_cells, OBSERVED from the untracked similarity files;
+disrupts outcome, each on the paired difference (alpha = 1 minus control) with its 95% t interval excluding 0 on
+the side of the main effect: "feedback-specific" against open loop; "inter-laminar" against local only. Each
+qualifier is reported held or not held; with neither held the outcome is "unqualified" (no claim either way). Local
+only vs off is reported beside it (how much of the effect the local field alone carries). Zeroing cross-module C
+removes the inter-laminar coupling operator; the realized local field still changes with the network state, so
+"inter-laminar" names the operator, not a field decomposition.
+t8b_ref r_proto per seed 0.332, 0.305, 0.381 (vlix, sum_over_cells, OBSERVED, `results/laminar_e2/t8b_ref_n4000_s{1,2,3}_T8_verdict.json`;
 SD 0.0386); taking SD_d = SD x sqrt(2) = 0.055 (conservative, ASSUMED), the half-width t_{n-1} SD_d / sqrt n is
-0.136 at n 3, 0.068 at n 5, 0.046 at n 8 (DERIVED from SD_d 0.0546). Positive control: alpha = 3 passes if one
-module u, the same in every seed, has |log a_u(alpha = 3 vs same-seed off)| above that module's largest
-|log a_u(off s vs off s')| over all ordered seed pairs s != s' (seed noise as the null), with one sign across seeds;
-an alpha = 3 run that hits a stop state also counts as the term acting (recorded as such, excluded from every other
-readout). A fail is a STOP (the term does not act at the tested scale). T8 stays the uncoupled reference N'; T1
+0.136 at n 3, 0.068 at n 5, 0.046 at n 8 (DERIVED from SD_d 0.0546). Positive control (stationary runs): a seed
+passes if its alpha = 3 run hits a stop state, or if, for a module u, |log a_u(alpha = 3 vs same-seed off)| exceeds
+that module's largest |log a_u(off s vs off s')| over all ordered seed pairs s != s' (seed noise as the null). The
+control passes if every seed passes and the seeds that pass by a_u share one module u and one sign; stop-state seeds
+are recorded as acting and excluded from every other readout. A fail is a STOP (the term does not act at the tested
+scale). T8 stays the uncoupled reference N'; T1
 stays FAIL.
 
 In vivo field check (section 4) uses q at dt 0.1 ms and must pass in every module.
@@ -237,10 +252,11 @@ ruled.
 | pulse amplitude ladder (section 5) | agent proposes |
 | K_eph,PV = K_eph,SOM = 0 with two sensitivity arms | Hamm rules |
 | engine feature SHA with `source_feedback` modes (section 2) and the off-arm bitwise check; the SHA enters the env freeze | jaxfne session, after Hamm's word |
-| `manifests/todo.json` SCI-LANSA-EPH-1 `frozen` lists "T8 reference layout, engine and seeds"; amend to "engine except the source_feedback bump, off arm bitwise equal to T8; seeds 1..n" | agent, with the seal |
+| pulse duration 20 ms (ruled provisional): lock or change | Hamm |
+| `manifests/todo.json` SCI-LANSA-EPH-1: `frozen` lists "T8 reference layout, engine and seeds", amend to "engine except the source_feedback bump, off arm bitwise equal to T8; seeds 1..n"; `acceptance` "UNSET until sealed", set to section 5 decision rule and positive control | agent, with the seal |
 
 After the seal, before any score is read (not seal blockers): new off runs at seeds 4..n on the feature SHA if
-n > 3; the in vivo field check (section 4); V0 and V1.
+n > 3; the pulse amplitude calibration on seed 1 (section 5); the in vivo field check (section 4); V1.
 
 ## Revision log
 
@@ -277,3 +293,14 @@ n > 3; the in vivo field check (section 4); V0 and V1.
   saturation tied to the run-mean stop state (fixed: ladder monotonicity); plane count; V1-V3 paths per contract;
   section 7 completeness (PV soma point value, E-only sources, seeds in `frozen`; post-seal items split off). From the
   jaxfne session: mode combinations stated; `rate_schedule_hz` exists at the pin.
+- Rev 5 (2026-12-02), Gemini Neon review of 8df3bf9, 78/100 REVISE; findings checked by the lead against the code:
+  `rws` mixes AMPA at t and GABA at t + 6 ms (`scripts/e2_motif_figure.py:74`), so x_S is timestamped at the later
+  time and kept at dt 0.1 ms; a 30 ms stay could not complete inside the 530 ms censor (fixed: censored unless
+  complete by 530 ms); filter order, warm-up and phase edge unstated (fixed: scipy `butter(4, ...)` as
+  `e2_t8a.py:139`, zero initial state at t = 0, phase read 50 ms before onset); positive control with only some
+  seeds at a stop state (fixed: per-seed rule); r_ab, r_gm cited from the 8-30/31-150 Hz script (fixed: all motif
+  values from `e2_scorer.verdict`, r_proto equal in both on t8b_ref, OBSERVED); qualifier sign and "non-specific"
+  (fixed: alpha = 1 minus control, "unqualified", local only vs off reported); record-only bitwise equality with a
+  traced C = 0 (fixed: record only = C None = the alpha = 0 arm); I_fb before lag_steps; replayed E_axis; amplitude
+  calibration seed and statistic; censoring per band; section 7 (pulse duration, `acceptance`, V0 listed once,
+  calibration after the seal); the t8b_ref verdict files are tracked, not untracked.

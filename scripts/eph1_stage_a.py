@@ -7,7 +7,8 @@ Per seed s, off = eph1_off_n4000_s<s>_T8, rec = eph1_rec_n4000_s<s>_T8:
 - s = 1-3: off npz bitwise equal to t8b_ref_n4000_s<s>_T8.npz (every array, `t8a_compare.same`; runs unscored);
 - every s: rec bitwise equal to off, q finite and conserving (`scripts/eph1_record_check.py`, its "pass");
 - stop-state gate on off (`eph1_readouts.is_stop_state` on E rates, `unit_rate_hz` over 2-8 s): a stop is a STOP.
-Reads no score. Exit 0 only when every check holds; 1 otherwise (the JSON names each failure).
+Reads no score. The E rates are gate quantities (stop state), not readouts. Exit 0 only when every check holds; 1 on
+a failure (the JSON names each); 2 when a run's json or npz, or a t8b_ref npz, is missing.
 """
 from __future__ import annotations
 
@@ -58,14 +59,17 @@ def e_rates(t: str) -> dict:
 
 def main(out: Path) -> int:
     py = sys.executable
+    need = [E2 / f"{tag(a, s)}.{x}" for s in SEEDS for a in ("off", "rec") for x in ("json", "npz")]
+    need += [E2 / f"t8b_ref_n4000_s{s}_T8.npz" for s in REF_SEEDS]
+    missing = [p.name for p in need if not p.is_file()]
+    if missing:
+        print("PRECONDITION missing", missing)
+        return 2
     res = {"schema": "jomission.eph1_stage_a.v1", "seeds": {}, "failures": []}
     for s in SEEDS:
         off, rec = tag("off", s), tag("rec", s)
         row = {"provenance": provenance(off) + provenance(rec)}
         res["failures"] += row["provenance"]
-        if row["provenance"] and any("no run record" in x for x in row["provenance"]):
-            res["seeds"][s] = row
-            continue
         if s in REF_SEEDS:
             zn, zo = np.load(E2 / f"{off}.npz"), np.load(E2 / f"t8b_ref_n4000_s{s}_T8.npz")
             differing = [k for k in zo.files if k not in zn.files or not same(zn[k], zo[k])]

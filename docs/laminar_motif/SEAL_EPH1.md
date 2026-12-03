@@ -26,8 +26,11 @@ Also frozen, by their blobs at this seal's commit: `scripts/run_e2_scored_vlix.s
 `scripts/e2_motif_similarity.py`, `scripts/e2_scorer.py`, `scripts/e2_t8a.py`, `scripts/e2_mid_gamma.py`,
 `scripts/eph1_record_check.py`, `scripts/eph1_twin_check.py`, `scripts/eph1_field_check.py`, `scripts/t8a_compare.py`,
 `scripts/run_eph1.sh`, `scripts/eph1_raster.py`, `scripts/eph1_stage_a.py`, `scripts/eph1_stage_b.py`,
-`scripts/eph1_laminar_bounds_check.py`, and the runner's model modules `jomission/laminar/caminos_stack.py`,
-`jomission/laminar/caminos_e0.py`. Engine: JaxFNE `41beee6aaafac839d6e97329c3781d2b507ce685` (0.5.10) via
+`scripts/eph1_laminar_bounds_check.py`, `scripts/eph1_analysis.py` (ladder, recovery, H06 summary drivers),
+`tests/test_eph1_drivers.py`, the runner's model modules `jomission/laminar/caminos_stack.py`,
+`jomission/laminar/caminos_e0.py`, and the V1 draw path `scripts/e2_paper_block.py`,
+`scripts/e2_t8b_startup_raster.py`; their blobs are listed in `docs/receipts/eph1_seal_blobs.txt` (`git ls-tree` at the
+commit that freezes them, written before any run). Engine: JaxFNE `41beee6aaafac839d6e97329c3781d2b507ce685` (0.5.10) via
 `JAXFNE_SITE=~/.cache/claude-tmp/jaxfne_site_41beee6`, whose `SOURCE.txt` line enters every run record. Host and
 runtime as spec section 5: vlix CPU, `~/.venvs/jomission058`, `JAXFNE_EDGE_DELIVERY=event`, float32, dt 0.1 ms,
 8 s, 2 s discard, BLAS threads 1, at most 11 stationary and 3 pulse runs at once.
@@ -44,13 +47,17 @@ Scoring and drivers (tightened after the Sonnet review of a9dc77d, REVISE 75/100
 - The pulse amplitude comes only from `results/laminar_e2/eph1_ladder_choice.json`
   `{"chosen_index": i, "chosen_m": LADDER[i], ...}`, written by the stage C driver; the launcher refuses an index
   outside 0-7 or a chosen_m that differs from its ladder step. No override exists.
-- Every further driver (ladder choice, off-arm recovery and delta_rec, the H06 readout and summary) only calls
-  `eph1_readouts` and the E2 scorers, imports its constants from them or from the spec (none chosen in the driver),
-  ships planted-case tests (stop states, donor stops, missing pairs, twin-check failure), and is committed, pushed
-  and reviewed by a non-writer before stage B is launched, so no driver is written after any alpha > 0 output exists
-  (stage A outputs are alpha 0 and bitwise equal to t8b_ref, already seen). Each driver's blob is added to this file
-  by an additive record before stage B. A bug found in a driver after that is fixed by an additive record with a
-  planted failing test and a reviewer.
+- The drivers (ladder choice, per-arm recovery with twin checks, off-arm delta_rec, the H06 decision, qualifiers,
+  dose-response and descriptive readouts) are `scripts/eph1_analysis.py`, frozen above with planted-case tests
+  (`tests/test_eph1_drivers.py`: stop states, donor stops, missing pairs, twin-check failure, off mean 0, ladder STOPs;
+  each decision rule mutated in turn makes at least one test fail). They only call `eph1_readouts`, the E2 scorers
+  and `e2_t8a`, and choose no constant. Every script used on EPH-1 outputs that is not listed as frozen here (V2/V3
+  figures, recovery-against-phase plots, the lineage record) is descriptive, chooses no rule, and is committed,
+  pushed and reviewed by a non-writer before its output is cited. Stage B is launched only after these drivers are
+  pushed and reviewed by a non-writer, so no driver is written after any alpha > 0 output exists (stage A outputs are
+  alpha 0 and bitwise equal to t8b_ref, already seen).
+- A bug found in a frozen driver after a run is fixed by an additive record with a planted failing test and a
+  reviewer, and the record reports the affected values before and after the fix.
 - Any change to a frozen file above is an additive record with a reviewer, never a silent edit; a change to a
   criterion, constant or arm is a new lineage.
 
@@ -59,7 +66,12 @@ Scoring and drivers (tightened after the Sonnet review of a9dc77d, REVISE 75/100
 Seen before this seal (all disclosed in the spec and receipts): the alpha = 0 seed-1 field (p99 0.583, 1.173,
 2.318 mV/mm), off and record-only seed-1 bitwise parity against t8b_ref, the seed-99 pulse and closed-loop twin
 smokes (first-difference steps and first spike-change times only), the m = 3 seed-99 pulse probe, and t8b_ref and
-T8B arm r_proto values. Not seen: any readout of an alpha > 0 run of 8 s, any EPH-1 r_proto, recovery, PLV or rate,
+T8B arm r_proto values. While testing the drivers (2026-12-03, after the seal text and before any EPH-1 run), the
+recovery estimator on the 8 s seed-1 smoke pair (off and record only, alpha 0, no pulse, bitwise t8b_ref) at the 10
+declared onsets: 7 of 10 windows with an excursion (n_no_excursion ab 8, gamma 4), median 51.35 ms, 0 censored;
+S E pulse-window rates 0.08-0.69 Hz, z -0.47; E rates S 0.40, M 0.74, D 1.51 Hz (smoke receipts in the session, not a
+readout of any arm). So the excursion criterion of the ladder (at least 5 of 10) is met by unperturbed activity at
+this seed; the rule is sealed and unchanged, the observation goes to the owner and into the lineage record. Not seen: any readout of an alpha > 0 run of 8 s, any EPH-1 r_proto, recovery, PLV or rate,
 any seed-21 ladder value.
 
 ## Execution (spec section 5 and section 7 "After the seal", in this order)
@@ -73,13 +85,13 @@ file; tags `eph1_<arm>_n4000_s<seed>_T8` (stationary), `eph1p_<arm>_...` (pulsed
 |---|---|---|
 | A | off and rec (alpha 0, record only), seeds 1-10, stationary | `scripts/eph1_stage_a.py`: provenance (41beee6, event, clean tree); off s1-3 npz bitwise vs t8b_ref; every rec bitwise vs its off (`scripts/eph1_record_check.py`); stop-state gate on every off run (a stop is a lineage STOP); V1 raster (off, seed 1, `scripts/eph1_raster.py`) before any readout |
 | B | a300 seeds 1-10; a100 seed 1 | V1 rasters alpha 1 and alpha 3 (seed 1); `scripts/eph1_stage_b.py`: in vivo field check on a100 s1 (outside the band in any module: STOP); positive control on a300 vs off (fail: STOP) |
-| C | rec seed 21 stationary; rec seed 21 pulsed at m = 1.1 ... 3.0 | twin check of each pulsed run; ladder choice (`eph1_readouts.ladder_choice`; no step or seed-21 stop: STOP); choice committed to `results/laminar_e2/eph1_ladder_choice.json` (schema above) before stage D |
-| D | rec pulsed seeds 1-10 at the chosen m | twin checks; off-arm recovery scalars and delta_rec (off-arm mean 0 ms, or any off seed without a scalar: recovery inconclusive or STOP as spec section 5), committed to `results/laminar_e2/eph1_off_recovery.json` before any alpha-arm pulsed run is scored |
+| C | rec seed 21 stationary; rec seed 21 pulsed at m = 1.1 ... 3.0 | `eph1_analysis.py ladder`: twin check of each pulsed run; ladder choice (`eph1_readouts.ladder_choice`; no step, a twin failure or a seed-21 stop: STOP); choice committed to `results/laminar_e2/eph1_ladder_choice.json` (schema above) before stage D |
+| D | rec pulsed seeds 1-10 at the chosen m | `eph1_analysis.py recovery rec`: twin checks; off-arm recovery scalars and delta_rec (off-arm mean 0 ms, or any off seed without a scalar: recovery inconclusive or STOP as spec section 5), committed to `results/laminar_e2/eph1_off_recovery.json` before any alpha-arm pulsed run is scored |
 | E, E2 | a025 a050 a075 seeds 1-10, a100 seeds 2-10, donors (a100) seeds 11-20, local, ipos (+0.14 mm), ineg (-0.29 mm) seeds 1-10; then open (replay of donor s + 10) seeds 1-10 | donor stop states make that open-loop pair missing |
-| F | pulsed a025 a050 a075 a100 a300 local ipos ineg, seeds 1-10, chosen m | twin check of every run before its readouts (difference before arrival: STOP) |
+| F | pulsed a025 a050 a075 a100 a300 local ipos ineg, seeds 1-10, chosen m | `eph1_analysis.py recovery ARM`: twin check of every run before its readouts (difference before arrival: STOP) |
 
-Scoring (`run_eph1.sh score`) of an arm follows its gates; the H06 readout driver exists and is reviewed before the
-first `score` call. Then: H06 decision on r_proto (alpha 1 vs off, delta 0.05, paired 95% t interval, n = 10), qualifiers (open loop,
+Scoring (`run_eph1.sh score`, which refuses without passing stage A and B gates and the three V1 rasters) of an arm
+follows its gates. Then (`eph1_analysis.py summary`): H06 decision on r_proto (alpha 1 vs off, delta 0.05, paired 95% t interval, n = 10), qualifiers (open loop,
 local only), recovery (delta_rec), descriptive readouts, dose-response, V2 and V3, lineage record, review by a
 non-writer. Results integrate whatever their direction; a STOP is reported and waits. T8 stays the uncoupled
 reference N'; T1 stays FAIL.

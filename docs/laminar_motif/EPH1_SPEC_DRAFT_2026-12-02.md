@@ -112,28 +112,34 @@ filter matching the cable transfer, which needs an engine filter on q (not in th
 
 | item | status |
 |---|---|
-| d_r, s_r (source and sink planes per receptor) | owner ruling; options: from the cited contact distributions (then the in vivo amplitude is a check), or set so the alpha = 1 field matches the in vivo amplitude (then that check is void and another check is needed) |
+| d_r, s_r (source and sink planes per receptor) | ruled (section 6): from the cited contact distributions; the in vivo amplitude stays a check; the plane values per receptor are still to derive from those distributions |
 | near-field model inside a module (planes, h_m, depth average) | to implement in `scripts/eph1_field_scale.py` before the C matrix is built |
 | z_m unit consistency (S at -0.4 of depth from mid-L4) | resolve against the density source's methods before using depths in um |
-| K_E per module, K_PV, K_SOM | class means NOT FOUND; proposal above needs owner ruling |
-| gamma under-transmission (0.16 vs 0.4 at 50 Hz) | owner choice (a) or (b) |
-| perturbation pulse (populations, onset, length) and recovery criterion | to declare |
-| alpha grid (expected: 0, 1, and a declared supra-physical point as a positive control) | to declare |
+| K_E, K_PV, K_SOM | ruled (section 6): K_E 0.12 mm nominal; K_PV = K_SOM = 0 as in section 4 |
+| gamma under-transmission (0.16 vs 0.4 at 50 Hz) | ruled (section 6): option (a), declared |
+| perturbation pulse | ruled in form (section 6); amplitude, phase-control method and meaningful-effect thresholds still to declare |
+| alpha grid | ruled (section 6): 0, 0.25, 0.5, 0.75, 1, 3 |
+| seed precision target | to declare (section 6 blocker) |
 | JaxFNE feature SHA and its alpha = 0 bitwise check | engine work (jaxfne owner session) |
 | decision rule per H06 outcome (enhances / disrupts / no change) | to declare from the four readouts |
 
-## 6. Proposed rulings (chat, 2026-12-02; marked "proposed rulings for owner approval"; NOT owner rulings yet)
+## 6. Owner rulings (Hamm, chat, 2026-12-02)
 
-| item | proposal | agent note |
+Proposed in chat as "proposed rulings for owner approval"; asked whether they stand with a positive-control point,
+Hamm answered "Yes, add alpha 3". The table below is therefore ruled, with the alpha grid amended to
+0, 0.25, 0.5, 0.75, 1, 3 (alpha = 3 is the supra-physical positive control required by the todo procedure). These
+rulings fill symbols in sections 3-5; the spec stays unsealed until the blockers listed after the table close.
+
+| item | ruling | agent note |
 |---|---|---|
 | engine | `source_feedback` in JaxFNE AdEx, target 0.5.11+; JaxFNE owns the physics implementation, jomission the geometry, intervention and interpretation | the jaxfne session still needs Hamm's word there; acceptance list below adds to section 2 |
 | d_r, s_r | published contact distributions | keeps the in vivo field amplitude as an independent check |
 | K_E | 0.12 nominal, subject to dimensional verification | units: mV per V/m = mm (polarization length); 0.12 mm, as in Bikson 2004 |
 | gamma transfer | option (a): accept and declare the underestimate (model/empirical at 50 Hz = 0.16/0.40 = 0.40); never compensate through alpha; frequency correction is a separate lineage | a null on superficial gamma then has limited interpretability, declared in advance |
 | z_m | resolve against the original density source (Mulvey et al. 2024, bioRxiv 10.1101/2024.03.27.587084), mandatory before sealing | full text not reached 2026-12-02 (bioRxiv HTTP 429 three times; Europe PMC PPR829833 has no full text); UNKNOWN |
-| alpha grid | 0, 0.25, 0.5, 0.75, 1 ("preserve the original experimental design") | CONFLICT: no supra-physical point, while the todo procedure requires "positive control showing the term acts" and section 4 expects a null to be plausible at alpha = 1; no earlier record of this grid found in `docs/` or `manifests/` (grep 2026-12-02) |
+| alpha grid | 0, 0.25, 0.5, 0.75, 1, 3; alpha = 3 is the positive control | proposal was 0-1 only, which conflicted with the todo procedure's "positive control showing the term acts"; resolved by the owner adding 3 |
 | perturbation | transient excitatory input to S, 20 ms provisional, amplitude calibrated independently (measurable, nonsaturating), timing matched across arms with the initial oscillation phase controlled; primary LANSA composite; secondary recovery time, band power, rates, crossover; unit = paired seed; decision by effect intervals against prospectively declared meaningful-effect thresholds; stationary and perturbation analyses kept separate | replaces the silence pulse in section 3 (c); the Model path has a per-step Poisson `rate_schedule_hz` at a2d6985d (`_model_simulate.py:2335`), not checked at 351f6048 |
 | engine acceptance | exact legacy behavior when off; sign, dimensions and magnitude against an analytic source-receiver fixture; causal feedback without self-interaction; convergence as dt decreases; independent control of field generation, recording and feedback; no regression on existing AdEx routes | extends section 2 |
 | interpretation | T8 stays the uncoupled reference N'; T1 stays FAIL | as section 3 |
 
-Blockers before sealing (proposal): depth units, physical coupling calibration, source-receiver geometry, seed precision target, perturbation amplitude, decision thresholds.
+Blockers before sealing (ruled): depth units, physical coupling calibration, source-receiver geometry, seed precision target, perturbation amplitude, decision thresholds.

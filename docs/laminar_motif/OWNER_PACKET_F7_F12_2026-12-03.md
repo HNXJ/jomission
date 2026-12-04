@@ -81,3 +81,11 @@ other numbers remain hand-copied.
    rewritten.
 2. Convert the whole manuscript now (large; no scientific gain before the next lineage).
 3. No change.
+
+## Owner rulings (2026-12-03, owner message "LANSA — owner decision recommendations")
+
+F7-F10 and F12 accepted as picked; abstract kept at 271 words; M3 to be completed over the whole manuscript, not
+on a sample; remote URL normalized to `git@github.com:HNXJ/jomission.git` after identity check (same `dev` SHA).
+Applied: abstract F7 (a)-(c), (e) and F8, 271 words by the stripped-LaTeX rule; F10 ceiling at the first Results
+mention (`results.tex:98`). F8 wording says "8 other runs", not "held-out": `results.tex:491` states that those runs
+are scored against the selection's prototype and are not held out.

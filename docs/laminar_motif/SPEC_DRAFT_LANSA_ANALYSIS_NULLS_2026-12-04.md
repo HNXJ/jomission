@@ -1,6 +1,6 @@
 # Draft specs: five analysis-only tests on saved LANSA runs (UNSEALED, 2026-12-04)
 
-Status: draft. Nothing here is sealed or authorized.
+Status: draft. Test 1 is sealed (2026-12-04, `SEAL_NULL_POISSON.md`); Tests 2–5 are not. None is authorized to execute.
 Each section becomes `SEAL_<ID>.md` once Hamm names it as a task. It is then committed and pushed before execution (AGENTS.md "Seal before running"). `next_authorized_task` is SCI-LANSA-GEOM-R2 (`manifests/current_state.json`), so none of these may run until named.
 
 ## Common terms (all five)
@@ -19,6 +19,8 @@ Each section becomes `SEAL_<ID>.md` once Hamm names it as a task. It is then com
 - **Stop states.** STOP on any of: input hash mismatch; a scorer function changed since the seal commit; a null that fails its known-answer check; NaN in a primary statistic.
 
 ## Test 1 (NULL-POISSON): stochastic floor of the gamma map
+
+**Sealed 2026-12-04 as `SEAL_NULL_POISSON.md`, which governs. This section is kept as the reviewed source; execution is not authorized.**
 
 - **Question.** Do the model's mid-depth gamma, r_gm and the crossing differ from what independent spiking at the same rates gives through the same readout?
 - **Estimand.** Per run, the observed value minus the mean of the Poisson null, in null-SD units, and its two-sided p (continuous outcomes). Outcomes:

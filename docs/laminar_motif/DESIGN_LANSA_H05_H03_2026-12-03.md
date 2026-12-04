@@ -1,7 +1,8 @@
-# LANSA next lineages: H05 (SST→PV) and H03 (density × SST/PV), design draft r4 (2026-12-03)
+# LANSA next lineages: H05 (SST→PV) and H03 (density × SST/PV), design draft r5 (2026-12-03)
 
-Status: DRAFT design, not a spec, not sealed, not authorized to run. Revision r4 applies the Neon closure review
-of r3 (70/100, REVISE; disposition at the end). Revision r3 applies the owner rulings of
+Status: DRAFT design, not a spec, not sealed, not authorized to run. Revision r5 applies the Neon (84/100) and
+Sonnet (88/100) closure reviews of r4, both REVISE (disposition at the end). Revision r4 applies the Neon closure
+review of r3 (70/100, REVISE). Revision r3 applies the owner rulings of
 2026-12-03 ("LANSA — owner decision recommendations"): H03 first, then H05a, sharing ref; H03 joint generation
 separated from non-additivity, with two-sided interaction inference; fixed n = 16 paired seeds 21-36, calibration
 seeds 41-42, no adaptive extension; H05a thresholds adopted, phi categories descriptive; JaxFNE `41beee6` preferred,
@@ -19,7 +20,7 @@ Shared lessons carried in (each with its source):
   each lineage opens with a readout-sensitivity stage, and a STOP there leaves the hypothesis untested, not
   contradicted.
 - Scored-map changes can be pure source gain (`docs/receipts/t8b_result.md`): every arm is read through the T8B
-  gain-null decomposition (a_u, D_u, G, dC_uv, phi), not through r_ab and r_gm alone.
+  gain-null decomposition (a_u, ΔB_u, G, dC_uv, phi; T8B's own name for ΔB_u is -D), not through r_ab and r_gm alone.
 - Three seeds give a 95% t-interval 2.15 times the T8 rule bound (Table S6): seed counts below come from the
   per-seed SDs of the estimand each falsifier uses, and the intervals are prospectively specified.
 
@@ -75,47 +76,54 @@ re-derived here). pc has also never been run, so its own effect size is UNKNOWN.
   not established for that knob). The identity smokes test only that the layouts parse to the ref configuration
   (`wsp` x1 multiplies by 1.0, `caminos_stack.py:328`; `ipv` 0 attaches zero drive, `:225,345`), not the routes at
   non-identity values. For those: red-first builder tests that `wspU2` doubles realized `sst_pv` conductance in unit
-  U only, and that `ipvS100` adds +100 pA to S PV cells only, with the sign and units of the engine's drive input and
-  no change elsewhere; and cross-engine smokes, 1 s, seed 1, on T8B's JaxFNE `351f6048` and on `41beee6`, of
-  `wspS0_wspM0_wspD0`, `wspS2_wspM2_wspD2`, `wppS0_wppM0_wppD0`, `ipvS100_ipvM0_ipvD0` and dd, each pair
-  `npz_bitwise_equal` true, else STOP. These rest on `351f6048`'s own correctness for the knobs, which no earlier
-  run establishes (stated gap; the builder tests are the direct check).
-- A, sensitivity: pc first on calibration seeds 41-42; if either run is a regime exit (stop states below), STOP
-  (H05 untested with this control; pc never ran, and PV→PV removal may destabilize S, where PV outnumber SST 4:1,
-  `design_h05_h03/outputs.txt:44`; INFERRED). Then ref and pc on the test seeds. ΔB_u under pc per unit, two-sided paired t, Holm over
+  U only, and that `ipvS100` and `ipvSm100` add +100 and -100 pA to S PV cells only, with the sign and units of the
+  engine's drive input and no change elsewhere; and cross-engine smokes, 1 s, seed 1, on T8B's JaxFNE `351f6048` and
+  on `41beee6`, of ref, `wspS0_wspM0_wspD0`, `wspS2_wspM2_wspD2`, `wppS0_wppM0_wppD0`, `ipvS100_ipvM0_ipvD0`,
+  `ipvSm100_ipvM0_ipvD0` and dd. A 1 s run yields no verdict file, which `t8a_compare.py` opens, so these use the
+  same array test on the `.npz` alone (same keys, every array equal, as `t8a_compare.same`). Each engine pair must
+  be equal (parity), and each non-ref smoke must differ from the 1 s ref on `41beee6` (non-null: a route both
+  engines ignored would pass parity), with S PV spike count above ref for `ipvS100` and below for `ipvSm100`; any
+  failure is a STOP. These rest on `351f6048`'s own correctness for the knobs, which no earlier run establishes
+  (stated gap; the builder tests are the direct check).
+- A, sensitivity: pc first on calibration seeds 41-42; if either run is a regime exit or missing (stop states
+  below), STOP (H05 untested with this control; pc never ran, and PV→PV removal may destabilize S, where PV
+  outnumber SST 4:1, `design_h05_h03/outputs.txt:46`; INFERRED). Then ref and pc on the test seeds. ΔB_u under pc per unit, two-sided paired t, Holm over
   the 3 units at familywise 0.05. STOP (H05 stays untested with this readout) unless at least one unit is
   Holm-rejected with |mean| >= 0.25 (half the SESOI; owner-adopted 2026-12-03). a_u is reported and not used for the gate.
 - B, principal: sp0, sp2, spD0. V1 rasters before any score is read.
 - C, mechanism separation. Runs only if sp0 is valid (not a regime exit, n rule met) and at least one unit's sp0
   member is classed effect; otherwise C is not run and phi is not computed (reported as such). Calibrate dc on
   calibration seeds 41-42 only, then run dc on the test seeds. Calibration algorithm (every choice fixed here; PV
-  rate = scored-window 2-8 s mean PV rate of the unit, averaged over seeds 41 and 42; every calibration run is
-  checked against the stop states on each seed, and an exit, a missing run or r*_u < 0.5 Hz is a STOP: calibration
-  failed, dc not run, every phi unresolved):
-  1. Target r*_u: sp0 on seeds 41-42. Reference r0_u: ref on seeds 41-42.
+  rate = scored-window 2-8 s mean PV rate of the unit; rate_u is its mean over seeds 41 and 42, rate_u,s its value on
+  seed s; every calibration run is checked against the stop states on each seed, and any exit, any missing run or
+  r*_u < 0.5 Hz is an immediate STOP: calibration failed, dc not run, every phi unresolved):
+  1. Targets: sp0 on seeds 41-42 gives r*_u and r*_u,s. Reference: ref on seeds 41-42 gives r0_u.
   2. Bracket per unit: [L_u, H_u] = [0, 400] pA if r*_u > r0_u, else [-400, 0] pA (400 ASSUMED; Neon's estimate of
      sp0's PV input change is 88-326 pA, INFERRED). Run the outer ends (`ipvS±400_...`, `m` for minus); if any unit's
      outer-end rate does not reach r*_u, STOP as above.
   3. Eight rounds. Each round sets x_u = (L_u + H_u) / 2, rounded to 0.1 pA (token `p` for the point, e.g.
      `ipvS12p5`, `caminos_stack.py:80`), for all three units at once, runs `ipvS{x_S}_ipvM{x_M}_ipvD{x_D}` on seeds
-     41-42, then per unit moves the bound on the side of r*_u (L_u = x_u if the rate is on the r0_u side of r*_u,
-     else H_u = x_u). Resolution 400 / 2^8 = 1.6 pA.
-  4. Of the outer-end point and the eight round points, among those with no exit on either seed, take the one with
-     the smallest max_u |rate_u / r*_u - 1| (ties: the earlier round). If that value is <= 0.02 and each seed's own
-     max_u |rate_u / r*_u - 1| is <= 0.05 (per-seed bound ASSUMED; it stops seed errors cancelling in the mean), its
-     currents are dc; otherwise STOP: calibration outside tolerance, dc not run, phi unresolved.
+     41-42, then per unit sets L_u = x_u if rate_u < r*_u, else H_u = x_u (PV rate increasing in its own current,
+     ASSUMED; the rule holds for either bracket sign). Resolution 400 / 2^8 = 1.6 pA.
+  4. Of the outer-end point and the eight round points, take the one with the smallest max_u |rate_u / r*_u - 1|
+     (ties: the earlier round). If that value is <= 0.02 and, on each seed s, max_u |rate_u,s / r*_u,s - 1| <= 0.05
+     (seed-matched; per-seed bound ASSUMED; it stops seed errors cancelling in the mean), its currents are dc;
+     otherwise STOP: calibration outside tolerance, dc not run, phi unresolved.
   Units are updated together because they couple through inter-unit E inputs. Per-unit monotonicity of PV rate in
   its own current is ASSUMED. Coupling or non-monotonicity can move a unit's root out of its shrinking bracket; the
   procedure then ends in the step-4 STOP, never in a silent wrong value, because acceptance tests the realized rates
-  of the chosen point. A collapsed state reaching r*_u is excluded by the per-seed exit check. Calibration costs
-  24 runs (sp0, ref, outer end, 8 rounds; 2 seeds each) in 11 serial rounds (sp0 and ref in one). On the test seeds
-  the realized |rate_u(dc) / rate_u(sp0) - 1| is reported per unit beside phi. dc is DC-excitability mimicry, not a pure rate control: it keeps SST→PV volleys and their conductance
+  of the chosen point. A collapsed state reaching r*_u is excluded by the exit STOP. Calibration costs 22 runs (sp0,
+  ref, outer end, 8 rounds; 2 seeds each) in 10 serial batches (sp0 and ref in one). On the test seeds the realized
+  match, |mean rate_u(dc) / mean rate_u(sp0) - 1| over the seeds valid in both, is reported per unit beside phi. dc is DC-excitability mimicry, not a pure rate control: it keeps SST→PV volleys and their conductance
   shunt, and it does not match PV rate variance, PV synchrony, E or SST rates. Those are reported per unit (E, PV,
   SST rates; PV CV and population synchrony; `gaba` and `gaba_sst` shares of the RWS proxy).
   phi_dc,u = mean ΔB_u(dc) / mean ΔB_u(sp0), a ratio of means over the seeds valid in ref, sp0 and dc, computed only
-  for units whose sp0 member is classed effect. phi in [0.8, 1.2]: "reproduced by DC excitability"; phi in [-0.2, 0.2]: "not reproduced";
+  for units whose sp0 member is classed effect and whose mean ΔB_u(sp0) on these seeds is at least the SESOI in
+  size (else phi unresolved). phi in [0.8, 1.2]: "reproduced by DC excitability"; phi in [-0.2, 0.2]: "not reproduced";
   otherwise unresolved. These categories are descriptive (owner ruling); phi is reported with a 95% percentile
   interval from a paired bootstrap over those seeds (10,000 resamples, seed 0), and the category is read from the point value.
+  A resample whose mean ΔB_u(sp0) is below half the SESOI in size or opposite in sign to the point estimate is
+  counted, not dropped; its fraction is reported, and above 2.5% the interval is reported as unbounded.
 
 **Stop states (per run; operational bounds, owner-adopted 2026-12-03, not a physiological validation).** A run whose scored-window mean rate leaves E 0.1-50 Hz in any unit, or
 drops PV or SST below 0.5 Hz in any unit, or raises PV or SST above 100 Hz in any unit (upper bound ASSUMED,
@@ -129,8 +137,9 @@ it fails again it is recorded missing.
 **Valid-seed rule.** A seed is valid for an arm if its run is neither a regime exit nor missing. Every estimate needs
 at least 14 of the 16 test seeds valid in all arms it uses: both arms for a paired ΔB_u (H05a, stage A), all four
 cells for I_u (H03b), the cell for an H03a cell outcome, and ref, sp0 and dc for phi_dc,u. Below 14 the estimate is
-unresolved. Any arm with more exits than ref in the same estimate cannot yield "null within SESOI" or "additive"
-(classed unresolved), because the surviving seeds are a selected subset; an effect may still be classed.
+unresolved. Any arm with more invalid seeds (exits plus missing) than ref in the same estimate cannot yield "null
+within SESOI", "additive" or, for an H03a cell, "absent" (classed unresolved), because the surviving seeds are a
+selected subset; an effect or "present" may still be classed.
 
 **Exits and missingness are outcomes.** Per arm and seed, the run's status (valid, regime exit with the unit and
 rate that left the bounds, missing) is reported in the result table. Paired effects use the valid seeds; they are
@@ -150,8 +159,7 @@ with the sample mean. Each member is classed:
 The classes are mutually exclusive (rejected or not) and exhaustive (unresolved takes the rest).
 
 Supported if stage A passed and at least one member is an effect. Contradicted if stage A passed and all six are
-null within SESOI; a member whose arm is a regime exit or below the missing-seed minimum is unresolved, so it
-blocks contradiction (support stays possible from the other arm). The Holm family stays 6 when members are
+null within SESOI; a member left unresolved by the valid-seed rule blocks contradiction (support stays possible from the other arm). The Holm family stays 6 when members are
 excluded; an excluded member counts as not rejected. A small effect alone is reported as such and is
 neither. spD0 is reported with plain intervals.
 
@@ -201,7 +209,7 @@ by the first matching row (P present, A absent, U unresolved, - any):
 |---|---|---|---|---|
 | 1 | A | - | - | not generated: joint generation contradicted for this construction on fresh seeds |
 | 2 | U | - | - | unresolved |
-| 3 | P | P | - | baseline crossover: the neither-rule cell crosses, so neither rule is needed (dflat, rflat reported; (P, A, A, P) flagged non-monotone) |
+| 3 | P | P | - | baseline crossover: the neither-rule cell crosses, so neither rule is needed (dflat, rflat reported; ref P, dd P with dflat and rflat both A flagged non-monotone) |
 | 4 | P | A or U | at least one P | single-rule generation: dflat P, the ramp suffices alone; rflat P, the density rule suffices alone (dd reported) |
 | 5 | P | A | both A | conjunctive generation: both rules needed, together sufficient, within the model for these construction rules |
 | 6 | P | - | - | unresolved (the rest) |
@@ -254,7 +262,7 @@ file name (OBSERVED, `find results -type f`; the largest seed in any name is 10)
   n, so class power there stays near 0.5. The SDs come from other arms on 2 df each; the one-sided 95% upper bound
   of a 2-df SD is 4.4 times the estimate, and at the upper bounds of SDs 0.32 and 0.413 power at n = 16 is 0.05-0.45
   for changes 0.5-1.0. Stage A reports the pc - ref SD and the achieved power.
-- H03b I_u: I sums four independent cells, so SD(I_u) = √2 × the paired ΔB_u SD, 0.20-0.58. Power to reject at the
+- H03b I_u: I sums four independent cells, so SD(I_u) = √2 × the paired ΔB_u SD, 0.095-0.58. Power to reject at the
   first Holm step over 3 for I_u = 0.5: 0.94 at paired SD 0.32 and 0.76 at 0.413 (n = 16). Non-additive class power
   at SD(I_u) 0.584, one tail: 0.50, 0.95 and 1.00 at |I_u| 0.5, 0.75 and 1.0. The additive class needs the plain
   interval inside ±0.5; at SD(I_u) 0.584 the half-width is 0.31, so it is reachable only when |mean I_u| < 0.19.
@@ -270,18 +278,18 @@ inflation at 11 workers is ASSUMED. Runs on JaxFNE `41beee6`, event delivery.
 | stage | runs | batches | wall (median-max run wall) |
 |---|---|---|---|
 | stage 0 identity smokes (dflat, rflat, `wspS1_wspM1_wspD1`, `ipvS0_ipvM0_ipvD0`; seed 1, 8 s) | 4 | 1 | 8 min |
-| stage 0 cross-engine smokes (wsp 0, wsp 2, wpp 0, `ipvS100`, dd on `351f6048` and `41beee6`; seed 1, 1 s; costed as 8 s) | 10 | 1 | ≤ 8 min |
+| stage 0 cross-engine smokes (ref, wsp 0, wsp 2, wpp 0, `ipvS100`, `ipvSm100`, dd on `351f6048` and `41beee6`; seed 1, 1 s; costed as 8 s) | 14 | 2 | ≤ 16 min |
 | shared ref, seeds 21-36 | 16 | 2 | 15-16 min |
 | H03: dflat, rflat, dd | 48 | 5 | 39-40 min |
 | H05a A: pc pre-check, seeds 41-42 | 2 | 1 | 8 min |
 | H05a A: pc | 16 | 2 | 15-16 min |
 | H05a B: sp0, sp2, spD0 | 48 | 5 | 39-40 min |
-| H05a C calibration: sp0 and ref, outer end, 8 rounds, seeds 41-42 | 24 | 11 (serial) | 85-87 min |
+| H05a C calibration: sp0 and ref, outer end, 8 rounds, seeds 41-42 | 22 | 10 (serial) | 77-79 min |
 | H05a C: dc | 16 | 2 | 15-16 min |
-| total | 184 | 30 | 3.9-4.0 h wall; 20.8 run-hours at the mean wall (upper bound: 1 s smokes costed as 8 s) |
+| total | 186 | 30 | 3.9-4.0 h wall; 21.1 run-hours at the mean wall (upper bound: 1 s smokes costed as 8 s) |
 
-Stage C runs only if sp0 has an effect member; without it, 144 runs and 17 batches. Storage about 3.7 MB per `.npz`
-(T8B mean), about 0.68 GB for 184 runs. Host cap 11 workers, BLAS threads 1 (`~/.claude/rules/host.md`).
+Stage C runs only if sp0 has an effect member; without it, 148 runs and 18 batches. Storage about 3.7 MB per `.npz`
+(T8B mean), about 0.69 GB for 186 runs. Host cap 11 workers, BLAS threads 1 (`~/.claude/rules/host.md`).
 
 ## T8B inputs (archived 2026-12-03)
 
@@ -298,13 +306,17 @@ regenerated from its run with `python scripts/e2_motif_figure.py <TAG> 2`, given
 
 ## Order and open decisions
 
-Ruled (owner, 2026-12-03): order H03 first, then H05a stage 0, A, B, C, then H05b; ref shared, so both seals precede
+Ruled (owner, 2026-12-03): order H03 first, then H05a A, B, C, then H05b; stage 0 (builder tests and parity
+smokes, shared by both) runs before any test seed of either; ref shared, so both seals precede
 any ref run. SESOI 0.5 (H05a and H03b), stage A floor 0.25, phi cuts (descriptive), dc tolerance 2%, regime-exit
 bounds (operational, not physiological validation), n = 16 fixed, engine `41beee6` preferred, T8B inputs archived.
 
 Open for the seals:
 1. ASSUMED values not yet ruled: H03 m_raw delta 0.066; stage C bracket ±400 pA, eight rounds, per-seed
-   calibration bound 5%; PV and SST upper regime bound 100 Hz.
+   calibration bound 5%; PV and SST upper regime bound 100 Hz; phi bootstrap threshold 2.5%. ASSUMED premises:
+   PV rate increasing in its own current (stage C); fresh ref on `41beee6`, seeds 21-36, comparable to T8B on
+   `351f6048` (parity shown for ref seed 1, 8 s; it underlies the positive control, delta 0.066 and every SD);
+   T8B SDs on 2 df transfer to the sp0, sp2 and dc arms; no wall inflation at 11 workers.
 2. Engine authority: `41beee6` route parity is tested in stage 0 (identity smokes, cross-engine smokes against
    `351f6048` at non-identity values, builder tests); the owner ruling that covers it for these lineages is to be
    recorded in each seal.
@@ -389,7 +401,28 @@ Each finding was checked against the cited code or file before use.
 | B3 simultaneous bisection unsound under coupling | partly: a root can leave the bracket | not adopted (Order and open decisions): failure ends in the step-4 STOP on realized rates |
 | M4 H03a patterns not exhaustive; (P, P, P, P) misread | true | ordered table with baseline crossover and an exhaustive last row |
 | M5 > 1/3 exit rule vs n >= 14; no PV/SST upper bound | true | one valid-seed rule (>= 14 of 16 valid in every arm an estimate uses); differential exits block null and additive classes; PV/SST <= 100 Hz (ASSUMED) |
-| M6 pc never run; S PV:SST 4:1 | true (`outputs.txt:44`) | pc pre-check on seeds 41-42 before the test seeds; exit is a STOP |
+| M6 pc never run; S PV:SST 4:1 | true (`outputs.txt:46`) | pc pre-check on seeds 41-42 before the test seeds; exit is a STOP |
 | m7 Holm family under exclusion; in-degree interaction | true | family 3 on one complete-seed set; scope note added |
 | r3 m `t8a_compare.py` exits 0 on `gate_pass` alone | true (`:47`) | the check reads `npz_bitwise_equal` from the JSON |
 | `p` decimal token | true (`caminos_stack.py:80`) | named in step 3 |
+
+## Disposition of the Neon (84/100) and Sonnet (88/100) closure reviews of r4 (ad7f99a; both REVISE)
+
+Neon judged the declined simultaneous bisection sound: a wrong dc fails closed in the step-4 STOP. Each finding was
+checked against the cited text or code before use.
+
+| finding | source | check | action |
+|---|---|---|---|
+| step 3 update inverted for a negative bracket | Neon blocker, Sonnet major | true: with [L, H] = [-400, 0], "r0 side" discards the root half | L_u = x_u if rate_u < r*_u, else H_u = x_u, valid for both bracket signs under per-unit monotonicity (ASSUMED) |
+| 1 s smokes cannot use `t8a_compare.py`; parity alone vacuous if both engines ignore the drive; negative drive untested | Neon major | true (`t8a_compare.py:26-27`; a 1 s run writes no `_verdict.json`) | npz-only bitwise check; non-null check against 1 s ref with the S PV spike-count sign; `ipvSm100` builder test and smoke; ref added to the smokes (14 runs) |
+| calibration exit STOP contradicts step 4's exit filter | Neon major | true | any exit or missing calibration run is an immediate STOP; step 4 filter removed |
+| calibration cost 24 runs, 11 batches | Neon major, Sonnet minor | true: 2 + 2 + 2 + 16 = 22 runs, 10 batches | `power_wall.py` STAGES fixed, `outputs.txt` regenerated; total 186 runs, 30 batches with the 14 smokes |
+| order puts stage 0 after H03 | Neon minor | true | stage 0 shared and first, then H03, then H05a A, B, C |
+| per-seed target ambiguous; `outputs.txt:44` stale; pc pre-check omits missing | Neon minor, Sonnet minor (citation) | true (`outputs.txt:46`) | seed-matched r*_u,s; realized match a ratio of means; citation :46; "or missing" added |
+| valid-seed wording; exits plus missing; H03a absent | Neon minor | true | rule counts exits plus missing and blocks "absent"; contradiction line cites the rule |
+| phi denominator near 0 or sign-flipped in bootstrap | Sonnet minor | true | requires mean ΔB_u(sp0) ≥ SESOI; flipped or < SESOI/2 resamples counted, > 2.5% reported unbounded |
+| ASSUMED premises unlisted | Sonnet minor | true | open decision 1 lists monotonicity, engine comparability, 2-df SD transfer, no wall inflation |
+| (P, A, A, P) tuple order unstated | Sonnet minor | true | spelled out as ref, dflat, rflat, dd |
+| SD(I_u) range 0.20-0.58 | Sonnet minor | true: √2 × 0.067 = 0.095 | 0.095-0.58 |
+| line 22 still names D_u | Sonnet minor | true | ΔB_u, with T8B's -D noted |
+| T8B archive checksum gives 16 of 46 OK in a clone | Sonnet, not a defect | true: the npz and motif JSONs live in the canonical tree and the warehouse | none; the doc already says "where the files are present" |

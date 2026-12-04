@@ -22,15 +22,15 @@ term adds. Read 1's Eq 2 gives the same result for Σ|I| (= |AMPA| + |GABA| only
 
 ## Model proxy (observed in code and text)
 
-`scripts/e2_motif_figure.py:7`, `:49` and `paper/jomission_lansa/sections/methods.tex:170-174`:
+`scripts/e2_motif_figure.py:7`, `:49` and `paper/jomission_lansa/sections/methods.tex:173-179` (line numbers at fdf0541):
 |I_AMPA(t − 6 ms)| − 1.65 |I_GABA(t)| with I = g (V − E_rev) at V = −65 mV, i.e.
-L_u = 65 g_AMPA(t − 6 ms) − 24.75 g_GABA(t). The GABA term subtracts. `methods.tex:174` says the absolute values
+L_u = 65 g_AMPA(t − 6 ms) − 24.75 g_GABA(t). The GABA term subtracts. `methods.tex:178` says the absolute values
 "only fix the sign convention".
 
 ## Conflict
 
 The delay (6 ms) and the coefficient (1.65) match the paper. The sign of the GABA contribution does not: in the
-paper's convention RWS adds the scaled GABA magnitude; the model subtracts it. `methods.tex:167` attributes the form
+paper's convention RWS adds the scaled GABA magnitude; the model subtracts it. `methods.tex:171` attributes the form
 "a delayed AMPA term minus a scaled GABA term" to the RWS construction; that wording matches the paper's signed
 equation but not the model's magnitude form. The same proxy is used by every LANSA LFP result, EPH-1
 (`docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md:225-227`), the Allen V1 replica spec

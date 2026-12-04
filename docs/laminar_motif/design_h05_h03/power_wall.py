@@ -70,11 +70,12 @@ print(f"T8B walls n={w.size}: min {w.min():.0f} median {np.median(w):.0f} max {w
 N, W = 16, 11
 # The 1 s cross-engine smokes are costed as full 8 s runs (upper bound).
 STAGES = [("stage 0 identity smokes (dflat, rflat, wsp x1, ipv 0; seed 1, 8 s)", 4, None),
-          ("stage 0 cross-engine smokes (wsp0, wsp2, wpp0, ipvS100, dd x 2 engines; seed 1, 1 s)", 10, None),
+          ("stage 0 cross-engine smokes (ref, wsp0, wsp2, wpp0, ipvS100, ipvSm100, dd x 2 engines; seed 1, 1 s)",
+           14, None),
           ("shared ref", N, None), ("H03 dflat, rflat, dd", 3 * N, None),
           ("H05a A pc pre-check, seeds 41-42", 2, None), ("H05a A pc", N, None),
           ("H05a B sp0, sp2, spD0", 3 * N, None),
-          ("H05a C calibration (sp0 + ref, outer end, 8 rounds; 2 seeds each; serial rounds)", 24, 11),
+          ("H05a C calibration (sp0 + ref, outer end, 8 rounds; 2 seeds each; serial rounds)", 22, 10),
           ("H05a C dc", N, None)]
 tot_r = tot_b = 0
 for lab, runs, batches in STAGES:

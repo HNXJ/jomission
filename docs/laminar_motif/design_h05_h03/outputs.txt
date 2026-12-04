@@ -32,15 +32,15 @@ half-width n=16 m_raw I SD 2*0.0087: 0.009
 half-width n=16 r_gm I SD sqrt2*0.154: 0.116
 T8B walls n=15: min 239 median 463 max 475 s
 cost stage 0 identity smokes (dflat, rflat, wsp x1, ipv 0; seed 1, 8 s): 4 runs, 1 batches, 8-8 min
-cost stage 0 cross-engine smokes (wsp0, wsp2, wpp0, ipvS100, dd x 2 engines; seed 1, 1 s): 10 runs, 1 batches, 8-8 min
+cost stage 0 cross-engine smokes (ref, wsp0, wsp2, wpp0, ipvS100, ipvSm100, dd x 2 engines; seed 1, 1 s): 14 runs, 2 batches, 15-16 min
 cost shared ref: 16 runs, 2 batches, 15-16 min
 cost H03 dflat, rflat, dd: 48 runs, 5 batches, 39-40 min
 cost H05a A pc pre-check, seeds 41-42: 2 runs, 1 batches, 8-8 min
 cost H05a A pc: 16 runs, 2 batches, 15-16 min
 cost H05a B sp0, sp2, spD0: 48 runs, 5 batches, 39-40 min
-cost H05a C calibration (sp0 + ref, outer end, 8 rounds; 2 seeds each; serial rounds): 24 runs, 11 batches, 85-87 min
+cost H05a C calibration (sp0 + ref, outer end, 8 rounds; 2 seeds each; serial rounds): 22 runs, 10 batches, 77-79 min
 cost H05a C dc: 16 runs, 2 batches, 15-16 min
-cost total: 184 runs, 30 batches, 3.9-4.0 h wall, 20.8 run-hours at the mean wall
+cost total: 186 runs, 30 batches, 3.9-4.0 h wall, 21.1 run-hours at the mean wall
 
 # cell_totals.py <repo>
 e2_3unit_n4000_dens_k1_kd1_sst15 {'S': {'E': 5785, 'PV': 868, 'SOM': 217}, 'M': {'E': 3668, 'PV': 344, 'SOM': 344}, 'D': {'E': 2547, 'PV': 159, 'SOM': 319}} {'E': 12000, 'PV': 1371, 'SOM': 880}

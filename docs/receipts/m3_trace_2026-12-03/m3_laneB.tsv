@@ -1,0 +1,535 @@
+location	value	class	source	note
+paper/jomission_lansa/sections/abstract.tex:2	11-area mean	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:areas (11 names)	count of areas; also methods lansa_lfp_Y.json mean over 11 areas
+paper/jomission_lansa/sections/abstract.tex:2	three-unit	MATCH	paper/jomission_lansa/sections/..details table; results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules (S,M,D)	definitional
+paper/jomission_lansa/sections/abstract.tex:2	seeds 1--3 (SST/PV ratio peak frequency)	MATCH	results/laminar_e1/e1_result.json:per_seed keys 1,2,3	seed ids
+paper/jomission_lansa/sections/abstract.tex:2	ratio 4: no seed oscillated	MATCH	results/laminar_e1/e1_result.json:per_seed.{1,2,3}["4.0"].oscillates=false	
+paper/jomission_lansa/sections/abstract.tex:2	seeds 6--8 fixed-PV arm met criteria	MATCH	results/laminar_e1b/e1b_result.json:arm_B.verdict=PASS, arm_A.seed_labels {1:6,2:7,3:8}	
+paper/jomission_lansa/sections/abstract.tex:2	seeds 1--3 (reference correlation)	MATCH	results/laminar_e2/lfs_n4000_s{2,3}_T8_verdict.json + sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json:r_ab	seed ids
+paper/jomission_lansa/sections/abstract.tex:2	0.83--0.86 (r_ab, reference, seeds 1-3)	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8,lfs_n4000_s2_T8,lfs_n4000_s3_T8_verdict.json:r_ab	0.8386,0.8568,0.8274 -> 0.83--0.86
+paper/jomission_lansa/sections/abstract.tex:2	seed 2 / seed 3 criterion failures	MATCH	results/laminar_e2/lfs_n4000_s2_T8_verdict.json:crossing_2se=false,perm_rank=3; lfs_n4000_s3_T8_verdict.json:halves.agree=false	
+paper/jomission_lansa/sections/abstract.tex:2	0.15 (probe width)	MATCH	results/viz/paper_w3/sw_..._details.json:parameters[sigma]=0.15	definitional setting
+paper/jomission_lansa/sections/abstract.tex:2	0.23--0.26 (mid-depth gamma, reference seeds 1-3)	MATCH	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:runs.{sw_n4000..s1,lfs_n4000_s2,lfs_n4000_s3}["mid [-0.2,0]"]	0.2579,0.2640,0.2307
+paper/jomission_lansa/sections/abstract.tex:2	0.85 observed	MATCH	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:observed["mid [-0.2,0]"]	0.8480
+paper/jomission_lansa/sections/abstract.tex:2	0.18--0.31 across 12 runs	MATCH	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:runs (12 entries) min 0.1779 max 0.3084	
+paper/jomission_lansa/sections/abstract.tex:2	0.32--0.47 (similarity-selected, selection runs)	MATCH	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8_verdict.json:r_ab	0.320,0.473,0.377
+paper/jomission_lansa/sections/abstract.tex:2	two dirty-tree, not rerun	MATCH	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8.json:git_dirty (true,true,false)	
+paper/jomission_lansa/sections/abstract.tex:2	confirmation seeds 4--6	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_s{4,5,6}_T12_verdict.json:pass=false x3	seed ids; none passed
+paper/jomission_lansa/sections/abstract.tex:2	0.243--0.339 (clean rerun r_ab)	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_s{4,5,6}_T12_verdict.json:r_ab	0.2508,0.3386,0.2425
+paper/jomission_lansa/sections/abstract.tex:2	0.354--0.466 (dirty-tree r_ab)	MATCH	results/laminar_e2/t1_confirm_*_s{4,5,6}_T12_verdict.json:r_ab	0.466,0.354,0.370
+paper/jomission_lansa/sections/abstract.tex:2	7 of 11 held-out areas (no cross terms)	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds[].auto.test_r >= 0.6	count 7 of 11
+paper/jomission_lansa/sections/abstract.tex:2	0.6 (alpha-beta correlation threshold) on 1 of 8 other runs	DERIVED-OK	results/laminar_e2/depth_placement.json:held_out.*.r_ab (0.610 only for lfs_n4000_s2; next 0.574)	count 1 of 8
+paper/jomission_lansa/sections/abstract.tex:2	0.6 (threshold)	MATCH	scorer pass rule, scripts/e2_scorer.py; sealed docs/laminar_motif/SEAL_LFS.md	definitional
+paper/jomission_lansa/sections/discussion.tex:4	0.83--0.86; seeds 1--3	MATCH	results/laminar_e2/lfs_n4000_s{2,3}_T8_verdict.json + sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json:r_ab	
+paper/jomission_lansa/sections/discussion.tex:4	seed 2 failed crossing and unit order; seed 3 split-half	MATCH	results/laminar_e2/lfs_n4000_s2_T8_verdict.json; lfs_n4000_s3_T8_verdict.json	
+paper/jomission_lansa/sections/discussion.tex:4	0.18--0.31 with sigma = 0.15 against 0.85	MATCH	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json	
+paper/jomission_lansa/sections/discussion.tex:4	twelve ladder and confirmation runs	MATCH	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:runs (12)	9 ladder + 3 confirmation
+paper/jomission_lansa/sections/discussion.tex:4	21--36% of it	DERIVED-OK	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json	0.1779/0.8480=21.0%; 0.3084/0.8480=36.4%
+paper/jomission_lansa/sections/discussion.tex:4	0.23--0.26 (reference alone)	MATCH	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json	
+paper/jomission_lansa/sections/discussion.tex:6	0.32--0.47 on selection seeds; two of three runs dirty-tree	MATCH	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8_verdict.json:r_ab; ...T8.json:git_dirty	
+paper/jomission_lansa/sections/discussion.tex:6	0.83--0.86 (reference)	MATCH	results/laminar_e2/lfs_n4000_s{2,3}_T8_verdict.json + sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json:r_ab	
+paper/jomission_lansa/sections/discussion.tex:7	0.243--0.339 (clean) and 0.354--0.466 (dirty)	MATCH	results/laminar_e2_confirm_rerun_01891ac/*_verdict.json; results/laminar_e2/t1_confirm_*_verdict.json	
+paper/jomission_lansa/sections/discussion.tex:7	0.83--0.86 at 8 s, seeds 1-3; 8 s	MATCH	results/laminar_e2/lfs_n4000_s2_T8.json:T_s=8.0	
+paper/jomission_lansa/sections/discussion.tex:7	no reference run at 12 s for seeds 4--6	MATCH	search results/laminar_e2/*T12*: only t1_confirm_* (not reference layout); o38s_pc_ref 8 s s4,s5; eph1_off_n4000_s4-6_T8 are 8 s	negative existence; see note on 8 s reference-layout runs eph1_off_*_s6
+paper/jomission_lansa/sections/discussion.tex:7	17 of the 60 non-reference level-seed scores	DERIVED-OK	results/laminar_e2/t1_{kd,sst,sstd}*_n4000_s{1,2,3}_T8_verdict.json:r_ab >= 0.8274	recount: 63 scores, 60 non-kd1, 17 with r_ab>=0.8274
+paper/jomission_lansa/sections/discussion.tex:7	54 new simulations	DERIVED-OK	results/laminar_e2/t1_*_verdict.json	63 scores, 57 distinct value pairs = 54 new + 3 kd1 reference; the 3 kd1p41 runs are shared by 3 axes
+paper/jomission_lansa/sections/discussion.tex:8	largest r_gm among them 0.35	MATCH	results/laminar_e2/t1_kd0p71_n4000_s3_T8_verdict.json:r_gm=0.3518	
+paper/jomission_lansa/sections/discussion.tex:8	0.6 threshold	MATCH	scripts/e2_scorer.py pass rule	definitional
+paper/jomission_lansa/sections/discussion.tex:9	0.83--0.86 reference alpha-beta; 0.14--0.41 gamma correlation	MATCH	results/laminar_e2/lfs_n4000_s2_T8/ sw_.._s1_T8/ lfs_n4000_s3_T8_verdict.json:r_ab,r_gm	r_gm 0.1373,0.3997,0.4066
+paper/jomission_lansa/sections/discussion.tex:10	21 ms deep-unit decay; r_gm 0.48--0.50; below 0.6	MATCH	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8_verdict.json:r_gm	0.504,0.477,0.478
+paper/jomission_lansa/sections/discussion.tex:16	layer 4 (anatomical label), 4 (hyphenated label)	MATCH	-	labels, no value
+paper/jomission_lansa/sections/discussion.tex:31	8000 E cells, local E in-degree 560	MATCH	results/viz/paper_w3/sw_..._details.json:parameters (K_E = N_E p = 560)	
+paper/jomission_lansa/sections/discussion.tex:31	3,668 (M E cells)	MATCH	results/viz/paper_w3/sw_..._details.json:modules[M].N_E	
+paper/jomission_lansa/sections/discussion.tex:31	about 513 (M E in-degree)	DERIVED-OK	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:p_local.M=0.1399999 x sizes.M.E=3668	513.5 (about 513)
+paper/jomission_lansa/sections/discussion.tex:31	26--47 Hz for rho <= 2 in E1	MATCH	results/laminar_e1/e1_result.json:per_seed.*.{0.25,0.5,1.0,2.0}.peak_freq_E_Hz	min 26 (rho 2 seed1) max 47 (rho 0.25 seed3)
+paper/jomission_lansa/sections/discussion.tex:31	24--26 Hz at rho = 4 in E1b arm B	MATCH	results/laminar_e1b/e1b_result.json:runs.B_4_s{6,7,8}.readout.peak_freq_Hz (24,26,24)	
+paper/jomission_lansa/sections/discussion.tex:31	all 12 stored receipts identical in 20--80 and 10--80 Hz band	DERIVED-OK	results/laminar_e1b/e1bB_*.receipt.json:peak_e1b vs peak_e1_sealed_band_reference (12 of 12 equal freq and oscillates)	recount
+paper/jomission_lansa/sections/discussion.tex:31	20--80 Hz sealed band, 10--80 Hz band; 50--150 Hz scored band	MATCH	results/laminar_e1b/e1bB_rho4_seed6.receipt.json:peak_e1b.band_Hz [10,80], peak_e1_sealed_band_reference.band_Hz [20,80]; details table bands 50-150	settings
+paper/jomission_lansa/sections/discussion.tex:33	136.5 Hz PV self-loop zero-lag onset	MATCH	paper/jomission_lansa/data/analytic_onsets.txt: "no membrane lag onset Hz 136.52"	
+paper/jomission_lansa/sections/discussion.tex:36	0.53 without PV->E; r_gm 0.50--0.54 with it	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_kd1p41_n4000_s1_T8_verdict.json:r_gm=0.530; ..._wpeM1p25...=0.542; ..._wpeM1p5...=0.501	
+paper/jomission_lansa/sections/discussion.tex:44	15--19% of 50--150 Hz diagonal power in M	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.{reference,t1_winner_fresh}.*.share[1]	0.18-0.19 and 0.15-0.19
+paper/jomission_lansa/sections/discussion.tex:44	real-part source coherences at most 0.34	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*.recoh_MD max 0.3446	
+paper/jomission_lansa/sections/discussion.tex:45	49% constrained optimum in M	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full.share[1]=0.4868	
+paper/jomission_lansa/sections/discussion.tex:49	0.5 to 3.7 percent (seed 1 conductance-integral products)	DERIVED-OK	results/viz/paper_w3/sw_..._details.json:rules edges sst_e*pv_pv/(pv_e*sst_pv): S 1.0048, M 0.9897, D 1.0369	recomputed
+paper/jomission_lansa/sections/discussion.tex:49	rho = 0.25, 1, 2 at S, M, D	MATCH	results/viz/paper_w3/sw_..._details.json:modules[].rho	
+paper/jomission_lansa/sections/discussion.tex:49	PV product 0.25 at M, 0.08 at D relative to S	DERIVED-OK	details.json modules N_E*N_PV: 1, 0.2513, 0.0806	
+paper/jomission_lansa/sections/discussion.tex:49	SST product 1.005 at M, 0.65 at D	DERIVED-OK	details.json modules N_E*N_SST: 1, 1.0051, 0.6472	
+paper/jomission_lansa/sections/discussion.tex:49	relative gamma 0.21 over the five contacts -0.2 to 0 under proportionality; within 0.18--0.31	DERIVED-OK	recomputed: K(z,zu)=exp(-(z-zu)^2/0.15^2), unit powers 1,0.2513,0.0806, 21 contacts, mean over 5 contacts	0.2057 -> 0.21
+paper/jomission_lansa/sections/discussion.tex:49	0.85 observed over contacts and 50-150 Hz	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:targets.map_mid=0.8480	
+paper/jomission_lansa/sections/discussion.tex:49	grid step 1/400	MATCH	paper/jomission_lansa/data/readout_joint_grid.json:grid_step=0.0025	
+paper/jomission_lansa/sections/discussion.tex:49	largest mean 0.66 at sigma 0.15	MATCH	paper/jomission_lansa/data/readout_joint_grid.json:sigma.0.15.auto_mid_max=0.66497	rounds to 0.66 (0.665 borderline)
+paper/jomission_lansa/sections/discussion.tex:54	GABA decays 8 and 15 ms	MATCH	results/viz/paper_w3/sw_..._details.json:parameters tau_I (GABA)=8; SST->E tau=15	
+paper/jomission_lansa/sections/discussion.tex:54	about a fourfold increase in N_PV to make M the maximum	DERIVED-OK	PV product M/S = 0.2513 (details.json modules)	1/0.2513 = 3.98
+paper/jomission_lansa/sections/discussion.tex:57	Rows 2 and 3 need apical compartments	MATCH	Table tab:tests row order (rows 2,3 = SST->apical, dendritic filtering)	internal
+paper/jomission_lansa/sections/discussion.tex:73	alpha = 3, three times calibrated coupling	MATCH	docs/receipts/eph1_result.md:36	
+paper/jomission_lansa/sections/discussion.tex:73	about +-12% in S and M; -25%/+15% in D	DERIVED-OK	docs/receipts/eph1_result.md:24-31 intervals S[-0.118,0.117] M[-0.128,0.101] D[-0.283,0.138] -> exp	S -11/+12, M -12/+11, D -24.7/+14.8; receipt also states these
+paper/jomission_lansa/sections/discussion.tex:83	0.10--0.19 at sigma 0.10 to 0.44--0.62 at 0.25	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.{0.10,0.25}.mid_gamma	
+paper/jomission_lansa/sections/discussion.tex:84	best r_proto 0.720 at selected depths	MATCH	results/laminar_e2/depth_placement.json:sweep.sw_n4000..s1_T8.selected[0]=0.71969	
+paper/jomission_lansa/sections/discussion.tex:84	0.38 at unmoved depths	MATCH	results/laminar_e2/depth_placement.json:sweep.sw_..s1_T8.own.r_proto=0.3765	
+paper/jomission_lansa/sections/discussion.tex:84	1,330 placements; 59 met both band thresholds	MATCH	results/laminar_e2/depth_placement.json:sweep.sw_..s1_T8.n_placements=1330, n_r_ab_and_r_gm_ge_0p6=59	
+paper/jomission_lansa/sections/discussion.tex:84	commit 5992eb7	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:git_sha=5992eb73...	
+paper/jomission_lansa/sections/discussion.tex:85	0.183, 0.261, 0.217 (seed-mean r_proto at 30 deg offset 0, N 1000, 2000, 4000)	MATCH	results/viz/paper_w5/*_probe_geometry.json:rows[theta=30,offset=0].r_proto seed mean	0.1830,0.2610,0.2170 recomputed
+paper/jomission_lansa/sections/discussion.tex:85	N 1000, 2000, 4000; seeds 1--3; seed 1 selection run, seeds 2,3 lfs runs	MATCH	results/viz/paper_w5/ file list; results/laminar_e2/lfs_*.json	
+paper/jomission_lansa/sections/discussion.tex:29	4.0% co-express two or more of PV, CB, CR	MATCH	https://pmc.ncbi.nlm.nih.gov/articles/PMC13634205/ (fetched: "4.0%) of 12,247 CBP-ir neurons ... two or more CBPs"); docs/laminar_motif/LANSA_ANATOMY_REFS_VERIFICATION_2026-12-03.md:B3	primary public text read
+paper/jomission_lansa/sections/discussion.tex:29	24.5% GAD1- at 3-copy threshold, 5.3% at six	MATCH	PMC13634205 text ("cutting off at 6 copies (5.3% GAD1-) instead of 3 (24.5% GAD1-)"); docs/.../LANSA_ANATOMY_REFS_VERIFICATION_2026-12-03.md:B4	primary public text read
+paper/jomission_lansa/sections/discussion.tex:29	CB- and CR-expressing neurons 42--70% putatively inhibitory	DERIVED-OK	docs/laminar_motif/LANSA_ANATOMY_REFS_SYNTHESIS_2026-12-03.md:59-60 (CB 51/42, 69/59; CR 68/50, 70/47 GAD1/VGAT %) via VERIFICATION:B7	secondary notes; Table 9 not re-read in primary. Table 9 is MERFISH V1/V2, sentence says "V1 to MT/V5"
+paper/jomission_lansa/sections/discussion.tex:29	62--88% for SST- and VIP-expressing neurons	DERIVED-OK	docs/laminar_motif/LANSA_ANATOMY_REFS_SYNTHESIS_2026-12-03.md:65 (SST 82% GAD1, 62-63% VGAT; VIP 85-88%, 66-67%)	secondary notes; Table 9 not re-read
+paper/jomission_lansa/sections/discussion.tex:29	SST, VIP rare in layers 4--6	MATCH	PMC13634205 text ("rarely found in layers 4-6"); VERIFICATION:B12	
+paper/jomission_lansa/sections/discussion.tex:29	layers 4--6; one animal; V1 to MT/V5	MATCH	PMC13634205; VERIFICATION	labels
+paper/jomission_lansa/sections/results.tex:30	median of 11 areas	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:areas (11)	
+paper/jomission_lansa/sections/results.tex:30	B = 1.41; SST->E 15 ms; 21 ms in D	MATCH	results/laminar_e2/t1_kd_n4000_selection.json:winner=1p41; t1_sst_n4000_selection.json:winner=15; t1_sstd_n4000_selection.json:winner=21	
+paper/jomission_lansa/sections/results.tex:86	E0 five seeds, 12 s, 2 s discarded	MATCH	results/laminar_e0/e0_result.json per_seed len 5; e0_seed1.json:T_s=12.0; docs/laminar_motif/E0_SEAL.md:24 (first 2 s discarded)	
+paper/jomission_lansa/sections/results.tex:86	E1 three seeds, rho in {0.25,0.5,1,2,4}	MATCH	results/laminar_e1/e1_result.json:per_seed	
+paper/jomission_lansa/sections/results.tex:86	p_MC from 10 000 draws; stored p = 0; bound 1/10 001	DERIVED-OK	results/laminar_e1/e1_result.json:conditions.c4_permutation_test (p_value 0.0, n_draws 10000)	(0+1)/(10000+1)
+paper/jomission_lansa/sections/results.tex:141	9 ladder and 3 confirmation runs; counts out of 12	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs (12 keys)	
+paper/jomission_lansa/sections/results.tex:141	observed mid-depth gamma 0.85 (-0.2 to 0, 50--150 Hz)	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:observed_mid_gamma=0.8480	
+paper/jomission_lansa/sections/results.tex:141	at 0.15 the values equal the scored runs	MATCH	readout_sensitivity_clean...json:runs.*.sigma.0.15.{r_ab,r_gm} equal verdict r_ab,r_gm for all 12 (|diff|<1e-4)	also mid_gamma equals mid_gamma_clean
+paper/jomission_lansa/sections/results.tex:150	seed 1, 8 s, 2 s discarded; bands 10--30 and 50--150 Hz; sigma 0.15	MATCH	details.json:run (seed 1, T_s 8), parameters (discard 2, bands, sigma 0.15)	
+paper/jomission_lansa/sections/results.tex:150	0.5--1 color scale	MATCH	scripts/e2_paper_block.py:482 vmin=0.5, vmax=1.0	
+paper/jomission_lansa/sections/results.tex:161	B = 1.41, SST->E 15 ms; seed 1; 21 x 150 grid	MATCH	results/laminar_e2/t1_kd1p41_n4000_s1_T8_verdict.json:n_freq_used=150; details parameters probe contacts 21	
+paper/jomission_lansa/sections/results.tex:180	96 points, 93 with distinct verdict values	DERIVED-OK	results/viz/paper_w7/band_scatter.json (9+54+3+3+12+3+6+6=96; distinct (r_ab,r_gm)=93)	recount
+paper/jomission_lansa/sections/results.tex:180	three T8 reference points repeat ladder runs	DERIVED-OK	band_scatter.json:t8_ref vs ladder (identical values)	
+paper/jomission_lansa/sections/results.tex:180	47 o38s runs in results/laminar_e2 not plotted	DERIVED-OK	count of results/laminar_e2/o38s_*_verdict.json = 47	recount
+paper/jomission_lansa/sections/results.tex:180	both >= 0.6 shading; N = 1000, 2000, 4000, seeds 1--3; No run passed	MATCH	band_scatter.json: 0 entries with pass true	
+paper/jomission_lansa/sections/results.tex:215	No run passes; every run r_gm < 0.6	MATCH	ladder verdicts pass=false x9; max r_gm 0.506	
+paper/jomission_lansa/sections/results.tex:249	T1 N = 4000, seeds 1--3, 8 s; rows 1 and 2 same runs	MATCH	results/laminar_e2/t1_kd1p41_n4000_s*_T8_verdict.json == t1_sst15_*; run T_s 8	
+paper/jomission_lansa/sections/results.tex:288	seed 1, 8 s, base B = 1.41, SST->E 15 ms; no setting passes	MATCH	results/laminar_e2/e2x_*_verdict.json:pass=false x12	
+paper/jomission_lansa/sections/results.tex:297	M E->E 1.68; S and M E->SST 0.5; M PV->E 1.25	MATCH	tag e2x_weeM1p68_wesS0p5_wesM0p5 / ..._wpeM1p25 (weight_runs manifest)	
+paper/jomission_lansa/sections/results.tex:297	5,785 / 3,668 / 2,547 E cells; 14,251 total	MATCH	paper/jomission_lansa/data/weight_runs/e2x_..._wesM0p5_kd1p41_n4000_s1_T8.json:sizes; ..._wpeM1p25_...json:sizes	sum of E+PV+SOM = 14251
+paper/jomission_lansa/sections/results.tex:297	seed 1, 8 s, 2 s discarded; n_windows = 5; mean n = 4000	MATCH	weight_runs *.json T_s 8, seed 1; results/laminar_e2/e2x_..._wesM0p5_..._verdict.json:n_windows=5,discard_s=2.0	
+paper/jomission_lansa/sections/results.tex:297	two further weight runs not shown in data/weight_runs	MATCH	paper/jomission_lansa/data/weight_runs/ listing: wpeM1p5 (motif.json only) and wpeM1p5_wepM1p5 (json, npz)	panel 2 (wpeM1p25) has no _motif.json there; not claimed
+paper/jomission_lansa/sections/results.tex:342	seeds 1--3, 8 s, 2 s discarded; 11-area mean	MATCH	details; loao areas 11; t8 verdicts n=3	
+paper/jomission_lansa/sections/results.tex:364	seed means of seeds 1--3, 8 s; observed 0.85	MATCH	paper/jomission_lansa/data/t8_summary.json; mid_gamma observed 0.8480	
+paper/jomission_lansa/sections/results.tex:364	r_gm labels (ref higher both density, control higher SST/PV flat, no consistent difference SST/PV reversed); r_proto and mid-depth gamma ref higher for all four	MATCH	paper/jomission_lansa/data/t8_paired_intervals.json:rows[].decision	
+paper/jomission_lansa/sections/results.tex:452	sigma = 0.15; within 0.02; observed 0.848 map and 0.946 band-mean	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:eps=0.02,targets.{map_mid,y_mid}	
+paper/jomission_lansa/sections/results.tex:452	commit 01891ac; dirty-tree values S 0.74--0.78, r_gm 0.46--0.50	MATCH	paper/jomission_lansa/data/readout_joint.json:circuit.t1_winner_fresh.*.share[0] (0.74--0.78), r_gm (0.464--0.498)	commit id from PROVENANCE.md
+paper/jomission_lansa/sections/results.tex:452	optimum same in both files	MATCH	paper/jomission_lansa/data/readout_joint.json vs readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	map_mid_full share, r, mid identical; y_mid_full differs ~1e-7 (not tabulated)
+paper/jomission_lansa/sections/results.tex:482	n = 11 folds; baseline 0.93 +- 0.06 at every width	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.*.template_r mean 0.9333 sd 0.0571 (same each sigma)	
+paper/jomission_lansa/sections/results.tex:511	seeds 1--3 at each N; seed 1 = placement-selection run, commit 5992eb7; seeds 2,3 lfs	MATCH	results/viz/paper_w5/probe_summary.json (n=3); sw_..._T8.json:git_sha	
+paper/jomission_lansa/sections/results.tex:519	108 troughs of 10--30 Hz band-passed phi	MATCH	paper/jomission_lansa/data/csd_reference_check_2026-12-01.txt:troughs_used=108	
+paper/jomission_lansa/sections/results.tex:519	sigma_e 0.3 S/m, lateral distance 0.05, SST at z_u-0.15, AMPA half at z_u and z_u-0.10, 99th percentile	MATCH	scripts/e2_csd.py:41-53,170	
+paper/jomission_lansa/sections/supplement.tex:14	Tables S1--S4; seed 1, 8 s; labels at 6.5--7.0 pt	MATCH	details tex has 4 tables; scripts/e2_paper_block.py:81-82 TEXT_PT 6.5, LABEL_PT 7.0	
+paper/jomission_lansa/sections/supplement.tex:29	seed pairs SSIM 0.62--0.71, pixel r 0.87--0.93; vs observed SSIM 0.04--0.12, r 0.20--0.43	MATCH	results/viz/paper_w6/seed_diff.json:*.pairs (min/max ssim 0.615/0.709, r 0.870/0.929); *.vs_proto (ssim 0.0403/0.1176, r 0.1977/0.4257)	
+paper/jomission_lansa/sections/supplement.tex:29	scale -1 to 1	MATCH	scripts/e2_seed_diff.py:74 imshow vmin=-1, vmax=1	plot range
+paper/jomission_lansa/sections/supplement.tex:45	panels 0--150 Hz, 0.3--1.0 color scale; Fig reference D 1--150 Hz, 0.5--1.0	MATCH	scripts/e2_ladder_map.py:70,74 (f<=150, vmin 0.3 vmax 1.0); scripts/e2_paper_block.py:482,562	
+paper/jomission_lansa/sections/supplement.tex:45	seed-mean r_proto 0.334, 0.387, 0.328 for N = 1000, 2000, 4000	MATCH	results/laminar_e2/lfs_rule.json:stats.*.mean	
+paper/jomission_lansa/sections/supplement.tex:45	within 2 SD of N=4000; fail 3 Hz peak test on S; peaks 8, 31, 43 Hz	MATCH	results/laminar_e2/lfs_rule.json:tests.{1000,2000}.{two_sd,d_r_proto,peak_ok=false}; stats.*.peak_mean.S	
+paper/jomission_lansa/sections/supplement.tex:58	reference levels kd 1, sst 15, sstd 15	MATCH	scripts/e2_select.py:25 REF	
+paper/jomission_lansa/sections/supplement.tex:58	N = 4000	MATCH	t1 tags n4000	
+paper/jomission_lansa/sections/supplement.tex:77	T2/T3 g, s in {0.25,...,4}; T4 +50 pA	MATCH	docs/laminar_motif/SEAL_T2_T3.md:12; SEAL_T4.md:24-25	table body rows
+paper/jomission_lansa/sections/supplement.tex:86	t_{0.975,2} = 4.303; rule bound 2 SD/sqrt(3)	MATCH	paper/jomission_lansa/data/t8_paired_intervals.json:tcrit_df2=4.30265; scripts/t8_paired_intervals.py rule_bound=2*sd/sqrt(n)	
+paper/jomission_lansa/sections/supplement.tex:96	six gitignored .npz arrays	DERIVED-OK	results/laminar_e2_confirm_{rerun_01891ac,control_b0b7fb8}: 6 npz absent from checkout; .gitignore:20 *.npz; backmatter.tex Data availability	six tracked npz in results/laminar_e2 were force-added and are not in this set
+paper/jomission_lansa/sections/supplement.tex:96	JaxFNE 0.5.8 or 0.5.9	MATCH	jaxfne_version of all records cited (laminar_e0/e1/e1b, e2 sw/lfs/t1/t8, confirm runs)	EPH-1 runs (eph1_*) record 0.5.10; not listed in the records table (only receipt D25)
+paper/jomission_lansa/sections/supplement.tex:96	D6 hashes 295 files	MATCH	paper/jomission_lansa/data/sources_sha256.txt line count 295	
+paper/jomission_lansa/sections/supplement.tex:96	R13 E1b result, receipts and counts, 27 runs	MATCH	results/laminar_e1b: 27 *.receipt.json, 27 *_counts.npy (tracked via LFS)	
+paper/jomission_lansa/sections/supplement.tex:96	commit ids C1-C34, S1-S9 (e.g. aae2bda, 9681fc5, ... 6dc8a38)	MATCH	git -C repo log --format=%h -- <path> at HEAD f59e5ec: every cited id is the last (C), first (S1,S6,S7,S8) or both (C28,C31,S7,S8) change of its file	checked all 43 rows programmatically
+paper/jomission_lansa/sections/methods.tex:253	sigma = 0.15	MATCH	details parameters sigma	
+paper/jomission_lansa/sections/discussion.tex:57	no numbers beyond row index	MATCH	-	
+paper/jomission_lansa/sections/discussion.tex:26	seeds 1--3 (reversed ramp moved alpha-beta on every evaluated seed)	MATCH	paper/jomission_lansa/data/t8_paired_intervals.json:rows[rrev,r_ab].d = 1.578,1.596,1.567	
+paper/jomission_lansa/sections/discussion.tex:39-43	layer 4 label (5 mentions)	MATCH	-	anatomical label, no value
+paper/jomission_lansa/sections/discussion.tex:85	tilts 0, 30, 60, 90 deg; lateral offsets 0, 0.25; identical kernels at 0 and 30 deg, differ at 60, depths collapse at 90	DERIVED-OK	results/viz/paper_w5/probe_summary.json: M_arc,delta_r identical for offset 0 and 0.25 at 0 and 30 deg; differ at 60; M_arc ~1e-16 at 90	recomputed from rows
+paper/jomission_lansa/sections/discussion.tex:85	at offset 0.25 r_proto minus identical-unit control rose from 0 to 30 deg	MATCH	results/viz/paper_w5/probe_summary.json:{1000,2000,4000} delta_r offset 0.25: 0.411->0.581, 0.464->0.659, 0.405->0.615	
+paper/jomission_lansa/sections/discussion.tex:7	seed 1 selection run from dens_k1_kd1_sst15 layout; seeds 2, 3 lfs	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:layout; lfs_n4000_s{2,3}_T8.json	
+paper/jomission_lansa/sections/results.tex:68-85	E0 | peak frequency | 34.0 Hz | 33.8 +- 1 Hz | in	MATCH	results/laminar_e0/e0_result.json:estimands.f_pk_Hz mean 34.0, reference 33.8, limit 1.0, status IN	
+paper/jomission_lansa/sections/results.tex:68-85	E0 | PV->SST lag | 7.16 ms | 7.04 +- 0.34 ms | in	MATCH	results/laminar_e0/e0_result.json:estimands.lag_PV_SOM_ms mean 7.16, reference 7.04, limit 0.34	
+paper/jomission_lansa/sections/results.tex:68-85	E0 | E / PV / SST rate | 1.08 / 11.28 / 6.78 Hz	MATCH	results/laminar_e0/e0_result.json:estimands.rate_{E,PV,SST}_Hz.mean 1.0796, 11.2806, 6.7761	
+paper/jomission_lansa/sections/results.tex:68-85	E0 | +-6.1 / 1.2 / 8.2 %	DERIVED-OK	results/laminar_e0/e0_result.json:estimands.rate_*.limit / reference = 0.067466/1.106, 0.13644/11.37, 0.5781/7.05	= 6.10%, 1.20%, 8.20%
+paper/jomission_lansa/sections/results.tex:68-85	E0 | all | 5 seeds | PASS	MATCH	results/laminar_e0/e0_result.json:verdict=PASS, per_seed len 5	
+paper/jomission_lansa/sections/results.tex:68-85	E1 | f_pk vs log2 rho | -6.27 Hz/oct; p_MC = 1/10 001; negative per seed; met	DERIVED-OK	results/laminar_e1/e1_result.json:conditions.c2 mean_slope -6.2667, c4 p_value 0.0 n_draws 10000	(0+1)/(10000+1) derived, caption says so
+paper/jomission_lansa/sections/results.tex:68-85	E1 | oscillating rho | 4 of 5 per seed | >= 4 | met	MATCH	results/laminar_e1/e1_result.json:conditions.c1 per_seed 4,4,4 threshold 4	
+paper/jomission_lansa/sections/results.tex:68-85	E1 | drop rho 0.25->4 | undefined | >= 3 Hz	MATCH	results/laminar_e1/e1_result.json:conditions.c3 status UNDEFINED threshold_Hz 3.0	
+paper/jomission_lansa/sections/results.tex:68-85	E1 | all | 3 seeds | INCONCLUSIVE	MATCH	results/laminar_e1/e1_result.json:verdict INCONCLUSIVE	
+paper/jomission_lansa/sections/supplement.tex:64-77	T2 g in {0.25,...,4}; T3 s in {0.25,...,4}; T4 +50 pA; sealed, not run; T5 deferred	MATCH	docs/laminar_motif/SEAL_T2_T3.md:12 (levels 0.25,0.5,1,2,4); SEAL_T4.md:24-25 (+50 pA); no results/laminar_e2 files for T2-T4	
+paper/jomission_lansa/sections/discussion.tex:55-71	Table tab:tests: no numeric values	MATCH	-	qualitative table
+paper/jomission_lansa/sections/supplement.tex:96-200	Records table: ids D1-D25, R1-R14, counts "295", "27 runs", "0.5.8 or 0.5.9", commit ids	MATCH	see rows for :96	all 82 path cells in the table resolve on disk (glob)
+results.tex:204	3562	DERIVED-OK	results/laminar_e2/lfs_n1000_s1_T8.json:sizes S/M/D x E/PV/SOM summed	cells=3562
+results.tex:204	0.293	MATCH	results/laminar_e2/lfs_n1000_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:204	-0.199	MATCH	results/laminar_e2/lfs_n1000_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:204	0.506	MATCH	results/laminar_e2/lfs_n1000_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:204	no	MATCH	results/laminar_e2/lfs_n1000_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:204	1000,seed 1	MATCH	results/laminar_e2/lfs_n1000_s1_T8.json (layout n modifier)	N and seed labels from tag
+results.tex:205	3562	DERIVED-OK	results/laminar_e2/lfs_n1000_s2_T8.json:sizes S/M/D x E/PV/SOM summed	cells=3562
+results.tex:205	0.342	MATCH	results/laminar_e2/lfs_n1000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:205	0.274	MATCH	results/laminar_e2/lfs_n1000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:205	0.450	MATCH	results/laminar_e2/lfs_n1000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:205	no	MATCH	results/laminar_e2/lfs_n1000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:205	1000,seed 2	MATCH	results/laminar_e2/lfs_n1000_s2_T8.json (layout n modifier)	N and seed labels from tag
+results.tex:206	3562	DERIVED-OK	results/laminar_e2/lfs_n1000_s3_T8.json:sizes S/M/D x E/PV/SOM summed	cells=3562
+results.tex:206	0.367	MATCH	results/laminar_e2/lfs_n1000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:206	0.384	MATCH	results/laminar_e2/lfs_n1000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:206	0.490	MATCH	results/laminar_e2/lfs_n1000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:206	yes	MATCH	results/laminar_e2/lfs_n1000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:206	1000,seed 3	MATCH	results/laminar_e2/lfs_n1000_s3_T8.json (layout n modifier)	N and seed labels from tag
+results.tex:207	7125	DERIVED-OK	results/laminar_e2/lfs_n2000_s1_T8.json:sizes S/M/D x E/PV/SOM summed	cells=7125
+results.tex:207	0.434	MATCH	results/laminar_e2/lfs_n2000_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:207	0.786	MATCH	results/laminar_e2/lfs_n2000_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:207	0.501	MATCH	results/laminar_e2/lfs_n2000_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:207	yes	MATCH	results/laminar_e2/lfs_n2000_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:207	2000,seed 1	MATCH	results/laminar_e2/lfs_n2000_s1_T8.json (layout n modifier)	N and seed labels from tag
+results.tex:208	7125	DERIVED-OK	results/laminar_e2/lfs_n2000_s2_T8.json:sizes S/M/D x E/PV/SOM summed	cells=7125
+results.tex:208	0.316	MATCH	results/laminar_e2/lfs_n2000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:208	0.453	MATCH	results/laminar_e2/lfs_n2000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:208	0.420	MATCH	results/laminar_e2/lfs_n2000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:208	yes	MATCH	results/laminar_e2/lfs_n2000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:208	2000,seed 2	MATCH	results/laminar_e2/lfs_n2000_s2_T8.json (layout n modifier)	N and seed labels from tag
+results.tex:209	7125	DERIVED-OK	results/laminar_e2/lfs_n2000_s3_T8.json:sizes S/M/D x E/PV/SOM summed	cells=7125
+results.tex:209	0.410	MATCH	results/laminar_e2/lfs_n2000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:209	0.666	MATCH	results/laminar_e2/lfs_n2000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:209	0.470	MATCH	results/laminar_e2/lfs_n2000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:209	no	MATCH	results/laminar_e2/lfs_n2000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:209	2000,seed 3	MATCH	results/laminar_e2/lfs_n2000_s3_T8.json (layout n modifier)	N and seed labels from tag
+results.tex:210	14251	DERIVED-OK	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:sizes S/M/D x E/PV/SOM summed	cells=14251
+results.tex:210	0.376	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:210	0.839	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:210	0.400	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:210	yes	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:210	4000,seed 1	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json (layout n modifier)	N and seed labels from tag
+results.tex:211	14251	DERIVED-OK	results/laminar_e2/lfs_n4000_s2_T8.json:sizes S/M/D x E/PV/SOM summed	cells=14251
+results.tex:211	0.211	MATCH	results/laminar_e2/lfs_n4000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:211	0.857	MATCH	results/laminar_e2/lfs_n4000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:211	0.137	MATCH	results/laminar_e2/lfs_n4000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:211	no	MATCH	results/laminar_e2/lfs_n4000_s2_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:211	4000,seed 2	MATCH	results/laminar_e2/lfs_n4000_s2_T8.json (layout n modifier)	N and seed labels from tag
+results.tex:212	14251	DERIVED-OK	results/laminar_e2/lfs_n4000_s3_T8.json:sizes S/M/D x E/PV/SOM summed	cells=14251
+results.tex:212	0.396	MATCH	results/laminar_e2/lfs_n4000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:212	0.827	MATCH	results/laminar_e2/lfs_n4000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:212	0.407	MATCH	results/laminar_e2/lfs_n4000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:212	yes	MATCH	results/laminar_e2/lfs_n4000_s3_T8_verdict.json:r_proto,r_ab,r_gm,crossing_2se	
+results.tex:212	4000,seed 3	MATCH	results/laminar_e2/lfs_n4000_s3_T8.json (layout n modifier)	N and seed labels from tag
+results.tex:244	0.361	MATCH	results/laminar_e2/t1_kd1p41_n4000_s{1,2,3}_T8_verdict.json	seed mean r_proto
+results.tex:244	0.58--0.79	MATCH	results/laminar_e2/t1_kd1p41_n4000_s{1,2,3}_T8_verdict.json	
+results.tex:244	0.42--0.45	MATCH	results/laminar_e2/t1_kd1p41_n4000_s{1,2,3}_T8_verdict.json	
+results.tex:244	0/21	MATCH	results/laminar_e2/t1_kd*_n4000_s{1,2,3}_T8_verdict.json	passes 0 of 21 level-seed scores
+results.tex:244	1.41	MATCH	results/laminar_e2/t1_kd_n4000_selection.json:winner; scripts/e2_select.py:23-25	selected level label
+results.tex:245	0.361	MATCH	results/laminar_e2/t1_sst15_n4000_s{1,2,3}_T8_verdict.json	seed mean r_proto
+results.tex:245	0.58--0.79	MATCH	results/laminar_e2/t1_sst15_n4000_s{1,2,3}_T8_verdict.json	
+results.tex:245	0.42--0.45	MATCH	results/laminar_e2/t1_sst15_n4000_s{1,2,3}_T8_verdict.json	
+results.tex:245	0/21	MATCH	results/laminar_e2/t1_sst*_n4000_s{1,2,3}_T8_verdict.json	passes 0 of 21 level-seed scores
+results.tex:245	15 ms	MATCH	results/laminar_e2/t1_kd_n4000_selection.json:winner; scripts/e2_select.py:23-25	selected level label
+results.tex:246	0.372	MATCH	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8_verdict.json	seed mean r_proto
+results.tex:246	0.32--0.47	MATCH	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8_verdict.json	
+results.tex:246	0.48--0.50	MATCH	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8_verdict.json	
+results.tex:246	0/21	MATCH	results/laminar_e2/t1_sstd*_n4000_s{1,2,3}_T8_verdict.json	passes 0 of 21 level-seed scores
+results.tex:246	21 ms	MATCH	results/laminar_e2/t1_kd_n4000_selection.json:winner; scripts/e2_select.py:23-25	selected level label
+results.tex:273	0.36	MATCH	results/laminar_e2/t1_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:273	0.75	MATCH	results/laminar_e2/t1_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:273	0.42	MATCH	results/laminar_e2/t1_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:273	yes	MATCH	results/laminar_e2/t1_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:274	0.30	MATCH	results/laminar_e2/e2x_weeM1p2_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:274	0.54	MATCH	results/laminar_e2/e2x_weeM1p2_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:274	0.38	MATCH	results/laminar_e2/e2x_weeM1p2_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:274	yes	MATCH	results/laminar_e2/e2x_weeM1p2_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:275	0.27	MATCH	results/laminar_e2/e2x_weeM1p41_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:275	-0.46	MATCH	results/laminar_e2/e2x_weeM1p41_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:275	0.54	MATCH	results/laminar_e2/e2x_weeM1p41_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:275	no	MATCH	results/laminar_e2/e2x_weeM1p41_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:276	0.42	MATCH	results/laminar_e2/e2x_weeM1p68_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:276	0.29	MATCH	results/laminar_e2/e2x_weeM1p68_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:276	0.64	MATCH	results/laminar_e2/e2x_weeM1p68_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:276	no	MATCH	results/laminar_e2/e2x_weeM1p68_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:277	0.49	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:277	0.57	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:277	0.53	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:277	no	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:278	0.54	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:278	0.55	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:278	0.64	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:278	no	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:279	0.42	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:279	0.26	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:279	0.63	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:279	no	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:280	0.40	MATCH	results/laminar_e2/e2x_weeM1p41_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:280	0.59	MATCH	results/laminar_e2/e2x_weeM1p41_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:280	0.42	MATCH	results/laminar_e2/e2x_weeM1p41_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:280	no	MATCH	results/laminar_e2/e2x_weeM1p41_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:281	0.45	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:281	0.78	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:281	0.54	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:281	yes	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:282	0.45	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:282	0.92	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:282	0.50	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:282	yes	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:283	0.45	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:283	0.89	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:283	0.51	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:283	yes	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:284	0.44	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_wepM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:284	0.92	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_wepM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:284	0.47	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_wepM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:284	yes	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_wepM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:285	0.42	MATCH	results/laminar_e2/e2x_weeM2_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:285	0.89	MATCH	results/laminar_e2/e2x_weeM2_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:285	0.48	MATCH	results/laminar_e2/e2x_weeM2_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:285	yes	MATCH	results/laminar_e2/e2x_weeM2_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json	
+results.tex:135	0.13--0.26	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.10	
+results.tex:135	-0.12--0.66	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.10	
+results.tex:135	0.06--0.36	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.10	
+results.tex:135	0 / 0	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.10	counts of 12
+results.tex:135	0.10--0.19	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.10	
+results.tex:136	0.21--0.43	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.15	
+results.tex:136	-0.20--0.86	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.15	
+results.tex:136	0.14--0.51	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.15	
+results.tex:136	0 / 0	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.15	counts of 12
+results.tex:136	0.18--0.31	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.15	
+results.tex:137	0.29--0.59	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.20	
+results.tex:137	-0.22--0.88	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.20	
+results.tex:137	0.28--0.70	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.20	
+results.tex:137	9 / 2	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.20	counts of 12
+results.tex:137	0.30--0.47	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.20	
+results.tex:138	0.40--0.69	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.25	
+results.tex:138	-0.16--0.89	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.25	
+results.tex:138	0.50--0.83	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.25	
+results.tex:138	11 / 4	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.25	counts of 12
+results.tex:138	0.44--0.62	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.25	
+results.tex:357	0.84	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.ref[0..2]	seed mean
+results.tex:357	0.31	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.ref[0..2]	seed mean
+results.tex:357	0.33	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.ref[0..2]	seed mean
+results.tex:357	0.25	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.ref[0..2]	seed mean
+results.tex:357	2/3	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.ref[0..2]	crossing count
+results.tex:357	n/a	MATCH	-	n/a literal
+results.tex:358	0.84	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.dflat[0..2]	seed mean
+results.tex:358	-0.83	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.dflat[0..2]	seed mean
+results.tex:358	-0.37	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.dflat[0..2]	seed mean
+results.tex:358	0.19	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.dflat[0..2]	seed mean
+results.tex:358	0/3	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.dflat[0..2]	crossing count
+results.tex:358	no consistent difference (bound 0.044)	MATCH	paper/jomission_lansa/data/t8_paired_intervals.json:rows[arm,r_ab].decision,rule_bound	
+results.tex:359	0.71	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.drev[0..2]	seed mean
+results.tex:359	-0.85	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.drev[0..2]	seed mean
+results.tex:359	-0.44	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.drev[0..2]	seed mean
+results.tex:359	0.04	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.drev[0..2]	seed mean
+results.tex:359	0/3	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.drev[0..2]	crossing count
+results.tex:359	reference higher (bound 0.018)	MATCH	paper/jomission_lansa/data/t8_paired_intervals.json:rows[arm,r_ab].decision,rule_bound	
+results.tex:360	-0.72	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.rflat[0..2]	seed mean
+results.tex:360	0.51	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.rflat[0..2]	seed mean
+results.tex:360	0.17	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.rflat[0..2]	seed mean
+results.tex:360	0.21	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.rflat[0..2]	seed mean
+results.tex:360	0/3	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.rflat[0..2]	crossing count
+results.tex:360	reference higher (bound 0.015)	MATCH	paper/jomission_lansa/data/t8_paired_intervals.json:rows[arm,r_ab].decision,rule_bound	
+results.tex:361	-0.74	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.rrev[0..2]	seed mean
+results.tex:361	0.49	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.rrev[0..2]	seed mean
+results.tex:361	0.15	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.rrev[0..2]	seed mean
+results.tex:361	0.09	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.rrev[0..2]	seed mean
+results.tex:361	0/3	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.rrev[0..2]	crossing count
+results.tex:361	reference higher (bound 0.017)	MATCH	paper/jomission_lansa/data/t8_paired_intervals.json:rows[arm,r_ab].decision,rule_bound	
+results.tex:436	power share S | col1: 0.63--0.71	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:436	power share S | col2: 0.73--0.79	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:436	power share S | optimum: 0.46	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:437	power share M | col1: 0.18--0.19	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:437	power share M | col2: 0.15--0.19	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:437	power share M | optimum: 0.49	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:438	power share D | col1: 0.11--0.18	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:438	power share D | col2: 0.06--0.08	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:438	power share D | optimum: 0.05	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:439	$|$coh$|$ S--M | col1: 0.22--0.25	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:439	$|$coh$|$ S--M | col2: 0.16--0.17	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:439	$|$coh$|$ S--M | optimum: 1	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:440	$|$coh$|$ S--D | col1: 0.21--0.26	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:440	$|$coh$|$ S--D | col2: 0.16--0.19	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:440	$|$coh$|$ S--D | optimum: 1	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:441	$|$coh$|$ M--D | col1: 0.26--0.29	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:441	$|$coh$|$ M--D | col2: 0.21--0.37	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:441	$|$coh$|$ M--D | optimum: 1	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:442	Re coh S--M | col1: -0.06--0.08	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:442	Re coh S--M | col2: -0.04--0.05	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:442	Re coh S--M | optimum: 1	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:443	Re coh S--D | col1: -0.01--0.02	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:443	Re coh S--D | col2: -0.00--0.03	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:443	Re coh S--D | optimum: -1	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:444	Re coh M--D | col1: 0.10--0.19	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:444	Re coh M--D | col2: 0.12--0.34	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:444	Re coh M--D | optimum: -1	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:445	$r_\gamma$ | col1: 0.32--0.48	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:445	$r_\gamma$ | col2: 0.49--0.50	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:445	$r_\gamma$ | optimum: 0.845	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:446	mid-depth gamma, band-mean profile | col1: 0.21--0.24	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:446	mid-depth gamma, band-mean profile | col2: 0.17--0.22	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:446	mid-depth gamma, band-mean profile | optimum: --	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:447	$r_{gm}$ | col1: 0.14--0.41	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:447	$r_{gm}$ | col2: 0.47--0.49	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:447	$r_{gm}$ | optimum: 0.845	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:448	mid-depth gamma, map | col1: 0.23--0.26	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:448	mid-depth gamma, map | col2: 0.18--0.24	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:448	mid-depth gamma, map | optimum: 0.828	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:449	$r_\text{proto}$ | col1: 0.21--0.40	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.reference.*	
+results.tex:449	$r_\text{proto}$ | col2: 0.34--0.36	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.t1_winner_fresh.*	
+results.tex:449	$r_\text{proto}$ | optimum: --	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full	
+results.tex:476	0.469	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.10.folds	
+results.tex:476	0.45 ± 0.09	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.10.folds	mean ± sample SD over 11 folds
+results.tex:476	0 / 11	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.10.folds	
+results.tex:476	0.446	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.10.folds	
+results.tex:476	0.43 ± 0.10	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.10.folds	
+results.tex:476	0 / 11	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.10.folds	
+results.tex:477	0.853	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds	
+results.tex:477	0.81 ± 0.05	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds	mean ± sample SD over 11 folds
+results.tex:477	11 / 11	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds	
+results.tex:477	0.657	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds	
+results.tex:477	0.62 ± 0.09	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds	
+results.tex:477	7 / 11	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds	
+results.tex:478	0.981	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.20.folds	
+results.tex:478	0.92 ± 0.04	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.20.folds	mean ± sample SD over 11 folds
+results.tex:478	11 / 11	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.20.folds	
+results.tex:478	0.844	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.20.folds	
+results.tex:478	0.80 ± 0.07	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.20.folds	
+results.tex:478	11 / 11	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.20.folds	
+results.tex:479	0.993	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.25.folds	
+results.tex:479	0.93 ± 0.05	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.25.folds	mean ± sample SD over 11 folds
+results.tex:479	11 / 11	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.25.folds	
+results.tex:479	0.936	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.25.folds	
+results.tex:479	0.88 ± 0.06	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.25.folds	
+results.tex:479	11 / 11	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.25.folds	
+methods.tex:246	0.854	MATCH	results/laminar_e2/readout_ceiling.json	
+methods.tex:246	0.693	MATCH	results/laminar_e2/readout_ceiling.json	
+methods.tex:247	0.949	MATCH	results/laminar_e2/readout_ceiling.json	
+methods.tex:247	0.926	MATCH	results/laminar_e2/readout_ceiling.json	
+methods.tex:248	0.853	MATCH	results/laminar_e2/readout_ceiling.json	
+methods.tex:248	0.657	MATCH	results/laminar_e2/readout_ceiling.json	
+methods.tex:249	0.948	MATCH	results/laminar_e2/readout_ceiling.json	
+methods.tex:249	0.923	MATCH	results/laminar_e2/readout_ceiling.json	
+methods.tex:250	0.849	MATCH	results/laminar_e2/readout_ceiling.json	
+methods.tex:250	0.640	MATCH	results/laminar_e2/readout_ceiling.json	
+paper/jomission_lansa/tables/t8_paired.tex:5	flat density | r_{ab} | 0.014, 0.035, -0.039 | 0.004 | [-0.091, 0.098] | 0.044 | no consistent difference	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:6	| r_{gm} | 1.231, 0.963, 1.236 | 1.143 | [0.755, 1.532] | 0.180 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:7	| r_\text{proto} | 0.740, 0.586, 0.760 | 0.695 | [0.460, 0.931] | 0.109 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:8	| mid-depth gamma | 0.064, 0.092, 0.013 | 0.056 | [-0.043, 0.156] | 0.046 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:9	density S<->D | r_{ab} | 0.138, 0.145, 0.116 | 0.133 | [0.095, 0.171] | 0.018 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:10	| r_{gm} | 1.252, 0.987, 1.260 | 1.166 | [0.781, 1.552] | 0.179 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:11	| r_\text{proto} | 0.818, 0.650, 0.834 | 0.767 | [0.514, 1.020] | 0.118 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:12	| mid-depth gamma | 0.223, 0.218, 0.181 | 0.207 | [0.151, 0.263] | 0.026 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:13	SST/PV flat | r_{ab} | 1.560, 1.574, 1.548 | 1.561 | [1.528, 1.593] | 0.015 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:14	| r_{gm} | -0.125, -0.365, -0.089 | -0.193 | [-0.566, 0.179] | 0.173 | control higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:15	| r_\text{proto} | 0.192, 0.038, 0.232 | 0.154 | [-0.100, 0.408] | 0.118 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:16	| mid-depth gamma | 0.032, 0.051, 0.036 | 0.040 | [0.016, 0.064] | 0.011 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:17	SST/PV reversed | r_{ab} | 1.578, 1.596, 1.567 | 1.580 | [1.543, 1.618] | 0.017 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:18	| r_{gm} | -0.091, -0.355, -0.087 | -0.178 | [-0.560, 0.205] | 0.178 | no consistent difference	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:19	| r_\text{proto} | 0.233, 0.064, 0.249 | 0.182 | [-0.073, 0.437] | 0.118 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/t8_paired.tex:20	| mid-depth gamma | 0.162, 0.174, 0.138 | 0.158 | [0.112, 0.204] | 0.021 | ref higher	DERIVED-OK	rerun scripts/t8_paired_intervals.py data/t8_summary.json -> scratch; byte-identical to tables/t8_paired.tex and data/t8_paired_intervals.json	d1-3, mean, t-interval, rule bound, label; d also asserted equal to t8_summary.json comparisons.d
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:10	S | -0.4 | 0.25 | 5,785 | 868 | 217 | 6,870	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:sizes,rho,depth_rel_L4	depth, rho, N_E, N_PV, N_SST, N (6 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:11	M | +0.0 | 1 | 3,668 | 344 | 344 | 4,356	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:sizes,rho,depth_rel_L4	depth, rho, N_E, N_PV, N_SST, N (6 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:12	D | +0.3 | 2 | 2,547 | 159 | 319 | 3,025	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:sizes,rho,depth_rel_L4	depth, rho, N_E, N_PV, N_SST, N (6 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:24	e_e_S | E to E | S | 2 | 2 | ampa | 4,684,637	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:25	e_pv_S | E to PV | S | 3 | 3 | ampa | 705,032	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:26	e_sst_S | E to SST | S | 3 | 3 | ampa | 175,640	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:27	pv_e_S | PV to E | S | 5 | 5 | gaba | 703,143	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:28	pv_pv_S | PV to PV | S | 5 | 5 | gaba | 105,504	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:29	sst_e_S | SST to E | S | 5 | 2.667 | gaba_sst (15 ms) | 176,231	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:30	sst_pv_S | SST to PV | S | 5 | 5 | gaba | 26,316	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:31	e_e_M | E to E | M | 2 | 2 | ampa | 1,882,762	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:32	e_pv_M | E to PV | M | 3 | 3 | ampa | 176,635	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:33	e_sst_M | E to SST | M | 3 | 3 | ampa | 177,001	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:34	pv_e_M | PV to E | M | 5 | 5 | gaba | 176,551	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:35	pv_pv_M | PV to PV | M | 5 | 5 | gaba | 16,577	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:36	sst_e_M | SST to E | M | 5 | 2.667 | gaba_sst (15 ms) | 175,993	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:37	sst_pv_M | SST to PV | M | 5 | 5 | gaba | 16,697	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:38	e_e_D | E to E | D | 2 | 2 | ampa | 907,526	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:39	e_pv_D | E to PV | D | 3 | 3 | ampa | 56,442	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:40	e_sst_D | E to SST | D | 3 | 3 | ampa | 113,463	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:41	pv_e_D | PV to E | D | 5 | 5 | gaba | 56,463	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:42	pv_pv_D | PV to PV | D | 5 | 5 | gaba | 3,581	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:43	sst_e_D | SST to E | D | 5 | 2.667 | gaba_sst (15 ms) | 113,760	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:44	sst_pv_D | SST to PV | D | 5 | 5 | gaba | 6,958	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:45	x_S_M_e_e | E to E | S->M | 2 | 2 | ampa | 294,237	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:46	x_S_M_e_pv | E to PV | S->M | 3 | 3 | ampa | 27,958	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:47	x_S_M_e_som | E to SST | S->M | 3 | 3 | ampa | 27,672	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:48	x_M_S_e_e | E to E | M->S | 2 | 2 | ampa | 925,008	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:49	x_M_S_e_pv | E to PV | M->S | 3 | 3 | ampa | 138,762	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:50	x_M_S_e_som | E to SST | M->S | 3 | 3 | ampa | 34,793	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:51	x_M_D_e_e | E to E | M->D | 2 | 2 | ampa | 408,273	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:52	x_M_D_e_pv | E to PV | M->D | 3 | 3 | ampa | 25,433	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:53	x_M_D_e_som | E to SST | M->D | 3 | 3 | ampa | 50,841	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:54	x_D_M_e_e | E to E | D->M | 2 | 2 | ampa | 292,676	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:55	x_D_M_e_pv | E to PV | D->M | 3 | 3 | ampa | 27,622	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:56	x_D_M_e_som | E to SST | D->M | 3 | 3 | ampa | 27,430	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:rules; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:edges	Q, weight, edge count (3 values)
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:68	layout = e2_3unit_n4000_dens_k1_kd1_sst15	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:69	experiment = E2 stack, first pass (unsealed; owner rulings 2026-11-09)	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:70	seed = 1	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json	also run JSON
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:71	T_s = 8	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json	also run JSON
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:72	dt_ms = 0.1	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json	also run JSON
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:73	jaxfne_version = 0.5.9	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json	also run JSON
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:74	jaxfne_source sha = not recorded	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:75	jax_devices = ['cpu:0']	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:76	git_sha (run) = 5992eb736979e731aba788892346761926393cfc	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json	also run JSON
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:77	git_dirty = not recorded in run JSON	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:78	wall_s = 2367.11	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:run; results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json	also run JSON
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:97	neuron | E VT_mV = -50 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:98	neuron | PV VT_mV = -50 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:99	neuron | SOM VT_mV = -50 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:100	neuron | E Delta_mV = 2 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:101	neuron | PV Delta_mV = 0.5 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:102	neuron | SOM Delta_mV = 2 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:103	neuron | E Tref_ms = 5 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:104	neuron | PV Tref_ms = 5 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:105	neuron | SOM Tref_ms = 5 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:106	neuron | E tauw_ms = 500 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:107	neuron | PV tauw_ms = 500 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:108	neuron | SOM tauw_ms = 500 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:109	neuron | E a_nS = 4 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:110	neuron | PV a_nS = 0 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:111	neuron | SOM a_nS = 4 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:112	neuron | E b_pA = 50 pA	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:113	neuron | PV b_pA = 0 pA	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:114	neuron | SOM b_pA = 80 pA	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:115	neuron | E C_pF = 200 pF	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:116	neuron | PV C_pF = 200 pF	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:117	neuron | SOM C_pF = 200 pF	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:118	neuron | E gL_nS = 10 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:119	neuron | PV gL_nS = 10 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:120	neuron | SOM gL_nS = 10 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:121	neuron | E EL_mV = -65 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:122	neuron | PV EL_mV = -65 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:123	neuron | SOM EL_mV = -55 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:124	neuron | E Vreset_mV = -65 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:125	neuron | PV Vreset_mV = -65 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:126	neuron | SOM Vreset_mV = -65 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:127	neuron | spike registered at = V >= VT + 5 Delta mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:128	synapse | tau_delay = 2 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:129	synapse | tau_E (AMPA) = 2 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:130	synapse | tau_I (GABA) = 8 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:131	synapse | E_rev E (AMPA) = 0 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:132	synapse | E_rev I (GABA) = -80 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:133	synapse | Q E->E = 2 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:134	synapse | Q E->PV, E->SST = 3 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:135	synapse | Q PV->E, PV->PV, SST->E, SST->PV = 5 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:136	synapse | Q PV->SST, SST->SST = 0 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:137	drive | Q external -> E, PV = 2.5 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:138	drive | external sources per E and PV cell = 560 count	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:139	drive | external rate per source = 4 Hz	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:140	drive | external drive to SST = none 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:141	network | dt = 0.1 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:142	network | N_E, N_PV, N_SST (reference) = 8000, 750, 750 count	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:143	network | within-module p (CAMINOS) = 0.07 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:144	network | K_E = N_E p (E inputs per cell) = 560 count	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:145	network | K_INTER (inter-module E inputs per cell per neighbour) = 80 count	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:146	network | k (inter-module in-degree scale) = 1 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:147	network | inter-module in-degree per target E cell = 80 from each neighbour; end module 160 from its one neighbour count	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:148	network | inter-module p = null: K_INTER based 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:149	network | within-module p (S) = 0.139997 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:150	network | within-module p (M) = 0.14 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:151	network | within-module p (D) = 0.140008 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:152	synapse | SST->E tau (S) = 15 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:153	synapse | SST->E weight (S) = 2.66667 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:154	synapse | SST->E tau (M) = 15 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:155	synapse | SST->E weight (M) = 2.66667 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:156	synapse | SST->E tau (D) = 15 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:157	synapse | SST->E weight (D) = 2.66667 nS	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:158	module | rho = N_SST/N_PV (S) = 0.25 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:159	module | depth rel L4 (S) = -0.4 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:160	module | rho = N_SST/N_PV (M) = 1 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:161	module | depth rel L4 (M) = 0 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:162	module | rho = N_SST/N_PV (D) = 2 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:163	module | depth rel L4 (D) = 0.3 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:164	module | MODULE_BINS (S) = -0.6 to -0.2 (9 bins) 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:165	module | MODULE_BINS (M) = -0.15 to 0.15 (7 bins) 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:166	module | MODULE_BINS (D) = 0.2 to 0.4 (5 bins) 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:167	modifier | n (mean E cells per module) = 4000 count	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:168	modifier | dens (E cells proportional to LANSA density) = on 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:169	modifier | kd (local in-degree exponent) = 1 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:170	modifier | sst (SST->E decay, all modules) = 15 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:171	analysis | sigma (probe Gaussian, relative depth) = 0.15 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:172	analysis | V_ref (current proxy) = -65 mV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:173	analysis | discard = 2 s	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:174	analysis | multitaper half-bandwidth (smoothing) = 2 Hz	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:175	analysis | RWS delay = 6 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:176	analysis | RWS alpha = 1.65 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:177	analysis | bands alpha-beta / gamma = 10-30 / 50-150 Hz	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+paper/jomission_lansa/tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:178	analysis | probe contacts = 21 at -0.6 to 0.4 rel. L4 	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	

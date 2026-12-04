@@ -1,0 +1,396 @@
+location	value	class	source	note
+results.tex:8	11 areas	MATCH	docs/laminar_motif/data/lansa_density_X.json:axes.areas (11 names)	
+results.tex:8	21 depth bins	MATCH	docs/laminar_motif/data/lansa_lfp_Y.json:axes.bin_center_rel_L4 (length 21)	
+results.tex:9	-0.6 to +0.4	MATCH	docs/laminar_motif/data/lansa_lfp_Y.json:axes.bin_center_rel_L4 first and last	
+results.tex:11	gamma 50-150 Hz	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters 'bands alpha-beta / gamma' = 10-30 / 50-150	owner ruling 2026-11-09 cited there
+results.tex:11	alpha-beta 10-30 Hz	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters 'bands alpha-beta / gamma'	
+results.tex:11	broad gamma maximum near -0.2	DERIVED-OK	docs/laminar_motif/data/lansa_lfp_Y.json:Y (21x150x11)	band-mean (50-150) of per-frequency depth-normalized power, mean of 11 areas: argmax -0.20 (0.980)
+results.tex:12	PV density peaks near mid-L4	DERIVED-OK	docs/laminar_motif/data/lansa_density_X.json:X	median over 11 areas of PV, divided by max: peak at -0.10 (see line 22); 'near' is qualitative
+results.tex:16	S, M, D at -0.4, 0, +0.3	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules.depth_rel_L4	
+results.tex:19	rho 0.25, 1, 2	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules.rho	
+results.tex:20	4000 E cells per unit on average	DERIVED-OK	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules.N_E	(5785+3668+2547)/3 = 4000
+results.tex:20	14 251 cells	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.md:'Total N = 14,251'	also results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:sizes sum
+results.tex:20	S 6870	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules[S].N	
+results.tex:20	M 4356	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules[M].N	
+results.tex:20	D 3025	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules[D].N	
+results.tex:22	PV peak at -0.10 relative to L4	DERIVED-OK	docs/laminar_motif/data/lansa_density_X.json:X	median over 11 areas then divided by max: argmax -0.10 (1.0); per-area-normalize-then-median gives -0.05, so caption wording 'median of 11 areas, each marker divided by its maximum' matches median-then-normalize
+results.tex:22	PV falls to 0.28 at +0.30	DERIVED-OK	docs/laminar_motif/data/lansa_density_X.json:X	median-then-normalize value 0.283
+results.tex:22	868, 344, 159 built PV	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules.N_PV	
+results.tex:45	five seeds (E0)	MATCH	results/laminar_e0/e0_result.json:estimands.f_pk_Hz.per_seed (5)	results/laminar_e0/=results/laminar_e0/
+results.tex:46	E peak 34.0 Hz	MATCH	results/laminar_e0/e0_result.json:estimands.f_pk_Hz.mean	34.0
+results.tex:46	reference 33.8 Hz, margin 1 Hz	MATCH	results/laminar_e0/e0_result.json:estimands.f_pk_Hz.reference/limit	also docs/laminar_motif/E0_SEAL.md:13
+results.tex:46	PV-to-SST lag 7.16 ms	MATCH	results/laminar_e0/e0_result.json:estimands.lag_PV_SOM_ms.mean	7.160000000000001
+results.tex:46	lag reference 7.04 ms, margin 0.34	MATCH	results/laminar_e0/e0_result.json:estimands.lag_PV_SOM_ms.reference/limit	E0_SEAL.md:14
+results.tex:47	E rate 1.08 Hz	MATCH	results/laminar_e0/e0_result.json:estimands.rate_E_Hz.mean	1.07955
+results.tex:47	PV rate 11.28 Hz	MATCH	results/laminar_e0/e0_result.json:estimands.rate_PV_Hz.mean	11.28056
+results.tex:47	SST rate 6.78 Hz	MATCH	results/laminar_e0/e0_result.json:estimands.rate_SST_Hz.mean	6.77608
+results.tex:48	3 of the file's 7 tests passed on 2026-12-02 (JaxFNE 0.5.8)	DERIVED-OK	tests/test_caminos_e0.py (7 'def test_'); docs/receipts/lansa_m5_reconciliation_2026-12-02.md:21	I reran the 3-test -k selection today in ~/.venvs/jomission058: 3 passed, 4 deselected
+results.tex:51	rho 0.25-2 (E1 range)	MATCH	results/laminar_e1/e1_result.json:conditions.c2 / per_seed keys	results/laminar_e1/=results/laminar_e1/
+results.tex:52	seed means 46.0, 39.7, 34.0, 27.0 Hz	DERIVED-OK	results/laminar_e1/e1_result.json:per_seed.*.peak_freq_E_Hz	(46,45,47)=46.0; (40,39,40)=39.67; 34; (26,27,28)=27.0
+results.tex:52	slope -6.27 Hz per octave	MATCH	results/laminar_e1/e1_result.json:conditions.c2_negative_slope_per_seed.mean_slope	-6.2667
+results.tex:53	per-seed slopes -6.6, -5.9, -6.3	MATCH	results/laminar_e1/e1_result.json:conditions.c2.per_seed_slope	
+results.tex:53	95% t-interval [-7.14,-5.39]	DERIVED-OK	results/laminar_e1/e1_result.json per_seed_slope	t(0.975,2)=4.303: [-7.139,-5.394]
+results.tex:53	n = 3 seeds	MATCH	results/laminar_e1/e1_result.json:per_seed (3 keys)	
+results.tex:53	p_MC = 1/10 001	DERIVED-OK	results/laminar_e1/e1_result.json:conditions.c4.p_value=0.0, n_draws=10000	(k+1)/(N+1) with k=0
+results.tex:53	10 000 random draws	MATCH	results/laminar_e1/e1_result.json:conditions.c4_permutation_test.n_draws	
+results.tex:56	mean peak at rho=2 is 27 Hz	DERIVED-OK	results/laminar_e1/e1_result.json per_seed rho 2.0	27.0
+results.tex:56	rho=4: no seed oscillated	MATCH	results/laminar_e1/e1_result.json:per_seed.*.4.0.oscillates (false x3)	
+results.tex:57	rho=4 peaks 21, 22, 21 Hz	MATCH	docs/laminar_motif/E1_BAND_FLOOR_DIAG_2026-11-19.txt:lines rho 4 s1-s3 (f 21.0, 22.0, 21.0)	D22; not in e1_result.json (peak null there)
+results.tex:57	2 Hz edge zone	MATCH	jomission/laminar/caminos_analysis.py:31 EDGE_HZ = 2.0	
+results.tex:57	sealed 20 Hz lower edge (20-80 Hz band)	MATCH	jomission/laminar/caminos_analysis.py:31 comment; docs/laminar_motif/E1B_SEAL.md:54 'E1: 20-80'	
+results.tex:57	flags all three	MATCH	docs/laminar_motif/E1_BAND_FLOOR_DIAG_2026-11-19.txt:sealed 20-80 edge False x3	edge column is edge_ok, False = flagged
+results.tex:57	seed 3 excess 4.78	MATCH	docs/laminar_motif/E1_BAND_FLOOR_DIAG_2026-11-19.txt:rho 4 s3 pe 4.78; results/laminar_e1/e1_result.json 4.7758	
+results.tex:57	10-80 Hz band	MATCH	docs/laminar_motif/E1_BAND_FLOOR_DIAG_2026-11-19.txt; E1B_SEAL.md:54	
+results.tex:57	13,824 joint within-seed orderings	MATCH	paper/jomission_lansa/data/e1_exact_permutation.txt:'joint permutations 13824'	= 24^3
+results.tex:57	p = 1/13 824 = 7.2e-5	DERIVED-OK	paper/jomission_lansa/data/e1_exact_permutation.txt:'exact one-sided p 0.0000723380'	1/13824 = 7.234e-5
+results.tex:59	fresh seeds 6-8	MATCH	results/laminar_e1b/e1b_result.json:arm_A.seed_labels {1:6,2:7,3:8}	results/laminar_e1b/=results/laminar_e1b/
+results.tex:59	10-80 Hz peak band	MATCH	docs/laminar_motif/E1B_SEAL.md:14	
+results.tex:59	arm A mean slope -6.2	MATCH	results/laminar_e1b/e1b_result.json:arm_A.conditions.c2.mean_slope	
+results.tex:59	95% t-interval [-7.75,-4.65]	DERIVED-OK	results/laminar_e1b/e1b_result.json:arm_A per_seed_slope (-6.7,-5.5,-6.4)	[-7.751,-4.649]
+results.tex:59	seeds 6, 8 fitted over rho 0.25-2; seed 7 over 0.25-4	DERIVED-OK	results/laminar_e1b/e1b_result.json:arm_A.per_seed.*.4.0.oscillates	only seed label 2 (seed 7) oscillates at rho 4
+results.tex:60	stored one-sided permutation p is 0	MATCH	results/laminar_e1b/e1b_result.json:arm_A.conditions.c4.p_value	
+results.tex:60	(k+1)/(N+1) = 1/10 001, N = 10 000	DERIVED-OK	results/laminar_e1b/e1b_result.json:arm_A.conditions.c4.n_draws=10000	
+results.tex:60	Clopper-Pearson upper bound 3.0e-4	DERIVED-OK	results/laminar_e1b/e1b_result.json:c4 (k=0, N=10000)	1-0.05^(1/10000)=2.995e-4
+results.tex:61	peak excess 3.4 and 3.7 at rho 4 (seeds 6, 8)	MATCH	results/laminar_e1b/e1b_result.json:arm_A.per_seed.{1,3}.4.0.peak_excess_E	3.416 and 3.684
+results.tex:61	threshold of 4	MATCH	jomission/laminar/caminos_analysis.py:30 PE_THRESHOLD = 4.0	
+results.tex:61	seed 7 excess 4.5	MATCH	results/laminar_e1b/e1b_result.json:arm_A.per_seed.2.4.0.peak_excess_E	4.5256
+results.tex:61	21 Hz drop from rho 0.25	MATCH	results/laminar_e1b/e1b_result.json:arm_A.conditions.c3.per_seed_drop_Hz.2	21.0
+results.tex:62	arm B passes all four criteria	MATCH	results/laminar_e1b/e1b_result.json:arm_B.conditions c1-c4 PASS	
+results.tex:62	five of five rho oscillate every seed	MATCH	results/laminar_e1b/e1b_result.json:arm_B.conditions.c1.per_seed	5,5,5
+results.tex:63	arm B mean slope -4.3	MATCH	results/laminar_e1b/e1b_result.json:arm_B.conditions.c2.mean_slope	
+results.tex:63	arm B interval [-5.29,-3.31]	DERIVED-OK	results/laminar_e1b/e1b_result.json:arm_B per_seed_slope (-4.3,-3.9,-4.7)	[-5.294,-3.306]
+results.tex:63	mean drop 17 Hz	MATCH	results/laminar_e1b/e1b_result.json:arm_B.conditions.c3.mean_drop_Hz	17.0
+results.tex:63	drop interval [12.0,22.0]	DERIVED-OK	results/laminar_e1b/e1b_result.json:arm_B per_seed_drop_Hz (17,15,19)	[12.03,21.97]
+results.tex:63	per seed 17, 15, 19	MATCH	results/laminar_e1b/e1b_result.json:arm_B.conditions.c3.per_seed_drop_Hz	
+results.tex:63	arm B p_MC = 1/10 001	DERIVED-OK	results/laminar_e1b/e1b_result.json:arm_B.conditions.c4	p=0, N=10000
+results.tex:64	PV fixed at 750 cells	MATCH	scripts/e1b_run.py:47; docs/laminar_motif/E1B_SEAL.md:18	
+results.tex:64	total inhibitory cells 938 to 3750	DERIVED-OK	docs/laminar_motif/E1B_SEAL.md:19; scripts/e1b_run.py:47	750+round(750*0.25)=938; 750+750*4=3750
+results.tex:94	local E in-degree about 810 (S)	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:p_local.S x sizes.S.E	809.88 nominal; realized 4684637/5785=809.8
+results.tex:94	local E in-degree about 513 (M)	MISMATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:p_local.M x sizes.M.E	nominal 513.52 (rounds to 514); realized 1882762/3668=513.3 (513). Text uses realized for M but nominal for D (357): inconsistent basis. minor
+results.tex:94	local E in-degree about 357 (D)	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:p_local.D x sizes.D.E	nominal 356.60 (357, per m5 m7); realized 907526/2547=356.3 would give 356
+results.tex:94	SST->E decay 15 ms	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters 'SST->E tau'	
+results.tex:95	r_ab correlation 0.83-0.86 seeds 1-3	DERIVED-OK	results/laminar_e2/t8_ref_n4000_s{1,2,3}_T8_verdict.json:r_ab	0.8386,0.8568,0.8274
+results.tex:95	crossing on two of them	MATCH	results/laminar_e2/t8_ref_n4000_s*_T8_verdict.json:crossing_2se	true,false,true
+results.tex:95	summed power concentrated at S, depth -0.4	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.decomposition.max_contact_depths	[-0.4]
+results.tex:97	contacts -0.2 to 0	MATCH	paper/jomission_lansa/data/readout_capacity.json:contacts_mid	[-0.2,-0.15,-0.1,-0.05,0.0]
+results.tex:97	mid-depth gamma 0.18-0.31 over twelve runs	DERIVED-OK	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:runs.*.mid [-0.2,0]	0.1784-0.3081
+results.tex:97	twelve ladder and confirmation runs	DERIVED-OK	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:runs (12 keys)	9 ladder + 3 confirmation
+results.tex:98	0.23-0.26 reference alone	DERIVED-OK	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:runs[sw s1, lfs n4000 s2, s3]	0.2307-0.2640
+results.tex:98	0.85 observed map	MATCH	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:observed.mid [-0.2,0]	0.8480
+results.tex:98	0.665 maximum without cross terms at sigma 0.15	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_auto.mid	0.66497; also readout_joint_grid.json:sigma.0.15.auto_mid_max
+results.tex:98	sigma = 0.15	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters sigma	
+results.tex:98	0.655-0.662 for -0.6 to -0.3 in all twelve	DERIVED-OK	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:runs.*.S [-0.6,-0.3]	0.6551-0.6618
+results.tex:99	observed value 0.80 for -0.6 to -0.3	MATCH	paper/jomission_lansa/data/mid_gamma_clean_01891ac.json:observed.S [-0.6,-0.3]	0.7988
+results.tex:99	2 s discard	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters discard=2.0	
+results.tex:99	E rate S 0.39-0.41 Hz	DERIVED-OK	results/laminar_e2/t1_kd_n4000_selection.json:levels[level=1].seeds.rates.S.E; paper/jomission_lansa/data/t8_summary.json:runs.ref.rates_E_hz.S	0.391,0.410,0.403
+results.tex:99	E rate M 0.73-0.75 Hz	DERIVED-OK	results/laminar_e2/t1_kd_n4000_selection.json:levels[level=1].seeds.rates.M.E	0.732-0.754
+results.tex:99	E rate D 1.45-1.58 Hz	DERIVED-OK	results/laminar_e2/t1_kd_n4000_selection.json:levels[level=1].seeds.rates.D.E	1.449-1.578
+results.tex:100	PV rate S 5.6-5.7 Hz	DERIVED-OK	results/laminar_e2/t1_kd_n4000_selection.json:level 1:rates.S.PV	5.62-5.68
+results.tex:100	PV rate M 11.8-11.9 Hz	DERIVED-OK	results/laminar_e2/t1_kd_n4000_selection.json:level 1:rates.M.PV	11.82-11.88
+results.tex:100	PV rate D 22.1-22.6 Hz	DERIVED-OK	results/laminar_e2/t1_kd_n4000_selection.json:level 1:rates.D.PV	22.10-22.56
+results.tex:100	SST rate S 4.7-5.0 Hz	DERIVED-OK	results/laminar_e2/t1_kd_n4000_selection.json:level 1:rates.S.SOM	4.70-5.02
+results.tex:100	SST rate M 6.8-6.9 Hz	DERIVED-OK	results/laminar_e2/t1_kd_n4000_selection.json:level 1:rates.M.SOM	6.82-6.92
+results.tex:100	SST rate D 9.0-9.4 Hz	DERIVED-OK	results/laminar_e2/t1_kd_n4000_selection.json:level 1:rates.D.SOM	9.03-9.39
+results.tex:100	level B = 1 (reference level)	MATCH	results/laminar_e2/t1_kd_n4000_selection.json:ref_level	"1"
+results.tex:101	each band correlation must reach 0.6	MATCH	scripts/e2_scorer.py:38 R_MIN = 0.6	
+results.tex:109	identity checked to 1e-9	MATCH	scripts/e2_readout_sensitivity.py:13 and :67 allclose rtol=1e-9	
+results.tex:110	cross terms 0-12% of 50-150 Hz power	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.decomposition.cross_fraction_mid_gamma	0.0009-0.1243
+results.tex:111	auto-only mid-depth gamma 0.18-0.30	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.decomposition.mid_gamma_auto_only	0.1800-0.3039
+results.tex:111	three N=4000 runs: M 75-78%	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:decomposition.auto_share_mid_gamma.M	0.753-0.781
+results.tex:111	three N=4000 runs: S 21-24%	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:decomposition.auto_share_mid_gamma.S	0.213-0.244
+results.tex:112	max sat at S for 97-101 of 101 frequencies (3 runs)	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:decomposition.max_contact_lead_unit_counts.S	97-101; 50..150 Hz inclusive = 101
+results.tex:113	12 runs at sigma 0.15: M 69-81%	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:decomposition.auto_share_mid_gamma.M	0.6936-0.8065
+results.tex:113	12 runs: S 19-30%	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:decomposition.auto_share_mid_gamma.S	0.1899-0.3044
+results.tex:113	S leads at 97-101 of 101 in every run	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:max_contact_lead_unit_counts.S	min 97 max 101 over 12
+results.tex:113	M holds 15-19% of diagonal band power	DERIVED-OK	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.*.share[1]	0.150-0.190 over reference and T1 selected
+results.tex:114	seed-mean LFP spectra peaks 43, 11, 12 Hz at S, M, D	MATCH	results/laminar_e2/lfs_rule.json:stats.4000.peak_mean	S 43.0 M 11.0 D 12.0
+results.tex:114	E1 peaks 26-47 Hz at rho<=2	DERIVED-OK	results/laminar_e1/e1_result.json:per_seed peak_freq_E_Hz (rho .25-2)	min 26 max 47
+results.tex:114	E1b arm B peaks 24-26 Hz at rho = 4	DERIVED-OK	results/laminar_e1b/e1b_result.json:arm_B.per_seed.*.4.0.peak_freq_E_Hz	24,26,24
+results.tex:115	46, 34 and 27 Hz peaks	DERIVED-OK	results/laminar_e1/e1_result.json:per_seed means at rho 0.25, 1, 2	46.0, 34.0, 27.0
+results.tex:117	M's spectrum scaled up to 10^4	MATCH	scripts/e2_readout_sensitivity.py:12 'log grid 1..1e4'; paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.m_power_gain_to_observed_mid	null in all 12 (never reached)
+results.tex:117	0.85 target	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:observed_mid_gamma	0.84805
+results.tex:117	15 ms SST->E decay	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:parameters	
+results.tex:119	0.615 kernel mean over five contacts at sigma 0.15	DERIVED-OK	paper/jomission_lansa/data/readout_capacity.json:sigma.0.15.single_M	0.61458; also recomputed mean exp(-z^2/0.15^2) over -0.2..0
+results.tex:122	four widths, same 12 runs	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:sigmas [0.1,0.15,0.2,0.25]	
+results.tex:123	r_gm>=0.6 in 9 of 12 at sigma 0.20	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.20.r_gm	count 9
+results.tex:123	11 of 12 at 0.25	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.25.r_gm	count 11
+results.tex:125	mid-depth gamma 0.10-0.19 at sigma 0.10	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:sigma.0.10.mid_gamma	0.0990-0.1905
+results.tex:125	0.44-0.62 at 0.25	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:sigma.0.25.mid_gamma	0.4396-0.6201
+results.tex:125	against 0.85 observed	MATCH	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:observed_mid_gamma	
+results.tex:169	selected B = 1.41	MATCH	results/laminar_e2/t1_kd_n4000_selection.json:winner	"1p41"
+results.tex:169	SST->E 15 ms in S and M, 21 ms in D	MATCH	results/laminar_e2/t1_sst_n4000_selection.json:winner, t1_sstd_n4000_selection.json:winner; results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12.json:tau_sst_e_ms	selection winners checked via winner key and file names
+results.tex:169	selection-seed r_ab 0.32-0.47	DERIVED-OK	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8_verdict.json:r_ab	0.320,0.473,0.377
+results.tex:170	passed on none of three fresh seeds	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_s{4,5,6}_T12_verdict.json:pass	false x3 (clean); also false in results/laminar_e2/ originals
+results.tex:170	12 s runs	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_T12_verdict.json (T12 in tag)	
+results.tex:170	reference r_ab 0.83-0.86, 8 s	DERIVED-OK	results/laminar_e2/t8_ref_n4000_s*_T8_verdict.json:r_ab	0.827-0.857
+results.tex:171	axis 1 and all-unit decay both 0.58-0.79	DERIVED-OK	results/laminar_e2/t1_kd1p41_n4000_s{1,2,3}_T8_verdict.json:r_ab	0.750,0.793,0.581
+results.tex:171	deep-unit decay 0.32-0.47	DERIVED-OK	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8_verdict.json:r_ab	0.320-0.473
+results.tex:172	seeds 4 and 5, 8 s reference-layout runs exist	MATCH	results/laminar_e2/o38s_pc_ref_n4000_s{4,5}_T8_verdict.json	files exist; none for seed 6 (seeds 1-5 only)
+results.tex:172	fresh seeds 4-6	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_s{4,5,6}_T12	
+results.tex:188	1000, 2000, 4000 E per unit on average	DERIVED-OK	results/laminar_e2/lfs_n1000_s1_T8.json:sizes; lfs_n2000_s1_T8.json:sizes	E totals 3000, 6000, 12000
+results.tex:188	3562 cells	DERIVED-OK	results/laminar_e2/lfs_n1000_s1_T8.json:sizes	sum 3562
+results.tex:188	7125 cells	DERIVED-OK	results/laminar_e2/lfs_n2000_s1_T8.json:sizes	sum 7125
+results.tex:188	14 251 cells	DERIVED-OK	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:sizes	sum 14251
+results.tex:188	three seeds each	MATCH	results/laminar_e2/lfs_n*_s{1,2,3}_T8_verdict.json	
+results.tex:188	no run passed, every r_gm < 0.6	DERIVED-OK	results/laminar_e2/lfs_n*_T8_verdict.json, sw_n4000_..._verdict.json:pass,r_gm	max r_gm 0.506; all pass false
+results.tex:189	seed 2 permutation rank 3	MATCH	results/laminar_e2/lfs_n4000_s2_T8_verdict.json:perm_rank	3
+results.tex:189	seed 2 fails crossing and unit order	MATCH	results/laminar_e2/lfs_n4000_s2_T8_verdict.json:crossing_2se=false, perm_rank=3	
+results.tex:189	seed 3 fails split-half agreement	MATCH	results/laminar_e2/lfs_n4000_s3_T8_verdict.json:halves.agree	false
+results.tex:189	seed means r_ab 0.15 (N=1000)	DERIVED-OK	results/laminar_e2/lfs_n1000_s*_T8_verdict.json:r_ab	0.1532
+results.tex:190	seed mean r_ab 0.63 (N=2000)	DERIVED-OK	results/laminar_e2/lfs_n2000_s*_T8_verdict.json:r_ab	0.63483
+results.tex:190	seed mean r_ab 0.84 (N=4000)	DERIVED-OK	results/laminar_e2/t8_ref / sw+lfs_n4000 verdicts:r_ab	0.84094
+results.tex:190	per-seed r_ab range -0.20 to 0.38	DERIVED-OK	results/laminar_e2/lfs_n1000_s*_T8_verdict.json:r_ab	-0.199 to 0.384
+results.tex:190	per-seed r_ab range 0.45 to 0.79	DERIVED-OK	results/laminar_e2/lfs_n2000_s*_T8_verdict.json:r_ab	0.453 to 0.786
+results.tex:190	per-seed r_ab range 0.83 to 0.86	DERIVED-OK	results/laminar_e2/N=4000 verdicts:r_ab	0.827 to 0.857
+results.tex:190	seed mean r_gm 0.48	DERIVED-OK	results/laminar_e2/lfs_n1000_s*_T8_verdict.json:r_gm	0.48171
+results.tex:190	seed mean r_gm 0.46	DERIVED-OK	results/laminar_e2/lfs_n2000_s*_T8_verdict.json:r_gm	0.46371
+results.tex:190	seed mean r_gm 0.31	DERIVED-OK	results/laminar_e2/N=4000 verdicts:r_gm	0.31453
+results.tex:190	per-seed r_gm range 0.45 to 0.51	DERIVED-OK	results/laminar_e2/lfs_n1000_s*_T8_verdict.json:r_gm	0.450 to 0.506
+results.tex:190	per-seed r_gm range 0.42 to 0.50	DERIVED-OK	results/laminar_e2/lfs_n2000_s*_T8_verdict.json:r_gm	0.420 to 0.501
+results.tex:190	per-seed r_gm range 0.14 to 0.41	DERIVED-OK	results/laminar_e2/N=4000 verdicts:r_gm	0.137 to 0.407
+results.tex:191	S gamma peak formed in 2 of 3 seeds at N=2000	DERIVED-OK	results/laminar_e2/lfs_rule.json:stats.2000.peaks.S	43, 9, 41 Hz: two in gamma
+results.tex:192	all 3 seeds at N=4000	DERIVED-OK	results/laminar_e2/lfs_rule.json:stats.4000.peaks.S	42, 45, 42
+results.tex:192	seed-mean S peaks 8, 31, 43 Hz	MATCH	results/laminar_e2/lfs_rule.json:stats.{1000,2000,4000}.peak_mean.S	8.0, 31.0, 43.0
+results.tex:194	SSIM seed pairs 0.62-0.71	DERIVED-OK	results/viz/paper_w6/seed_diff.json:*.pairs.*.ssim	0.6152-0.7090
+results.tex:194	pixel r 0.87-0.93 (pairs)	DERIVED-OK	results/viz/paper_w6/seed_diff.json:*.pairs.*.r	0.8697-0.9286
+results.tex:194	nine seed pairs, three per size	MATCH	results/viz/paper_w6/seed_diff.json:*.pairs (3 per size x 3 sizes)	
+results.tex:194	seed-vs-observed SSIM 0.04-0.12	DERIVED-OK	results/viz/paper_w6/seed_diff.json:*.vs_proto.*.ssim	0.0403-0.1176
+results.tex:194	seed-vs-observed r 0.20-0.43	DERIVED-OK	results/viz/paper_w6/seed_diff.json:*.vs_proto.*.r	0.1977-0.4257
+results.tex:194	nine seed-against-observed comparisons	MATCH	results/viz/paper_w6/seed_diff.json:*.vs_proto (3 per size x 3)	
+results.tex:220	seven log-spaced levels, seeds 1-3	MATCH	results/laminar_e2/t1_{kd,sst,sstd}_n4000_selection.json:levels (7 each)	kd 0.25..2, sst 5.3..42, sstd 7.5..60
+results.tex:223	r_gm from -0.36 over B	DERIVED-OK	results/laminar_e2/t1_kd0p25_n4000_s*_T8_verdict.json:r_gm	-0.3634 seed mean
+results.tex:223	r_gm to 0.46 at B=2	DERIVED-OK	results/laminar_e2/t1_kd2_n4000_s*_T8_verdict.json:r_gm	0.45515
+results.tex:223	r_ab from 0.92 at B=0.25	DERIVED-OK	results/laminar_e2/t1_kd0p25_n4000_s*_T8_verdict.json:r_ab	0.92228
+results.tex:223	r_ab to -0.08 at B=2	DERIVED-OK	results/laminar_e2/t1_kd2_n4000_s*_T8_verdict.json:r_ab	-0.07946
+results.tex:223	r_gm per-seed -0.38 to -0.34 at B=0.25	DERIVED-OK	results/laminar_e2/t1_kd0p25_n4000_s*_T8_verdict.json:r_gm	-0.3765 to -0.3389
+results.tex:223	r_gm per-seed 0.43 to 0.48 at B=2	DERIVED-OK	results/laminar_e2/t1_kd2_n4000_s*_T8_verdict.json:r_gm	0.4266 to 0.4780
+results.tex:223	r_ab per-seed 0.91 to 0.93 at B=0.25	DERIVED-OK	results/laminar_e2/t1_kd0p25_n4000_s*_T8_verdict.json:r_ab	0.9148 to 0.9277
+results.tex:223	r_ab per-seed -0.38 to 0.25 at B=2	DERIVED-OK	results/laminar_e2/t1_kd2_n4000_s*_T8_verdict.json:r_ab	-0.3841 to 0.2546
+results.tex:223	peak r_ab 0.93 at B = 0.35	DERIVED-OK	results/laminar_e2/t1_kd0p35_n4000_s*_T8_verdict.json:r_ab	seed mean 0.93063 (highest of 7 levels)
+results.tex:223	no level had both above 0.6	DERIVED-OK	results/laminar_e2/t1_kd*_n4000_s*_T8_verdict.json	all pass false; no level mean r_gm>0.6
+results.tex:225	level carried forward B = 1.41	MATCH	results/laminar_e2/t1_kd_n4000_selection.json:winner	"1p41"
+results.tex:226	decay over 5.3-42 ms	MATCH	results/laminar_e2/t1_sst_n4000_selection.json:levels (5p3..42)	
+results.tex:226	r_gm below 0.6 at every level, largest seed 0.57	DERIVED-OK	results/laminar_e2/t1_sst*_n4000_s*_T8_verdict.json:r_gm	max 0.569 (sst30)
+results.tex:227	15 ms kept	MATCH	results/laminar_e2/t1_sst_n4000_selection.json:ref_level	"15"
+results.tex:227	deep unit 7.5-60 ms	MATCH	results/laminar_e2/t1_sstd_n4000_selection.json:levels (7p5..60)	
+results.tex:227	selected 21 ms	MATCH	results/laminar_e2/t1_sstd_n4000_selection.json:winner	
+results.tex:227	r_gm 0.48-0.50 at 21 ms	DERIVED-OK	results/laminar_e2/t1_sstd21_n4000_s*_T8_verdict.json:r_gm	0.4772-0.5037
+results.tex:227	r_ab 0.32-0.47 at 21 ms	DERIVED-OK	results/laminar_e2/t1_sstd21_n4000_s*_T8_verdict.json:r_ab	0.320-0.473
+results.tex:228	63 level-seed scores = 21 levels x 3	DERIVED-OK	results/laminar_e2/t1_{kd,sst,sstd}_n4000_s{1,2,3}_T8_verdict.json	7x3 files per axis, 63 total
+results.tex:228	57 distinct runs	DERIVED-OK	results/laminar_e2/t1_* verdicts	18+18+18 new + 3 reference (kd1) = 57; sst15/sstd15/kd1p41 coincide
+results.tex:228	54 new simulations	DERIVED-OK	results/laminar_e2/t1_* verdicts	6 non-ref levels x 3 seeds x 3 axes
+results.tex:228	3 reference runs at B = 1	MATCH	results/laminar_e2/t1_kd1_n4000_s{1,2,3}_T8_verdict.json	equal to ladder N=4000 values
+results.tex:228	60 non-reference level-seed scores	DERIVED-OK	results/laminar_e2/t1_* verdicts	63-3
+results.tex:228	17 scores with r_ab >= 0.827	DERIVED-OK	results/laminar_e2/t1_* verdicts:r_ab	17 of 60; 0.827 = min ref r_ab 0.8274
+results.tex:228	largest r_gm among those 17 is 0.352	DERIVED-OK	results/laminar_e2/t1_* verdicts:r_gm	0.3518
+results.tex:230	r_proto 0.342, 0.358, 0.354 clean	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_s{4,5,6}_T12_verdict.json:r_proto	0.3418,0.3582,0.3541
+results.tex:230	null 95th percentile 0.380	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_T12_verdict.json:smooth_p95	0.3801
+results.tex:231	r_ab 0.251, 0.339, 0.243	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_T12_verdict.json:r_ab	
+results.tex:231	r_gm 0.47, 0.47, 0.49	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_T12_verdict.json:r_gm	0.4697,0.4703,0.4944
+results.tex:231	crossing exceeded 2 SE on seed 6 only	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_T12_verdict.json:crossing_2se	false,false,true
+results.tex:232	unit order ranked first every seed	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_T12_verdict.json:perm_rank	1,1,1
+results.tex:232	halves agreed seeds 4, 6, not 5	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_T12_verdict.json:halves.agree	true,false,true
+results.tex:232	original dirty-tree halves agreed on all three	MATCH	results/laminar_e2/t1_confirm_*_T12_verdict.json:halves.agree	true x3
+results.tex:232	r_ab 0.243-0.339 clean	MATCH	results/laminar_e2_confirm_rerun_01891ac/t1_confirm_*_T12_verdict.json:r_ab	
+results.tex:232	r_ab 0.354-0.466 original	MATCH	results/laminar_e2/t1_confirm_*_T12_verdict.json:r_ab	0.466,0.354,0.370
+results.tex:232	T8 reference seed 1 r_gm 0.400 vs 0.330	MATCH	docs/laminar_motif/SEAL_T8B.md:24; results/laminar_e2/t8_ref_n4000_s1_T8_verdict.json:r_gm 0.3997; results/laminar_e2/t8b_summary X.r_gm.ref 0.330	
+results.tex:232	reference 0.83-0.86 from seeds 1-3 at 8 s	DERIVED-OK	results/laminar_e2/t8_ref_n4000_s*_T8_verdict.json:r_ab	
+results.tex:232	o38s_pc_ref seeds 4, 5 r_ab 0.82 and 0.87	MATCH	results/laminar_e2/o38s_pc_ref_n4000_s{4,5}_T8_verdict.json:r_ab	0.816, 0.873
+results.tex:232	o38s_pc_ref seeds 4, 5 r_gm 0.39 and 0.31	MATCH	results/laminar_e2/o38s_pc_ref_n4000_s{4,5}_T8_verdict.json:r_gm	0.392, 0.308
+results.tex:232	no reference run on seeds 4-6 at 12 s in checkout	STATED-UNAVAILABLE	text states unavailable; ls results/laminar_e2/: no o38s_pc_ref at T12	
+results.tex:232	none exists for seed 6 (8 s)	STATED-UNAVAILABLE	text states; results/laminar_e2/o38s_pc_ref seeds 1-5 only	
+results.tex:234	selection seeds r_ab 0.32-0.47; two of three runs git_dirty true	DERIVED-OK	results/laminar_e2/t1_sstd21_n4000_s{1,2,3}_T8.json:git_dirty	true,true,false
+results.tex:234	fresh 0.243-0.339 clean vs 0.354-0.466 original	MATCH	results/laminar_e2_confirm_rerun_01891ac/ and results/laminar_e2/ t1_confirm_*_T12_verdict.json:r_ab	
+results.tex:255	one to four rules scaled	DERIVED-OK	results/laminar_e2/e2x_*_kd1p41_n4000_s1_T8_verdict.json (run names)	row with E->E, E->SST S, PV->E M, E->PV M = 4 rules
+results.tex:256	starting from B = 1.41, seed 1, 8 s	MATCH	results/laminar_e2/e2x_*_kd1p41_n4000_s1_T8 (tag)	
+results.tex:258	E->E weight 1.68-fold	MATCH	results/laminar_e2/e2x_weeM1p68_kd1p41_n4000_s1_T8_verdict.json (name weeM1p68)	
+results.tex:258	r_gm 0.64	MATCH	results/laminar_e2/e2x_weeM1p68_kd1p41_n4000_s1_T8_verdict.json:r_gm	0.644
+results.tex:259	E->SST weight halved in S and M	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8_verdict.json (name wesS0p5_wesM0p5)	
+results.tex:260	doubling M's E->E alone: no run record	STATED-UNAVAILABLE	text states no record kept; results/laminar_e2/e2x_weeM2_* exists only with wesS0p5 and wpeM1p5	
+results.tex:261	PV->E 1.5-fold: r_ab 0.92	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json:r_ab	0.921
+results.tex:261	r_gm against 0.53 without it	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_kd1p41_n4000_s1_T8_verdict.json:r_gm	0.530
+results.tex:261	lowered r_gm to 0.50	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json:r_gm	0.501
+results.tex:261	PV->E 1.25-fold r_ab 0.78	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8_verdict.json:r_ab	0.780
+results.tex:261	PV->E 1.25-fold r_gm 0.54	MATCH	same file:r_gm	0.542
+results.tex:262	r_proto 0.45 (most even)	MATCH	same file:r_proto	0.446
+results.tex:262	E->PV 1.5-fold lowered M's E rate, not in tracked data	STATED-UNAVAILABLE	text states unavailable	
+results.tex:262	M's E->PV weight 1.5-fold	MATCH	results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_wepM1p5_kd1p41_n4000_s1_T8 (name wepM1p5)	
+results.tex:306	flat density with equal unit sizes (4000 E each)	MATCH	results/laminar_e2/t8b_dflat_n4000_s1_T8.json:sizes.*.E	4000,4000,4000 (T8 control run records themselves absent, as the text states)
+results.tex:307	SST/PV flat at 0.79	DERIVED-OK	results/laminar_e2/t8b_rflat_n4000_s1_T8.json:rho (0.794 each unit)	geometric mean (0.25*1*2)^(1/3)=0.794
+results.tex:307	SST/PV reversed 2, 1, 0.25 from S to D	MATCH	results/laminar_e2/t8b_rrev_n4000_s1_T8.json:rho	S 2.0 M 1.0 D 0.25
+results.tex:307	ramp 0.25, 1, 2	MATCH	results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json:modules.rho	
+results.tex:307	seeds 1-3 at 8 s	MATCH	results/laminar_e2/t8_*_n4000_s{1,2,3}_T8_verdict.json; t8_ref ... .json:T_s	8.0
+results.tex:308	delivery route of control arms unknown in this checkout	STATED-UNAVAILABLE	text states unavailable; results/laminar_e2/t8_{dflat,drev,rflat,rrev}_*.json run records absent	
+results.tex:312	r_ab from 0.83-0.86 for reference	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.ref r_ab	0.827-0.857
+results.tex:312	r_ab -0.74 reversed, every seed	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.rrev r_ab	-0.739,-0.740,-0.739
+results.tex:312	r_ab -0.72 flat, every seed	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.rflat r_ab	-0.722,-0.717,-0.720
+results.tex:313	flat control r_gm 0.51	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.rflat r_gm	mean 0.5079
+results.tex:313	reversed control r_gm 0.49	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.rrev r_gm	mean 0.4922
+results.tex:313	reversed higher than reference on every seed	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.rrev.r_gm.d	-0.091,-0.355,-0.087 (ref minus control, all negative)
+results.tex:313	by 0.1776 on average	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.rrev.r_gm.mean	-0.17763
+results.tex:313	0.00014 short of the bound 0.1778	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:comparisons.rrev.r_gm.sd	bound 2*0.153954/sqrt3=0.177770; 0.177770-0.177629=0.000141
+results.tex:313	descriptive bound 0.1778	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[rrev r_gm].rule_bound	0.17777
+results.tex:314	r_gm from 0.14-0.41	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.ref r_gm	0.137-0.407
+results.tex:314	r_gm -0.83 flat density	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.dflat r_gm	mean -0.8289
+results.tex:314	r_gm -0.85 permuted density	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.drev r_gm	mean -0.8519
+results.tex:314	whole-map r_proto from 0.21-0.40	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.ref r_proto	0.211-0.396
+results.tex:314	r_proto -0.37 flat density	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.dflat r_proto	mean -0.3676
+results.tex:314	r_proto -0.44 permuted density	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.drev r_proto	mean -0.4393
+results.tex:315	r_ab stayed 0.84 with flat density	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.dflat r_ab	mean 0.8374
+results.tex:316	r_ab 0.70-0.71 permuted density	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.drev r_ab	0.700-0.712
+results.tex:318	reference mid-depth gamma 0.23-0.26	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.ref mid_gamma	0.2307-0.2640
+results.tex:318	controls mid-depth gamma 0.04-0.23	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.{dflat,drev,rflat,rrev} mid_gamma	min 0.0353 (drev s1) max 0.2255 (rflat s1)
+results.tex:319	band crossing seen on reference seeds 1 and 3	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.ref.crossing_2se	true,false,true
+results.tex:319	crossing in no control run	MATCH	paper/jomission_lansa/data/t8_summary.json:runs.{dflat,drev,rflat,rrev}.crossing_2se	all false
+results.tex:323	threshold 2 SD/sqrt(3), n = 3	MATCH	paper/jomission_lansa/data/t8_paired_intervals.json:rows[].rule_bound (=2*sd/sqrt3)	recomputed for all 16 rows
+results.tex:325	mean difference 0.13 (permuted r_ab)	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.drev.r_ab.mean	0.1332
+results.tex:325	mean difference 1.56 (SST/PV flat r_ab)	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.rflat.r_ab.mean	1.5606
+results.tex:325	mean difference 1.58 (SST/PV reversed r_ab)	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.rrev.r_ab.mean	1.5803
+results.tex:325	bound 0.018 (permuted)	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[drev r_ab].rule_bound	0.0176
+results.tex:325	bound 0.015 (SST/PV flat)	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[rflat r_ab].rule_bound	0.0149
+results.tex:325	bound 0.017 (SST/PV reversed)	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[rrev r_ab].rule_bound	0.0173
+results.tex:326	flat density r_ab mean difference 0.004	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.dflat.r_ab.mean	0.0035
+results.tex:326	flat density bound 0.044	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[dflat r_ab].rule_bound	0.0438
+results.tex:327	reversed r_gm mean difference -0.1776	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.rrev.r_gm.mean	
+results.tex:327	reversed r_gm SD 0.154	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.rrev.r_gm.sd	0.15395
+results.tex:327	reversed r_gm bound 0.1778	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[rrev r_gm].rule_bound	0.17777
+results.tex:327	mid-depth gamma flat mean difference 0.056	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.dflat.mid_gamma.mean	0.0563
+results.tex:327	mid-depth gamma flat SD 0.040	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.dflat.mid_gamma.sd	0.0400
+results.tex:327	mid-depth gamma flat bound 0.046	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[dflat mid_gamma].rule_bound	0.0462
+results.tex:327	seed 3 difference 0.013	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.dflat.mid_gamma.d[2]	0.0129
+results.tex:327	reference higher on all three seeds (mid gamma vs flat)	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.dflat.mid_gamma.d	0.064,0.092,0.013 all positive
+results.tex:329	r_gm ref higher vs flat density, mean 1.14	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.dflat.r_gm.mean	1.1434
+results.tex:329	r_gm ref higher vs permuted density, mean 1.17	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.drev.r_gm.mean	1.1664
+results.tex:329	r_gm control higher vs SST/PV flat, mean -0.19	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.rflat.r_gm.mean	-0.1934
+results.tex:329	r_gm SST/PV flat bound 0.17	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[rflat r_gm].rule_bound	0.1731
+results.tex:329	mid-depth gamma permuted 0.21, bound 0.03	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.drev.mid_gamma.mean 0.2073; t8_paired_intervals bound 0.0261	
+results.tex:329	mid-depth gamma SST/PV flat 0.04, bound 0.01	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.rflat.mid_gamma.mean 0.0399; bound 0.0112	
+results.tex:329	mid-depth gamma SST/PV reversed 0.16, bound 0.02	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.rrev.mid_gamma.mean 0.1582; bound 0.0213	
+results.tex:329	r_proto density-flat 0.70, permuted 0.77, SST/PV-flat 0.15, reversed 0.18	MATCH	paper/jomission_lansa/data/t8_summary.json:comparisons.*.r_proto.mean	0.6953, 0.7671, 0.1540, 0.1821
+results.tex:329	r_proto bounds 0.11, 0.12, 0.12, 0.12	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[*r_proto].rule_bound	0.1095, 0.1177, 0.1181, 0.1183
+results.tex:329	t-interval wider than bound by factor 2.15	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:tcrit_df2	4.3027/2 = 2.1513
+results.tex:329	95% t-intervals	MATCH	paper/jomission_lansa/data/t8_paired_intervals.json:tcrit_df2	4.3027 (df 2)
+results.tex:329	four directional labels with t-intervals including 0	DERIVED-OK	paper/jomission_lansa/data/t8_paired_intervals.json:rows[].t_lo,t_hi	dflat mid_gamma [-0.043,0.156], rflat r_proto [-0.100,0.408], rrev r_proto [-0.073,0.437], rflat r_gm [-0.566,0.179]: exactly four directional labels include 0
+results.tex:329	reference reruns equalled earlier bitwise	MATCH	paper/jomission_lansa/data/t8_engine_check.json:*.n_common=n_equal=22, differing {}	
+results.tex:331	permuted density deep unit 0.45-0.51 Hz	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.drev.rates_E_hz.D	0.452-0.509
+results.tex:331	against 1.05-1.11 Hz superficially	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.drev.rates_E_hz.S	1.048-1.114
+results.tex:332	ratio-change superficial unit 0.38-0.47 Hz	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.{rflat,rrev}.rates_E_hz.S	0.381-0.470
+results.tex:332	lowest of the three	DERIVED-OK	paper/jomission_lansa/data/t8_summary.json:runs.{rflat,rrev}.rates_E_hz	S < M < D in every run
+results.tex:376	five T8 arms, seeds 1-3, 8 s	MATCH	results/laminar_e2/t8b_summary.json:arms (4 modified) + t8b_ref_*; t8b_ref_n4000_s1_T8.json:T_s	8.0
+results.tex:376	JaxFNE 351f6048	MATCH	results/laminar_e2/t8b_ref_n4000_s1_T8.json:jaxfne_file path jaxfne_site_351f6048	docs/receipts/t8b_result.md:13
+results.tex:378	seed-1 reference under 11-way load equals solo run bit for bit	MATCH	results/laminar_e2/t8b_summary.json:checks.determinism.npz_bitwise_equal true	docs/receipts/t8b_result.md:21
+results.tex:379	all eight arm-outcome differences kept T8 sign	MATCH	results/laminar_e2/t8b_summary.json:checks.consistency.cells (8, same_sign true x8)	
+results.tex:379	reference seed mean r_ab 0.850	MATCH	results/laminar_e2/t8b_summary.json:checks.consistency.ref_mean.vlix.r_ab	0.84978
+results.tex:379	reference seed mean r_gm 0.348	MATCH	results/laminar_e2/t8b_summary.json:checks.consistency.ref_mean.vlix.r_gm	0.34807
+results.tex:380	T8 runs r_ab 0.841	MATCH	results/laminar_e2/t8b_summary.json:checks.consistency.ref_mean.vmac.r_ab	0.84094
+results.tex:380	T8 runs r_gm 0.315	MATCH	results/laminar_e2/t8b_summary.json:checks.consistency.ref_mean.vmac.r_gm	0.31453
+results.tex:389	null reproduced r_gm loss -1.17 (flat)	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.dflat.per_seed X.r_gm control - ref	0.3481-(-0.8222)=1.170 loss
+results.tex:389	-1.20 (permuted)	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.drev.per_seed X.r_gm	0.3481+0.8517=1.200
+results.tex:389	phi 1.00-1.02 every seed (density arms)	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.{dflat,drev}.summary.X.r_gm.phi	1.0011-1.0194
+results.tex:389	66-79% of r_ab change, permuted density	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.drev.summary.X.r_ab.phi	0.659-0.794
+results.tex:391	phi for G -0.23 to -0.09	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.{dflat,drev}.summary.X.G.phi	-0.2304 to -0.0898
+results.tex:391	D_u nonzero in S and D (density arms)	MATCH	results/laminar_e2/t8b_summary.json:arms.{dflat,drev}.summary.D_label	S nonzero, M no consistent difference, D nonzero
+results.tex:392	deep unit gain 22.8 (permuted)	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.drev.per_seed.a[2]	mean of 25.08,15.52,27.89 = 22.83
+results.tex:392	E-cell ratio 2.27	MATCH	results/laminar_e2/t8b_summary.json:arms.drev.per_seed.nE_ratio[2]	2.271
+results.tex:392	ratio squared exceeded	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.drev.per_seed.a[2]	2.271^2=5.16 < 22.8
+results.tex:393	null reproduced 83-95% of r_gm change (SST/PV arms)	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.{rflat,rrev}.summary.X.r_gm.phi	0.829-0.954
+results.tex:393	37-44% (flat) of r_ab collapse	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.rflat.summary.X.r_ab.phi	0.372-0.436
+results.tex:393	86-93% (reversed)	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.rrev.summary.X.r_ab.phi	0.859-0.932
+results.tex:394	r_ab collapse -1.56 and -1.59	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.{rflat,rrev}.per_seed X.r_ab control - ref	-1.5605 and -1.5891
+results.tex:394	D_S -2.6 and -3.0	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.{rflat,rrev}.per_seed.D[0]	mean -2.574, -3.009
+results.tex:394	D_D 1.7 and 4.3	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.{rflat,rrev}.per_seed.D[2]	mean 1.688, 4.252
+results.tex:395	phi for G -0.01	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.{rflat,rrev}.summary.X.G.phi	-0.0115 to -0.0065 (rounds -0.01)
+results.tex:395	coherence screened nonzero in 7 of 24 screens	DERIVED-OK	results/laminar_e2/t8b_summary.json:arms.*.summary.dC_label	count nonzero: dflat 2, drev 2, rflat 1, rrev 2 = 7; 4 arms x 3 pairs x 2 bands = 24
+results.tex:397	every arm is composition change in all four	MATCH	results/laminar_e2/t8b_summary.json:arms.*.summary.X.*.class	composition change; D_u nonzero S and D in all four (rflat/rrev D_label S,D nonzero)
+results.tex:411	0.615 bound for M alone	MATCH	paper/jomission_lansa/data/readout_capacity.json:sigma.0.15.single_M	0.61458
+results.tex:413	max gamma depth r 0.853 with cross terms (sigma 0.15)	MATCH	paper/jomission_lansa/data/readout_capacity.json:sigma.0.15.maxr_full.r	0.85312
+results.tex:413	0.657 without cross terms	MATCH	paper/jomission_lansa/data/readout_capacity.json:sigma.0.15.maxr_auto.r	0.65722
+results.tex:414	independent S and M carry 58% and 42%, none at D	MATCH	paper/jomission_lansa/data/readout_capacity.json:sigma.0.15.maxr_auto.share	0.5836, 0.4164, 0.0
+results.tex:414	sigma = 0.20 maximum r 0.98 with cross terms	MATCH	paper/jomission_lansa/data/readout_capacity.json:sigma.0.20.maxr_full.r	0.98146
+results.tex:414	0.84 without cross terms at sigma 0.20	MATCH	paper/jomission_lansa/data/readout_capacity.json:sigma.0.20.maxr_auto.r	0.84407
+results.tex:414	held-out mean 0.62 +- 0.09 (auto, sigma 0.15)	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.auto_test_r.mean/sd	0.62438, 0.08755
+results.tex:414	n = 11 held-out areas	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:n_folds	11
+results.tex:414	4 of 11 areas below r_gm = 0.6	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds[].auto.test_r	7 of 11 >= 0.6, so 4 below
+results.tex:414	7 of 11 held-out areas meet 0.6 at declared width	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds[].auto.test_r	count 7
+results.tex:415	circuit r_gm 0.14-0.51 across twelve runs	DERIVED-OK	paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json:runs.*.sigma.0.15.r_gm	0.1373-0.5056
+results.tex:418	largest mean mid-depth gamma 0.853 at sigma 0.15	MATCH	paper/jomission_lansa/data/readout_capacity.json:sigma.0.15.ceiling_mid.mid	0.85278
+results.tex:418	observed 0.848	MATCH	paper/jomission_lansa/data/readout_capacity.json:map_mid	0.84805
+results.tex:419	coherences 1.00 and -0.98	MATCH	paper/jomission_lansa/data/readout_capacity.json:sigma.0.15.ceiling_mid.coh_SM / coh_SD	1.0000, -0.9764
+results.tex:419	at 0.20 S-D coherence 0.13	MATCH	paper/jomission_lansa/data/readout_capacity.json:sigma.0.20.ceiling_mid.coh_SD	0.1251
+results.tex:421	numerical solution r = 0.845	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full.r	0.84515
+results.tex:422	mid-depth 0.828	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full.mid	0.82805
+results.tex:422	tolerance 0.02	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:eps	0.02
+results.tex:422	S, M, D carry 46, 49, 5% of power	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full.share	0.4632, 0.4868, 0.05
+results.tex:423	without cross terms no covariance exceeds mid-depth 0.665	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_auto.mid	0.66497; readout_joint_grid.json auto_mid_max
+results.tex:423	band-mean profile level 0.946	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:targets.y_mid	0.94593
+results.tex:423	not reached at 0.15 with or without cross terms	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.y_mid_full.feasible / y_mid_auto.feasible	false, false
+results.tex:425	independent grid reached it within 0.0005 at both widths	DERIVED-OK	paper/jomission_lansa/data/readout_joint_grid.json:sigma.0.15.rank_one_grid.map_mid.r (0.84500) vs readout_joint_clean joint r 0.84515; sigma 0.20 0.98143 vs 0.98144	differences 1.5e-4 and 1e-5
+results.tex:425	optimizer recovered synthetic targets of known solution	MATCH	paper/jomission_lansa/data/readout_joint_check.json:known_answer[].r	r >= 0.99999999 for 4 rows
+results.tex:426	circuit 63-79% of power at S	DERIVED-OK	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.*.share[0]	0.626-0.794 over reference and T1 selected
+results.tex:426	15-19% at M	DERIVED-OK	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.*.share[1]	0.150-0.190
+results.tex:426	against 46 and 49%	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full.share	
+results.tex:427	real parts of source coherences -0.06 to 0.34	DERIVED-OK	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:circuit.*.recoh_*	min -0.0631, max 0.3446
+results.tex:427	against +-1	MATCH	paper/jomission_lansa/data/readout_joint_clean_01891ac.json:joint.0.15.map_mid_full.coh_*	+1, -1, -1
+results.tex:463	10 areas fit, held-out eleventh	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:n_folds, areas	11
+results.tex:464	with cross terms r 0.81 +- 0.05	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.full_test_r.mean/sd	0.80945, 0.05094
+results.tex:464	n = 11 dependent folds	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:n_folds	
+results.tex:464	11 of 11 folds reach >= 0.6	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.folds[].full.test_r	count 11 (min 0.7239)
+results.tex:465	without cross terms 0.62 +- 0.09 in 7 of 11 folds	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.auto_test_r	0.62438, 0.08755; count 7
+results.tex:466	10-area mean profile predicts held-out at 0.93 +- 0.06	MATCH	paper/jomission_lansa/data/readout_capacity_loao.json:sigma.0.15.template_r.mean/sd	0.93325, 0.05709
+results.tex:467	folds share 9 of their 10 training areas	DERIVED-OK	paper/jomission_lansa/data/readout_capacity_loao.json:areas, n_folds	two leave-one-out folds of 11 share 10-1 = 9
+results.tex:489	1,330 placements	MATCH	results/laminar_e2/depth_placement.json:sweep.*.n_placements	1330
+results.tex:490	unmoved depths r_proto 0.38	MATCH	results/laminar_e2/depth_placement.json:sweep.sw_n4000_dens_k1_kd1_sst15_s1_T8.own.r_proto	0.3765
+results.tex:490	selected depths reach 0.720	MATCH	results/laminar_e2/depth_placement.json:sweep.sw_n4000_dens_k1_kd1_sst15_s1_T8.selected[0]	0.71969
+results.tex:490	59 of 1,330 met both band thresholds	MATCH	results/laminar_e2/depth_placement.json:sweep.sw_..._s1_T8.n_r_ab_and_r_gm_ge_0p6	59
+results.tex:490	seed 1 at N = 4000 selection run	MATCH	results/laminar_e2/depth_placement.json:select_on	sw_n4000_dens_k1_kd1_sst15_s1_T8
+results.tex:490	commit 5992eb7	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:git_sha	5992eb736979e731aba788892346761926393cfc
+results.tex:490	unconstrained best 0.724	MATCH	results/laminar_e2/depth_placement.json:sweep.sw_..._s1_T8.best.r_proto[0]	0.72443
+results.tex:491	selected depths S -0.25, M -0.05, D 0.20	MATCH	results/laminar_e2/depth_placement.json:sweep.sw_..._s1_T8.selected[1]	[-0.25,-0.05,0.2]
+results.tex:491	r_gm 0.64-0.84 on the 8 other ladder runs	DERIVED-OK	results/laminar_e2/depth_placement.json:held_out.*.r_gm	0.6445-0.8415
+results.tex:491	r_ab reached 0.6 on only one of them	DERIVED-OK	results/laminar_e2/depth_placement.json:held_out.*.r_ab	only lfs_n4000_s2 0.6104 >= 0.6
+results.tex:491	8 other ladder runs	DERIVED-OK	results/laminar_e2/depth_placement.json:held_out (8 keys)	
+results.tex:494	unshifted incoherent best r_proto 0.725	MATCH	results/laminar_e2/depth_placement.json:shift_null.diag_real[0][0]	0.72493
+results.tex:494	70 of 1,330 placements met both thresholds	MATCH	results/laminar_e2/depth_placement.json:shift_null.diag_real[1]	70
+results.tex:494	20 shifted draws	MATCH	results/laminar_e2/depth_placement.json:shift_null.n	20
+results.tex:494	12 draws no placement meeting both	DERIVED-OK	results/laminar_e2/depth_placement.json:shift_null.draws	12 of 20 have null best
+results.tex:494	8 with a passing placement	DERIVED-OK	results/laminar_e2/depth_placement.json:shift_null.draws	8
+results.tex:494	3 exceeded 0.725	DERIVED-OK	results/laminar_e2/depth_placement.json:shift_null.draws	0.7699, 0.7561, 0.7301 exceed 0.7249
+results.tex:494	p = (3+1)/(20+1) = 0.19	DERIVED-OK	results/laminar_e2/depth_placement.json:shift_null.draws	0.1905
+results.tex:494	3/20 = 0.15 and SE 0.08	DERIVED-OK	results/laminar_e2/depth_placement.json:shift_null.draws	sqrt(0.15*0.85/20)=0.0798
+results.tex:494	(3+1)/(8+1) = 4/9 = 0.44	DERIVED-OK	results/laminar_e2/depth_placement.json:shift_null.draws	0.4444
+results.tex:494	four draws with more passing placements, up to 207	DERIVED-OK	results/laminar_e2/depth_placement.json:shift_null.draws[].[1]	207,146,107,168 exceed 70; max 207
+results.tex:494	S-D-M reached 0.740	MATCH	results/laminar_e2/depth_placement.json:perm_null.SDM[0]	0.74005
+results.tex:494	D-S-M 0.692	MATCH	results/laminar_e2/depth_placement.json:perm_null.DSM[0]	0.69232
+results.tex:495	three orders met no placement	MATCH	results/laminar_e2/depth_placement.json:perm_null.{MSD,MDS,DMS}	null x3
+results.tex:499	lateral factor 1 for abs(x) <= 0.5 default extent	MATCH	results/viz/paper_w5/lfs_n1000_s1_T8_probe_geometry.json:extent	0.5
+results.tex:499	0 and 0.25 offsets identical at 0 and 30 deg	MATCH	results/viz/paper_w5/probe_summary.json:*.theta 0/30 offset 0 vs 0.25 values identical	
+results.tex:499	90 deg projected depths collapse	MATCH	results/viz/paper_w5/lfs_n1000_s1_T8_probe_geometry.json:rows[theta 90].n_bins_covered	1
+results.tex:499	seed means over seeds 1-3	MATCH	results/viz/paper_w5/probe_summary.json:*.M_arc.n	3
+results.tex:500	M_arc peak at 30 deg, N=1000: 0.62	MATCH	results/viz/paper_w5/probe_summary.json:1000[theta 30 offset 0].M_arc.mean	0.62098
+results.tex:500	M_arc N=2000: 1.03	MATCH	results/viz/paper_w5/probe_summary.json:2000[theta 30 offset 0].M_arc.mean	1.03213
+results.tex:500	M_arc N=4000: 1.29	MATCH	results/viz/paper_w5/probe_summary.json:4000[theta 30 offset 0].M_arc.mean	1.28516
+results.tex:500	against 0.55 at 0 deg (N=1000)	MATCH	results/viz/paper_w5/probe_summary.json:1000[theta 0].M_arc.mean	0.55496
+results.tex:500	against 0.90 (N=2000)	MATCH	results/viz/paper_w5/probe_summary.json:2000[theta 0].M_arc.mean	0.89827
+results.tex:500	against 1.10 (N=4000)	MATCH	results/viz/paper_w5/probe_summary.json:4000[theta 0].M_arc.mean	1.10284
+results.tex:501	SD 0.17-0.21 at N=1000 and 2000	DERIVED-OK	results/viz/paper_w5/probe_summary.json:1000,2000[theta 0 and 30].M_arc.sd	0.1733,0.2080,0.1849,0.2139
+results.tex:501	SD 0.12 and 0.13 at 0 and 30 deg (N=4000)	MATCH	results/viz/paper_w5/probe_summary.json:4000[theta 0, 30].M_arc.sd	0.1221, 0.1324
+results.tex:501	difference 0.18 at N=4000	DERIVED-OK	results/viz/paper_w5/probe_summary.json:4000 M_arc.mean	1.2852-1.1028=0.1823
+results.tex:501	offset 0.5: M_arc falls with tilt at every N	DERIVED-OK	results/viz/paper_w5/probe_summary.json:*[offset 0.5].M_arc.mean	N1000 0.555,0.418,0.219; N2000 0.898,0.791,0.440; N4000 1.103,1.049,0.574
+results.tex:501	offset 0.5, 60 deg r_proto 0.430, 0.480, 0.491	DERIVED-OK	results/viz/paper_w5/*_probe_geometry.json:rows[theta 60 offset 0.5].r_proto	seed means 0.4298, 0.4796, 0.4912
+results.tex:501	against 0.334, 0.387, 0.328 at 0 deg	DERIVED-OK	results/viz/paper_w5/*_probe_geometry.json:rows[theta 0].r_proto	0.3341, 0.3867, 0.3277
+results.tex:501	seed ranges 0 deg: 0.293-0.367, 0.316-0.434, 0.211-0.396	DERIVED-OK	results/viz/paper_w5/*_probe_geometry.json:rows[theta 0].r_proto	
+results.tex:501	seed ranges 60 deg offset 0.5: 0.409-0.444, 0.449-0.505, 0.468-0.517	DERIVED-OK	results/viz/paper_w5/*_probe_geometry.json:rows[theta 60 offset 0.5].r_proto	
+results.tex:501	offset 0, 30 deg: 0.183, 0.261, 0.217	DERIVED-OK	results/viz/paper_w5/*_probe_geometry.json:rows[theta 30 offset 0].r_proto	0.1827, 0.2611, 0.2166
+results.tex:501	offset 0, 0 deg: 0.334, 0.387, 0.328	DERIVED-OK	results/viz/paper_w5/*_probe_geometry.json	as above
+results.tex:501	offset 0, 60 deg: 0.311, 0.357, 0.223	DERIVED-OK	results/viz/paper_w5/*_probe_geometry.json:rows[theta 60 offset 0].r_proto	0.3109, 0.3569, 0.2231
+results.tex:501	offset 0.25, 60 deg: 0.331, 0.387, 0.284	DERIVED-OK	results/viz/paper_w5/*_probe_geometry.json:rows[theta 60 offset 0.25].r_proto	0.3313, 0.38653, 0.2842
+results.tex:502	control-subtracted rises 0 to 30 deg at offsets 0, 0.25	DERIVED-OK	results/viz/paper_w5/probe_summary.json:*.delta_r.mean	0.411->0.581, 0.464->0.659, 0.405->0.615
+results.tex:502	falls 30 to 60 deg at 0.25 every N; offset 0 only N=4000	DERIVED-OK	results/viz/paper_w5/probe_summary.json:*.delta_r.mean	offset 0: 0.581->0.665, 0.659->0.712, 0.615->0.578; offset 0.25 falls at all
+results.tex:503	offset 0.5 falls with tilt at every N	DERIVED-OK	results/viz/paper_w5/probe_summary.json:*[offset 0.5].delta_r.mean	0.411,0.109,0.107; 0.464,0.192,0.156; 0.405,0.219,0.168
+results.tex:503	control-subtracted 0.405, 0.219, 0.168 at 0, 30, 60 deg, N=4000	MATCH	results/viz/paper_w5/probe_summary.json:4000[offset 0.5].delta_r.mean	0.4051, 0.2193, 0.1681
+results.tex:504	control rises to +0.10 at 30 deg offset 0.5	DERIVED-OK	results/viz/paper_w5/*_probe_geometry.json:rows[theta 30 offset 0.5].r_ctrl	mean 0.100
+results.tex:504	covered bins 21, 17, 11 at 0, 30, 60 deg	MATCH	results/viz/paper_w5/*_probe_geometry.json:rows[offset 0].n_bins_covered	21,17,11
+results.tex:505	CSD correlation 0.979	MATCH	paper/jomission_lansa/data/csd_reference_check_2026-12-01.txt:corr_consistency	0.9791
+results.tex:505	reproduced as 0.9791	MATCH	paper/jomission_lansa/data/csd_reference_check_2026-12-01.txt:corr_consistency	0.9791
+results.tex:505	rank 9 of 9	MATCH	paper/jomission_lansa/data/csd_reference_check_2026-12-01.txt:rank_true	9
+results.tex:505	nine unit-by-receptor sources	DERIVED-OK	paper/jomission_lansa/data/csd_reference_check_2026-12-01.txt:rank_mixing	9 = 3 units x 3 receptors (PV GABA, SST GABA, AMPA)

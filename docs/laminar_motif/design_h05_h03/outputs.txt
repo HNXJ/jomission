@@ -1,8 +1,10 @@
+# du_sd.py results/laminar_e2/t8b_summary.json
 dflat n 3 D mean [1.033, -0.129, -0.238] D SD [0.067, 0.132, 0.137] a SD [0.03, 0.153, 0.634]
 drev n 3 D mean [1.42, 0.002, -0.34] D SD [0.413, 0.095, 0.095] a SD [0.01, 0.148, 6.482]
 rflat n 3 D mean [-2.574, 0.469, 1.688] D SD [0.112, 0.152, 0.291] a SD [0.084, 0.139, 0.078]
 rrev n 3 D mean [-3.009, 0.056, 4.252] D SD [0.122, 0.32, 0.121] a SD [0.948, 0.002, 0.039]
 
+# mraw.py results/laminar_e2
 ref m_raw [0.127, 0.1177, 0.1113] SD 0.0079
 dflat m_raw [-0.0064, -0.0138, -0.0194] SD 0.0065
 rflat m_raw [-0.0381, -0.0537, -0.0525] SD 0.0087
@@ -13,16 +15,25 @@ ref-rflat [0.1651, 0.1715, 0.1638] mean 0.1668 SD 0.0041
 ref-drev [0.1259, 0.1155, 0.1128] mean 0.1181 SD 0.0069
 ref-rrev [0.1484, 0.134, 0.1349] mean 0.1391 SD 0.0081
 
-n=8  t95=2.365  tHolm6=3.636  SD0.14: hw=0.117 holm=0.180  SD0.32: hw=0.268 holm=0.411  SD0.413: hw=0.345 holm=0.531  I[r_gm] hw=0.1821  I[m_raw] hw=0.0145
-n=12  t95=2.201  tHolm6=3.208  SD0.14: hw=0.089 holm=0.130  SD0.32: hw=0.203 holm=0.296  SD0.413: hw=0.262 holm=0.382  I[r_gm] hw=0.1384  I[m_raw] hw=0.0111
-n=16  t95=2.131  tHolm6=3.036  SD0.14: hw=0.075 holm=0.106  SD0.32: hw=0.171 holm=0.243  SD0.413: hw=0.220 holm=0.313  I[r_gm] hw=0.1161  I[m_raw] hw=0.0093
+# power_wall.py results/laminar_e2
+SD 0.14 point 0.140 | n=8: power mu0.5 1.00 mu0.75 1.00 mu1.0 1.00; mu80 0.23 | n=12: power mu0.5 1.00 mu0.75 1.00 mu1.0 1.00; mu80 0.17 | n=16: power mu0.5 1.00 mu0.75 1.00 mu1.0 1.00; mu80 0.14
+SD 0.14 upper95 0.618 | n=8: power mu0.5 0.19 mu0.75 0.48 mu1.0 0.78; mu80 1.02 | n=12: power mu0.5 0.39 mu0.75 0.81 mu1.0 0.98; mu80 0.74 | n=16: power mu0.5 0.59 mu0.75 0.95 mu1.0 1.00; mu80 0.61
+SD 0.32 point 0.320 | n=8: power mu0.5 0.75 mu0.75 0.99 mu1.0 1.00; mu80 0.53 | n=12: power mu0.5 0.97 mu0.75 1.00 mu1.0 1.00; mu80 0.38 | n=16: power mu0.5 1.00 mu0.75 1.00 mu1.0 1.00; mu80 0.32
+SD 0.32 upper95 1.413 | n=8: power mu0.5 0.03 mu0.75 0.07 mu1.0 0.14; mu80 2.33 | n=12: power mu0.5 0.06 mu0.75 0.14 mu1.0 0.29; mu80 1.69 | n=16: power mu0.5 0.08 mu0.75 0.23 mu1.0 0.45; mu80 1.39
+SD 0.413 point 0.413 | n=8: power mu0.5 0.48 mu0.75 0.88 mu1.0 0.99; mu80 0.68 | n=12: power mu0.5 0.81 mu0.75 1.00 mu1.0 1.00; mu80 0.49 | n=16: power mu0.5 0.95 mu0.75 1.00 mu1.0 1.00; mu80 0.41
+SD 0.413 upper95 1.824 | n=8: power mu0.5 0.02 mu0.75 0.04 mu1.0 0.08; mu80 3.01 | n=12: power mu0.5 0.03 mu0.75 0.08 mu1.0 0.15; mu80 2.18 | n=16: power mu0.5 0.05 mu0.75 0.12 mu1.0 0.24; mu80 1.80
+H03 I_u, paired SD 0.14, sigma(I_u) 0.198 | n=8: power mu0.5 1.00 mu1.0 1.00 | n=12: power mu0.5 1.00 mu1.0 1.00
+H03 I_u, paired SD 0.32, sigma(I_u) 0.453 | n=8: power mu0.5 0.54 mu1.0 0.99 | n=12: power mu0.5 0.82 mu1.0 1.00
+H03 I_u, paired SD 0.413, sigma(I_u) 0.584 | n=8: power mu0.5 0.33 mu1.0 0.92 | n=12: power mu0.5 0.57 mu1.0 1.00
+T8B walls n=15: min 239 median 463 max 475 s
 
+# cell_totals.py <repo>
 e2_3unit_n4000_dens_k1_kd1_sst15 {'S': {'E': 5785, 'PV': 868, 'SOM': 217}, 'M': {'E': 3668, 'PV': 344, 'SOM': 344}, 'D': {'E': 2547, 'PV': 159, 'SOM': 319}} {'E': 12000, 'PV': 1371, 'SOM': 880}
 e2_3unit_n4000_k1_sst15 {'S': {'E': 4000, 'PV': 600, 'SOM': 150}, 'M': {'E': 4000, 'PV': 375, 'SOM': 375}, 'D': {'E': 4000, 'PV': 250, 'SOM': 500}} {'E': 12000, 'PV': 1225, 'SOM': 1025}
 e2_3unit_n4000_dens_k1_kd1_sst15_rhof0p794 {'S': {'E': 5785, 'PV': 605, 'SOM': 480}, 'M': {'E': 3668, 'PV': 384, 'SOM': 304}, 'D': {'E': 2547, 'PV': 266, 'SOM': 212}} {'E': 12000, 'PV': 1255, 'SOM': 996}
 e2_3unit_n4000_k1_sst15_rhof0p794 {'S': {'E': 4000, 'PV': 418, 'SOM': 332}, 'M': {'E': 4000, 'PV': 418, 'SOM': 332}, 'D': {'E': 4000, 'PV': 418, 'SOM': 332}} {'E': 12000, 'PV': 1254, 'SOM': 996}
 
-# inputs of mraw.py (untracked in git; sha256 pins them)
+# inputs of mraw.py and du_sd.py (motif JSONs untracked in git; sha256 pins them)
 10c3803a1459a99440b56cb54c50640024b59f7244b99a266e1b07692d4e185d  results/laminar_e2/t8b_dflat_n4000_s1_T8_motif.json
 bde320bbae49471b8f35aee6a242b190f77e451b43bc00c3d85bda8e7ec3c088  results/laminar_e2/t8b_dflat_n4000_s2_T8_motif.json
 c59bc55bc9fa106eb40cf49b74a8a60b413501aede305f7281157d0f0b01c3e9  results/laminar_e2/t8b_dflat_n4000_s3_T8_motif.json
@@ -39,12 +50,3 @@ afaa43f6817174e3833d866d38976c44ca8f80165232fb4524ef25eab019627f  results/lamina
 41f9cdd49c0cf2775b8965bb6ed5ebcd836554677974b08f156f54bf1cb4d60b  results/laminar_e2/t8b_rrev_n4000_s2_T8_motif.json
 1e63bbb93a0411d4d85c2c530f36e979bdb7cbf0287af0b54299e8c5f742c8c2  results/laminar_e2/t8b_rrev_n4000_s3_T8_motif.json
 3c5d3057bd226706ec6f0b5dab83bf9f91c8c656a8d056537a5b15fe1e3b4902  results/laminar_e2/t8b_summary.json
-
-# power_wall.py results/laminar_e2
-SD 0.14 point 0.140 | n=8: power mu0.5 1.00 mu0.75 1.00 mu1.0 1.00; mu80 0.23 | n=12: power mu0.5 1.00 mu0.75 1.00 mu1.0 1.00; mu80 0.17 | n=16: power mu0.5 1.00 mu0.75 1.00 mu1.0 1.00; mu80 0.14
-SD 0.14 upper95 0.618 | n=8: power mu0.5 0.19 mu0.75 0.48 mu1.0 0.78; mu80 1.02 | n=12: power mu0.5 0.39 mu0.75 0.81 mu1.0 0.98; mu80 0.74 | n=16: power mu0.5 0.59 mu0.75 0.95 mu1.0 1.00; mu80 0.61
-SD 0.32 point 0.320 | n=8: power mu0.5 0.75 mu0.75 0.99 mu1.0 1.00; mu80 0.53 | n=12: power mu0.5 0.97 mu0.75 1.00 mu1.0 1.00; mu80 0.38 | n=16: power mu0.5 1.00 mu0.75 1.00 mu1.0 1.00; mu80 0.32
-SD 0.32 upper95 1.413 | n=8: power mu0.5 0.03 mu0.75 0.07 mu1.0 0.14; mu80 2.33 | n=12: power mu0.5 0.06 mu0.75 0.14 mu1.0 0.29; mu80 1.69 | n=16: power mu0.5 0.08 mu0.75 0.23 mu1.0 0.45; mu80 1.39
-SD 0.413 point 0.413 | n=8: power mu0.5 0.48 mu0.75 0.88 mu1.0 0.99; mu80 0.68 | n=12: power mu0.5 0.81 mu0.75 1.00 mu1.0 1.00; mu80 0.49 | n=16: power mu0.5 0.95 mu0.75 1.00 mu1.0 1.00; mu80 0.41
-SD 0.413 upper95 1.824 | n=8: power mu0.5 0.02 mu0.75 0.04 mu1.0 0.08; mu80 3.01 | n=12: power mu0.5 0.03 mu0.75 0.08 mu1.0 0.15; mu80 2.18 | n=16: power mu0.5 0.05 mu0.75 0.12 mu1.0 0.24; mu80 1.80
-T8B walls n=15: min 239 median 463 max 475 s

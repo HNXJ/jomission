@@ -5,7 +5,7 @@
 The model is a three-unit stack of units S, M and D, each with AdEx populations E, PV and SST, built with CAMINOS;
 \rec{C1}. This population is called SST; the \texttt{PORT\_SPEC} rows, the edge-key identifiers \texttt{x\_*\_e\_som} and the figures other than Figs.~\ref{fig:reference} and~\ref{fig:s-reference} use SOM. Cell and synapse parameters come from the JaxFNE \texttt{PORT\_SPEC}
 tables of the published module \citep{Tahvili2025,Tahvili2026}; PING is the gamma mechanism assumed for the E--PV
-loop \citep{Borgers2003}.
+loop \citep{Borgers2003,Borgers2005}.
 
 Within a unit. The published module has 8000 E and 1500 inhibitory cells with connection probability
 0.07. A unit can be smaller. Without the in-degree rule below, a unit keeps the published in-degree of 560 E and 105
@@ -182,8 +182,8 @@ P_z(f) = \sum_{u,v} K_{zu} K_{zv}\, S_{uv}(f),
 \end{equation*}
 with $S_{uv}$ the cross-spectra of the $L_u$. The scored map divides by the maximum over depth at each frequency,
 $R(z,f) = P_z(f)/\max_{z'} P_{z'}(f)$, so any frequency-dependent gain $G(f)$ common to all units and
-independent of contact depth, such as the proxy's spectral bias above if it is uniform, cancels exactly. Depth-dependent filtering, which the separable kernel already neglects, would not cancel: $G(f)P_z(f)/\max_{z'}
-G(f)P_{z'}(f) = R(z,f)$. What the relative map does depend on is the depth weighting $K$, i.e.\ $\sigma$ and the unit
+independent of contact depth, such as the proxy's spectral bias above if it is uniform, cancels exactly. Depth-dependent filtering, which the separable kernel already neglects, would not cancel: with a depth-dependent gain $G(z,f)$, $G(z,f)P_z(f)/\max_{z'}
+G(z',f)P_{z'}(f) \neq R(z,f)$ in general. What the relative map does depend on is the depth weighting $K$, i.e.\ $\sigma$ and the unit
 depths, and filtering that differs between receptors or units: the AMPA/GABA weight and delay set the interference
 within each $L_u$, and they remain unvalidated for this model. We therefore report the readout as an estimate of
 the LFP's depth structure, not a calibrated potential, and test its two spatial parts: unit depths, in Results under depth placement, and $\sigma$, in Results over $\sigma \in \{0.10, 0.15, 0.20, 0.25\}$, \rec{C4}.

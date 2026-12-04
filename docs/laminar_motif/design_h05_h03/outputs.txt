@@ -22,15 +22,23 @@ SD 0.32 point 0.320 | n=8: power mu0.5 0.75 mu0.75 0.99 mu1.0 1.00; mu80 0.53 | 
 SD 0.32 upper95 1.413 | n=8: power mu0.5 0.03 mu0.75 0.07 mu1.0 0.14; mu80 2.33 | n=12: power mu0.5 0.06 mu0.75 0.14 mu1.0 0.29; mu80 1.69 | n=16: power mu0.5 0.08 mu0.75 0.23 mu1.0 0.45; mu80 1.39
 SD 0.413 point 0.413 | n=8: power mu0.5 0.48 mu0.75 0.88 mu1.0 0.99; mu80 0.68 | n=12: power mu0.5 0.81 mu0.75 1.00 mu1.0 1.00; mu80 0.49 | n=16: power mu0.5 0.95 mu0.75 1.00 mu1.0 1.00; mu80 0.41
 SD 0.413 upper95 1.824 | n=8: power mu0.5 0.02 mu0.75 0.04 mu1.0 0.08; mu80 3.01 | n=12: power mu0.5 0.03 mu0.75 0.08 mu1.0 0.15; mu80 2.18 | n=16: power mu0.5 0.05 mu0.75 0.12 mu1.0 0.24; mu80 1.80
-H03 I_u, paired SD 0.14, sigma(I_u) 0.198 | n=8: power mu0.5 1.00 mu1.0 1.00 | n=12: power mu0.5 1.00 mu1.0 1.00
-H03 I_u, paired SD 0.32, sigma(I_u) 0.453 | n=8: power mu0.5 0.54 mu1.0 0.99 | n=12: power mu0.5 0.82 mu1.0 1.00
-H03 I_u, paired SD 0.413, sigma(I_u) 0.584 | n=8: power mu0.5 0.33 mu1.0 0.92 | n=12: power mu0.5 0.57 mu1.0 1.00
-class power H05a SD 0.413 | n=8 mu0.5 0.37 n=8 mu0.75 0.87 n=8 mu1.0 0.99 n=12 mu0.5 0.49 n=12 mu0.75 0.98 n=12 mu1.0 1.00
-class power H03 I_u SD(I_u) 0.584 | n=8 mu0.5 0.29 n=8 mu0.75 0.67 n=8 mu1.0 0.92 n=12 mu0.5 0.45 n=12 mu0.75 0.90 n=12 mu1.0 1.00
-half-width n=12 I_u SD sqrt2*0.413: 0.371
-half-width n=12 m_raw I SD 2*0.0087: 0.011
-half-width n=12 r_gm I SD sqrt2*0.154: 0.138
+H03 I_u, paired SD 0.14, sigma(I_u) 0.198 | n=8: power mu0.5 1.00 mu1.0 1.00 | n=12: power mu0.5 1.00 mu1.0 1.00 | n=16: power mu0.5 1.00 mu1.0 1.00
+H03 I_u, paired SD 0.32, sigma(I_u) 0.453 | n=8: power mu0.5 0.54 mu1.0 0.99 | n=12: power mu0.5 0.82 mu1.0 1.00 | n=16: power mu0.5 0.94 mu1.0 1.00
+H03 I_u, paired SD 0.413, sigma(I_u) 0.584 | n=8: power mu0.5 0.33 mu1.0 0.92 | n=12: power mu0.5 0.57 mu1.0 1.00 | n=16: power mu0.5 0.76 mu1.0 1.00
+class power H05a SD 0.413 | n=8 mu0.5 0.37 n=8 mu0.75 0.87 n=8 mu1.0 0.99 n=12 mu0.5 0.49 n=12 mu0.75 0.98 n=12 mu1.0 1.00 n=16 mu0.5 0.50 n=16 mu0.75 0.99 n=16 mu1.0 1.00
+class power H03 I_u SD(I_u) 0.584 | n=8 mu0.5 0.29 n=8 mu0.75 0.67 n=8 mu1.0 0.92 n=12 mu0.5 0.45 n=12 mu0.75 0.90 n=12 mu1.0 1.00 n=16 mu0.5 0.50 n=16 mu0.75 0.95 n=16 mu1.0 1.00
+half-width n=16 I_u SD sqrt2*0.413: 0.311
+half-width n=16 m_raw I SD 2*0.0087: 0.009
+half-width n=16 r_gm I SD sqrt2*0.154: 0.116
 T8B walls n=15: min 239 median 463 max 475 s
+cost stage 0 parity smokes (dflat, rflat, wsp x1, ipv 0; seed 1): 4 runs, 1 batches, 8-8 min
+cost shared ref: 16 runs, 2 batches, 15-16 min
+cost H03 dflat, rflat, dd: 48 runs, 5 batches, 39-40 min
+cost H05a A pc: 16 runs, 2 batches, 15-16 min
+cost H05a B sp0, sp2, spD0: 48 runs, 5 batches, 39-40 min
+cost H05a C calibration (sp0, bracket, 8 rounds; 2 seeds each; serial rounds): 20 runs, 10 batches, 77-79 min
+cost H05a C dc: 16 runs, 2 batches, 15-16 min
+cost total: 168 runs, 27 batches, 3.5-3.6 h wall, 19.0 run-hours at the mean wall
 
 # cell_totals.py <repo>
 e2_3unit_n4000_dens_k1_kd1_sst15 {'S': {'E': 5785, 'PV': 868, 'SOM': 217}, 'M': {'E': 3668, 'PV': 344, 'SOM': 344}, 'D': {'E': 2547, 'PV': 159, 'SOM': 319}} {'E': 12000, 'PV': 1371, 'SOM': 880}

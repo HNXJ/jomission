@@ -3,7 +3,7 @@
 Power: one-sample paired t on n seeds at the first Holm step (two-sided 0.05/family), true mean mu, seed SD sigma;
 the upper rejection tail only, P(t > t_crit) under the noncentral t (conservative: the lower tail and later Holm
 steps are ignored; the SESOI condition on the sample mean is modelled only in the Monte Carlo class-power block). H05a: family 6, sigma = SD of the
-paired D_u change. H03: family 3, n = 8 and 12, sigma(I_u) = sqrt(2) x paired SD (I sums four independent cells; a paired
+paired D_u change. H03: family 3, n = 8, 12 and 16, sigma(I_u) = sqrt(2) x paired SD (I sums four independent cells; a paired
 difference has sqrt(2) x the cell SD). SD upper bound: the one-sided
 95% chi-square bound on an SD estimated with 2 df, sigma_hi = s * sqrt(2 / chi2_0.05(2)).
 Wall: wall_s.total of the 15 T8B run records (vlix, 8 s, n4000, event delivery), the engine and host of the
@@ -36,7 +36,7 @@ for s in (0.14, 0.32, 0.413):
 
 for s in (0.14, 0.32, 0.413):
     sig, out = math.sqrt(2) * s, []
-    for n in (8, 12):
+    for n in (8, 12, 16):
         tc = t.ppf(1 - ALPHA / (2 * 3), n - 1)
         out.append(f"n={n}: power mu0.5 {1 - nct.cdf(tc, n - 1, 0.5 * math.sqrt(n) / sig):.2f} "
                    f"mu1.0 {1 - nct.cdf(tc, n - 1, 1.0 * math.sqrt(n) / sig):.2f}")
@@ -46,7 +46,7 @@ for s in (0.14, 0.32, 0.413):
 rng = np.random.default_rng(0)
 for lab, fam, sig in (("H05a SD 0.413", 6, 0.413), ("H03 I_u SD(I_u) 0.584", 3, math.sqrt(2) * 0.413)):
     out = []
-    for n in (8, 12):
+    for n in (8, 12, 16):
         tc = t.ppf(1 - ALPHA / (2 * fam), n - 1)
         for mu in (0.5, 0.75, 1.0):
             x = rng.normal(mu, sig, (200000, n))
@@ -54,10 +54,10 @@ for lab, fam, sig in (("H05a SD 0.413", 6, 0.413), ("H03 I_u SD(I_u) 0.584", 3, 
             out.append(f"n={n} mu{mu} {np.mean((m / se > tc) & (m >= SESOI)):.2f}")
     print(f"class power {lab} | " + " ".join(out))
 
-# 95% t half-widths at n = 12 quoted in the design.
+# 95% t half-widths at n = 16 quoted in the design.
 for lab, sd in (("I_u SD sqrt2*0.413", math.sqrt(2) * 0.413), ("m_raw I SD 2*0.0087", 2 * 0.0087),
                 ("r_gm I SD sqrt2*0.154", math.sqrt(2) * 0.154)):
-    print(f"half-width n=12 {lab}: {t.ppf(0.975, 11) * sd / math.sqrt(12):.3f}")
+    print(f"half-width n=16 {lab}: {t.ppf(0.975, 15) * sd / math.sqrt(16):.3f}")
 
 walls = []
 for f in sorted(glob.glob(f"{sys.argv[1]}/t8b_*_n4000_s?_T8.json")):
@@ -65,3 +65,18 @@ for f in sorted(glob.glob(f"{sys.argv[1]}/t8b_*_n4000_s?_T8.json")):
     walls.append(r["wall_s"]["total"])
 w = np.array(walls)
 print(f"T8B walls n={w.size}: min {w.min():.0f} median {np.median(w):.0f} max {w.max():.0f} s")
+
+# Run counts and wall per stage at 11 parallel workers; a batch takes one run's wall (ASSUMED: no inflation at 11).
+N, W = 16, 11
+STAGES = [("stage 0 parity smokes (dflat, rflat, wsp x1, ipv 0; seed 1)", 4, None),
+          ("shared ref", N, None), ("H03 dflat, rflat, dd", 3 * N, None),
+          ("H05a A pc", N, None), ("H05a B sp0, sp2, spD0", 3 * N, None),
+          ("H05a C calibration (sp0, bracket, 8 rounds; 2 seeds each; serial rounds)", 20, 10),
+          ("H05a C dc", N, None)]
+tot_r = tot_b = 0
+for lab, runs, batches in STAGES:
+    b = batches if batches is not None else -(-runs // W)
+    tot_r, tot_b = tot_r + runs, tot_b + b
+    print(f"cost {lab}: {runs} runs, {b} batches, {b * np.median(w) / 60:.0f}-{b * w.max() / 60:.0f} min")
+print(f"cost total: {tot_r} runs, {tot_b} batches, {tot_b * np.median(w) / 3600:.1f}-{tot_b * w.max() / 3600:.1f} h wall, "
+      f"{tot_r * w.mean() / 3600:.1f} run-hours at the mean wall")

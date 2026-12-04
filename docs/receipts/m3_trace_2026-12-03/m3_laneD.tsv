@@ -1,0 +1,19 @@
+location	value	class	source	note
+paper/jomission_lansa/sections/supplement.tex:36	N1000	MATCH	results/laminar_e2/lfs_n1000_s1_T8.json:n	figure panel label, not running text or caption; PNG present in results/viz/ladder
+paper/jomission_lansa/sections/supplement.tex:36	s1	MATCH	results/laminar_e2/lfs_n1000_s1_T8.json:seed	seed index in panel label
+paper/jomission_lansa/sections/supplement.tex:37	N1000	MATCH	results/laminar_e2/lfs_n1000_s2_T8.json:n	figure panel label; PNG present
+paper/jomission_lansa/sections/supplement.tex:37	s2	MATCH	results/laminar_e2/lfs_n1000_s2_T8.json:seed	seed index in panel label
+paper/jomission_lansa/sections/supplement.tex:38	N1000	MATCH	results/laminar_e2/lfs_n1000_s3_T8.json:n	figure panel label; PNG present
+paper/jomission_lansa/sections/supplement.tex:38	s3	MATCH	results/laminar_e2/lfs_n1000_s3_T8.json:seed	seed index in panel label
+paper/jomission_lansa/sections/supplement.tex:39	N2000	MATCH	results/laminar_e2/lfs_n2000_s1_T8.json:n	figure panel label; PNG present
+paper/jomission_lansa/sections/supplement.tex:39	s1	MATCH	results/laminar_e2/lfs_n2000_s1_T8.json:seed	seed index in panel label
+paper/jomission_lansa/sections/supplement.tex:40	N2000	MATCH	results/laminar_e2/lfs_n2000_s2_T8.json:n	figure panel label; PNG present
+paper/jomission_lansa/sections/supplement.tex:40	s2	MATCH	results/laminar_e2/lfs_n2000_s2_T8.json:seed	seed index in panel label
+paper/jomission_lansa/sections/supplement.tex:41	N2000	MATCH	results/laminar_e2/lfs_n2000_s3_T8.json:n	figure panel label; PNG present
+paper/jomission_lansa/sections/supplement.tex:41	s3	MATCH	results/laminar_e2/lfs_n2000_s3_T8.json:seed	seed index in panel label
+paper/jomission_lansa/sections/supplement.tex:42	N4000	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:n	figure panel label; file is the sw_ run (seed 1 placement-selection run); PNG present
+paper/jomission_lansa/sections/supplement.tex:42	s1	MATCH	results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json:seed	seed index in panel label
+paper/jomission_lansa/sections/supplement.tex:43	N4000	MATCH	results/laminar_e2/lfs_n4000_s2_T8.json:n	figure panel label; PNG present
+paper/jomission_lansa/sections/supplement.tex:43	s2	MATCH	results/laminar_e2/lfs_n4000_s2_T8.json:seed	seed index in panel label
+paper/jomission_lansa/sections/supplement.tex:44	N4000	MATCH	results/laminar_e2/lfs_n4000_s3_T8.json:n	figure panel label; PNG present
+paper/jomission_lansa/sections/supplement.tex:44	s3	MATCH	results/laminar_e2/lfs_n4000_s3_T8.json:seed	seed index in panel label

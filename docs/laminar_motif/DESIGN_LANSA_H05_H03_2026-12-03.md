@@ -102,19 +102,23 @@ re-derived here). pc has also never been run, so its own effect size is UNKNOWN.
   run; an exit of sp0 or ref on seed 41 or 42; r*_u < 0.5 Hz; or, at a probe point (outer end or round), an exit other
   than a PV bound. A probe point where a unit's PV rate leaves its bounds on either seed is not a STOP: that unit's
   rate counts as below r*_u (PV < 0.5 Hz) or above it (PV > 100 Hz) for steps 2 and 3, and the point cannot be
-  chosen in step 4.
+  chosen in step 4. An E or SST exit at a probe point carries no per-unit direction and stays a STOP; at ±200-400
+  pA it is plausible (removing PV drive disinhibits E; INFERRED, no PV-current run exists), so the bracket can cost
+  stage C. That loss is accepted here and listed in open decision 1.
   1. Targets: sp0 on seeds 41-42 gives r*_u and r*_u,s. Reference: ref on seeds 41-42 gives r0_u. A unit with
      |r*_u / r0_u - 1| <= 0.02 is fixed at x_u = 0 and not bisected.
   2. Bracket per other unit: [L_u, H_u] = [0, 400] pA if r*_u > r0_u, else [-400, 0] pA (400 ASSUMED; Neon's
      estimate of sp0's PV input change is 88-326 pA, INFERRED). Run the outer ends (`ipvS±400_...`, `m` for minus);
-     STOP as above if rate_u < r*_u at +400 or rate_u > r*_u at -400 for any unit.
+     STOP as above if rate_u < r*_u at +400 or rate_u > r*_u at -400 for any bisected unit. If all three units are
+     fixed, dc equals ref: dc is not run and phi is reported as "PV rate unchanged by sp0", not computed.
   3. Eight rounds. Each round sets x_u = (L_u + H_u) / 2, rounded to 0.1 pA (token `p` for the point, e.g.
      `ipvS12p5`, `caminos_stack.py:80`), for all bisected units at once, runs `ipvS{x_S}_ipvM{x_M}_ipvD{x_D}` on
      seeds 41-42, then per unit sets L_u = x_u if rate_u < r*_u, else H_u = x_u (PV rate increasing in its own
      current, ASSUMED; the rule holds for either bracket sign). Resolution 400 / 2^8 = 1.6 pA.
   4. Candidates are the outer-end point and the eight round points with no exit on either seed and, on each seed s,
      max_u |rate_u,s / r*_u,s - 1| <= 0.05 (seed-matched; per-seed bound ASSUMED; it stops seed errors cancelling in
-     the mean). Take the candidate with the smallest max_u |rate_u / r*_u - 1| (ties: the earlier round). If a
+     the mean); max_u runs over all three units, fixed ones included, since coupling moves their rates. Take the
+     candidate with the smallest max_u |rate_u / r*_u - 1| (ties: the earlier round). If a
      candidate exists and that value is <= 0.02, its currents are dc; otherwise STOP: calibration outside tolerance,
      dc not run, phi unresolved.
   Units are updated together because they couple through inter-unit E inputs. Per-unit monotonicity of PV rate in
@@ -324,7 +328,8 @@ bounds (operational, not physiological validation), n = 16 fixed, engine `41beee
 Open for the seals:
 1. ASSUMED values not yet ruled: H03 m_raw delta 0.066; stage C bracket ±400 pA, eight rounds, per-seed
    calibration bound 5%; PV and SST upper regime bound 100 Hz; phi bootstrap threshold 2.5% and bad-resample cut SESOI/2; stage C
-   no-bisection band 2%. ASSUMED premises:
+   no-bisection band 2%; acceptance that an E or SST exit at a probe point ends stage C (alternative: a smaller
+   bracket, which risks the outer-end STOP). ASSUMED premises:
    PV rate increasing in its own current (stage C); fresh ref on `41beee6`, seeds 21-36, comparable to T8B on
    `351f6048` (parity shown for ref seed 1, 8 s; it underlies the positive control, delta 0.066 and every SD);
    T8B SDs on 2 df transfer to the sp0, sp2 and dc arms; no wall inflation at 11 workers.
@@ -452,3 +457,5 @@ Both closed every r4 finding and reproduced the cost totals (186 runs, 30 batche
 | bootstrap boundary at exactly 2.5%; zero denominator; SESOI/2 unlisted | Neon minor | true | "2.5% or more"; zero counted bad; SESOI/2 listed in open decision 1 |
 | step 4 minimizes before the per-seed bound; step 2 inequalities implicit | Neon minor | true | per-seed bound filters candidates first; step 2 inequalities explicit |
 | `power_wall.py:6` says D_u | Neon minor | true | ΔB_u (docstring; output unchanged) |
+| r6 re-check (Sonnet, 93/100): E or SST probe exits still STOP | Sonnet | true (inferred risk) | accepted as a possible loss of stage C, stated, owner decision 1 |
+| r6 re-check: outer-end check applied to fixed units; fixed units in max_u; all units fixed | Sonnet minor | true | check on bisected units only; max_u over all three, stated; all fixed means dc = ref, phi not computed |

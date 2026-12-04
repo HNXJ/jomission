@@ -10,6 +10,10 @@ backmatter body text.
 | A (`m3_laneA.tsv`) | results.tex body to line 505 | 395 | 208 | 181 | 5 | 1 | 0 |
 | B (`m3_laneB.tsv`) | abstract, discussion, every table cell with a value, every figure and table caption | 534 | 469 | 65 | 0 | 0 | 0 |
 | C (`m3_laneC.tsv`) | methods.tex and backmatter.tex body text (at 2680012) | 635 | 524 | 97 | 2 | 0 | 12 |
+| D (`m3_laneD.tsv`) | results.tex 506-528 and supplement.tex body text outside captions and tables (at 2680012) | 18 | 18 | 0 | 0 | 0 | 0 |
+
+Lane D: results.tex 506-528 holds numbers only in captions (lane B); the 18 rows are the supplement's figure panel
+labels. With A-D every section file is covered.
 
 Lane C (owner order 2026-12-03: M3 over the entire manuscript) was traced by a Claude worker; the dispatcher resolved
 3 of its 15 UNTRACED rows (methods.tex:131 band 50-150 Hz, `scripts/e2_mid_gamma.py:21`; backmatter.tex:6 aa868ca,

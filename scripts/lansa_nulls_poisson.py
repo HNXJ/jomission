@@ -374,8 +374,8 @@ def nulls(work_arg: str) -> None:
 
     # run 4 first: B draws, K3, then K4
     res = {RUN4: null_run((RUN4, str(weights), B))}
-    if res[RUN4]["vals"]["mid_gamma"][0] != m1:
-        stop("run 4 draw 1 differs from the K5 sealed draw 1 (stream layout)")
+    # diagnostic only (owner 2026-12-04 "Demote to diagnostic"): recorded, never a STOP
+    report["diagnostics"] = {"run4_draw1_equals_K5_sealed_draw1": res[RUN4]["vals"]["mid_gamma"][0] == m1}
     if not res[RUN4]["K3"]:
         stop(f"K3 failed on run 4 (max |dev|/SE {res[RUN4]['K3_max_dev_over_se']:.2f})")
     mod_block = [str(k) for k in wt["keys"]].index("M_E")

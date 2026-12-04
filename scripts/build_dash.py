@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from build_dashboard import check_checklist_summary, checklist_rows, open_stack, results_inventory  # noqa: E402
 
 OUT = ROOT / "dashboards/jomission/index.html"
-FIREWALL = re.compile(r"omission|oxm|blind", re.I)
+FIREWALL = re.compile(r"(?<!j)omission|oxm|blind", re.I)  # (?<!j): the project name jomission is not a hit
 DESIGN = ROOT / "docs/laminar_motif/DESIGN_LANSA_H05_H03_2026-12-03.md"
 # (revision reviewed, reviewer, score, text that must occur in the design doc). The build fails if one is absent.
 REVIEWS = [("r1", "Neon", 48, "Neon mechanistic review of r1 (`1da580a`; 48/100"),
@@ -41,20 +41,30 @@ def jload(rel: str):
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
 
 
-def state() -> tuple[dict, int]:
+WITHHELD = "[withheld by the firewall]"  # must not match FIREWALL itself
+
+
+def hit(x) -> bool:
+    """True when any text in x (a record, list or scalar) matches FIREWALL."""
+    return bool(FIREWALL.search(json.dumps(x, ensure_ascii=False)))
+
+
+def keep(rows: list[dict]) -> tuple[list[dict], int]:
+    """Drop every record holding a firewall hit in any field; return the rest and the dropped count."""
+    out = [r for r in rows if not hit(r)]
+    return out, len(rows) - len(out)
+
+
+def state() -> dict:
     s = jload("manifests/current_state.json")
-    verdicts, hidden = [], 0
-    for k, v in s["latest_verdict"].items():
-        if FIREWALL.search(k) or FIREWALL.search(str(v.get("evidence", ""))):
-            hidden += 1
-            continue
-        verdicts.append({"id": k, "status": v.get("status", "-"), "scope": v.get("scope", "-"),
-                         "evidence": v.get("evidence", "-")})
+    verdicts = [{"id": k, "status": v.get("status", "-"), "scope": v.get("scope", "-"),
+                 "evidence": v.get("evidence", "-")} for k, v in s["latest_verdict"].items()]
+    text = {"next_note": s.get("next_authorized_task_note", ""), "stopped": s.get("stopped_because", ""),
+            "question": s.get("open_scientific_question", "")}
     return {"updated": s.get("updated", "-"), "head": s["scientific_head"].get("main", "-"),
             "gate": s["current_gate"]["id"], "gate_status": s["current_gate"]["status"],
-            "next": s["next_authorized_task"], "next_note": s.get("next_authorized_task_note", ""),
-            "stopped": s.get("stopped_because", ""), "question": s.get("open_scientific_question", ""),
-            "jaxfne": s.get("jaxfne_version", "-"), "verdicts": verdicts}, hidden
+            "next": s["next_authorized_task"], "jaxfne": s.get("jaxfne_version", "-"), "verdicts": verdicts,
+            **{k: WITHHELD if hit(v) else v for k, v in text.items()}}
 
 
 def todo() -> list[dict]:
@@ -90,7 +100,7 @@ def m3() -> list[dict]:
     d = ROOT / "docs/receipts/m3_trace_2026-12-03"
     out = []
     for f in sorted(d.glob("m3_lane*.tsv")):
-        rows = f.read_text(encoding="utf-8").splitlines()[1:]
+        rows = f.read_text(encoding="utf-8").split("\n")[1:]
         c = Counter(r.split("\t")[2] for r in rows if r.strip())
         out.append({"lane": f.stem.replace("m3_lane", ""), "n": sum(c.values()), "classes": dict(c)})
     return out
@@ -108,7 +118,9 @@ def seals() -> list[dict]:
     out = []
     for f in sorted((ROOT / "docs/laminar_motif").glob("SEAL_LANSA_*.md")):
         t = f.read_text(encoding="utf-8")
-        opens = re.findall(r"^\d+\. (.+?)(?=\n\d+\. |\n\n|\Z)", t.split("Open at seal", 1)[-1], flags=re.M | re.S)
+        if "Open at seal" not in t:
+            raise ValueError(f"{f.name}: no 'Open at seal' section")
+        opens = re.findall(r"^\d+\. (.+?)(?=\n\d+\. |\n\n|\Z)", t.split("Open at seal", 1)[1], flags=re.M | re.S)
         out.append({"file": f.relative_to(ROOT).as_posix(), "title": t.splitlines()[0].lstrip("# "),
                     "draft": t.count("DRAFT: not sealed") > 0, "open": [" ".join(o.split()) for o in opens]})
     return out
@@ -117,24 +129,27 @@ def seals() -> list[dict]:
 def data() -> dict:
     rows = checklist_rows()
     check_checklist_summary(rows)
-    st, hidden_v = state()
-    inv = results_inventory()
-    shown = [r for r in inv if not FIREWALL.search(r["path"])]
+    st = state()
     rec = jload("docs/receipts/receipts.json")
-    return {
+    hidden = {}
+    st["verdicts"], hidden["verdicts"] = keep(st["verdicts"])
+    sections = {"checklist": [{"n": n, "cat": c, "obj": o, "pts": p} for n, c, o, p in rows],
+                "decisions": rec["owner_decisions"], "open": open_stack(), "todo": todo(),
+                "results": results_inventory()}
+    for k in sections:
+        sections[k], hidden[k] = keep(sections[k])
+    out = {
         "built": {"commit": git("rev-parse", "--short", "HEAD"), "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
                   "date": git("log", "-1", "--format=%cs")},
         "state": st,
-        "firewall": {"results_hidden": len(inv) - len(shown), "verdicts_hidden": hidden_v,
-                     "pattern": FIREWALL.pattern},
-        "checklist": [{"n": n, "cat": c, "obj": o, "pts": p} for n, c, o, p in rows],
         "tiers": rec["tiers"],
-        "decisions": rec["owner_decisions"],
-        "open": open_stack(),
-        "todo": todo(),
-        "results": shown,
+        **sections,
         "lansa": {"cost": cost(), "m3": m3(), "reviews": reviews(), "seals": seals()},
     }
+    if hit({k: v for k, v in out.items() if k != "built"}):
+        raise ValueError("omission firewall: a hit survived filtering")
+    out["firewall"] = {"hidden": hidden, "pattern": FIREWALL.pattern}
+    return out
 
 
 def main() -> None:

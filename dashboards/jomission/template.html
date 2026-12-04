@@ -64,7 +64,7 @@ td.code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:
 svg text{fill:var(--fg)} svg .mut{fill:var(--mut)}
 .bar{transition:opacity .15s} .bar:hover{opacity:.75}
 #tip{position:fixed;pointer-events:none;background:var(--tipbg);color:var(--tipfg);padding:6px 9px;border-radius:7px;font-size:12px;
-max-width:320px;opacity:0;transition:opacity .12s;z-index:20;box-shadow:var(--shadow)}
+max-width:320px;white-space:pre-line;opacity:0;transition:opacity .12s;z-index:20;box-shadow:var(--shadow)}
 .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:4px}
 .cell{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;
 color:#fff;cursor:default;transition:transform .12s}
@@ -97,8 +97,8 @@ const el = (tag, attrs = {}, html = "") => { const e = document.createElement(ta
 
 function tone(s) {
   s = String(s || "").toUpperCase();
-  if (/^(PASS|DONE|CLOSED|OK|SUCCESS|SEAL-READY|MATCH|DERIVED-OK|RESOLVED)/.test(s)) return "ok";
   if (/(FAIL|MISMATCH|ERROR|VOID)/.test(s)) return "bad";
+  if (/^(PASS|DONE|CLOSED|OK|SUCCESS|SEAL|MATCH|DERIVED-OK|RESOLVED)/.test(s)) return "ok";
   if (/(BLOCK|LOCK|RETIRED|SUPERSEDED)/.test(s)) return "lock";
   if (/(OPEN|PARTIAL|PENDING|INSUFF|REVISE|UNTRACED|STATED|DRAFT|WAIT|PROPOS)/.test(s)) return "warn";
   return "na";
@@ -111,7 +111,7 @@ const tip = $("#tip");
 document.addEventListener("mousemove", e => {
   const t = e.target.closest("[data-tip]");
   if (!t) { tip.style.opacity = 0; return; }
-  tip.innerHTML = t.getAttribute("data-tip");
+  tip.textContent = t.getAttribute("data-tip");
   const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
   tip.style.left = x + "px"; tip.style.top = y + "px"; tip.style.opacity = 1;
 });
@@ -196,18 +196,18 @@ const TABS = [
       ${kpi(total.toFixed(1) + "<span class='mut small'> / 100</span>", "checklist score", true)}
       ${kpi(D.results.length, "result files shown (" + D.results.filter(r => r.sealed).length + " sealed)")}
       ${kpi(openN, "open-stack rows not closed")}
-      ${kpi((todoBy.OPEN || 0) + (todoBy.BLOCKED || 0), "todo open or blocked")}
+      ${kpi(D.todo.filter(t => !/^(DONE|RETIRED)$/.test(t.status)).length, "todo items not DONE or RETIRED")}
     </div>
     <div class="grid two" style="margin-top:12px">
       <div class="card"><h2>Latest verdicts</h2><div id="t-verd"></div></div>
       <div class="card"><h2>Todo by status<small>${D.todo.length} items</small></h2>${hbars(Object.entries(todoBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({l: k, v, c: css("--" + tone(k))})))}
-        <h2 style="margin-top:14px">Test tiers</h2>${hbars(D.tiers.map(t => t.passed == null ? {l: "tier " + t.tier, v: 0, t: t.status, c: css("--na")} : {l: "tier " + t.tier + " " + t.name, v: t.passed, t: `${t.passed}/${t.passed + t.failed}`, c: css(t.failed ? "--bad" : "--ok"), tip: `${esc(t.name)}: ${t.passed} passed, ${t.failed} failed, ${t.skipped ?? 0} skipped @ ${esc(t.commit || "-")}`}))}</div>
+        <h2 style="margin-top:14px">Test tiers</h2>${hbars(D.tiers.map(t => t.passed == null ? {l: "tier " + t.tier, v: 0, t: t.status, c: css("--na")} : {l: "tier " + t.tier + " " + t.name, v: t.passed, t: `${t.passed}/${t.passed + t.failed}`, c: css(t.failed ? "--bad" : "--ok"), tip: `${t.name}: ${t.passed} passed, ${t.failed} failed, ${t.skipped ?? 0} skipped @ ${t.commit || "-"}`}))}</div>
     </div>
     <div class="card" style="margin-top:12px"><h2>Where the project stands</h2>
       <p class="note small"><b>${esc(S.next)}</b> ${esc(S.next_note)}</p>
       ${S.stopped ? `<p class="small"><b>Stopped because:</b> ${esc(typeof S.stopped === "string" ? S.stopped : JSON.stringify(S.stopped))}</p>` : ""}
       ${S.question ? `<p class="small"><b>Open question:</b> ${esc(typeof S.question === "string" ? S.question : JSON.stringify(S.question))}</p>` : ""}
-      <p class="mut small">Scientific head on main ${esc(S.head)} · JaxFNE ${esc(S.jaxfne)} · state updated ${esc(S.updated)} · omission firewall: ${D.firewall.results_hidden} result files and ${D.firewall.verdicts_hidden} verdicts withheld (pattern <span class="code">${esc(D.firewall.pattern)}</span>)</p></div>`,
+      <p class="mut small">Scientific head on main ${esc(S.head)} · JaxFNE ${esc(S.jaxfne)} · state updated ${esc(S.updated)} · omission firewall, records withheld: ${esc(Object.entries(D.firewall.hidden).map(([k, v]) => k + " " + v).join(", "))} (pattern <span class="code">${esc(D.firewall.pattern)}</span>)</p></div>`,
     () => table($("#t-verd"), [{k: "id", h: "lineage / check"}, {k: "status", h: "status", f: chip}, {k: "scope", h: "scope"}, {k: "evidence", h: "evidence", cls: "code"}], S.verdicts, {search: false})],
   ["lansa", "LANSA", () => `
     <div class="grid kpis">
@@ -221,14 +221,14 @@ const TABS = [
       <div class="card"><h2>M3 number trace<small>by lane</small></h2>${stacked(L.m3.map(r => ({...r, label: "lane " + r.lane})), M3K, M3K.map(k => css("--" + tone(k))))}
         <div class="legend">${M3K.map(k => `<span><i style="background:${css("--" + tone(k))}"></i>${k}</span>`).join("")}</div></div>
     </div>
-    <div class="card" style="margin-top:12px"><h2>Execution cost per stage<small>runs; hover for batches and wall</small></h2>${hbars(L.cost.filter(c => c.stage !== "total").map(c => ({l: c.stage.length > 34 ? c.stage.slice(0, 33) + "…" : c.stage, v: c.runs, t: `${c.runs} runs · ${c.batches} b`, c: /calibration/.test(c.stage) ? css("--acc2") : css("--acc"), tip: `${esc(c.stage)}<br>${c.runs} runs, ${c.batches} batches, ${c.min_lo}-${c.min_hi} min`})), {w: 640})}
+    <div class="card" style="margin-top:12px"><h2>Execution cost per stage<small>runs; hover for batches and wall</small></h2>${hbars(L.cost.filter(c => c.stage !== "total").map(c => ({l: c.stage.length > 34 ? c.stage.slice(0, 33) + "…" : c.stage, v: c.runs, t: `${c.runs} runs · ${c.batches} b`, c: /calibration/.test(c.stage) ? css("--acc2") : css("--acc"), tip: `${c.stage}\n${c.runs} runs, ${c.batches} batches, ${c.min_lo}-${c.min_hi} min`})), {w: 640})}
       <p class="mut small">Total: ${esc(L.cost.find(c => c.stage === "total").text)}. Source: docs/laminar_motif/design_h05_h03/outputs.txt.</p></div>
     <div class="grid two" style="margin-top:12px">${L.seals.map(s => `<div class="card"><h2>${esc(s.title)}</h2><p>${chip(s.draft ? "DRAFT · not sealed" : "SEALED")} <span class="code mut">${esc(s.file)}</span></p><p class="small"><b>Open at seal</b></p><ol class="list small">${s.open.map(o => `<li>${esc(o)}</li>`).join("")}</ol></div>`).join("")}</div>`],
   ["checklist", "Checklist", () => `
     <div class="card"><h2>Checklist<small>${D.checklist.length} items × 2 points · ${total.toFixed(1)} / 100</small></h2>
-      ${hbars([...new Set(D.checklist.map(r => r.cat))].map(c => { const it = D.checklist.filter(r => r.cat === c), g = it.reduce((a, r) => a + r.pts, 0), m = 2 * it.length; return {l: c, v: 100 * g / m, t: `${g}/${m}`, tip: `${esc(c)}: ${g} of ${m}`}; }), {max: 100})}
+      ${hbars([...new Set(D.checklist.map(r => r.cat))].map(c => { const it = D.checklist.filter(r => r.cat === c), g = it.reduce((a, r) => a + r.pts, 0), m = 2 * it.length; return {l: c, v: 100 * g / m, t: `${g}/${m}`, tip: `${c}: ${g} of ${m}`}; }), {max: 100})}
       <h2 style="margin-top:14px">Items<small>hover a cell</small></h2>
-      <div class="cells">${D.checklist.map(r => `<div class="cell" style="background:${css(r.pts >= 2 ? "--ok" : r.pts > 0 ? "--warn" : "--bad")}" data-tip="<b>${r.n}. ${esc(r.cat)}</b><br>${esc(r.obj)}<br>${r.pts}/2">${r.n}</div>`).join("")}</div>
+      <div class="cells">${D.checklist.map(r => `<div class="cell" style="background:${css(r.pts >= 2 ? "--ok" : r.pts > 0 ? "--warn" : "--bad")}" data-tip="${esc(`${r.n}. ${r.cat}\n${r.obj}\n${r.pts}/2`)}">${r.n}</div>`).join("")}</div>
       <div class="legend"><span><i style="background:${css("--ok")}"></i>2 points</span><span><i style="background:${css("--warn")}"></i>partial</span><span><i style="background:${css("--bad")}"></i>0</span></div></div>
     <div class="card" style="margin-top:12px"><h2>Owner decisions</h2><div id="t-dec"></div></div>`,
     () => table($("#t-dec"), [{k: "id", h: "id"}, {k: "text", h: "decision"}, {k: "status", h: "status", f: chip}], D.decisions)],
@@ -237,7 +237,7 @@ const TABS = [
     () => { table($("#t-open"), [{k: "id", h: "id"}, {k: "status", h: "status", f: chip}, {k: "open", h: "what is open"}, {k: "decides", h: "decides"}], D.open.map(o => ({...o, cls: o.status.split(/[\s(;,]/)[0].toLowerCase()})), {filterKey: "cls"});
             table($("#t-todo"), [{k: "id", h: "id", cls: "code"}, {k: "status", h: "status", f: chip}, {k: "goal", h: "goal", f: v => esc(String(v).slice(0, 260)) + (String(v).length > 260 ? "…" : "")}, {k: "blocked_by", h: "blocked by", cls: "code"}], D.todo, {filterKey: "status"}); }],
   ["results", "Results", () => `<div class="card"><h2>Results inventory<small>results/*.json · sealed and verdict fields</small></h2><div id="t-res"></div>
-    <p class="mut small">${D.firewall.results_hidden} files withheld by the omission firewall.</p></div>`,
+    <p class="mut small">${D.firewall.hidden.results} files withheld by the omission firewall.</p></div>`,
     () => table($("#t-res"), [{k: "path", h: "file", cls: "code"}, {k: "verdict", h: "verdict / status", f: v => v === "-" ? '<span class="mut">-</span>' : chip(v)}, {k: "sealed", h: "sealed", f: v => v ? chip("SEALED") : ""}, {k: "bytes", h: "bytes"}], D.results.map(r => ({...r, sealed: r.sealed})), {initial: {k: "path", d: 1}})],
   ["boat", "Fixation boat", () => `<p class="mut small" style="margin:0 0 8px">LIF laminar fixation-boat task: <span class="code">dashboards/jaxfne_fixation_boat/index.html</span>, embedded unchanged. <a href="../jaxfne_fixation_boat/index.html" target="_blank" rel="noopener">Open alone ↗</a></p><div class="boatwrap" id="boat"></div>`,
     () => { const b = $("#boat"); if (!b.firstChild) b.appendChild(el("iframe", {src: "../jaxfne_fixation_boat/index.html", title: "fixation boat", loading: "lazy"})); }],
@@ -251,7 +251,8 @@ for (const [id, label] of TABS) {
   main.appendChild(el("section", {class: "tab", id: "p-" + id, role: "tabpanel"}));
 }
 function show(id) {
-  const t = TABS.find(x => x[0] === id) || TABS[0]; id = t[0];
+  const t = TABS.find(x => x[0] === id) || TABS[0];
+  if (t[0] !== id) { id = t[0]; history.replaceState(null, "", "#" + id); }
   if (!done[id]) { $("#p-" + id).innerHTML = t[2](); t[3]?.(); done[id] = 1; }
   document.querySelectorAll(".tab").forEach(p => p.classList.toggle("on", p.id === "p-" + id));
   nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.id === "b-" + id));

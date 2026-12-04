@@ -170,7 +170,7 @@ seeds and must be >= 10 of 12; the Holm family stays 3.
   reaches 0.81 at a change of 0.75). Powers are per member at the first Holm step, upper tail only, and are power to
   reject. The effect class also needs the sample mean >= SESOI; class power (Monte Carlo, seed 0) at SD 0.413 and
   n = 12 is 0.49, 0.98, 1.00 at true changes 0.5, 0.75, 1.0, so a true change equal to the SESOI is classed an
-  effect about half the time. Stage A estimates the pc - ref SD on 12 seeds before stage B is
+  effect about half the time (first Holm step only, so a lower bound). Stage A estimates the pc - ref SD on 12 seeds before stage B is
   scored and reports the achieved power; n does not change after stage A unless a sealed extension rule says so
   (owner decision).
 - Seeds 21-32 and 41-42 appear in no result file name: the largest seed in any `results/` file name is 10

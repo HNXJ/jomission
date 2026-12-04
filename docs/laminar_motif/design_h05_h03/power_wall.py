@@ -2,7 +2,7 @@
 
 Power: one-sample paired t on n seeds at the first Holm step (two-sided 0.05/family), true mean mu, seed SD sigma;
 the upper rejection tail only, P(t > t_crit) under the noncentral t (conservative: the lower tail and later Holm
-steps are ignored; the SESOI condition on the sample mean is not modelled). H05a: family 6, sigma = SD of the
+steps are ignored; the SESOI condition on the sample mean is modelled only in the Monte Carlo class-power block). H05a: family 6, sigma = SD of the
 paired D_u change. H03: family 3, n = 8 and 12, sigma(I_u) = sqrt(2) x paired SD (I sums four independent cells; a paired
 difference has sqrt(2) x the cell SD). SD upper bound: the one-sided
 95% chi-square bound on an SD estimated with 2 df, sigma_hi = s * sqrt(2 / chi2_0.05(2)).

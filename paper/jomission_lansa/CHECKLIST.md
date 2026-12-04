@@ -1,6 +1,6 @@
 # LANSA checklist
 
-Version: 2026-12-04 v2 (Hamm spec and GDSS direction, chat). One row per manuscript item. The main draft is the LaTeX
+Version: 2026-12-04 v3 (Hamm spec and GDSS direction, chat; v3: all S rows in Priority, d-094 reconciled as O21). One row per manuscript item. The main draft is the LaTeX
 in `paper/jomission_lansa/` (main.tex, sections/*.tex) on jomission `dev` (git@github.com:hnxj/jomission.git), read
 at origin/dev 5d15bf7; the paper tree there equals clone `_jomission_clone_2` HEAD ba86b69 (`git diff --quiet`).
 Rows follow source order; floats sit where their environment appears in the source. Gates M1-M5 (clean build, claim
@@ -30,7 +30,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (S rows, score ascending; 25 of 52 shown, ties at 64 cut)
+## Priority (all 51 S rows, score ascending, then row id)
 
 | row | score | S defect (owner or pointer) |
 |---|---|---|
@@ -50,15 +50,41 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-078 | 60 | O3 owner: 0.5.10 unnamed; weight-run delivery misstated |
 | d-096 | 60 | RWS delay and GABA coefficient origin unresolved |
 | d-121 | 60 | T8 control-arm run records absent; delivery unknown |
-| d-061 | 62 | O19 site; Test 2 site |
 | d-002 | 62 | Test 1 and O7 pointers in abstract |
 | d-004 | 62 | O19 owner: "per abstract" claims; Mulvey full text read |
 | d-017 | 62 | Test 1 pointer: mid-depth gamma deficit |
 | d-038 | 62 | O15 owner: T8 vs T8B values unlabelled |
+| d-061 | 62 | O19 site; Test 2 site |
 | d-095 | 62 | E1b gate-3 positive-control arrays absent |
 | d-143 | 62 | O12 owner: "Q (nS)" header is a weight, not weight x tau |
 | d-015 | 64 | O20 pointer: table PASS row |
 | d-024 | 64 | O2 site results.tex:171 |
+| d-049 | 64 | O5 site: r_gamma naming; O13 (pointer d-109) |
+| d-054 | 64 | O10 site (pointer d-053) |
+| d-063 | 64 | O19 site :39; Test 1 inference repeated (d-017) |
+| d-079 | 64 | O3 site methods.tex:43 (pointer d-078) |
+| d-109 | 64 | O13 owner: 0.852 grid vs 0.853 optimizer unnamed |
+| d-127 | 64 | LFS objects not verified on a fresh clone |
+| d-130 | 64 | PNG regeneration in fixed fonts not established |
+| d-097 | 65 | Test 4 owner: readout dependence on rho |
+| d-102 | 65 | Test 5 owner: calls flipped by t quantiles |
+| d-006 | 66 | O19 site introduction.tex:33 (pointer d-004) |
+| d-027 | 66 | Test 5 site: seed-2/3 crossing and halves calls |
+| d-042 | 66 | O6 site (pointer d-043) |
+| d-050 | 66 | O4 site (pointer d-048) |
+| d-073 | 66 | O19 site discussion.tex:94 (pointer d-004) |
+| d-080 | 66 | T8 delivery flags site (pointer d-121) |
+| d-081 | 66 | event delivery stated without JaxFNE source read |
+| d-083 | 66 | O12 site: Q basis (pointer d-143) |
+| d-093 | 66 | O20 site methods.tex:139 (pointer d-012) |
+| d-099 | 66 | density `.mat` SHA-256 unverified (with d-125) |
+| d-123 | 66 | O10 site methods.tex:382 (pointer d-053) |
+| d-145 | 66 | O12 and SOM label sites (d-143, d-074) |
+| d-028 | 68 | Test 5 site: crossing column (pointer d-102) |
+| d-031 | 68 | Test 1 site: weight runs 19-21 (pointer d-016) |
+| d-035 | 68 | T8 control-arm records site (pointer d-121) |
+| d-124 | 68 | T8 records site (pointer d-121) |
+| d-154 | 68 | T8 records site (pointer d-121) |
 
 | item-id | type | section | subject | score | status |
 |---|---|---|---|---|---|
@@ -155,7 +181,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-091 | paragraph | method | method-18 density in the loop products | 89 | done |
 | d-092 | paragraph | method | method-19 readout under independent units | 84 | pending |
 | d-093 | paragraph | method | method-20 E0 design; synthetic controls | 66 | pending |
-| d-094 | paragraph | method | method-21 E1 design and criteria | 64 | pending |
+| d-094 | paragraph | method | method-21 E1 design and criteria | 80 | pending |
 | d-095 | paragraph | method | method-22 E1b design (post-hoc band) | 62 | pending |
 | d-096 | paragraph | method | method-23 currents to LFP; RWS origin | 60 | pending |
 | d-097 | paragraph | method | method-24 RWS proxy and probe kernel | 65 | pending |
@@ -315,7 +341,7 @@ its remaining obligation is the rubric gate named.
 - d-091 [—] close when: rubric M3 trace · evidence: sections/methods.tex:125-129 · disposition: rubric M3
 - d-092 [E] close when: "The Results report" removed · evidence: sections/methods.tex:131 · disposition: fix
 - d-093 [S] close when: d-012 closed · evidence: sections/methods.tex:139 · disposition: fix
-- d-094 [S] close when: Hamm rules whether the 2 Hz edge clause, applied by code and absent from seal S2, counts as sealed; d-013 O7 ruling applied · evidence: sections/methods.tex:142 · disposition: Hamm decides (edge clause; not an O-id)
+- d-094 [E] close when: d-013 O7 ruling applied · evidence: sections/methods.tex:142 (edge clause corrected per triage O21: S2 binds the E0 readout, E1_SEAL.md:26 and caminos_analysis.py:72 at e944198; excess >= 4 with oscillates false only at seed 3, rho = 4, results/laminar_e1/e1_rho4_seed3.json) · disposition: Hamm decides (O7, owner d-013)
 - d-095 [S] close when: the 15 gate-3 arrays are tracked and hashed, or gate 3 is stated as not re-checkable; paragraph ≤ 300 words · evidence: sections/methods.tex:153 ("not in the repository or in the hash manifest D6") · disposition: verify
 - d-096 [S] close when: RWS delay 6 ms and GABA coefficient 1.65 matched to a page of Mazzoni2015, or the attribution is removed · evidence: sections/methods.tex:171 ("origin ... is unresolved"); sections/discussion.tex:79 · disposition: verify
 - d-097 [S] close when: Test 4 sealed, run and registered, and the readout's dependence on rho = alpha(80+V_ref)/|V_ref| is reported · evidence: sections/methods.tex:173-179; spec Test 4 · disposition: wait Test 4
@@ -380,8 +406,8 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 154 (paragraph 111, table 18, figure 12, caption 12, bibliography 1).
-- Class: S 52 (scores 52-68), E 51 (75-89), none 51 (89).
+- Class: S 51 (scores 52-68), E 52 (75-89), none 51 (89).
 - Status: pending 103, done 51, semi-final 0, final 0.
 - Disposition (primary): fix 60, rubric M3 50, verify 19 (d-013 also Hamm decides O7), Hamm decides 13, wait Test 12
   (Test 1: 4, Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 3).
-- Mean score: 77.18 (awk over the table, 2026-12-04).
+- Mean score: 77.29 (table, 2026-12-04, v3). Means across versions (v1 72.9, v2 77.18, v3 77.29) change with classification and scoring rules, not with manuscript content; they are not manuscript quality, which is the rubric score in quality_rubric.md.

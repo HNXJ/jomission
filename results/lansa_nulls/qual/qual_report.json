@@ -1,0 +1,39 @@
+{
+ "git_sha": "85cf1b8c2c9bd3047f2ce3f50502ce26d67e99a6",
+ "engine_source": "jaxfne 41beee6aaafac839d6e97329c3781d2b507ce685 (git archive 41beee6 jaxfne; 208 files; version string 0.5.10; written 2026-12-02 for EPH-1)\n",
+ "Q0_source_equal": true,
+ "Q0_check_engine_equal": true,
+ "Q1_npz_sha256": "fcad6c7e5a77c4992c2d86db0febad76d9493fa24d245a05aa76466ed6681836",
+ "Q1": true,
+ "spikes_sha256": "c0f5a42aa9485c2f030437c47c781cfb2d2475d2c2abf9877ebc3b3fbe1347c4",
+ "Q2_counts_equal": true,
+ "Q2_raster_equal": true,
+ "Q2": true,
+ "Q3_edges_equal": true,
+ "Q3": true,
+ "Q4_max_relerr": [
+  4.933840316685729e-08,
+  3.3658058397369885e-08,
+  5.350110680624539e-08,
+  5.371883823057375e-08,
+  5.507643200284106e-08,
+  5.5465296196089916e-08,
+  3.2500875039859475e-08,
+  3.75979962208952e-08,
+  6.138315974696512e-08
+ ],
+ "Q4": true,
+ "Q5_seed2_max_relerr": [
+  0.011921349223051459,
+  0.009122930660230778,
+  0.0081224206132102,
+  0.013459429780925578,
+  0.010801987940009108,
+  0.007812060553252751,
+  0.00866829255772277,
+  0.010518819005980137,
+  0.00951570923485924
+ ],
+ "Q5": true,
+ "PASS": true
+}

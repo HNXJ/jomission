@@ -8,6 +8,7 @@
    "covers": "workspace, JaxFNE identity, manifest schemas, gate definition, drive invariant, estimator/lineage validators, sealed-artifact immutability, verdict semantics, Pages firewall, AGENTS policy",
    "tests": [
     "tests/test_agents_policy.py",
+    "tests/test_build_dash.py",
     "tests/test_deviation_estimator.py",
     "tests/test_dropin_packets.py",
     "tests/test_environment_provenance.py",

@@ -1,116 +1,183 @@
-# LANSA next lineages: H05 (SST→PV) and H03 (density × SST/PV), design draft (2026-12-03)
+# LANSA next lineages: H05 (SST→PV) and H03 (density × SST/PV), design draft r2 (2026-12-03)
 
 Status: DRAFT design, not a spec, not sealed, not authorized to run. Owner order 2026-12-03 (second message):
 "Prepare the next scientific lineage around H05 and H03, prioritizing mechanistic identification over additional
 correlation optimization. Develop falsifiable designs, controls, physiological constraints and resource estimates
 before requesting seals." Every value marked ASSUMED is a proposal for the owner to fix at sealing.
 
+Revision r2 applies the Neon mechanistic review of r1 (`1da580a`; 48/100, REVISE). Each finding was checked against
+the source before use; the disposition table is at the end.
+
 Shared lessons carried in (each with its source):
 - A failed positive control stops a lineage without testing its hypothesis (`docs/receipts/eph1_result.md`):
-  each lineage below opens with a readout-sensitivity stage on a perturbation whose effect is already known or
-  large.
+  each lineage opens with a readout-sensitivity stage, and a STOP there leaves the hypothesis untested, not
+  contradicted.
 - Scored-map changes can be pure source gain (`docs/receipts/t8b_result.md`): every arm is read through the T8B
   gain-null decomposition (a_u, D_u, G, dC_uv, phi), not through r_ab and r_gm alone.
-- Three seeds give a 95% t-interval 2.15 times the T8 rule bound (Table S6): the seed count below is derived from
-  T8 paired SDs, and the t-interval is prospectively specified.
-- Paired seeds preserved little in EPH-1 (r 0.16-0.39, `docs/receipts/eph1_diag/eph1_diagnostics.md` D7): the
-  power estimate assumes independent-seed variance, not the paired gain.
+- Three seeds give a 95% t-interval 2.15 times the T8 rule bound (Table S6): seed counts below come from the
+  per-seed SDs of the estimand each falsifier uses, and the intervals are prospectively specified.
 
 ## Lineage H05a: SST→PV weight at fixed counts
 
 **Question.** Does the within-unit SST→PV synapse organize each unit's frequency composition, with SST and PV
-counts and every other rule fixed? (LANSA-H05, status untested within the model, owner-ratified 2026-12-03.)
+counts and every other rule fixed? (LANSA-H05, untested within the model, owner-ratified 2026-12-03.)
 
-**Estimand.** Per unit u, the paired change against the reference on matched seeds of D_u (log alpha-beta/gamma
-power ratio of the unit's source), a_u (frequency-independent gain), PV rate and PV-population peak frequency;
-secondary r_ab, r_gm, G, dC_uv. Principal delta: the SST→PV weight. Nothing else changes.
+**What the arm changes (OBSERVED in code).** `sst_pv` stays on the 8 ms `gaba` receptor, the same decay as
+`pv_pv`; only `sst_e` moves to the 15 ms SST receptor (`jomission/laminar/caminos_stack.py:324-325`). H05a therefore
+tests fast SST→PV inhibition, not slow SST kinetics. The LFP proxy weights sum onto E cells only
+(`caminos_stack.py:398`), so SST→PV reaches the readout only through PV→E and the rest of the circuit. The weight
+change is one parameter, but its dynamical effect is not local: removing SST→PV raises PV rate, which changes E and
+SST through the other rules and, through 160 inter-unit E inputs per cell, the other units (INFERRED). That spread is
+the mechanism under test, not a confound; the decomposition and Stage C separate how it acts.
+
+**Estimand.** Per unit u, the paired change against ref on matched seeds of D_u (log alpha-beta/gamma power ratio
+of the unit's source; primary), a_u, PV rate and PV-population peak frequency; secondary r_ab, r_gm, G, dC_uv.
 
 **Physiological constraint.** Cortical SST cells inhibit PV cells, and PV→SST and SST→SST connections are weak
-(review: Tremblay2016, in `refs.bib`, cited from recall and not re-read here; the primary paired-recording source, Pfeffer et al. 2013, is not in
-`refs.bib` and is UNVERIFIED here). Weight scaling at 0 and 2 stays within the model's existing rule set; arms
-that add PV→SST or SST→SST are counterfactual and go to H05b.
+(review: Tremblay2016, in `refs.bib`, cited from recall and not re-read here; the primary paired-recording source,
+Pfeffer et al. 2013, is not in `refs.bib` and is UNVERIFIED here). Weight scaling at 0 and 2 stays within the
+model's rule set; arms that add PV→SST or SST→SST are counterfactual and go to H05b.
 
-**Arms** (all layouts parse in `caminos_stack.variant` at 78c687e; the `wRUX` knob is built and has never been
-used in a run, `docs/receipts/lansa_h05_reconciliation_2026-12-02.md`):
+**Arms** (all layouts parse in `caminos_stack.variant`; the `wRUX` knob is built and has never been used in a run,
+`docs/receipts/lansa_h05_reconciliation_2026-12-02.md`):
 
 | arm | layout suffix on `e2_3unit_n4000_dens_k1_kd1_sst15` | role |
 |---|---|---|
 | ref | none | reference |
-| pc | `ipva50` | stage A positive control: +50 pA on every PV cell (the T4 magnitude, sealed in S6, never run) |
+| pc | `wppS0_wppM0_wppD0` | stage A sensitivity: PV→PV removed in every unit (same `wRUX` path, same 8 ms PV-targeted receptor, no LFP-weight change) |
 | sp0 | `wspS0_wspM0_wspD0` | principal: SST→PV removed in every unit |
 | sp2 | `wspS2_wspM2_wspD2` | principal: SST→PV doubled in every unit |
-| spD0 | `wspD0` | locality: SST→PV removed in D only, where SST/PV is highest (rho 2) |
-| rm | `ipvS{x}_ipvM{y}_ipvD{z}` | stage C rate-matched control: PV currents set to reproduce sp0's per-unit PV rates |
+| spD0 | `wspD0` | secondary, locality: SST→PV removed in D only (rho 2); not in the falsifier family |
+| dc | `ipvS{x}_ipvM{y}_ipvD{z}` | stage C: DC current on PV calibrated to sp0's per-unit PV rates |
+
+r1's pc (`ipva50`, +50 pA on every PV cell) is dropped: it could pass on a_u while D_u stayed blind, and its size
+is a small fraction of the PV input change sp0 makes (Neon estimate ~0.8 mV against ~88-326 pA; INFERRED, not
+re-derived here). pc has also never been run, so its own effect size is UNKNOWN.
 
 **Stages.**
-- 0, builder: red-first tests that `wspU0` yields zero realized SST→PV conductance in unit U and leaves every
-  other rule's edges and weights bitwise equal; V0 schematic per arm.
-- A, sensitivity: ref and pc on the test seeds. STOP if no unit's D_u or a_u under pc has a 95% t-interval that
-  excludes 0 (readout blind to PV dynamics; H05 then stays untested with this readout).
+- 0, builder: red-first tests that `wspU0` and `wppU0` yield zero realized conductance on their rule in unit U,
+  that zero-weight edges deliver zero conductance under the run's delivery route, and that every other rule's
+  edges and weights stay bitwise equal; V0 schematic per arm.
+- A, sensitivity: ref and pc on the test seeds. STOP (H05 stays untested with this readout) unless at least one
+  unit's paired D_u change under pc has a 95% t-interval excluding 0. a_u is reported and not used for the gate.
 - B, principal: sp0, sp2, spD0. V1 rasters before any score is read.
-- C, mechanism separation (only if B shows an effect): calibrate rm on calibration seeds only, by a sealed
-  rule (ASSUMED: grid of PV currents, tolerance 5% of each unit's sp0 PV rate), then run rm on the test seeds.
-  phi_rate = fraction of sp0's D_u change that rm reproduces. phi_rate >= 0.8 (ASSUMED) reads as "SST→PV acts
-  through PV rate"; phi_rate <= 0.2 as "through timing or structure, not rate"; between is unresolved.
+- C, mechanism separation (only if B classes an effect, below): calibrate dc on calibration seeds only, by a sealed
+  rule (ASSUMED: grid of PV currents per unit, each unit's PV rate within 2% of sp0's), then run dc on the test
+  seeds. dc is DC-excitability mimicry, not a pure rate control: it keeps SST→PV volleys and their conductance
+  shunt, and it does not match PV rate variance, PV synchrony, E or SST rates. Those are reported per unit (E, PV,
+  SST rates; PV CV and population synchrony; `gaba` and `gaba_sst` shares of the RWS proxy).
+  phi_dc,u = (D_u(dc) - D_u(ref)) / (D_u(sp0) - D_u(ref)), computed only for units where sp0's mean |change| is
+  at least the SESOI. phi in [0.8, 1.2] (ASSUMED): "reproduced by DC excitability"; phi in [-0.2, 0.2]: "not
+  reproduced"; otherwise unresolved.
 
-**Prediction and falsifier (within the model).** Supported if sp0 or sp2 changes D_u in at least one unit with a
-95% t-interval excluding 0 and |mean D_u| >= 0.5 (ASSUMED minimum effect; T8B ratio arms moved D_S by -2.6 to -3.0
-and D_D by 1.7 to 4.3). Contradicted if stage A passes and both sp0 and sp2 leave every D_u with t-intervals inside
-+-0.5. Anything else is unresolved. The direction is not predicted in advance (two-sided).
+**Stop states (per run; ASSUMED bounds).** A run whose scored-window mean rate leaves E 0.1-50 Hz in any unit, or
+drops PV or SST below 0.5 Hz in any unit, is labelled regime exit: reported with V1 rasters and excluded from the
+falsifier. Reference E rates are 0.39-1.58 Hz (Results, T8). If more than a third of an arm's seeds exit the
+regime, that arm is reported as regime exit and the falsifier is not computed for it.
+
+**Missing seeds.** A run that fails (exception or non-finite output) is rerun once on the same seed and engine; if
+it fails again it is recorded missing. The falsifier needs n >= 10 of 12 per arm; below that the arm is unresolved.
+
+**Prediction and falsifier (within the model).** Primary family: {sp0, sp2} × {S, M, D}, 6 paired D_u changes,
+Holm-adjusted at familywise 0.05, two-sided (direction not predicted). SESOI 0.5 in D_u (ASSUMED; T8B ratio arms
+moved D_S by -2.6 to -3.0 and D_D by 1.7 to 4.3). Each member is classed:
+- effect: Holm-adjusted interval excludes 0 and |mean| >= SESOI;
+- small effect: Holm-adjusted interval excludes 0 and |mean| < SESOI;
+- null within SESOI: plain 95% t-interval inside ±SESOI and including 0;
+- unresolved: anything else.
+
+Supported if stage A passed and at least one member is an effect. Contradicted if stage A passed and all six are
+null within SESOI. A small effect alone is reported as such and is neither. spD0 is reported with plain intervals.
 
 ## Lineage H05b: reversed asymmetry (counterfactual; after H05a)
 
-Adds PV→SST and SST→SST rules (`ITEM03_SEAL_PROPOSAL.md:96` C4 planned "SST→PV removed; PV→SST and SST→SST added",
-never run). Needs a builder delta with its own qualification and red tests, so it is a separate lineage, sealed
-only after H05a, and labelled counterfactual against the physiological constraint above.
+`ITEM03_SEAL_PROPOSAL.md:96` C4 planned "SST→PV removed; PV→SST and SST→SST added", never run. That bundles two or
+three structural deltas. H05b is split into single-rule arms: +PV→SST, +SST→SST, then the combination. Each needs a
+builder delta with its own red tests and qualification, so H05b is a separate lineage, sealed only after H05a, and
+labelled counterfactual against the constraint above.
 
 ## Lineage H03: density × SST/PV factorial
 
 **Question.** Do density and the SST/PV ramp jointly generate the crossover, beyond the sum of their single
-effects? (LANSA-H03, candidate; joint sufficiency not established.) T8 ran three of four cells of a 2×2
-factorial (ref, dflat, rflat; `SEAL_T8.md`); the double-flat cell was never run.
+effects? (LANSA-H03, candidate; joint sufficiency not established.) T8 ran three of four cells of a 2×2 (ref,
+dflat, rflat; `SEAL_T8.md`); the double-flat cell was never run.
 
-**Cells** (fresh test seeds, one engine, all rerun; the double-flat layout parses at 78c687e):
+**Cells** (fresh test seeds, one engine, all rerun; the double-flat layout parses):
 
 | | SST/PV ramp | SST/PV flat 0.794 |
 |---|---|---|
 | density (dens, kd) | ref `e2_3unit_n4000_dens_k1_kd1_sst15` | rflat `..._dens_k1_kd1_sst15_rhof0p794` |
 | flat density | dflat `e2_3unit_n4000_k1_sst15` | dd `e2_3unit_n4000_k1_sst15_rhof0p794` (new) |
 
-**Estimands.** Main effects and the interaction contrast I = (ref - dflat) - (rflat - dd), per seed, for r_ab,
-r_gm, a continuous crossing margin (to be defined from the scorer's crossing_2se code before sealing; the binary
-crossing reached 2 of 3 reference seeds in T8 and is too unreliable as a primary), D_u and a_u.
+**Scope (OBSERVED from `caminos_stack.layout`).** E totals 12,000 in every cell. Column SST totals are not conserved:
+ref 880, dflat 1025, rflat 996, dd 996; PV 1371, 1225, 1255, 1254. Flattening density adds 145 SST cells under the
+ramp and none under the flat ratio, so the factorial is over the construction rules of `SEAL_T8.md:35-37`, not
+over density and ratio as isolated quantities.
 
-**Positive control.** dflat versus ref on r_gm: T8 measured a paired mean of 1.14, 95% t-interval [0.76, 1.53]
-(Table S6). STOP if the fresh-seed 95% t-interval includes 0 (readout or engine drift).
+**Primary readout: crossing margin.** m_raw = min(-Δ_0, Δ_last), with Δ_c the alpha-beta minus gamma profile at
+probe contact c, the quantity whose sign and 2-SE size the scorer's crossing test reads
+(`scripts/e2_motif_figure.py:134`, `cross = dlt[0] < -2 se[0] and dlt[-1] > 2 se[-1]`). m_raw > 0 is a raw crossing.
+T8B values (OBSERVED, recomputed from `results/laminar_e2/t8b_*_motif.json`, image bands, sum over cells): ref
+0.111-0.127; dflat -0.019 to -0.006; rflat -0.054 to -0.038; paired ref - dflat 0.132 (SD 0.0014, n = 3).
 
-**Prediction and falsifier.** Joint generation (within the model) is supported if I on the crossing margin has a
-95% t-interval excluding 0 in the direction ref > sum of single effects, and dd shows no crossing on any seed.
-Contradicted if I's t-interval lies inside +-delta (ASSUMED delta: half the ref-minus-dflat margin effect). The
-gain-null fraction phi is reported per cell, so a gain-only interaction is labelled as such.
+**Estimands.** Main effects and I = (ref - dflat) - (rflat - dd) per seed on m_raw (primary). I on m_raw is
+readout-level joint sufficiency: the probe map normalizes power across depth, so I can be non-zero when unit-level
+composition adds (Neon's T8B estimate I(G) ≈ -0.06 assumes dd ≈ 0 by symmetry; INFERRED, dd never run). I is
+therefore also reported on G, each D_u, contrast_M, r_gm and the gain-null m_raw; a circuit-level reading needs I
+on D_u to agree in sign.
 
-## Seeds and power (DERIVED, assumptions stated)
+**Positive control.** ref - dflat on m_raw (T8B 0.132). STOP if its fresh-seed 95% t-interval includes 0 (readout or
+engine drift).
 
-Test seeds 21-28 (n = 8) and calibration seeds 31-32: disjoint from every seed used so far (1-10 EPH-1, 4-6 T1,
-6-8 E1b). From T8 paired SDs (Table S6): r_gm SD 0.154 gives a 95% t-interval half-width of
-2.365 × 0.154 / sqrt(8) = 0.129 at n = 8, against 0.38 at n = 3; r_ab SD 0.015-0.05 is already small. D_u seed SDs
-are not in Table S6 and are UNKNOWN; the half-width for D_u is computed after stage A and reported, not used to
-change n.
+**Prediction and falsifier.** delta = 0.066, fixed now as half the T8B ref - dflat m_raw effect (not from test
+seeds). Super-additive (joint generation supported): 95% t-interval of I has lower bound > 0 and mean I >= delta.
+Additive: interval inside (-delta, delta). Sub-additive: upper bound < 0 and mean I <= -delta. Additive or
+sub-additive contradicts joint generation within the model; anything else is unresolved. dd's own m_raw interval is
+reported; r1's "dd shows no crossing on any seed" veto is dropped (uncalibrated). Stop states and missing seeds
+follow H05a, with n >= 7 of 8.
+
+## Seeds and power (DERIVED; scripts and their output in `docs/laminar_motif/design_h05_h03/`)
+
+- H05a: per-seed D_u-change SDs in T8B are 0.07-0.41 (`results/laminar_e2/t8b_summary.json`, per_seed D, four
+  arms × three units). With the worst SD 0.41 the Holm first-step half-width (t(1 - 0.05/12)) is 0.53 at n = 8,
+  0.38 at n = 12, 0.31 at n = 16; plain 95% half-widths 0.35, 0.26, 0.22. n = 8 cannot class an effect at SESOI
+  0.5 when the SD is at the top of that range. Proposal: n = 12, test seeds 21-32.
+- H03: cell SD of m_raw ≤ 0.0087 in T8B; with four independent cells SD(I) = 2 × 0.0087 and the 95% half-width is
+  0.015 at n = 8, against delta 0.066. On r_gm (T8 paired SD 0.154, driven by one ref seed; Table S6) the I
+  half-width is 0.18 at n = 8 (√2 × the pairwise 0.129). Proposal: n = 8, seeds 21-28, sharing ref with H05a.
+- Calibration seeds 41-42. All disjoint from seeds used so far (1-10 EPH-1, 4-6 T1, 6-8 E1b, 1-3 T8/T8B).
+- r_ab paired SDs in T8 are 0.013-0.038 (`paper/jomission_lansa/data/t8_paired_intervals.json`).
 
 ## Resources (DERIVED from 24 recorded n4000, 8 s runs: wall 239-683 s, median 463 s, CPU, `wall_s.total`)
 
 | lineage | runs | wall at 11 parallel workers (INFERRED: batches × 463-683 s) |
 |---|---|---|
-| H05a A+B | ref, pc, sp0, sp2, spD0 × 8 = 40 | 4 batches, 31-46 min |
-| H05a C | calibration about 12 + rm × 8 = 20 | about 2-3 batches plus serial bisection rounds, about 1 h |
-| H03 | 4 cells × 8 = 32; ref shared with H05a if sealed together: 24 | 3 batches, 23-34 min |
+| H05a A+B | ref, pc, sp0, sp2, spD0 × 12 = 60 | 6 batches, 46-68 min |
+| H05a C | calibration about 12 + dc × 12 = 24 | 3 batches plus serial calibration rounds, about 1-1.5 h |
+| H03 | dflat, rflat, dd × 8 = 24 (ref shared) | 3 batches, 23-34 min |
 
 Storage: about 3.7 MB per `.npz` run. Host cap 11 workers, BLAS threads 1 (`~/.claude/rules/host.md`).
 
 ## Order and open decisions (owner)
 
-1. Order proposal: H03 first (no builder change, a known positive control, one new cell), then H05a A-B, then C,
-   then H05b. Sharing the ref arm across H03 and H05a needs both seals before either runs.
-2. Values marked ASSUMED: minimum D_u effect 0.5, phi_rate cuts 0.8 and 0.2, rm tolerance 5%, H03 delta.
-3. Crossing-margin definition, from the scorer, before sealing H03.
-4. Engine: the version ruling that covers these runs (JaxFNE commit and delivery recorded per run, as in T8B).
+1. Order: H03 first (no builder change, strong positive control, one new cell), then H05a stage 0, A, B, then C,
+   then H05b. Sharing ref needs both seals before either runs.
+2. ASSUMED values: SESOI 0.5 (H05a), phi cuts 0.8-1.2 and ±0.2, dc rate tolerance 2%, regime-exit bounds, n = 12
+   (H05a) and n = 8 (H03), H03 delta 0.066 (fixed from T8B).
+3. Engine: the version ruling that covers these runs (JaxFNE commit and delivery recorded per run, as in T8B).
+
+## Disposition of the Neon review of r1 (2026-12-03)
+
+| Neon finding | check | action |
+|---|---|---|
+| H03 support and contradiction overlap; delta from test seeds | OBSERVED in r1 text | rules made disjoint; delta fixed from T8B |
+| pc passes on a_u; +50 pA too small; wrong mechanism | r1 gate OBSERVED; magnitudes INFERRED (Neon) | gate on D_u; pc = PV→PV removal |
+| I on crossing margin mixes readout and circuit | normalization OBSERVED (`e2_scorer.py:66`); I(G) INFERRED | I reported on six readouts; circuit reading conditioned on D_u |
+| power ignores D_u SDs and √2 for I | SDs recomputed (0.07-0.41) | n = 12 for H05a; √2 applied |
+| moderate effect classed as contradicted; no multiplicity, stop or missing-seed rules | OBSERVED in r1 text | four classes, Holm over 6, stop and missing-seed rules |
+| rate-matched control confounds shunt, SST volleys, synchrony; phi undefined | INFERRED, accepted | renamed DC mimicry, limits stated, phi defined with floor |
+| column SST totals differ across cells | OBSERVED: 880, 1025, 996, 996 | scope statement |
+| 8 ms `sst_pv`; RWS fixed V_ref and equal GABA weight | OBSERVED (`caminos_stack.py:324-325`, `e2_motif_figure.py:48,74`) | stated; GABA shares reported in C |
+| H05b bundles deltas | OBSERVED | split |
+| r_ab SD misquoted | OBSERVED 0.013-0.038 | corrected |
+| E/PV regime collapse under sp0 or sp2 | INFERRED | regime-exit stop state |

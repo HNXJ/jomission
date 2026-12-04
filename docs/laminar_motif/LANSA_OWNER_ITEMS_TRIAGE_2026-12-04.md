@@ -1,0 +1,32 @@
+# Triage of lit-loop owner items O1–O20 (2026-12-04)
+
+Source: `LANSA_LIT_LOOP_2026-12-03.md`, "Owner items". The line numbers there predate commit 2c4ccd5 (sentence splits), so sites are anchored by text.
+
+- **Factual correction.** Evidence settles the item, and the fix does not change a claim. The agent fixes it, a non-writer reviews it, and it goes into the manuscript.
+- **Evidence gap.** A claim lacks a record or a test. It goes to provenance recovery or to the five draft specs. If provenance is unrecoverable, the claim is classed unsupported (owner order 2026-12-04).
+- **Decision.** A genuine scientific or structural choice. It goes to Hamm.
+
+| id | class | basis | action |
+|---|---|---|---|
+| O1 | factual | The T1 pass rule (S4/S7) requires both band criteria. The text calls r_gm secondary. | Reword to "the pass rule requires both"; check against the SEAL text. |
+| O2 | factual (changes a limitation sentence) | Every recorded config field of eph1_off equals t8_ref s1 except seed, version, git and realized edges. SEAL_EPH1 defines the off arm as bitwise t8b_ref. The eph1_off s1 npz SHA-256 equals t8b_ref s1 (fcad6c7e…). results "none exists for seed 6" is false: eph1_off s4–6 exist (JaxFNE 0.5.10, unscored, npz untracked). | State that eph1_off s4–6 exist as unscored reference-layout runs on 0.5.10. Scoring them is a new analysis. |
+| O3 | factual + evidence gap | Tracked E2 run records (JSON with layout and seed) by version: 0.5.8 = 44, 0.5.9 = 87, 0.5.10 = 31 (EPH-1). On disk 44 / 88 / 33: the extra are untracked t8a_port_ref s1 (0.5.9) and two EPH-1 smoke records (0.5.10). methods.tex never names 0.5.10; supplement.tex and backmatter.tex do. methods.tex:43 says the weight runs have no delivery mode, but their 3 records state 0.5.9 and event. The "T1 reference level" seeds 2–3 are lfs_n4000_s2/s3, whose records state 0.5.8, consistent with Methods. Seven families have verdicts and no run JSON (3 verdicts each, checked): t1_kd1, t1_sst15, t1_sstd15 and t8_{dflat,drev,rflat,rrev}. | Factual: add 0.5.10 (31 EPH-1 records) and correct the weight-run delivery. Gap: state the seven verdict-only families as version unknown. |
+| O4 | factual | 0.853 (with cross terms, results "gamma depth correlation") and 0.845 (constrained optimum, table rows r_γ and r_gm) are different quantities. 0.657 is without cross terms. | Name each quantity where it appears. |
+| O5 | factual | Three names for one band-mean profile correlation. | One symbol, r_γ (already in the table), across text, table and Methods; r_gm stays the scored map. |
+| O6 | factual | results "All eight arm-outcome differences" vs table tab:t8 with 16 cells. | Count against `t8b_summary.json` and name the set. |
+| O7 | decision | Whether the sealed verdict word INCONCLUSIVE counts as the one allowed hedge. | Owner recommendation (2026-12-04): keep INCONCLUSIVE as a formal verdict. Awaiting ruling. |
+| O8 | factual | results "as sealed in S8" (10–80 Hz); the abstract says the band was chosen after re-reading seeds 1–3. Git: draft 37393ff and seal 4c99e05, both 2026-11-19. methods.tex already states that the seal follows the re-read. | Replace "as sealed" in results with the post-hoc qualifier at the first mention. |
+| O9 | evidence gap (provenance done) | results "seed-0 arm-B smoke case at rho = 4": UNRECOVERED (nothing in results, docs or any commit). "Doubling M's E→E weight alone was tried": UNRECOVERED (no record in any commit). E1 band-floor counts: PARTIAL (values in `E1_BAND_FLOOR_DIAG_2026-11-19.txt`; receipt hash 672b81ed; array absent). Weight-run "producing checkout": PARTIAL (8 files match `manifest.tsv` SHA-256 8/8; producer script UNKNOWN). "M's E rate, which is not in tracked data": contradicted, since the weight npz holds `M_E_t`/`M_E_c` (factual fix). | The smoke run is already disclosed in methods.tex as a pre-seal run: keep that disclosure and delete the results sentence that adds untested detail. Delete the "doubling M's E→E" sentence (unsupported). Correct the E→PV sentence: compute the M E rate from the tracked weight npz `counts` first, then state the value. The PARTIAL items cite what exists. Nothing is reconstructed. |
+| O10 | factual | The observed spectral-shift value is 0.725 (70 placements, incoherent spectra) vs 0.720 (59, reported run). | State which search each p refers to; "reruns the same search" is false. |
+| O11 | factual | SOM in figures and tables, SST in the text. | Relabel at the generators. |
+| O12 | factual | The table's Q header is the PORT_SPEC weight; Methods Q_XY is weight × τ. In-degree basis 3,240 vs 3,239. | Rename the header at `details_md_to_tex.py`; state the basis. |
+| O13 | factual | methods "largest rank-one mid was 0.852" (grid) vs results 0.853 (optimizer search). | Name the search in each place. |
+| O14 | decision (deferred) | Reordering of Results. | Owner order 2026-12-04: defer until the evidence audit is complete. |
+| O15 | factual | T8 values 1.14 and 1.17 vs T8B 1.17 and 1.20, unlabelled; the bit-for-bit claim lacks host and commit. | Label T8/T8B; add host and commit from the run records. |
+| O16 | decision | Results says which unit dominates the probe alongside its amplitude; Discussion says "mostly through unit amplitude". These are different propositions. | Hamm picks the proposition; the other copy is then deleted. |
+| O17 | evidence gap | EPH-1 has no Methods or Results home. | Methods paragraph from SEAL_EPH1 and `eph1_result.md`. Its sensitivity test is draft spec Test 3. |
+| O18 | factual | 66 = 33 run JSON (31 tracked + 2 untracked smoke) + 33 logs, so the README counts files. Records: 31 tracked run JSON, all in `sealed_artifacts.json` (blob equal 44/44 with the 13 check receipts). | Change to "31 tracked EPH-1 run records". |
+| O19 | evidence gap | Mulvey2024 and Herrera2026 are stated from abstracts. "According to its abstract" appears 3 times (introduction, discussion ×2). | Read the full texts and check the stated measurements, else keep one "per abstract". |
+| O20 | evidence gap | E0 PASS has no control on the sealed raster. | Now: label the table row "pipeline only; controls not run" (claim-neutral). Then the control is the first new simulation block (owner order 2026-12-04; lit-loop T1), which needs its own sealed spec and authorization. |
+
+Also a decision: keep the Gen-1 line on Pages only if its wording and evidence remain accurate (owner order 2026-12-04). This is checked during the evidence audit.

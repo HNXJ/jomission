@@ -58,8 +58,9 @@ re-derived here). pc has also never been run, so its own effect size is UNKNOWN.
 - 0, builder: red-first tests that `wspU0` and `wppU0` yield zero realized conductance on their rule in unit U,
   that zero-weight edges deliver zero conductance under the run's delivery route, and that every other rule's
   edges and weights stay bitwise equal; V0 schematic per arm.
-- A, sensitivity: ref and pc on the test seeds. STOP (H05 stays untested with this readout) unless at least one
-  unit's paired D_u change under pc has a 95% t-interval excluding 0. a_u is reported and not used for the gate.
+- A, sensitivity: ref and pc on the test seeds. Paired D_u change under pc per unit, two-sided paired t, Holm over
+  the 3 units at familywise 0.05. STOP (H05 stays untested with this readout) unless at least one unit is
+  Holm-rejected with |mean| >= 0.25 (ASSUMED, half the SESOI). a_u is reported and not used for the gate.
 - B, principal: sp0, sp2, spD0. V1 rasters before any score is read.
 - C, mechanism separation (only if B classes an effect, below): calibrate dc on calibration seeds only, by a sealed
   rule (ASSUMED: grid of PV currents per unit, each unit's PV rate within 2% of sp0's), then run dc on the test
@@ -79,12 +80,15 @@ regime, that arm is reported as regime exit and the falsifier is not computed fo
 it fails again it is recorded missing. The falsifier needs n >= 10 of 12 per arm; below that the arm is unresolved.
 
 **Prediction and falsifier (within the model).** Primary family: {sp0, sp2} × {S, M, D}, 6 paired D_u changes,
-Holm-adjusted at familywise 0.05, two-sided (direction not predicted). SESOI 0.5 in D_u (ASSUMED; T8B ratio arms
-moved D_S by -2.6 to -3.0 and D_D by 1.7 to 4.3). Each member is classed:
-- effect: Holm-adjusted interval excludes 0 and |mean| >= SESOI;
-- small effect: Holm-adjusted interval excludes 0 and |mean| < SESOI;
-- null within SESOI: plain 95% t-interval inside ±SESOI and including 0;
+each tested by a two-sided paired t (direction not predicted); Holm step-down on the 6 p-values at familywise 0.05
+decides rejection. SESOI 0.5 in D_u (ASSUMED; T8B ratio arms moved D_S by -2.6 to -3.0 and D_D by 1.7 to 4.3), compared
+with the sample mean. Each member is classed:
+- effect: Holm-rejected and |mean| >= SESOI;
+- small effect: Holm-rejected and |mean| < SESOI;
+- null within SESOI: not Holm-rejected, and the plain 95% t-interval lies inside (-SESOI, SESOI);
 - unresolved: anything else.
+
+The classes are mutually exclusive (rejected or not) and exhaustive (unresolved takes the rest).
 
 Supported if stage A passed and at least one member is an effect. Contradicted if stage A passed and all six are
 null within SESOI. A small effect alone is reported as such and is neither. spD0 is reported with plain intervals.
@@ -120,41 +124,60 @@ probe contact c, the quantity whose sign and 2-SE size the scorer's crossing tes
 T8B values (OBSERVED, recomputed from `results/laminar_e2/t8b_*_motif.json`, image bands, sum over cells): ref
 0.111-0.127; dflat -0.019 to -0.006; rflat -0.054 to -0.038; paired ref - dflat 0.132 (SD 0.0014, n = 3).
 
-**Estimands.** Main effects and I = (ref - dflat) - (rflat - dd) per seed on m_raw (primary). I on m_raw is
-readout-level joint sufficiency: the probe map normalizes power across depth, so I can be non-zero when unit-level
-composition adds (Neon's T8B estimate I(G) ≈ -0.06 assumes dd ≈ 0 by symmetry; INFERRED, dd never run). I is
-therefore also reported on G, each D_u, contrast_M, r_gm and the gain-null m_raw; a circuit-level reading needs I
-on D_u to agree in sign.
+**Estimands.** Main effects and I = (ref - dflat) - (rflat - dd) per seed, on two co-primary readouts:
+- circuit level, I_u on D_u per unit (Holm over 3 units);
+- readout level, I on m_raw.
+
+I on m_raw alone cannot identify a circuit interaction: the probe map normalizes power across depth and m_raw is the
+minimum of two terms, so I can be non-zero when unit-level composition adds (Neon's T8B estimate I(G) ≈ -0.06
+assumes dd ≈ 0 by symmetry; INFERRED, dd never run). It is also close to foregone: with the T8B means, I = 0.177 +
+m_raw(dd), so I < delta needs m_raw(dd) < -0.111, below every T8B cell (lowest -0.054; INFERRED, T8B on the same
+host and engine). I is also reported on G, contrast_M, r_gm and the gain-null m_raw.
 
 **Positive control.** ref - dflat on m_raw (T8B 0.132). STOP if its fresh-seed 95% t-interval includes 0 (readout or
 engine drift).
 
-**Prediction and falsifier.** delta = 0.066, fixed now as half the T8B ref - dflat m_raw effect (not from test
-seeds). Super-additive (joint generation supported): 95% t-interval of I has lower bound > 0 and mean I >= delta.
-Additive: interval inside (-delta, delta). Sub-additive: upper bound < 0 and mean I <= -delta. Additive or
-sub-additive contradicts joint generation within the model; anything else is unresolved. dd's own m_raw interval is
-reported; r1's "dd shows no crossing on any seed" veto is dropped (uncalibrated). Stop states and missing seeds
-follow H05a, with n >= 7 of 8.
+**Prediction and falsifier.** Classes, on an interaction I with margin delta and 95% t-interval (Holm-adjusted
+rejection for I_u): super-additive: interval lower bound > 0 (I_u: Holm-rejected, mean > 0) and mean I >= delta;
+additive: interval inside (-delta, delta); sub-additive: upper bound < 0 (I_u: Holm-rejected, mean < 0) and mean I
+<= -delta; unresolved: anything else. delta_D = 0.5 for I_u (ASSUMED, the H05a SESOI); delta = 0.066 for m_raw,
+fixed now as half the T8B ref - dflat m_raw effect (not from test seeds).
+- Joint generation within the model is supported if at least one unit's I_u is super-additive; contradicted if
+  every I_u is additive or sub-additive; otherwise unresolved.
+- The m_raw class is reported as readout-level joint sufficiency only, with m_raw(dd) and its interval; it decides
+  nothing about the circuit.
+
+dd's own m_raw interval is reported; r1's "dd shows no crossing on any seed" veto is dropped (uncalibrated). Stop
+states and missing seeds follow H05a, with n >= 7 of 8.
 
 ## Seeds and power (DERIVED; scripts and their output in `docs/laminar_motif/design_h05_h03/`)
 
 - H05a: per-seed D_u-change SDs in T8B are 0.07-0.41 (`results/laminar_e2/t8b_summary.json`, per_seed D, four
-  arms × three units). With the worst SD 0.41 the Holm first-step half-width (t(1 - 0.05/12)) is 0.53 at n = 8,
-  0.38 at n = 12, 0.31 at n = 16; plain 95% half-widths 0.35, 0.26, 0.22. n = 8 cannot class an effect at SESOI
-  0.5 when the SD is at the top of that range. Proposal: n = 12, test seeds 21-32.
+  arms × three units, each SD on 2 df). Power to reject at the Holm first step (t(1 - 0.05/12)), noncentral t
+  (`power_wall.py`): at SD 0.413 and true mean change 0.5, 0.48 at n = 8, 0.81 at n = 12, 0.95 at n = 16; the
+  change reaching 80% power is 0.68, 0.49, 0.41. At SD 0.32, n = 12 reaches 80% at 0.38. Proposal: n = 12, test seeds
+  21-32. These SDs come from other arms on 2 df each; the one-sided 95% upper bound of a 2-df SD is 4.4 times the
+  estimate, at which no n here has useful power. Stage A estimates the pc - ref SD on 12 seeds before stage B is
+  scored and reports the achieved power; n does not change after stage A unless a sealed extension rule says so
+  (owner decision).
+- Seeds 21-32 and 41-42 appear in no result file name: the largest seed in any `results/` file name is 10
+  (OBSERVED, `find results -type f`).
 - H03: cell SD of m_raw ≤ 0.0087 in T8B; with four independent cells SD(I) = 2 × 0.0087 and the 95% half-width is
   0.015 at n = 8, against delta 0.066. On r_gm (T8 paired SD 0.154, driven by one ref seed; Table S6) the I
   half-width is 0.18 at n = 8 (√2 × the pairwise 0.129). Proposal: n = 8, seeds 21-28, sharing ref with H05a.
-- Calibration seeds 41-42. All disjoint from seeds used so far (1-10 EPH-1, 4-6 T1, 6-8 E1b, 1-3 T8/T8B).
+- Calibration seeds 41-42.
 - r_ab paired SDs in T8 are 0.013-0.038 (`paper/jomission_lansa/data/t8_paired_intervals.json`).
 
-## Resources (DERIVED from 24 recorded n4000, 8 s runs: wall 239-683 s, median 463 s, CPU, `wall_s.total`)
+## Resources (DERIVED from the 15 T8B run records, vlix, 8 s, n4000, CPU: `wall_s.total` 239-475 s, median 463 s; `power_wall.py`)
 
-| lineage | runs | wall at 11 parallel workers (INFERRED: batches × 463-683 s) |
+The T8B records do not state how many runs ran in parallel; the batch times below assume a run's wall does not grow
+at 11 parallel workers (ASSUMED).
+
+| lineage | runs | wall at 11 parallel workers (INFERRED: batches × 463-475 s) |
 |---|---|---|
-| H05a A+B | ref, pc, sp0, sp2, spD0 × 12 = 60 | 6 batches, 46-68 min |
+| H05a A+B | ref, pc, sp0, sp2, spD0 × 12 = 60 | 6 batches, about 47 min |
 | H05a C | calibration about 12 + dc × 12 = 24 | 3 batches plus serial calibration rounds, about 1-1.5 h |
-| H03 | dflat, rflat, dd × 8 = 24 (ref shared) | 3 batches, 23-34 min |
+| H03 | dflat, rflat, dd × 8 = 24 (ref shared) | 3 batches, about 24 min |
 
 Storage: about 3.7 MB per `.npz` run. Host cap 11 workers, BLAS threads 1 (`~/.claude/rules/host.md`).
 
@@ -162,9 +185,13 @@ Storage: about 3.7 MB per `.npz` run. Host cap 11 workers, BLAS threads 1 (`~/.c
 
 1. Order: H03 first (no builder change, strong positive control, one new cell), then H05a stage 0, A, B, then C,
    then H05b. Sharing ref needs both seals before either runs.
-2. ASSUMED values: SESOI 0.5 (H05a), phi cuts 0.8-1.2 and ±0.2, dc rate tolerance 2%, regime-exit bounds, n = 12
-   (H05a) and n = 8 (H03), H03 delta 0.066 (fixed from T8B).
-3. Engine: the version ruling that covers these runs (JaxFNE commit and delivery recorded per run, as in T8B).
+2. ASSUMED values: SESOI 0.5 (H05a and H03 I_u), stage A floor 0.25, phi cuts 0.8-1.2 and ±0.2, dc rate tolerance
+   2%, regime-exit bounds, n = 12 (H05a) and n = 8 (H03), H03 m_raw delta 0.066 (fixed from T8B).
+3. Whether to seal a seed-extension rule for H05a (for example n = 16 if the stage A pc - ref SD exceeds 0.41),
+   decided before any stage B score is read.
+4. The `mraw.py` inputs (T8B motif JSONs) are untracked and pinned only by SHA-256 in `outputs.txt`: track or
+   archive them before sealing.
+5. Engine: the version ruling that covers these runs (JaxFNE commit and delivery recorded per run, as in T8B).
 
 ## Disposition of the Neon review of r1 (2026-12-03)
 
@@ -181,3 +208,13 @@ Storage: about 3.7 MB per `.npz` run. Host cap 11 workers, BLAS threads 1 (`~/.c
 | H05b bundles deltas | OBSERVED | split |
 | r_ab SD misquoted | OBSERVED 0.013-0.038 | corrected |
 | E/PV regime collapse under sp0 or sp2 | INFERRED | regime-exit stop state |
+
+## Disposition of the Sonnet evidence review of r2 (0764dbd; 62/100, no blocker)
+
+| finding | check | action |
+|---|---|---|
+| half-widths given, not power; SDs on 2 df | true | noncentral-t power and 80%-power effect per SD (`power_wall.py`); 2-df uncertainty stated; extension rule to owner |
+| H03 super-additive near-foregone on m_raw; readout floor | recomputed: I = 0.177 + m_raw(dd) (reviewer's sign for the flip value was reversed; flip at m_raw(dd) < -0.111) | circuit-level I_u on D_u decides; m_raw class readout-level only |
+| "Holm-adjusted interval" undefined | true | Holm step-down on p-values decides rejection; classes restated, exclusivity stated |
+| stage A gate: no multiplicity, no size floor | true | Holm over 3, floor 0.25 |
+| wall-time source unscripted; seeds unchecked; motif inputs untracked | reviewer's 156-run filter mixes hosts and lengths | walls from the 15 T8B records (script); seeds checked in file names; tracking to owner list |

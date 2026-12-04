@@ -15,7 +15,7 @@ is the F1-F2 receipt (its title line says so), not an F12 record.
 | part | state now |
 |---|---|
 | (a) mid-depth gamma 0.23-0.26 quoted without sigma = 0.15 | open: `abstract.tex:2` has no sigma; Results states it (`results.tex:124`) |
-| (b) stationary drive vs peri-stimulus target | open in the abstract; stated in Discussion (`discussion.tex:87`) |
+| (b) stationary drive vs peri-stimulus target | open in the abstract; stated in Discussion (`discussion.tex:88`) |
 | (c) E1/E1b read as the column, not one isolated module | open: the E1 sentence follows "We built a three-unit ... column" |
 | (d) "placed alpha-beta" for a correlation | resolved: abstract says "correlated 0.32-0.47" |
 | (e) "Density and ramp controls, with unrecorded delivery" (M5 m4, 2026-12-03) | stale: T8B regenerated all five arms with event delivery recorded and kept every T8 sign (`results.tex:373-380`); Discussion now says so, the abstract does not |
@@ -47,8 +47,8 @@ simulation). Pick: do not run; the placement result stays exploratory and is not
 
 | part | state now |
 |---|---|
-| per-seed differences, 95% t-intervals, rule bound beside the sealed label | resolved 2026-12-03 by owner order: Table S6 (`tables/t8_paired.tex`), Results sentence naming the three "ref higher" labels whose t-interval includes 0 |
-| borderline calls (dflat mid-gamma 0.056 vs 0.046; rrev r_gm 0.1776 vs 0.1778) | both shown with t-intervals [-0.043, 0.156] and [-0.560, 0.205]; Results names all four directional labels whose t-interval includes 0 (corrected from three, M5 m3) |
+| per-seed differences, 95% t-intervals, rule bound beside the sealed label | resolved 2026-12-03 by owner order: Table S6 (`tables/t8_paired.tex`), Results sentence naming the four directional labels whose t-interval includes 0 (`results.tex:329`) |
+| borderline calls (dflat mid-gamma 0.056 vs 0.046, "ref higher"; rrev r_gm 0.1776 vs 0.1778, "no consistent difference") | both shown with t-intervals [-0.043, 0.156] and [-0.560, 0.205] |
 | T6 tilt confounded by covered bins 21, 17, 11 | stated (`results.tex:504`) |
 | n >= 10 seeds with Holm/BH | new runs; carried into the H03/H05 design (n = 8, prespecified t-intervals) |
 
@@ -62,9 +62,9 @@ Decision: whether the sealed labels stay in Table 2's last column.
 |---|---|
 | three-source incoherent readout capped at mid-depth 0.665 at sigma 0.15 | stated in Results (`results.tex:423`), not in the abstract or the first Results mention of the deficit |
 | built PV counts 868/344/159 invert LANSA's PV peak | stated (`results.tex:21-23`) |
-| E1 module (8000 E) used to reason about M (3,668 E) | resolved 2026-12-03: the Discussion sentence now gives 8000 E, in-degree 560 (`E1_SEAL.md:13`) against M's 3,668 E and about 513 |
+| E1 module (8000 E) used to reason about M (3,668 E) | resolved 2026-12-03: the Discussion sentence now gives 8000 E (`E1_SEAL.md:13`), published in-degree 560 E inputs per cell (`methods.tex:11`) against M's 3,668 E and about 513 |
 | rate-matched M tau_PV->E experiment | new lineage; not designed |
-| linear-response speculation in Discussion | Discussion now proposes a rate-level reduction as the next step (`discussion.tex:74`) |
+| linear-response speculation in Discussion | Discussion now proposes a rate-level reduction as the next step (`discussion.tex:75`) |
 
 Decisions:
 1. (pick) State the 0.665 ceiling where the mid-depth deficit is first reported in Results; leave the abstract.

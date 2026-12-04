@@ -18,12 +18,16 @@ Can conductances g = expfilter(delay(spikes · W)) rebuilt from spikes, outside 
 
 | id | check | pass |
 |---|---|---|
-| Q0 | engine site | 208 files under `jaxfne/`, equal to `git ls-tree -r 41beee6 jaxfne` by path and blob; `SOURCE.txt` line equals the record's |
+| Q0 | engine site | 208 files under `jaxfne/`, equal to `git ls-tree -r 41beee6 jaxfne` by path and blob (checked by shell when the site is built; recorded in the receipt); `SOURCE.txt` line non-empty, naming 41beee6, equal to the record's; the `check` process (run with the same `JAXFNE_SITE`) loads that same site |
 | Q1 | rerun fidelity | the qualification npz SHA-256 equals `fcad6c7e5a77c4992c2d86db0febad76d9493fa24d245a05aa76466ed6681836` (t8b_ref s1 = eph1_off s1) |
 | Q2 | full spikes match the run | per-block sums of the saved spikes equal `counts` in the npz exactly; the saved spikes at the sampled cells equal the npz rasters exactly |
 | Q3 | independent construct | `scripts/lansa_nulls_qual.py check` (separate process) rebuilds the model; `cs.edge_table` equals the record's `edges` |
 | Q4 | independent g | g from the saved spikes and the rebuilt W, filtered by the check script's own recursion (2 ms delay, per-column τ), matches the npz `g_nS` with max relative error ≤ 1e-5 per column over t ≥ 2 s |
 | Q5 | known negative | g from the same spikes with W rebuilt at seed 2 fails Q4 (max relative error > 1e-3) |
+
+Scope of Q4: W comes from `cs.lfp_weights`, and the delay and step from `caminos_e0`, the same code as the runner. Only the spike-to-g recursion is written separately. Q4 therefore qualifies the null's spike-to-g path given the runner's W definition. It does not test `lfp_weights` itself.
+
+Amendment, before `check` ran (reviewer minors, 2026-12-04): Q0 is tightened as above. No criterion was loosened.
 
 ## Stop states
 

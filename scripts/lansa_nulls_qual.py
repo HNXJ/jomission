@@ -89,7 +89,12 @@ def check() -> None:
     rec = json.loads(REF_REC.read_text(encoding="utf-8"))
     qrec = json.loads((QDIR / f"{TAG}.json").read_text(encoding="utf-8"))
     rep["engine_source"] = qrec.get("jaxfne_source")
-    rep["Q0_source_equal"] = qrec.get("jaxfne_source") == rec.get("jaxfne_source")
+    src = qrec.get("jaxfne_source")
+    rep["Q0_source_equal"] = bool(src) and "41beee6" in src and src == rec.get("jaxfne_source")
+    import jaxfne  # the check process must load the same engine site
+
+    site_src = Path(jaxfne.__file__).resolve().parent.parent / "SOURCE.txt"
+    rep["Q0_check_engine_equal"] = site_src.is_file() and site_src.read_text(encoding="utf-8") == src
     npz = QDIR / f"{TAG}.npz"
     rep["Q1_npz_sha256"] = sha256(npz)
     rep["Q1"] = rep["Q1_npz_sha256"] == REF_SHA
@@ -130,7 +135,7 @@ def check() -> None:
     _, m2, r2, _ = build(2)
     rep["Q5_seed2_max_relerr"] = relerr((cs, m2, r2))
     rep["Q5"] = max(rep["Q5_seed2_max_relerr"]) > 1e-3
-    rep["PASS"] = all(rep[q] for q in ("Q0_source_equal", "Q1", "Q2", "Q3", "Q4", "Q5"))
+    rep["PASS"] = all(rep[q] for q in ("Q0_source_equal", "Q0_check_engine_equal", "Q1", "Q2", "Q3", "Q4", "Q5"))
     (QDIR / "qual_report.json").write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in rep.items() if not k.endswith("relerr")}))
     print("max Q4", max(rep["Q4_max_relerr"]), "min-of-max Q5", max(rep["Q5_seed2_max_relerr"]))

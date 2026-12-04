@@ -42,6 +42,23 @@ for s in (0.14, 0.32, 0.413):
                    f"mu1.0 {1 - nct.cdf(tc, n - 1, 1.0 * math.sqrt(n) / sig):.2f}")
     print(f"H03 I_u, paired SD {s}, sigma(I_u) {sig:.3f} | " + " | ".join(out))
 
+# Class power: P(rejected at the first Holm step and sample mean >= SESOI), Monte Carlo, seed 0.
+rng = np.random.default_rng(0)
+for lab, fam, sig in (("H05a SD 0.413", 6, 0.413), ("H03 I_u SD(I_u) 0.584", 3, math.sqrt(2) * 0.413)):
+    out = []
+    for n in (8, 12):
+        tc = t.ppf(1 - ALPHA / (2 * fam), n - 1)
+        for mu in (0.5, 0.75, 1.0):
+            x = rng.normal(mu, sig, (200000, n))
+            m, se = x.mean(1), x.std(1, ddof=1) / math.sqrt(n)
+            out.append(f"n={n} mu{mu} {np.mean((m / se > tc) & (m >= SESOI)):.2f}")
+    print(f"class power {lab} | " + " ".join(out))
+
+# 95% t half-widths at n = 12 quoted in the design.
+for lab, sd in (("I_u SD sqrt2*0.413", math.sqrt(2) * 0.413), ("m_raw I SD 2*0.0087", 2 * 0.0087),
+                ("r_gm I SD sqrt2*0.154", math.sqrt(2) * 0.154)):
+    print(f"half-width n=12 {lab}: {t.ppf(0.975, 11) * sd / math.sqrt(12):.3f}")
+
 walls = []
 for f in sorted(glob.glob(f"{sys.argv[1]}/t8b_*_n4000_s?_T8.json")):
     r = json.load(open(f))

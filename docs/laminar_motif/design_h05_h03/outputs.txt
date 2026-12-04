@@ -25,6 +25,11 @@ SD 0.413 upper95 1.824 | n=8: power mu0.5 0.02 mu0.75 0.04 mu1.0 0.08; mu80 3.01
 H03 I_u, paired SD 0.14, sigma(I_u) 0.198 | n=8: power mu0.5 1.00 mu1.0 1.00 | n=12: power mu0.5 1.00 mu1.0 1.00
 H03 I_u, paired SD 0.32, sigma(I_u) 0.453 | n=8: power mu0.5 0.54 mu1.0 0.99 | n=12: power mu0.5 0.82 mu1.0 1.00
 H03 I_u, paired SD 0.413, sigma(I_u) 0.584 | n=8: power mu0.5 0.33 mu1.0 0.92 | n=12: power mu0.5 0.57 mu1.0 1.00
+class power H05a SD 0.413 | n=8 mu0.5 0.37 n=8 mu0.75 0.87 n=8 mu1.0 0.99 n=12 mu0.5 0.49 n=12 mu0.75 0.98 n=12 mu1.0 1.00
+class power H03 I_u SD(I_u) 0.584 | n=8 mu0.5 0.29 n=8 mu0.75 0.67 n=8 mu1.0 0.92 n=12 mu0.5 0.45 n=12 mu0.75 0.90 n=12 mu1.0 1.00
+half-width n=12 I_u SD sqrt2*0.413: 0.371
+half-width n=12 m_raw I SD 2*0.0087: 0.011
+half-width n=12 r_gm I SD sqrt2*0.154: 0.138
 T8B walls n=15: min 239 median 463 max 475 s
 
 # cell_totals.py <repo>

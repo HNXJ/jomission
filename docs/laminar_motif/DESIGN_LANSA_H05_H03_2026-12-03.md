@@ -92,7 +92,8 @@ The classes are mutually exclusive (rejected or not) and exhaustive (unresolved 
 
 Supported if stage A passed and at least one member is an effect. Contradicted if stage A passed and all six are
 null within SESOI; a member whose arm is a regime exit or below the missing-seed minimum is unresolved, so it
-blocks contradiction (support stays possible from the other arm). A small effect alone is reported as such and is
+blocks contradiction (support stays possible from the other arm). The Holm family stays 6 when members are
+excluded; an excluded member counts as not rejected. A small effect alone is reported as such and is
 neither. spD0 is reported with plain intervals.
 
 ## Lineage H05b: reversed asymmetry (counterfactual; after H05a)
@@ -155,7 +156,8 @@ sub-additive: upper bound < 0 and mean <= -delta; additive: interval inside (-de
   nothing about the circuit.
 
 dd's own m_raw interval is reported; r1's "dd shows no crossing on any seed" veto is dropped (uncalibrated). Stop
-states and missing seeds follow H05a, with n >= 10 of 12.
+states and missing seeds follow H05a. I per seed needs all four cells on that seed, so n is the number of complete
+seeds and must be >= 10 of 12; the Holm family stays 3.
 
 ## Seeds and power (DERIVED; scripts and their output in `docs/laminar_motif/design_h05_h03/`)
 
@@ -165,14 +167,18 @@ states and missing seeds follow H05a, with n >= 10 of 12.
   change reaching 80% power is 0.68, 0.49, 0.41. At SD 0.32, n = 12 reaches 80% at 0.38. Proposal: n = 12, test seeds
   21-32. These SDs come from other arms on 2 df each; the one-sided 95% upper bound of a 2-df SD is 4.4 times the
   estimate; at the upper bounds of SDs 0.32 and 0.413 no n here has useful power (at the bound of SD 0.14, n = 12
-  reaches 0.81 at a change of 0.75). Powers are per member at the first Holm step, upper tail only. Stage A estimates the pc - ref SD on 12 seeds before stage B is
+  reaches 0.81 at a change of 0.75). Powers are per member at the first Holm step, upper tail only, and are power to
+  reject. The effect class also needs the sample mean >= SESOI; class power (Monte Carlo, seed 0) at SD 0.413 and
+  n = 12 is 0.49, 0.98, 1.00 at true changes 0.5, 0.75, 1.0, so a true change equal to the SESOI is classed an
+  effect about half the time. Stage A estimates the pc - ref SD on 12 seeds before stage B is
   scored and reports the achieved power; n does not change after stage A unless a sealed extension rule says so
   (owner decision).
 - Seeds 21-32 and 41-42 appear in no result file name: the largest seed in any `results/` file name is 10
   (OBSERVED, `find results -type f`).
 - H03 I_u (decisive): I sums four independent cells, so SD(I_u) = √2 × the paired D_u SD, 0.20-0.58. Power at the
   first Holm step over 3 for I_u = 0.5 (`power_wall.py`): at paired SD 0.32, 0.54 at n = 8 and 0.82 at n = 12; at
-  0.413, 0.33 and 0.57. The additive class needs the plain interval inside ±0.5: at SD(I_u) 0.58 and n = 12 the
+  0.413, 0.33 and 0.57. Super-additive class power at SD(I_u) 0.584 and n = 12 is 0.45, 0.90, 1.00 at I_u 0.5,
+  0.75, 1.0. Half-widths below are in `outputs.txt`. The additive class needs the plain interval inside ±0.5: at SD(I_u) 0.58 and n = 12 the
   half-width is 0.37, so it is reachable only when |mean I_u| < 0.13. Proposal: n = 12, seeds 21-32, the H05a
   seeds, sharing ref. Power at the larger SDs stays low; the extension rule (owner decisions) applies to both.
 - H03 m_raw (readout level): cell SD ≤ 0.0087 in T8B, SD(I) = 2 × 0.0087, 95% half-width 0.011 at n = 12 against
@@ -242,3 +248,11 @@ Storage: about 3.7 MB per `.npz` run. Host cap 11 workers, BLAS threads 1 (`~/.c
 | "no n has useful power" too broad | true at the SD 0.14 bound (0.81 at 0.75, n = 12) | restricted to the SD 0.32 and 0.413 bounds |
 | suggested SD(I_u) = 2 × paired SD | rejected: I sums four cells, each cell SD = paired SD / √2, so SD(I_u) = √2 × paired SD | kept |
 | `power.py` superseded by `power_wall.py` | true | removed; `outputs.txt` regenerated |
+
+## Disposition of the review of r2c (f5029af; PUSH-OK)
+
+| finding | check | action |
+|---|---|---|
+| quoted powers are power to reject, not to be classed an effect (mean >= SESOI not modelled) | true | class power by Monte Carlo in `power_wall.py`; stated for H05a and H03 I_u |
+| half-widths 0.37, 0.011, 0.14 produced by no script | true | added to `power_wall.py` and `outputs.txt` |
+| Holm family under exclusion; H03 seeds with a missing cell | true | family fixed (6, 3), excluded counts as not rejected; I_u n = complete seeds >= 10 |

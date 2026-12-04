@@ -50,7 +50,7 @@ simulation). Pick: do not run; the placement result stays exploratory and is not
 | per-seed differences, 95% t-intervals, rule bound beside the sealed label | resolved 2026-12-03 by owner order: Table S6 (`tables/t8_paired.tex`), Results sentence naming the four directional labels whose t-interval includes 0 (`results.tex:329`) |
 | borderline calls (dflat mid-gamma 0.056 vs 0.046, "ref higher"; rrev r_gm 0.1776 vs 0.1778, "no consistent difference") | both shown with t-intervals [-0.043, 0.156] and [-0.560, 0.205] |
 | T6 tilt confounded by covered bins 21, 17, 11 | stated (`results.tex:504`) |
-| n >= 10 seeds with Holm/BH | new runs; carried into the H03/H05 design (n = 8, prespecified t-intervals) |
+| n >= 10 seeds with Holm/BH | new runs; carried into the H03/H05 design (n = 12, Holm step-down, prespecified t-intervals) |
 
 Decision: whether the sealed labels stay in Table 2's last column.
 1. (pick) Keep them: they are the sealed rule's outputs, and Table S6 now shows each beside its t-interval.

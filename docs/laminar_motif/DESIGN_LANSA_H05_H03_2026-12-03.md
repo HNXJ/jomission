@@ -1,6 +1,7 @@
-# LANSA next lineages: H05 (SST→PV) and H03 (density × SST/PV), design draft r5 (2026-12-03)
+# LANSA next lineages: H05 (SST→PV) and H03 (density × SST/PV), design draft r6 (2026-12-03)
 
-Status: DRAFT design, not a spec, not sealed, not authorized to run. Revision r5 applies the Neon (84/100) and
+Status: DRAFT design, not a spec, not sealed, not authorized to run. Revision r6 applies the closure reviews of
+r5: Neon 96/100 SEAL-READY, Sonnet 90/100 REVISE (disposition at the end). Revision r5 applies the Neon (84/100) and
 Sonnet (88/100) closure reviews of r4, both REVISE (disposition at the end). Revision r4 applies the Neon closure
 review of r3 (70/100, REVISE). Revision r3 applies the owner rulings of
 2026-12-03 ("LANSA — owner decision recommendations"): H03 first, then H05a, sharing ref; H03 joint generation
@@ -91,28 +92,35 @@ re-derived here). pc has also never been run, so its own effect size is UNKNOWN.
   the 3 units at familywise 0.05. STOP (H05 stays untested with this readout) unless at least one unit is
   Holm-rejected with |mean| >= 0.25 (half the SESOI; owner-adopted 2026-12-03). a_u is reported and not used for the gate.
 - B, principal: sp0, sp2, spD0. V1 rasters before any score is read.
-- C, mechanism separation. Runs only if sp0 is valid (not a regime exit, n rule met) and at least one unit's sp0
-  member is classed effect; otherwise C is not run and phi is not computed (reported as such). Calibrate dc on
-  calibration seeds 41-42 only, then run dc on the test seeds. Calibration algorithm (every choice fixed here; PV
-  rate = scored-window 2-8 s mean PV rate of the unit; rate_u is its mean over seeds 41 and 42, rate_u,s its value on
-  seed s; every calibration run is checked against the stop states on each seed, and any exit, any missing run or
-  r*_u < 0.5 Hz is an immediate STOP: calibration failed, dc not run, every phi unresolved):
-  1. Targets: sp0 on seeds 41-42 gives r*_u and r*_u,s. Reference: ref on seeds 41-42 gives r0_u.
-  2. Bracket per unit: [L_u, H_u] = [0, 400] pA if r*_u > r0_u, else [-400, 0] pA (400 ASSUMED; Neon's estimate of
-     sp0's PV input change is 88-326 pA, INFERRED). Run the outer ends (`ipvS±400_...`, `m` for minus); if any unit's
-     outer-end rate does not reach r*_u, STOP as above.
+- C, mechanism separation. Runs only if at least one unit's sp0 member is classed effect (which already requires
+  the valid-seed rule on ref and sp0); otherwise C is not run and phi is not computed (reported as such). Calibrate
+  dc on calibration seeds 41-42 only, then run dc on the test seeds. All three units are calibrated and must pass,
+  because dc mimics sp0's PV rate change in every unit and the units couple; a unit without an effect still fixes
+  its own current. Calibration algorithm (every choice fixed here; PV rate = scored-window 2-8 s mean PV rate of the
+  unit; rate_u is its mean over seeds 41 and 42, rate_u,s its value on seed s; every calibration run is checked
+  against the stop states on each seed). STOP (calibration failed, dc not run, every phi unresolved) on: a missing
+  run; an exit of sp0 or ref on seed 41 or 42; r*_u < 0.5 Hz; or, at a probe point (outer end or round), an exit other
+  than a PV bound. A probe point where a unit's PV rate leaves its bounds on either seed is not a STOP: that unit's
+  rate counts as below r*_u (PV < 0.5 Hz) or above it (PV > 100 Hz) for steps 2 and 3, and the point cannot be
+  chosen in step 4.
+  1. Targets: sp0 on seeds 41-42 gives r*_u and r*_u,s. Reference: ref on seeds 41-42 gives r0_u. A unit with
+     |r*_u / r0_u - 1| <= 0.02 is fixed at x_u = 0 and not bisected.
+  2. Bracket per other unit: [L_u, H_u] = [0, 400] pA if r*_u > r0_u, else [-400, 0] pA (400 ASSUMED; Neon's
+     estimate of sp0's PV input change is 88-326 pA, INFERRED). Run the outer ends (`ipvS±400_...`, `m` for minus);
+     STOP as above if rate_u < r*_u at +400 or rate_u > r*_u at -400 for any unit.
   3. Eight rounds. Each round sets x_u = (L_u + H_u) / 2, rounded to 0.1 pA (token `p` for the point, e.g.
-     `ipvS12p5`, `caminos_stack.py:80`), for all three units at once, runs `ipvS{x_S}_ipvM{x_M}_ipvD{x_D}` on seeds
-     41-42, then per unit sets L_u = x_u if rate_u < r*_u, else H_u = x_u (PV rate increasing in its own current,
-     ASSUMED; the rule holds for either bracket sign). Resolution 400 / 2^8 = 1.6 pA.
-  4. Of the outer-end point and the eight round points, take the one with the smallest max_u |rate_u / r*_u - 1|
-     (ties: the earlier round). If that value is <= 0.02 and, on each seed s, max_u |rate_u,s / r*_u,s - 1| <= 0.05
-     (seed-matched; per-seed bound ASSUMED; it stops seed errors cancelling in the mean), its currents are dc;
-     otherwise STOP: calibration outside tolerance, dc not run, phi unresolved.
+     `ipvS12p5`, `caminos_stack.py:80`), for all bisected units at once, runs `ipvS{x_S}_ipvM{x_M}_ipvD{x_D}` on
+     seeds 41-42, then per unit sets L_u = x_u if rate_u < r*_u, else H_u = x_u (PV rate increasing in its own
+     current, ASSUMED; the rule holds for either bracket sign). Resolution 400 / 2^8 = 1.6 pA.
+  4. Candidates are the outer-end point and the eight round points with no exit on either seed and, on each seed s,
+     max_u |rate_u,s / r*_u,s - 1| <= 0.05 (seed-matched; per-seed bound ASSUMED; it stops seed errors cancelling in
+     the mean). Take the candidate with the smallest max_u |rate_u / r*_u - 1| (ties: the earlier round). If a
+     candidate exists and that value is <= 0.02, its currents are dc; otherwise STOP: calibration outside tolerance,
+     dc not run, phi unresolved.
   Units are updated together because they couple through inter-unit E inputs. Per-unit monotonicity of PV rate in
   its own current is ASSUMED. Coupling or non-monotonicity can move a unit's root out of its shrinking bracket; the
   procedure then ends in the step-4 STOP, never in a silent wrong value, because acceptance tests the realized rates
-  of the chosen point. A collapsed state reaching r*_u is excluded by the exit STOP. Calibration costs 22 runs (sp0,
+  of the chosen point. A collapsed state reaching r*_u is excluded because the chosen point must have no exit. Calibration costs 22 runs (sp0,
   ref, outer end, 8 rounds; 2 seeds each) in 10 serial batches (sp0 and ref in one). On the test seeds the realized
   match, |mean rate_u(dc) / mean rate_u(sp0) - 1| over the seeds valid in both, is reported per unit beside phi. dc is DC-excitability mimicry, not a pure rate control: it keeps SST→PV volleys and their conductance
   shunt, and it does not match PV rate variance, PV synchrony, E or SST rates. Those are reported per unit (E, PV,
@@ -122,8 +130,9 @@ re-derived here). pc has also never been run, so its own effect size is UNKNOWN.
   size (else phi unresolved). phi in [0.8, 1.2]: "reproduced by DC excitability"; phi in [-0.2, 0.2]: "not reproduced";
   otherwise unresolved. These categories are descriptive (owner ruling); phi is reported with a 95% percentile
   interval from a paired bootstrap over those seeds (10,000 resamples, seed 0), and the category is read from the point value.
-  A resample whose mean ΔB_u(sp0) is below half the SESOI in size or opposite in sign to the point estimate is
-  counted, not dropped; its fraction is reported, and above 2.5% the interval is reported as unbounded.
+  A resample whose mean ΔB_u(sp0) is below half the SESOI in size (zero included) or opposite in sign to the point
+  estimate is counted, not dropped; its fraction is reported, and at 2.5% or more the interval is reported as
+  unbounded.
 
 **Stop states (per run; operational bounds, owner-adopted 2026-12-03, not a physiological validation).** A run whose scored-window mean rate leaves E 0.1-50 Hz in any unit, or
 drops PV or SST below 0.5 Hz in any unit, or raises PV or SST above 100 Hz in any unit (upper bound ASSUMED,
@@ -137,9 +146,10 @@ it fails again it is recorded missing.
 **Valid-seed rule.** A seed is valid for an arm if its run is neither a regime exit nor missing. Every estimate needs
 at least 14 of the 16 test seeds valid in all arms it uses: both arms for a paired ΔB_u (H05a, stage A), all four
 cells for I_u (H03b), the cell for an H03a cell outcome, and ref, sp0 and dc for phi_dc,u. Below 14 the estimate is
-unresolved. Any arm with more invalid seeds (exits plus missing) than ref in the same estimate cannot yield "null
-within SESOI", "additive" or, for an H03a cell, "absent" (classed unresolved), because the surviving seeds are a
-selected subset; an effect or "present" may still be classed.
+unresolved. Invalid seeds (exits plus missing) are counted per arm over all 16 test seeds. An estimate that uses an
+arm with more invalid seeds than ref has (for an H03a cell, a cell with more than ref) cannot yield "null within
+SESOI", "additive" or "absent" (classed unresolved), because the surviving seeds are a selected subset; an effect or
+"present" may still be classed.
 
 **Exits and missingness are outcomes.** Per arm and seed, the run's status (valid, regime exit with the unit and
 rate that left the bounds, missing) is reported in the result table. Paired effects use the valid seeds; they are
@@ -313,7 +323,8 @@ bounds (operational, not physiological validation), n = 16 fixed, engine `41beee
 
 Open for the seals:
 1. ASSUMED values not yet ruled: H03 m_raw delta 0.066; stage C bracket ±400 pA, eight rounds, per-seed
-   calibration bound 5%; PV and SST upper regime bound 100 Hz; phi bootstrap threshold 2.5%. ASSUMED premises:
+   calibration bound 5%; PV and SST upper regime bound 100 Hz; phi bootstrap threshold 2.5% and bad-resample cut SESOI/2; stage C
+   no-bisection band 2%. ASSUMED premises:
    PV rate increasing in its own current (stage C); fresh ref on `41beee6`, seeds 21-36, comparable to T8B on
    `351f6048` (parity shown for ref seed 1, 8 s; it underlies the positive control, delta 0.066 and every SD);
    T8B SDs on 2 df transfer to the sp0, sp2 and dc arms; no wall inflation at 11 workers.
@@ -426,3 +437,18 @@ checked against the cited text or code before use.
 | SD(I_u) range 0.20-0.58 | Sonnet minor | true: √2 × 0.067 = 0.095 | 0.095-0.58 |
 | line 22 still names D_u | Sonnet minor | true | ΔB_u, with T8B's -D noted |
 | T8B archive checksum gives 16 of 46 OK in a clone | Sonnet, not a defect | true: the npz and motif JSONs live in the canonical tree and the warehouse | none; the doc already says "where the files are present" |
+
+## Disposition of the closure reviews of r5 (2680012; Neon 96/100 SEAL-READY, Sonnet 90/100 REVISE)
+
+Both closed every r4 finding and reproduced the cost totals (186 runs, 30 batches; 148 and 18 without stage C).
+
+| finding | source | check | action |
+|---|---|---|---|
+| probe points at ±200-400 pA can exit and STOP a working calibration | Sonnet major (inferred) | true: the bracket and the exit STOP were set independently | a PV-bound exit at a probe point gives the direction (below or above r*_u) and bars the point from step 4; any other probe exit, a missing run, or an sp0 or ref exit stays a STOP |
+| zero current never a candidate | Sonnet minor | true | a unit within 2% of r0_u is fixed at 0 and not bisected; band listed as ASSUMED |
+| stage C gated on one effect unit but calibrates all three | Sonnet minor | true | all three required, with the reason (dc mimics sp0 in every unit; units couple) |
+| "more invalid seeds than ref" undefined for I_u and H03a cells | Sonnet minor, Neon minor | true | counted per arm over all 16 test seeds |
+| trigger mixes arm and seed exit language | Neon minor | true | trigger is an sp0 effect class, which carries the valid-seed rule |
+| bootstrap boundary at exactly 2.5%; zero denominator; SESOI/2 unlisted | Neon minor | true | "2.5% or more"; zero counted bad; SESOI/2 listed in open decision 1 |
+| step 4 minimizes before the per-seed bound; step 2 inequalities implicit | Neon minor | true | per-seed bound filters candidates first; step 2 inequalities explicit |
+| `power_wall.py:6` says D_u | Neon minor | true | ΔB_u (docstring; output unchanged) |

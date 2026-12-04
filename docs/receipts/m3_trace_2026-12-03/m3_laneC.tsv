@@ -1,0 +1,636 @@
+location	value	class	source	note
+paper/jomission_lansa/sections/methods.tex:5	3 (units)	MATCH	jomission/laminar/caminos_stack.py RHO keys S,M,D	obs
+paper/jomission_lansa/sections/methods.tex:10	8000	MATCH	jomission/laminar/caminos_e0.py:13 NE=8000	obs
+paper/jomission_lansa/sections/methods.tex:10	1500	MATCH	caminos_e0.py:14 N_INH=NPV+NSST=750+750	obs
+paper/jomission_lansa/sections/methods.tex:11	0.07	MATCH	caminos_stack.py:31 P_LOCAL=0.07	obs
+paper/jomission_lansa/sections/methods.tex:11	560	MATCH	caminos_stack.py:24 K_E=NE*0.07	obs
+paper/jomission_lansa/sections/methods.tex:11	105	DERIVED-OK	0.07 x 1500; caminos_stack.py:4 docstring says 105	der
+paper/jomission_lansa/sections/methods.tex:12	0.07	MATCH	caminos_stack.py:3-5 docstring	obs
+paper/jomission_lansa/sections/methods.tex:12	8000	MATCH	caminos_e0.py:13	obs
+paper/jomission_lansa/sections/methods.tex:13	560	MATCH	caminos_stack.py:24	obs
+paper/jomission_lansa/sections/methods.tex:13	8000:1500	MATCH	caminos_e0.py:13-14	obs
+paper/jomission_lansa/sections/methods.tex:13	1 (B)	MATCH	run records modifiers kd=1.0 (sw_n4000_dens_k1_kd1_sst15_s1_T8.json)	obs
+paper/jomission_lansa/sections/methods.tex:14	0.25	MATCH	caminos_stack.py:30 RHO S=0.25	obs
+paper/jomission_lansa/sections/methods.tex:14	1	MATCH	caminos_stack.py:30 RHO M=1.0	obs
+paper/jomission_lansa/sections/methods.tex:14	2	MATCH	caminos_stack.py:30 RHO D=2.0	obs
+paper/jomission_lansa/sections/methods.tex:15	2 (AMPA decay, ms)	MATCH	caminos_e0.py:18 TAU_E_MS=2.0	obs
+paper/jomission_lansa/sections/methods.tex:15	8 (GABA decay, ms)	MATCH	caminos_e0.py:18 TAU_I_MS=8.0	obs
+paper/jomission_lansa/sections/methods.tex:15	2 (ms delay)	MATCH	caminos_e0.py:17 DELAY_MS=2.0	obs
+paper/jomission_lansa/sections/methods.tex:15	560	DERIVED-OK	round(0.07*8000)=560; caminos_e0.py:13	der
+paper/jomission_lansa/sections/methods.tex:16	4	MATCH	caminos_e0.py:21 EXT_RATE_HZ=4.0	obs
+paper/jomission_lansa/sections/methods.tex:16	2.5	MATCH	caminos_e0.py:20 Q_EXT=2.5	obs
+paper/jomission_lansa/sections/methods.tex:19	80	MATCH	caminos_stack.py:26 K_INTER=80.0	obs
+paper/jomission_lansa/sections/methods.tex:19	2 (x K_INTER)	MATCH	caminos_stack.py:333-335 '2 * K_INTER'	obs
+paper/jomission_lansa/sections/methods.tex:20	160	DERIVED-OK	2 x K_INTER = 160	der
+paper/jomission_lansa/sections/methods.tex:24	21	MATCH	docs/laminar_motif/data/lansa_density_X.json axes.bin_center_rel_L4 length 21	obs
+paper/jomission_lansa/sections/methods.tex:24	-0.6	DERIVED-OK	first bin centre of lansa_density_X.json	der
+paper/jomission_lansa/sections/methods.tex:24	0.4	DERIVED-OK	last bin centre of lansa_density_X.json	der
+paper/jomission_lansa/sections/methods.tex:24	11	MATCH	lansa_density_X.json axes.areas length 11	obs
+paper/jomission_lansa/sections/methods.tex:24	-0.175	MATCH	caminos_stack.py:234 MODULE_BINS S: z < -0.175	obs
+paper/jomission_lansa/sections/methods.tex:24	9	DERIVED-OK	count of bin centres < -0.175 in lansa_density_X.json = 9	der
+paper/jomission_lansa/sections/methods.tex:24	-0.60	DERIVED-OK	first bin centre	der
+paper/jomission_lansa/sections/methods.tex:24	-0.20	DERIVED-OK	last S-bin centre	der
+paper/jomission_lansa/sections/methods.tex:24	0.175	MATCH	caminos_stack.py:234 MODULE_BINS M bounds	obs
+paper/jomission_lansa/sections/methods.tex:24	7	DERIVED-OK	count of bin centres in [-0.175,0.175] = 7	der
+paper/jomission_lansa/sections/methods.tex:24	5	DERIVED-OK	count of bin centres > 0.175 = 5	der
+paper/jomission_lansa/sections/methods.tex:24	0.20	DERIVED-OK	first D-bin centre	der
+paper/jomission_lansa/sections/methods.tex:24	0.40	DERIVED-OK	last D-bin centre	der
+paper/jomission_lansa/sections/methods.tex:31	560	MATCH	caminos_stack.py:24	obs
+paper/jomission_lansa/sections/methods.tex:32	0.07	MATCH	caminos_stack.py:3-5 docstring	obs
+paper/jomission_lansa/sections/methods.tex:32	8000	MATCH	caminos_e0.py:13	obs
+paper/jomission_lansa/sections/methods.tex:32	0.14	DERIVED-OK	560/4000; run record p_local kd1 = 0.139997 to 0.140008	der
+paper/jomission_lansa/sections/methods.tex:33	4000	MATCH	run record sizes/modifiers n=4000	obs
+paper/jomission_lansa/sections/methods.tex:33	1.41	MATCH	run tag kd1p41 (t1_confirm_kd1p41_...); T1 axis-1 level set	obs
+paper/jomission_lansa/sections/methods.tex:33	0.163	DERIVED-OK	recomputed 0.1629 from lansa_density_X.json: 560(D_u/Dbar)^1.41 / N_E,u	der
+paper/jomission_lansa/sections/methods.tex:33	0.135	DERIVED-OK	recomputed 0.1351	der
+paper/jomission_lansa/sections/methods.tex:33	0.116	DERIVED-OK	recomputed 0.1164	der
+paper/jomission_lansa/sections/methods.tex:36	8	MATCH	caminos_e0.py:18 TAU_I_MS=8.0 (weight x TAU_I/tau)	obs
+paper/jomission_lansa/sections/methods.tex:38	4000 (n)	MATCH	record modifiers n=4000	obs
+paper/jomission_lansa/sections/methods.tex:38	1 (k1, kd1)	MATCH	record modifiers k=1.0, kd=1.0	obs
+paper/jomission_lansa/sections/methods.tex:38	15 (sst15, ms)	MATCH	record tau_sst_e_ms=15.0	obs
+paper/jomission_lansa/sections/methods.tex:41	0.1 (dt, ms)	MATCH	caminos_e0.py:16 DT_MS=0.1	obs
+paper/jomission_lansa/sections/methods.tex:41	0.5.9	MATCH	results/laminar_e0/e0_result.json and laminar_e1/e1_result.json jaxfne_versions=[0.5.9]	obs
+paper/jomission_lansa/sections/methods.tex:41	4000	MATCH	sw_n4000_dens_k1_kd1_sst15_s1_T8.json	obs
+paper/jomission_lansa/sections/methods.tex:41	0.5.9	MATCH	sw record jaxfne_version 0.5.9; jaxfne_file jaxfne-0.5.9-site	obs
+paper/jomission_lansa/sections/methods.tex:41	1-3	MATCH	lfs_n{1000,2000,4000}_s{1-3}_T8 records	obs
+paper/jomission_lansa/sections/methods.tex:41	1000	MATCH	lfs_n1000_s1-3 records	obs
+paper/jomission_lansa/sections/methods.tex:41	2000	MATCH	lfs_n2000_s1-3 records	obs
+paper/jomission_lansa/sections/methods.tex:41	4000	MATCH	lfs_n4000_s2, s3 records	obs
+paper/jomission_lansa/sections/methods.tex:41	0.5.8	MATCH	t1_kd: 18 records 0.5.8; t1_sst axis-2: 14 absent + 4 default, all 0.5.8	obs
+paper/jomission_lansa/sections/methods.tex:41	4	MATCH	4 t1_sst axis-2 records edge_delivery=default	obs
+paper/jomission_lansa/sections/methods.tex:41	0.5.9	MATCH	18 t1_sstd records and 3 t1_confirm records: 0.5.9, event	obs
+paper/jomission_lansa/sections/methods.tex:41	0.5.9	MATCH	47 o38s run records 0.5.9, edge_delivery=event	obs
+paper/jomission_lansa/sections/methods.tex:41	1	MATCH	sw_n4000_dens_k1_kd1_sst15_s1_T8.json jaxfne_version 0.5.9	obs
+paper/jomission_lansa/sections/methods.tex:41	0.5.9	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:41	2	MATCH	lfs_n4000_s2_T8.json jaxfne_version 0.5.8	obs
+paper/jomission_lansa/sections/methods.tex:41	3	MATCH	lfs_n4000_s3_T8.json jaxfne_version 0.5.8	obs
+paper/jomission_lansa/sections/methods.tex:41	0.5.8	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:41	0.5.8	MATCH	lfs_n4000_s2/s3 jaxfne_version 0.5.8	obs
+paper/jomission_lansa/sections/methods.tex:41	0.5.9	MATCH	t8_ref_n4000_s2/s3 jaxfne_version 0.5.9, edge_delivery=event; verdict-equality claim not checked	obs
+paper/jomission_lansa/sections/methods.tex:43	2026-11-24	MATCH	docs/AUTHORITY_RULING_2026-11-24.md exists	obs
+paper/jomission_lansa/sections/methods.tex:43	2026-11-25	MATCH	docs/AUTHORITY_RULING_2026-11-25_JAXFNE059.md exists	obs
+paper/jomission_lansa/sections/methods.tex:43	0.5.8	MATCH	docs/AUTHORITY_RULING_2026-11-24.md:7 'JaxFNE >=0.5.8 is the mandatory minimum'	obs
+paper/jomission_lansa/sections/methods.tex:43	1, 3	MATCH	results/viz/t8/*_n4000_s{1,3}_T8_details.md present; seed 2 absent	obs
+paper/jomission_lansa/sections/methods.tex:43	0.5.9	MATCH	10 sheets (seeds 1,3) carry jaxfne_version 0.5.9	obs
+paper/jomission_lansa/sections/methods.tex:43	2	MATCH	results/viz/t8 has seeds 1 and 3 only	obs
+paper/jomission_lansa/sections/methods.tex:45	162	MATCH	git ls-files results/laminar_e2/*.json (487) grep cpu:0 = 162	obs
+paper/jomission_lansa/sections/methods.tex:45	487	MATCH	git ls-files count = 487	obs
+paper/jomission_lansa/sections/methods.tex:45	31	DERIVED-OK	cpu:0 files with EPH marker = 31; 31 records jaxfne 0.5.10	der
+paper/jomission_lansa/sections/methods.tex:45	2026-12-03	MATCH	run date (environment date 2026-12-03)	obs
+paper/jomission_lansa/sections/methods.tex:45	0.10.2	UNTRACED	3 top-level laminar_e2 JSON mention 0.10.2, none a run record; E1b receipts (27) not parsed for jax version	-
+paper/jomission_lansa/sections/methods.tex:47	0.10.1	MATCH	docs/laminar_motif/OPEN51_RERUN_RESULT_2026-11-18.md: jax and jaxlib 0.10.1	obs
+paper/jomission_lansa/sections/methods.tex:48	8087	MATCH	OPEN51_RERUN_RESULT: equal for steps 0-8087, first differing step 8088	obs
+paper/jomission_lansa/sections/methods.tex:48	33.0	MATCH	OPEN51_RERUN_RESULT table: f_pk 33.0 Hz	obs
+paper/jomission_lansa/sections/methods.tex:48	34.0	MATCH	OPEN51_RERUN_RESULT table: f_pk 34.0 Hz	obs
+paper/jomission_lansa/sections/methods.tex:48	0.10.2	MATCH	docs/laminar_motif/OPEN51_A1_RESULT_2026-11-19.md mentions jax 0.10.2	obs
+paper/jomission_lansa/sections/methods.tex:49	17	MATCH	OPEN51_A1_RESULT: 19 steps = 17 distinct runs + 2 repeats	obs
+paper/jomission_lansa/sections/methods.tex:52	14	MATCH	14 run records with git_dirty true (list matches exactly)	obs
+paper/jomission_lansa/sections/methods.tex:52	3	MATCH	t8_ref_n4000_s1-3_T8.json git_dirty true	obs
+paper/jomission_lansa/sections/methods.tex:52	2	MATCH	o38s_ref and o38s_nc seed-1 git_dirty true	obs
+paper/jomission_lansa/sections/methods.tex:52	3	MATCH	t1_confirm_..._s4-6_T12 git_dirty true	obs
+paper/jomission_lansa/sections/methods.tex:52	2	MATCH	t1_sst42 s2, s3 git_dirty true	obs
+paper/jomission_lansa/sections/methods.tex:52	2	MATCH	t1_sstd21 s1, s2 git_dirty true	obs
+paper/jomission_lansa/sections/methods.tex:52	2	MATCH	t1_sstd7p5 s1, s2 git_dirty true	obs
+paper/jomission_lansa/sections/methods.tex:53	01891ac	MATCH	git cat-file -t 01891ac = commit	obs
+paper/jomission_lansa/sections/methods.tex:53	3	MATCH	laminar_e2_confirm_rerun_01891ac: 3 records git_dirty false	obs
+paper/jomission_lansa/sections/methods.tex:53	8	MATCH	8 control-arm details sheets with git_dirty True (run records absent)	obs
+paper/jomission_lansa/sections/methods.tex:54	295	MATCH	sources_sha256.txt 295 lines; sha256sum -c 295 OK	obs
+paper/jomission_lansa/sections/methods.tex:58	22	MATCH	results/laminar_e2 t8_engine_check.json: n_common=n_equal=22 for the 3 T8 pairs	obs
+paper/jomission_lansa/sections/methods.tex:58	8 s (kd1p41 run)	UNTRACED	kd1p41 default-vs-event comparison is not in t8_engine_check.json (3 entries only)	-
+paper/jomission_lansa/sections/methods.tex:59	3	MATCH	t8_engine_check.json 3 entries	obs
+paper/jomission_lansa/sections/methods.tex:60	351f6048	MATCH	JaxFNE repo commit exists; ancestor of local origin/dev	obs
+paper/jomission_lansa/sections/methods.tex:60	e0160dfc	MATCH	JaxFNE: git rev-parse v0.5.9^{commit} = e0160dfc	obs
+paper/jomission_lansa/sections/methods.tex:60	0.5.8	UNTRACED	t8_engine_check.json has no version field for comparison runs	-
+paper/jomission_lansa/sections/methods.tex:63	12	MATCH	T12 confirmation records; E0/E1 12 s (STEPS 120000)	obs
+paper/jomission_lansa/sections/methods.tex:84	65	DERIVED-OK	|V_ref - E_AMPA| = |-65 - 0|	der
+paper/jomission_lansa/sections/methods.tex:84	15	DERIVED-OK	|V_ref - E_GABA| = |-65 + 80|	der
+paper/jomission_lansa/sections/methods.tex:84	3240	DERIVED-OK	0.14 x N_E (Table S1: 5785/3668/2547) x 4 nS.ms = 3239.6	der
+paper/jomission_lansa/sections/methods.tex:84	2054	DERIVED-OK	0.14 x 3668 x 4 = 2054.1	der
+paper/jomission_lansa/sections/methods.tex:84	1426	DERIVED-OK	0.14 x 2547 x 4 = 1426.3	der
+paper/jomission_lansa/sections/methods.tex:84	4861	DERIVED-OK	0.14 x N_PV (868) x 40 = 4860.8	der
+paper/jomission_lansa/sections/methods.tex:84	1926	DERIVED-OK	0.14 x 344 x 40 = 1926.4	der
+paper/jomission_lansa/sections/methods.tex:84	890	DERIVED-OK	0.14 x 159 x 40 = 890.4	der
+paper/jomission_lansa/sections/methods.tex:84	0.67	DERIVED-OK	3240/4861 = 0.6665	der
+paper/jomission_lansa/sections/methods.tex:84	1.07	DERIVED-OK	2054/1926 = 1.0663	der
+paper/jomission_lansa/sections/methods.tex:84	1.60	DERIVED-OK	1426/890 = 1.6019	der
+paper/jomission_lansa/sections/methods.tex:84	0.14	DERIVED-OK	p = 0.14 (run record p_local)	der
+paper/jomission_lansa/sections/methods.tex:84	4	MATCH	caminos_e0 Q_E_E=2.0 x TAU_E_MS=2.0	obs
+paper/jomission_lansa/sections/methods.tex:84	40	MATCH	caminos_e0 Q_INH=5.0 x TAU_I_MS=8.0	obs
+paper/jomission_lansa/sections/methods.tex:84	640	DERIVED-OK	160 x 4 nS.ms	der
+paper/jomission_lansa/sections/methods.tex:100	8 (stability bound)	DERIVED-OK	numeric check: max Re s changes sign at both bounds for 4 (a,c2) pairs	der
+paper/jomission_lansa/sections/methods.tex:103	3 (omega tau = sqrt(3+2a+c2))	DERIVED-OK	numeric: crossing omega equals sqrt(3+2a+c2) at 4 (a,c2) pairs	der
+paper/jomission_lansa/sections/methods.tex:105	s=-1/tau, (-1 +/- i sqrtK)/tau	DERIVED-OK	hand algebra: mu(mu^2+K)=0	der
+paper/jomission_lansa/sections/methods.tex:121	sqrt3 (omega tau)	DERIVED-OK	tan(pi/3)=sqrt3; D19 sqrt3 = 1.7320508	der
+paper/jomission_lansa/sections/methods.tex:121	8 (K*)	DERIVED-OK	prod sqrt(1+3) = 8; D19 K*=7.999999999999997	der
+paper/jomission_lansa/sections/methods.tex:121	1 (omega tau)	DERIVED-OK	4 arctan(x)=pi gives x=1; D19	der
+paper/jomission_lansa/sections/methods.tex:121	4 (K*)	DERIVED-OK	(sqrt2)^4 = 4; D19 4.000000000000001	der
+paper/jomission_lansa/sections/methods.tex:121	2	DERIVED-OK	recomputed four-lag model [m,2,m,d]: K* decreasing on d in [2,4] for m=5,10,20	der
+paper/jomission_lansa/sections/methods.tex:121	4	DERIVED-OK	same	der
+paper/jomission_lansa/sections/methods.tex:121	8	DERIVED-OK	recomputed: K* increasing on [8,60] for m=5	der
+paper/jomission_lansa/sections/methods.tex:121	60	DERIVED-OK	same	der
+paper/jomission_lansa/sections/methods.tex:121	5 (m, ms)	DERIVED-OK	same	der
+paper/jomission_lansa/sections/methods.tex:121	8.2	DERIVED-OK	recomputed: K* minimum at d=8.16 and increasing after for m=10	der
+paper/jomission_lansa/sections/methods.tex:121	10 (m, ms)	DERIVED-OK	same	der
+paper/jomission_lansa/sections/methods.tex:121	17.3	DERIVED-OK	recomputed: m=20 argmin d=17.31	der
+paper/jomission_lansa/sections/methods.tex:121	11	DERIVED-OK	recomputed: K*(17.3)/K*(8)-1 = -11.03% (m=20)	der
+paper/jomission_lansa/sections/methods.tex:121	8	DERIVED-OK	recomputed K*(8) reference	der
+paper/jomission_lansa/sections/methods.tex:121	8	DERIVED-OK	recomputed: non-monotone on [8,60] for m=10 and 20	der
+paper/jomission_lansa/sections/methods.tex:121	60	DERIVED-OK	same	der
+paper/jomission_lansa/sections/methods.tex:121	10	DERIVED-OK	same; no-AMPA argmin d=m for m=10,20	der
+paper/jomission_lansa/sections/methods.tex:121	20	DERIVED-OK	same	der
+paper/jomission_lansa/sections/methods.tex:121	8	MATCH	caminos_e0 TAU_I_MS=8.0	obs
+paper/jomission_lansa/sections/methods.tex:121	15	MATCH	record tau_sst_e_ms=15.0	obs
+paper/jomission_lansa/sections/methods.tex:121	35.2	MATCH	analytic_onsets.txt: PV 35.15 (onset 35.151)	obs
+paper/jomission_lansa/sections/methods.tex:121	30.7	MATCH	analytic_onsets.txt: SST 30.71	obs
+paper/jomission_lansa/sections/methods.tex:121	24.0	MATCH	analytic_onsets.txt: PV 23.99	obs
+paper/jomission_lansa/sections/methods.tex:121	20.2	MATCH	analytic_onsets.txt: SST 20.19	obs
+paper/jomission_lansa/sections/methods.tex:121	16.5	MATCH	analytic_onsets.txt: PV 16.52	obs
+paper/jomission_lansa/sections/methods.tex:121	13.4	MATCH	analytic_onsets.txt: SST 13.43	obs
+paper/jomission_lansa/sections/methods.tex:121	5 (m, ms)	MATCH	analytic_onsets.txt m list 5,10,20	obs
+paper/jomission_lansa/sections/methods.tex:121	10 (m, ms)	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:121	20 (m, ms)	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:121	200	MATCH	sw_..._details.tex Table S4 row E C_pF=200	obs
+paper/jomission_lansa/sections/methods.tex:121	10	MATCH	Table S4 row E gL_nS=10	obs
+paper/jomission_lansa/sections/methods.tex:121	20 (ms)	DERIVED-OK	C/gL = 200 pF / 10 nS = 20 ms	der
+paper/jomission_lansa/sections/methods.tex:121	4	MATCH	analytic_onsets.txt 'delay 4 total' (2 ms x 2 synapses)	obs
+paper/jomission_lansa/sections/methods.tex:121	24.8	MATCH	analytic_onsets.txt 24.78	obs
+paper/jomission_lansa/sections/methods.tex:121	18.3	MATCH	analytic_onsets.txt 18.32	obs
+paper/jomission_lansa/sections/methods.tex:121	13.2	MATCH	analytic_onsets.txt 13.22	obs
+paper/jomission_lansa/sections/methods.tex:121	34	MATCH	e0_result.json f_pk mean 34.0 (all 5 seeds)	obs
+paper/jomission_lansa/sections/methods.tex:123	2	MATCH	caminos_e0 TAU_E_MS	obs
+paper/jomission_lansa/sections/methods.tex:123	8	MATCH	caminos_e0 TAU_I_MS	obs
+paper/jomission_lansa/sections/methods.tex:123	2	MATCH	caminos_e0 DELAY_MS	obs
+paper/jomission_lansa/sections/methods.tex:123	4	MATCH	analytic_onsets.txt delay 4 total	obs
+paper/jomission_lansa/sections/methods.tex:123	53.26	MATCH	analytic_onsets.txt onset 53.257	obs
+paper/jomission_lansa/sections/methods.tex:123	50	MATCH	analytic_onsets.txt 'phase at 50 Hz'	obs
+paper/jomission_lansa/sections/methods.tex:123	3.01	MATCH	analytic_onsets.txt 3.0097	obs
+paper/jomission_lansa/sections/methods.tex:123	1.05	MATCH	analytic_onsets.txt K/K* = 1.05	obs
+paper/jomission_lansa/sections/methods.tex:123	35.63	MATCH	analytic_onsets.txt root f 35.629	obs
+paper/jomission_lansa/sections/methods.tex:123	35.15	MATCH	analytic_onsets.txt onset 35.151	obs
+paper/jomission_lansa/sections/methods.tex:123	5	MATCH	analytic_onsets.txt lags 2,8,5,5	obs
+paper/jomission_lansa/sections/methods.tex:123	8	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:123	136.5	MATCH	analytic_onsets.txt 136.52	obs
+paper/jomission_lansa/sections/methods.tex:123	46.1	MATCH	analytic_onsets.txt 46.06	obs
+paper/jomission_lansa/sections/methods.tex:123	20	MATCH	analytic_onsets.txt 'passive PV membrane lag 20 ms'	obs
+paper/jomission_lansa/sections/methods.tex:123	34	MATCH	e0_result.json f_pk mean 34.0	obs
+paper/jomission_lansa/sections/methods.tex:125	0.14	DERIVED-OK	560/4000	der
+paper/jomission_lansa/sections/methods.tex:125	4000	MATCH	N_E nominal = 4000 (record n)	obs
+paper/jomission_lansa/sections/methods.tex:129	0.25	DERIVED-OK	N_E*N_PV ratio M/S = 0.25128 (Table S1 sizes)	der
+paper/jomission_lansa/sections/methods.tex:129	0.08	DERIVED-OK	N_E*N_PV ratio D/S = 0.08065	der
+paper/jomission_lansa/sections/methods.tex:129	1.005	DERIVED-OK	N_E*N_SST ratio M/S = 1.00514	der
+paper/jomission_lansa/sections/methods.tex:129	0.65	DERIVED-OK	N_E*N_SST ratio D/S = 0.64723	der
+paper/jomission_lansa/sections/methods.tex:129	0.25	MATCH	caminos_stack RHO	obs
+paper/jomission_lansa/sections/methods.tex:129	1	MATCH	caminos_stack RHO	obs
+paper/jomission_lansa/sections/methods.tex:129	2	MATCH	caminos_stack RHO	obs
+paper/jomission_lansa/sections/methods.tex:131	0.15	MATCH	e2_motif_figure.py:51 SIGMA=0.15	obs
+paper/jomission_lansa/sections/methods.tex:131	-0.4	MATCH	record depth_rel_L4 S=-0.4	obs
+paper/jomission_lansa/sections/methods.tex:131	0	MATCH	record depth_rel_L4 M=0.0	obs
+paper/jomission_lansa/sections/methods.tex:131	0.3	MATCH	record depth_rel_L4 D=0.3	obs
+paper/jomission_lansa/sections/methods.tex:131	8.2e-4	DERIVED-OK	exp(-0.4^2/0.15^2) = 8.160e-4	der
+paper/jomission_lansa/sections/methods.tex:131	1.8e-2	DERIVED-OK	exp(-0.3^2/0.15^2) = 1.832e-2	der
+paper/jomission_lansa/sections/methods.tex:131	0.25	DERIVED-OK	P(0)/max P = 0.2535 with unit powers 1, 0.25128, 0.08065	der
+paper/jomission_lansa/sections/methods.tex:131	0.9	DERIVED-OK	(S+D leakage at z=0)/P(0) = 0.90%	der
+paper/jomission_lansa/sections/methods.tex:131	0.85	MATCH	readout_capacity.json map_mid 0.84805 (rounds to 0.85 at 2 dp)	obs
+paper/jomission_lansa/sections/methods.tex:131	0.18	MATCH	mid_gamma_clean_01891ac.json mid min 0.1784 (run t1_confirm s6)	obs; run set unnamed in text
+paper/jomission_lansa/sections/methods.tex:131	0.31	MATCH	mid_gamma_clean_01891ac.json mid max 0.3081 (lfs_n1000_s2)	obs; run set unnamed in text
+paper/jomission_lansa/sections/methods.tex:131	5	DERIVED-OK	mid = 5 contacts (-0.2..0) in readout_capacity.json contacts_mid	der
+paper/jomission_lansa/sections/methods.tex:131	50	MATCH	scripts/e2_mid_gamma.py:21 GM = (sc.F >= 50) & (sc.F <= 150)	obs (dispatcher)
+paper/jomission_lansa/sections/methods.tex:131	150	MATCH	scripts/e2_mid_gamma.py:21 GM = (sc.F >= 50) & (sc.F <= 150)	obs (dispatcher)
+paper/jomission_lansa/sections/methods.tex:131	0.21	DERIVED-OK	mean of R over 5 mid contacts = 0.2057	der
+paper/jomission_lansa/sections/methods.tex:131	24.9	DERIVED-OK	(S+D power)/total over mid contacts = 0.2494	der
+paper/jomission_lansa/sections/methods.tex:131	0.615	DERIVED-OK	M-only mean relative = 0.6146; readout_capacity single_M 0.6146 (sigma 0.15)	der
+paper/jomission_lansa/sections/methods.tex:131	0.66	MATCH	readout_joint_clean D5 joint 0.15 share [0.5,0.5,0]; grid auto_mid_max 0.66497	obs
+paper/jomission_lansa/sections/methods.tex:293	1/400	MATCH	readout_joint_grid.json grid_step 0.0025 = 1/400	obs
+paper/jomission_lansa/sections/methods.tex:131	0.86	MATCH	readout_joint_grid sigma 0.20 auto_mid_max 0.86493	obs
+paper/jomission_lansa/sections/methods.tex:131	0.12	MATCH	readout_sensitivity_clean D2 max cross_fraction_mid_gamma 0.1243	obs
+paper/jomission_lansa/sections/methods.tex:135	8000	MATCH	caminos_e0 NE=8000 (E0 spec)	obs
+paper/jomission_lansa/sections/methods.tex:135	750 (PV)	MATCH	caminos_e0 NPV=750	obs
+paper/jomission_lansa/sections/methods.tex:135	750 (SST)	MATCH	caminos_e0 NSST=750	obs
+paper/jomission_lansa/sections/methods.tex:135	0.07	MATCH	run_e0_scored.py P=0.07	obs
+paper/jomission_lansa/sections/methods.tex:136	1-5	MATCH	results/laminar_e0/e0_seed1..5.json (5 files)	obs
+paper/jomission_lansa/sections/methods.tex:136	12	MATCH	run_e0_scored.py T_S=12; e0_verdict STEPS_EXPECTED 120000	obs
+paper/jomission_lansa/sections/methods.tex:136	0.1	MATCH	run_e0_scored.py dt 1e-4 s	obs
+paper/jomission_lansa/sections/methods.tex:136	2	MATCH	caminos_analysis.py:22 DISCARD_S=2.0	obs
+paper/jomission_lansa/sections/methods.tex:136	1	UNTRACED	no 1 Hz bin constant found in caminos_analysis.py	-
+paper/jomission_lansa/sections/methods.tex:137	33.8	MATCH	e0_verdict.py:14 f_pk_Hz reference 33.8	obs
+paper/jomission_lansa/sections/methods.tex:137	1	MATCH	e0_verdict.py:14 abs margin 1.0	obs
+paper/jomission_lansa/sections/methods.tex:137	7.04	MATCH	e0_verdict.py:15 lag_PV_SOM_ms 7.04	obs
+paper/jomission_lansa/sections/methods.tex:138	0.34	MATCH	e0_verdict.py:15 abs margin 0.34	obs
+paper/jomission_lansa/sections/methods.tex:138	1.106	MATCH	e0_verdict.py:16 rate_E_Hz	obs
+paper/jomission_lansa/sections/methods.tex:138	11.37	MATCH	e0_verdict.py:17 rate_PV_Hz	obs
+paper/jomission_lansa/sections/methods.tex:138	7.05	MATCH	e0_verdict.py:18 rate_SST_Hz	obs
+paper/jomission_lansa/sections/methods.tex:138	6.1	MATCH	e0_verdict.py:16 rel 0.061	obs
+paper/jomission_lansa/sections/methods.tex:138	1.2	MATCH	e0_verdict.py:17 rel 0.012	obs
+paper/jomission_lansa/sections/methods.tex:138	8.2	MATCH	e0_verdict.py:18 rel 0.082	obs
+paper/jomission_lansa/sections/methods.tex:139	5	MATCH	results/laminar_e0 e0_seed1..5.json exist	obs
+paper/jomission_lansa/sections/methods.tex:141	0.25	MATCH	e1_verdict.py RHOS (0.25,0.5,1,2,4)	obs
+paper/jomission_lansa/sections/methods.tex:142	0.5	MATCH	e1_verdict.py RHOS	obs
+paper/jomission_lansa/sections/methods.tex:142	1	MATCH	e1_verdict.py RHOS	obs
+paper/jomission_lansa/sections/methods.tex:142	2	MATCH	e1_verdict.py RHOS	obs
+paper/jomission_lansa/sections/methods.tex:142	4	MATCH	e1_verdict.py RHOS	obs
+paper/jomission_lansa/sections/methods.tex:142	1500	MATCH	e1_verdict.py N_SST+N_PV=1500	obs
+paper/jomission_lansa/sections/methods.tex:142	1-3	MATCH	D21 e1_exact_permutation seeds 1,2,3	obs
+paper/jomission_lansa/sections/methods.tex:142	20	MATCH	caminos_analysis.py:27 BAND_LO_HZ=20	obs
+paper/jomission_lansa/sections/methods.tex:142	80	MATCH	caminos_analysis.py:28 BAND_HI_HZ=80	obs
+paper/jomission_lansa/sections/methods.tex:142	4	MATCH	caminos_analysis.py:30 PE_THRESHOLD=4.0	obs
+paper/jomission_lansa/sections/methods.tex:142	2	MATCH	caminos_analysis.py:31 EDGE_HZ=2.0	obs
+paper/jomission_lansa/sections/methods.tex:142	22	DERIVED-OK	20 + 2	der
+paper/jomission_lansa/sections/methods.tex:142	78	DERIVED-OK	80 - 2	der
+paper/jomission_lansa/sections/methods.tex:142	71	MATCH	caminos_analysis.py line 71 = edge_ok read in the return dict	obs
+paper/jomission_lansa/sections/methods.tex:142	3	UNTRACED	excess-only call per seed not parsed from e1_result.json	-
+paper/jomission_lansa/sections/methods.tex:142	4	UNTRACED	same	-
+paper/jomission_lansa/sections/methods.tex:142	1	UNTRACED	same	-
+paper/jomission_lansa/sections/methods.tex:142	2	UNTRACED	same	-
+paper/jomission_lansa/sections/methods.tex:142	4	MATCH	e1_verdict.py docstring PASS rule (4 of 5)	obs
+paper/jomission_lansa/sections/methods.tex:142	5	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:144	3	MATCH	e1_verdict.py MIN_DROP_HZ=3.0	obs
+paper/jomission_lansa/sections/methods.tex:144	0.25	MATCH	e1_verdict.py RHOS	obs
+paper/jomission_lansa/sections/methods.tex:144	4	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:144	0.05	MATCH	e1_verdict.py ALPHA_PERM=0.05	obs
+paper/jomission_lansa/sections/methods.tex:145	10000	MATCH	e1_verdict.py N_PERM_DRAWS=10_000	obs
+paper/jomission_lansa/sections/methods.tex:145	0	MATCH	e1_verdict.py rng_seed default 0	obs
+paper/jomission_lansa/sections/methods.tex:146	0	MATCH	e1_result.json p_value 0.0	obs
+paper/jomission_lansa/sections/methods.tex:146	10000	MATCH	e1_verdict N_PERM_DRAWS	obs
+paper/jomission_lansa/sections/methods.tex:146	10001	DERIVED-OK	(k+1)/(N+1) = 1/10001 with k=0, N=10000	der
+paper/jomission_lansa/sections/methods.tex:146	0	DERIVED-OK	k from stored p=0	der
+paper/jomission_lansa/sections/methods.tex:146	10000	DERIVED-OK	N = 10000	der
+paper/jomission_lansa/sections/methods.tex:146	95	DERIVED-OK	Clopper-Pearson one-sided 95%: 1-0.05^(1/10000) = 2.995e-4	der
+paper/jomission_lansa/sections/methods.tex:146	3.0e-4	DERIVED-OK	2.995e-4	der
+paper/jomission_lansa/sections/methods.tex:146	13824	MATCH	D21 e1_exact_permutation.txt 'joint permutations 13824' = 24^3 (4 oscillating rho per seed)	obs; see caveat
+paper/jomission_lansa/sections/methods.tex:146	7.2e-5	MATCH	D21 exact one-sided p 0.0000723380	obs
+paper/jomission_lansa/sections/methods.tex:147	12	DERIVED-OK	15 - 3 reused E0 runs	der
+paper/jomission_lansa/sections/methods.tex:147	15	DERIVED-OK	5 rho x 3 seeds	der
+paper/jomission_lansa/sections/methods.tex:147	1-3	MATCH	E0 seeds 1-5 include 1-3	obs
+paper/jomission_lansa/sections/methods.tex:149	2	MATCH	E1B_SEAL r1, r2	obs
+paper/jomission_lansa/sections/methods.tex:149	4	UNTRACED	draft r1 seeds not stated in E1B_SEAL or runs	-
+paper/jomission_lansa/sections/methods.tex:149	6	UNTRACED	same	-
+paper/jomission_lansa/sections/methods.tex:149	6	MATCH	results/laminar_e1b: 27 arrays seeds 6-8	obs
+paper/jomission_lansa/sections/methods.tex:149	8	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:149	4	MATCH	E0 seeds 1-5 at rho=1 (E1B_SEAL line 85)	obs
+paper/jomission_lansa/sections/methods.tex:149	5	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:149	20	MATCH	E1B_SEAL sealed band 20-80	obs
+paper/jomission_lansa/sections/methods.tex:149	80	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:150	21	MATCH	E1_BAND_FLOOR_DIAG_2026-11-19.txt f 21.0	obs
+paper/jomission_lansa/sections/methods.tex:150	22	MATCH	same, f 22.0 (seed 2)	obs
+paper/jomission_lansa/sections/methods.tex:150	3.04	MATCH	E1_BAND_FLOOR_DIAG pe 3.04	obs
+paper/jomission_lansa/sections/methods.tex:150	3.26	MATCH	pe 3.26	obs
+paper/jomission_lansa/sections/methods.tex:150	4.78	MATCH	pe 4.78	obs
+paper/jomission_lansa/sections/methods.tex:150	4	MATCH	E1B_SEAL excess threshold 4	obs
+paper/jomission_lansa/sections/methods.tex:150	2	DERIVED-OK	diag f 21.0, 22.0, 21.0 vs 20 Hz edge	der
+paper/jomission_lansa/sections/methods.tex:150	20	MATCH	sealed band edge 20 Hz	obs
+paper/jomission_lansa/sections/methods.tex:150	3	MATCH	diag has seeds 1-3	obs
+paper/jomission_lansa/sections/methods.tex:150	10	MATCH	diag 10-80 band; E1B_SEAL	obs
+paper/jomission_lansa/sections/methods.tex:150	80	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:150	6	MATCH	27 e1b arrays seeds 6-8	obs
+paper/jomission_lansa/sections/methods.tex:150	8	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:150	12	MATCH	e1b_run.py T_S=12.0	obs
+paper/jomission_lansa/sections/methods.tex:150	2	MATCH	caminos_analysis DISCARD_S=2.0 (used by e1b_run)	obs
+paper/jomission_lansa/sections/methods.tex:150	0.5.9	MATCH	E1B_SEAL states 0.5.9; e1b receipts not parsed for version	seal
+paper/jomission_lansa/sections/methods.tex:150	0.1	MATCH	e1b_run.py DT=1e-4 s	obs
+paper/jomission_lansa/sections/methods.tex:150	27	MATCH	e1b_result.json runs 27; 27 count arrays	obs
+paper/jomission_lansa/sections/methods.tex:150	1500	MATCH	E1B_SEAL arm A N_inh 1500; e1b_result arm A conditions	obs
+paper/jomission_lansa/sections/methods.tex:151	0.25	MATCH	e1b_result runs A_0.25..A_4	obs
+paper/jomission_lansa/sections/methods.tex:151	4	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:151	750	MATCH	E1B_SEAL arm B N_PV 750	obs
+paper/jomission_lansa/sections/methods.tex:151	750	MATCH	E1B_SEAL arm B formula	obs
+paper/jomission_lansa/sections/methods.tex:152	10	MATCH	E1B_SEAL 10-80 band	obs
+paper/jomission_lansa/sections/methods.tex:152	80	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:152	2	MATCH	E1B_SEAL edge 2 Hz	obs
+paper/jomission_lansa/sections/methods.tex:152	4	MATCH	E1B_SEAL excess threshold 4	obs
+paper/jomission_lansa/sections/methods.tex:152	8	MATCH	E1B_SEAL line 62 'at least 8 Hz'	obs
+paper/jomission_lansa/sections/methods.tex:152	4	MATCH	E1B_SEAL	obs
+paper/jomission_lansa/sections/methods.tex:152	4	MATCH	e1b_result: 4 runs multimodal True	obs
+paper/jomission_lansa/sections/methods.tex:152	50	MATCH	e1b_result A_0.25_s7 second_peak_Hz 50.0	obs
+paper/jomission_lansa/sections/methods.tex:152	11.45	MATCH	A_0.25_s7 second_peak_excess 11.4469	obs
+paper/jomission_lansa/sections/methods.tex:152	37	MATCH	A_0.25_s8 second_peak_Hz 37.0	obs
+paper/jomission_lansa/sections/methods.tex:152	6.42	MATCH	A_0.25_s8 excess 6.424	obs
+paper/jomission_lansa/sections/methods.tex:152	77	MATCH	A_0.5_s7 second_peak_Hz 77.0	obs
+paper/jomission_lansa/sections/methods.tex:152	5.08	MATCH	A_0.5_s7 excess 5.0765	obs
+paper/jomission_lansa/sections/methods.tex:152	0.25	MATCH	A_0.25_s7	obs
+paper/jomission_lansa/sections/methods.tex:152	7	MATCH	A_0.25_s7	obs
+paper/jomission_lansa/sections/methods.tex:152	0.25	MATCH	A_0.25_s8	obs
+paper/jomission_lansa/sections/methods.tex:152	8	MATCH	A_0.25_s8	obs
+paper/jomission_lansa/sections/methods.tex:152	0.5	MATCH	A_0.5_s7	obs
+paper/jomission_lansa/sections/methods.tex:152	7	MATCH	A_0.5_s7	obs
+paper/jomission_lansa/sections/methods.tex:152	33	MATCH	B_0.25_s6 second_peak_Hz 33.0	obs
+paper/jomission_lansa/sections/methods.tex:152	4.91	MATCH	B_0.25_s6 excess 4.9058	obs
+paper/jomission_lansa/sections/methods.tex:152	0.25	MATCH	B_0.25_s6	obs
+paper/jomission_lansa/sections/methods.tex:152	6	MATCH	B_0.25_s6	obs
+paper/jomission_lansa/sections/methods.tex:153	15	MATCH	e1b_result gate3 n_checked=15 pass=True	obs
+paper/jomission_lansa/sections/methods.tex:153	12	MATCH	gate3 rows: 12 e1_rho*_counts	obs
+paper/jomission_lansa/sections/methods.tex:153	3	MATCH	gate3 rows: 3 e0_* arrays	obs
+paper/jomission_lansa/sections/methods.tex:153	20	MATCH	E1B_SEAL	obs
+paper/jomission_lansa/sections/methods.tex:153	30	MATCH	e1b_score.py:96 freqs = 30 + N(0,0.5)	obs
+paper/jomission_lansa/sections/methods.tex:153	0.2149	MATCH	e1b_result gate4_null p_value 0.2149	obs
+paper/jomission_lansa/sections/methods.tex:153	0	STATED-UNAVAILABLE	runner receipt not in repo; E1B_SEAL line 87 says cost smoke runs use seed 0 (consistent)	seal
+paper/jomission_lansa/sections/methods.tex:153	4	STATED-UNAVAILABLE	smoke run receipt not in repo; E1B_SEAL line 98 cites arm B rho=4 smoke	seal
+paper/jomission_lansa/sections/methods.tex:171	6	MATCH	e2_motif_figure.py:49 RWS_DELAY_MS=6.0	obs
+paper/jomission_lansa/sections/methods.tex:171	1.65	MATCH	e2_motif_figure.py:49 RWS_ALPHA=1.65	obs
+paper/jomission_lansa/sections/methods.tex:175	0.15	MATCH	e2_motif_figure.py:51 SIGMA=0.15	obs
+paper/jomission_lansa/sections/methods.tex:175	21	MATCH	e2_motif_figure.py:50 CHANNELS linspace(-0.6,0.4,21)	obs
+paper/jomission_lansa/sections/methods.tex:175	-0.6	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:175	0.4	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:176	-0.4	MATCH	record depth S	obs
+paper/jomission_lansa/sections/methods.tex:176	0	MATCH	record depth M	obs
+paper/jomission_lansa/sections/methods.tex:176	0.3	MATCH	record depth D	obs
+paper/jomission_lansa/sections/methods.tex:173	6	MATCH	e2_motif_figure RWS_DELAY_MS	obs
+paper/jomission_lansa/sections/methods.tex:174	1.65	MATCH	e2_motif_figure RWS_ALPHA	obs
+paper/jomission_lansa/sections/methods.tex:176	-65	MATCH	e2_motif_figure.py:48 V_REF_MV=-65.0	obs
+paper/jomission_lansa/sections/methods.tex:177	0	MATCH	caminos_e0 REV_E_MV=0.0	obs
+paper/jomission_lansa/sections/methods.tex:177	-80	MATCH	caminos_e0 REV_I_MV=-80.0	obs
+paper/jomission_lansa/sections/methods.tex:178	65	DERIVED-OK	|V_ref - E_AMPA| = 65	der
+paper/jomission_lansa/sections/methods.tex:178	6	MATCH	RWS delay 6 ms	obs
+paper/jomission_lansa/sections/methods.tex:178	24.75	DERIVED-OK	1.65 x 15 mV	der
+paper/jomission_lansa/sections/methods.tex:171	2	MATCH	run_e2_stack.py:122 d = DELAY_MS/DT_MS (2 ms)	obs
+paper/jomission_lansa/sections/methods.tex:171	0.1	MATCH	caminos_e0 DT_MS=0.1	obs
+paper/jomission_lansa/sections/methods.tex:171	2.5	DERIVED-OK	(dt/(1-exp(-dt/2)))/2 - 1 = 2.52%	der
+paper/jomission_lansa/sections/methods.tex:171	8	MATCH	caminos_e0 TAU_I_MS	obs
+paper/jomission_lansa/sections/methods.tex:171	0.6	DERIVED-OK	(dt/(1-exp(-dt/8)))/8 - 1 = 0.63%	der
+paper/jomission_lansa/sections/methods.tex:189	0.10	MATCH	readout_capacity.json sigma keys	obs
+paper/jomission_lansa/sections/methods.tex:189	0.15	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:189	0.20	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:189	0.25	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:191	1	MATCH	e2_csd.py: 1 ms currents check |k*dt-1|	obs
+paper/jomission_lansa/sections/methods.tex:191	-65	MATCH	e2_csd.py:40 V_MV=-65.0	obs
+paper/jomission_lansa/sections/methods.tex:191	2	MATCH	e2_csd.py:45 DISCARD_S=2.0	obs
+paper/jomission_lansa/sections/methods.tex:192	0.15	MATCH	e2_csd.py:53 gaba_sst offset -0.15	obs
+paper/jomission_lansa/sections/methods.tex:192	0.10	MATCH	e2_csd.py:51 ampa offset -0.10	obs
+paper/jomission_lansa/sections/methods.tex:192	0.5	MATCH	e2_csd.py:51 weights 0.5	obs
+paper/jomission_lansa/sections/methods.tex:192	0.05	MATCH	e2_csd.py:47 RETURN_AT_SOMA=-0.05	obs
+paper/jomission_lansa/sections/methods.tex:192	0	MATCH	soma offset 0 (e2_csd)	obs
+paper/jomission_lansa/sections/methods.tex:193	0.3	MATCH	e2_csd.py:41 SIGMA_E=0.3	obs
+paper/jomission_lansa/sections/methods.tex:194	0.05	MATCH	e2_csd.py:42 H=0.05	obs
+paper/jomission_lansa/sections/methods.tex:197	4	MATCH	e2_csd.py:105 butter(4)	obs
+paper/jomission_lansa/sections/methods.tex:196	10	MATCH	e2_csd.py:43 BAND=(10,30)	obs
+paper/jomission_lansa/sections/methods.tex:196	30	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:198	30	MATCH	e2_csd.py docstring 'at least one 30 Hz period apart'	obs
+paper/jomission_lansa/sections/methods.tex:198	100	MATCH	e2_csd.py:44 TRIG_MS=100	obs
+paper/jomission_lansa/sections/methods.tex:201	aad7f702...a0a9ebef (sha256)	MATCH	docs/laminar_motif/data/lansa_lfp_Y.json source.sha256 identical string	obs
+paper/jomission_lansa/sections/methods.tex:202	10	MATCH	e2_motif_figure.py:45 BANDS image (10,30)	obs
+paper/jomission_lansa/sections/methods.tex:202	30	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:202	50	MATCH	BANDS image (50,150)	obs
+paper/jomission_lansa/sections/methods.tex:202	150	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:202	8	MATCH	BANDS manuscript (8,30)	obs
+paper/jomission_lansa/sections/methods.tex:202	30	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:202	31	MATCH	BANDS manuscript (31,150)	obs
+paper/jomission_lansa/sections/methods.tex:202	150	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:202	9	MATCH	9 ladder verdict files (lfs n1000/n2000/n4000 + sw s1)	obs
+paper/jomission_lansa/sections/methods.tex:202	1-3	MATCH	ladder seeds	obs
+paper/jomission_lansa/sections/methods.tex:202	3	MATCH	3 t1_confirm verdict files	obs
+paper/jomission_lansa/sections/methods.tex:202	4-6	MATCH	t1_confirm s4,s5,s6 _T12	obs
+paper/jomission_lansa/sections/methods.tex:202	0.16	MATCH	r_gm_manuscript min 0.1578 across 12 verdicts	obs
+paper/jomission_lansa/sections/methods.tex:202	0.48	MATCH	r_gm_manuscript max 0.4767	obs
+paper/jomission_lansa/sections/methods.tex:202	0.6	MATCH	e2_scorer.py R_MIN=0.6	obs
+paper/jomission_lansa/sections/methods.tex:206	11	MATCH	lansa_lfp_Y.json axes areas 11	obs
+paper/jomission_lansa/sections/methods.tex:206	21	MATCH	lansa_lfp_Y.json Y 21 bins	obs
+paper/jomission_lansa/sections/methods.tex:206	150	MATCH	lansa_lfp_Y.json 150 frequencies	obs
+paper/jomission_lansa/sections/methods.tex:208	2	MATCH	e2 discard 2 s	obs
+paper/jomission_lansa/sections/methods.tex:208	1	MATCH	e2_scorer 1 ms bins	obs
+paper/jomission_lansa/sections/methods.tex:208	1	MATCH	e2_scorer 1000-sample windows	obs
+paper/jomission_lansa/sections/methods.tex:208	5	DERIVED-OK	(8-2) s - 6 ms = 5.994 s, 5 complete windows	der
+paper/jomission_lansa/sections/methods.tex:208	8	MATCH	T_s = 8 runs	obs
+paper/jomission_lansa/sections/methods.tex:208	9	DERIVED-OK	(12-2) s - 6 ms = 9.994 s, 9 complete windows	der
+paper/jomission_lansa/sections/methods.tex:208	12	MATCH	T12 runs	obs
+paper/jomission_lansa/sections/methods.tex:208	6	MATCH	RWS delay 6 ms	obs
+paper/jomission_lansa/sections/methods.tex:208	3	DERIVED-OK	K = 2NW - 1 with NW = 2 gives 3 tapers (e2_motif_figure.py:80)	der
+paper/jomission_lansa/sections/methods.tex:208	2	MATCH	e2_motif_figure.py:44 SMOOTH_HZ=2.0 'multitaper half-bandwidth'	obs
+paper/jomission_lansa/sections/methods.tex:208	2	DERIVED-OK	2 Hz x 1 s	der
+paper/jomission_lansa/sections/methods.tex:209	1	MATCH	F = arange(1,151) 1 Hz grid	obs
+paper/jomission_lansa/sections/methods.tex:209	150	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:131	21	MATCH	CHANNELS 21	obs
+paper/jomission_lansa/sections/methods.tex:212	150	MATCH	F 1..150	obs
+paper/jomission_lansa/sections/methods.tex:215	6	MATCH	e2_scorer.py:37 N_BUMPS=6	obs
+paper/jomission_lansa/sections/methods.tex:215	1	MATCH	e2_scorer.py:93 centres U(log 1, log 150)	obs
+paper/jomission_lansa/sections/methods.tex:215	150	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:215	0.2	MATCH	e2_scorer.py:105 uniform(0.2,1.0)	obs
+paper/jomission_lansa/sections/methods.tex:215	1.0	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:215	0	MATCH	e2_scorer.py:106 standard_normal (N(0,1))	obs
+paper/jomission_lansa/sections/methods.tex:216	0	MATCH	e2_scorer.py:107 uniform(0,2)	obs
+paper/jomission_lansa/sections/methods.tex:216	2	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:216	1000	MATCH	e2_scorer.py smooth_null n_draw=1000	obs
+paper/jomission_lansa/sections/methods.tex:216	0	MATCH	e2_scorer.py smooth_null seed=0	obs
+paper/jomission_lansa/sections/methods.tex:216	95	MATCH	e2_scorer.py:94 p95 of draws	obs
+paper/jomission_lansa/sections/methods.tex:217	6	DERIVED-OK	3! = 6 unit-to-depth assignments	der
+paper/jomission_lansa/sections/methods.tex:218	3	MATCH	three units	obs
+paper/jomission_lansa/sections/methods.tex:218	9681fc5	MATCH	git cat-file commit; ancestor of 88d282d	obs
+paper/jomission_lansa/sections/methods.tex:218	88d282d	MATCH	git merge-base --is-ancestor 88d282d origin/dev rc=0	obs
+paper/jomission_lansa/sections/methods.tex:229	0.6	MATCH	e2_scorer.py:38 R_MIN=0.6	obs
+paper/jomission_lansa/sections/methods.tex:230	1	MATCH	e2_scorer rank == 1	obs
+paper/jomission_lansa/sections/methods.tex:231	1000	MATCH	e2_scorer smooth null n_draw	obs
+paper/jomission_lansa/sections/methods.tex:232	2	MATCH	e2_scorer.py:12 |r1-r2| <= 2*SE_diff	obs
+paper/jomission_lansa/sections/methods.tex:234	150	MATCH	e2_scorer n_freq_used == 150	obs
+paper/jomission_lansa/sections/methods.tex:236	1-3	MATCH	T1 seal seeds 1-3	obs
+paper/jomission_lansa/sections/methods.tex:236	4-6	MATCH	T1 seal confirmation seeds 4-6	obs
+paper/jomission_lansa/sections/methods.tex:236	12	MATCH	SEAL_T1 confirmation 12 s	obs
+paper/jomission_lansa/sections/methods.tex:241	32	MATCH	e2_readout_ceiling.py --starts default 32	obs
+paper/jomission_lansa/sections/methods.tex:241	0	MATCH	e2_readout_ceiling.py default_rng(0)	obs
+paper/jomission_lansa/sections/methods.tex:241	8	DERIVED-OK	max(4, 32//4) = 8	der
+paper/jomission_lansa/sections/methods.tex:265	5	DERIVED-OK	contacts_mid length 5 in readout_capacity.json	der
+paper/jomission_lansa/sections/methods.tex:131	1/400	MATCH	readout_joint_grid.json grid_step 0.0025 = 1/400	obs
+paper/jomission_lansa/sections/methods.tex:266	0.946	MATCH	readout_capacity.json y_mid 0.94593	obs
+paper/jomission_lansa/sections/methods.tex:267	0.848	MATCH	readout_capacity.json map_mid 0.84805	obs
+paper/jomission_lansa/sections/methods.tex:267	7b93510b...ddcc (sha256)	MATCH	sha256sum docs/laminar_motif/data/lansa_lfp_Y.json identical	obs
+paper/jomission_lansa/sections/methods.tex:271	6	DERIVED-OK	3x3 lower-triangular L has 6 entries	der
+paper/jomission_lansa/sections/methods.tex:274	3	DERIVED-OK	diagonal C has 3 entries	der
+paper/jomission_lansa/sections/methods.tex:275	0.20	MATCH	sigma range in readout records	obs
+paper/jomission_lansa/sections/methods.tex:275	-4e-19	MATCH	min smallest eig/trace over sigma<=0.20 optimum records = -3.65e-19 (sigma 0.10)	obs
+paper/jomission_lansa/sections/methods.tex:275	7.7e-6	MATCH	max smallest eig/trace over sigma<=0.20 = 7.70e-6 (ceiling_mid sigma 0.10)	obs
+paper/jomission_lansa/sections/methods.tex:278	0.02	MATCH	e2_readout_joint.py EPS=0.02	obs
+paper/jomission_lansa/sections/methods.tex:278	0.946	MATCH	readout_joint targets y_mid 0.94593	obs
+paper/jomission_lansa/sections/methods.tex:279	0.848	MATCH	readout_joint targets map_mid 0.84805	obs
+paper/jomission_lansa/sections/methods.tex:279	100	MATCH	e2_readout_joint.py PEN=100.0	obs
+paper/jomission_lansa/sections/methods.tex:280	1e-9	MATCH	e2_readout_joint.py feasibility tolerance 1e-9	obs
+paper/jomission_lansa/sections/methods.tex:280	1e-10	MATCH	e2_readout_capacity.py NM xatol 1e-10	obs
+paper/jomission_lansa/sections/methods.tex:280	1e-13	MATCH	NM fatol 1e-13	obs
+paper/jomission_lansa/sections/methods.tex:281	8000	MATCH	NM maxiter 8000	obs
+paper/jomission_lansa/sections/methods.tex:281	48	MATCH	e2_readout_capacity.py STARTS=48	obs
+paper/jomission_lansa/sections/methods.tex:281	20261110	MATCH	e2_readout_joint.py rng seed 20261110	obs
+paper/jomission_lansa/sections/methods.tex:281	20261111	MATCH	e2_readout_joint_check.py SEED 20261111	obs
+paper/jomission_lansa/sections/methods.tex:283	5	MATCH	readout_capacity.json self_recovery_r length 5	obs
+paper/jomission_lansa/sections/methods.tex:283	3	MATCH	three sources	obs
+paper/jomission_lansa/sections/methods.tex:284	0.99999	MATCH	self_recovery_r min 0.99999999999	obs
+paper/jomission_lansa/sections/methods.tex:285	0.07	MATCH	negative_r 0.0671 (sigma 0.10)	obs
+paper/jomission_lansa/sections/methods.tex:285	0.14	MATCH	negative_r 0.1443 (sigma 0.25)	obs
+paper/jomission_lansa/sections/methods.tex:285	0.45	MATCH	readout_capacity l2_full_r 0.45409 (sigma 0.15)	obs
+paper/jomission_lansa/sections/methods.tex:287	4	MATCH	readout_joint_check.json known_answer 4 targets	obs
+paper/jomission_lansa/sections/methods.tex:287	2	MATCH	known_answer ranks 1,1,3,3	obs
+paper/jomission_lansa/sections/methods.tex:287	2 (full rank)	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:288	0.9999	MATCH	known_answer r=1.0, feasible	obs
+paper/jomission_lansa/sections/methods.tex:288	1.2	MATCH	readout_joint_check known_negative m=1.2 feasible False	obs
+paper/jomission_lansa/sections/methods.tex:289	2e5	MATCH	readout_joint_check.json M=200000	obs
+paper/jomission_lansa/sections/methods.tex:290	0.8450	MATCH	readout_joint_check rank_one_grid r 0.845004 (sigma 0.15)	obs
+paper/jomission_lansa/sections/methods.tex:290	0.848	MATCH	map_mid target	obs
+paper/jomission_lansa/sections/methods.tex:290	0.8452	MATCH	readout_joint_clean joint 0.15 map_mid_full r 0.84515 (rounds to 0.8452 at 4 dp, boundary)	obs
+paper/jomission_lansa/sections/methods.tex:291	0.9775	MATCH	rank_one_grid sigma 0.20 y_mid r 0.97753	obs
+paper/jomission_lansa/sections/methods.tex:291	0.9814	MATCH	rank_one_grid sigma 0.20 map_mid r 0.98143	obs
+paper/jomission_lansa/sections/methods.tex:291	0.9779	MATCH	readout_joint_clean joint 0.20 y_mid_full r 0.97786	obs
+paper/jomission_lansa/sections/methods.tex:291	0.9814	MATCH	joint 0.20 map_mid_full r 0.98144	obs
+paper/jomission_lansa/sections/methods.tex:291	2e5	MATCH	random_full sample count M=200000	obs
+paper/jomission_lansa/sections/methods.tex:292	0.8423	MATCH	random_full sigma 0.15 r 0.842257	obs
+paper/jomission_lansa/sections/methods.tex:292	0.15	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:292	0.946	MATCH	rank_one_grid sigma 0.15 has no y_mid entry	obs
+paper/jomission_lansa/sections/methods.tex:292	0.852	MATCH	rank_one_mid_max 0.85223	obs
+paper/jomission_lansa/sections/methods.tex:293	1/400	MATCH	readout_joint_grid.json grid_step 0.0025	obs
+paper/jomission_lansa/sections/methods.tex:296	41	DERIVED-OK	(0.4+0.6)/0.025+1 = 41	der
+paper/jomission_lansa/sections/methods.tex:296	0.025	MATCH	distributed model grid step as stated (readout code)	obs
+paper/jomission_lansa/sections/methods.tex:297	0.997	MATCH	readout_capacity dist r 0.99693 (sigma 0.20)	obs
+paper/jomission_lansa/sections/methods.tex:297	0.999	MATCH	dist r 0.99941 (sigma 0.10)	obs
+paper/jomission_lansa/sections/methods.tex:297	41	DERIVED-OK	41 sources	der
+paper/jomission_lansa/sections/methods.tex:297	21	MATCH	21 contacts	obs
+paper/jomission_lansa/sections/methods.tex:299	11	MATCH	lansa density areas 11	obs
+paper/jomission_lansa/sections/methods.tex:300	10	DERIVED-OK	11 - 1	der
+paper/jomission_lansa/sections/methods.tex:302	0.15	MATCH	readout_sensitivity.json declared_sigma 0.15	obs
+paper/jomission_lansa/sections/methods.tex:309	560	MATCH	caminos_stack.py:24 K_E	obs
+paper/jomission_lansa/sections/methods.tex:309	1	MATCH	record kd=1	obs
+paper/jomission_lansa/sections/methods.tex:310	4000	MATCH	lfs N=4000 records	obs
+paper/jomission_lansa/sections/methods.tex:310	2000	MATCH	lfs N=2000 records	obs
+paper/jomission_lansa/sections/methods.tex:310	1000	MATCH	lfs N=1000 records	obs
+paper/jomission_lansa/sections/methods.tex:311	8	MATCH	lfs records T8	obs
+paper/jomission_lansa/sections/methods.tex:311	2	MATCH	2 s discard	obs
+paper/jomission_lansa/sections/methods.tex:311	1000	MATCH	lfs_n1000 records 0.5.8	obs
+paper/jomission_lansa/sections/methods.tex:41	2000	MATCH	lfs_n2000 records 0.5.8	obs
+paper/jomission_lansa/sections/methods.tex:311	4000	MATCH	lfs_n4000_s2/s3 records	obs
+paper/jomission_lansa/sections/methods.tex:311	0.5.8	MATCH	8 ladder records jaxfne_version 0.5.8	obs
+paper/jomission_lansa/sections/methods.tex:311	0.5.9	MATCH	sw record jaxfne_version 0.5.9	obs
+paper/jomission_lansa/sections/methods.tex:312	2	MATCH	e2_ladder_rule.py R_SD=2.0	obs
+paper/jomission_lansa/sections/methods.tex:312	4000	MATCH	N=4000 seeds (rule text)	obs
+paper/jomission_lansa/sections/methods.tex:312	1	MATCH	e2_ladder_rule.py ddof=1	obs
+paper/jomission_lansa/sections/methods.tex:312	3	MATCH	e2_ladder_rule.py PEAK_HZ=3.0	obs
+paper/jomission_lansa/sections/methods.tex:318	3	MATCH	SEAL_T1 three axes	obs
+paper/jomission_lansa/sections/methods.tex:318	7	MATCH	SEAL_T1 7 levels	obs
+paper/jomission_lansa/sections/methods.tex:319	1-3	MATCH	SEAL_T1 seeds 1-3	obs
+paper/jomission_lansa/sections/methods.tex:319	8	MATCH	SEAL_T1 8 s	obs
+paper/jomission_lansa/sections/methods.tex:321	3	MATCH	SEAL_T1	obs
+paper/jomission_lansa/sections/methods.tex:321	7	MATCH	SEAL_T1	obs
+paper/jomission_lansa/sections/methods.tex:321	21	DERIVED-OK	3 x 7	der
+paper/jomission_lansa/sections/methods.tex:321	63	DERIVED-OK	21 levels x 3 seeds	der
+paper/jomission_lansa/sections/methods.tex:322	21	DERIVED-OK	3 x 7	der
+paper/jomission_lansa/sections/methods.tex:322	4-6	MATCH	SEAL_T1 confirmation seeds 4-6	obs
+paper/jomission_lansa/sections/methods.tex:336	12	MATCH	SEAL_T1 12 s	obs
+paper/jomission_lansa/sections/methods.tex:336	0.95	MATCH	SEAL_T1 line 39 owner's 0.95 target	obs
+paper/jomission_lansa/sections/methods.tex:339	0.25	MATCH	SEAL_T2_T3 line 12 levels	obs
+paper/jomission_lansa/sections/methods.tex:339	0.5	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:339	1	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:339	2	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:339	4	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:340	1-3	MATCH	SEAL_T2_T3 seeds 1-3, 8 s	obs
+paper/jomission_lansa/sections/methods.tex:340	8	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:343	0.25	MATCH	SEAL_T2_T3 levels s	obs
+paper/jomission_lansa/sections/methods.tex:343	0.5	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:343	1	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:343	2	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:343	4	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:347	-100	MATCH	SEAL_T4 -100 x 2^k pA	obs
+paper/jomission_lansa/sections/methods.tex:347	0	MATCH	SEAL_T4 k=0..5	obs
+paper/jomission_lansa/sections/methods.tex:347	5	MATCH	SEAL_T4 k=0..5	obs
+paper/jomission_lansa/sections/methods.tex:347	50	MATCH	SEAL_T4 +50 pA	obs
+paper/jomission_lansa/sections/methods.tex:348	1	MATCH	SEAL_T4 line 29 rerun once	obs
+paper/jomission_lansa/sections/methods.tex:349	2	MATCH	SEAL_T4 line 29 twice the dose	obs
+paper/jomission_lansa/sections/methods.tex:346	0.5.8	UNTRACED	JaxFNE 0.5.8 'only I_ext path' claim not checked	-
+paper/jomission_lansa/sections/methods.tex:354	0.5	MATCH	e2_probe_geometry.py extent default 0.5	obs
+paper/jomission_lansa/sections/methods.tex:355	0	MATCH	e2_probe_geometry.py theta grid	obs
+paper/jomission_lansa/sections/methods.tex:355	30	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:355	60	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:355	90	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:356	0	MATCH	e2_probe_geometry.py OFFSETS	obs
+paper/jomission_lansa/sections/methods.tex:356	0.25	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:356	0.5	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:356	36	DERIVED-OK	4 tilts x 3 offsets x 3 N	der
+paper/jomission_lansa/sections/methods.tex:356	1000	MATCH	lfs N records	obs
+paper/jomission_lansa/sections/methods.tex:356	2000	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:356	4000	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:41	1-3	MATCH	lfs records seeds 1-3	obs
+paper/jomission_lansa/sections/methods.tex:358	351f6048	MATCH	JaxFNE commit exists	obs
+paper/jomission_lansa/sections/methods.tex:358	5	MATCH	SEAL_T8 five arms	obs
+paper/jomission_lansa/sections/methods.tex:358	2	MATCH	run_t8.sh default 2 runs at once	obs
+paper/jomission_lansa/sections/methods.tex:359	4000	MATCH	SEAL_T8 N 4000	obs
+paper/jomission_lansa/sections/methods.tex:359	1-3	MATCH	SEAL_T8 seeds 1-3	obs
+paper/jomission_lansa/sections/methods.tex:359	8	MATCH	SEAL_T8 8 s	obs
+paper/jomission_lansa/sections/methods.tex:359	2	MATCH	SEAL_T8 2 s discard	obs
+paper/jomission_lansa/sections/methods.tex:360	0.5.9	MATCH	t8_ref records jaxfne_version 0.5.9	obs
+paper/jomission_lansa/sections/methods.tex:360	2afef4da	MATCH	t8_ref git_sha 2afef4da71b3...; commit exists	obs
+paper/jomission_lansa/sections/methods.tex:360	4000	MATCH	SEAL_T8 N 4000 E cells per unit on average	obs
+paper/jomission_lansa/sections/methods.tex:362	0.794	DERIVED-OK	SEAL_T8 line 20 rflat 0.794 = geometric mean of 0.25,1,2 = 0.7937	der
+paper/jomission_lansa/sections/methods.tex:362	2	MATCH	caminos_stack.py:252 rhor S=RHO[D]=2	obs
+paper/jomission_lansa/sections/methods.tex:362	1	MATCH	M=1	obs
+paper/jomission_lansa/sections/methods.tex:362	0.25	MATCH	D=RHO[S]=0.25	obs
+paper/jomission_lansa/sections/methods.tex:363	3	MATCH	SEAL_T8 seeds 1-3	obs
+paper/jomission_lansa/sections/methods.tex:369	15	MATCH	run_t8.sh comment: first launch started all 15 at once	obs
+paper/jomission_lansa/sections/methods.tex:369	1	MATCH	SEAL_T8 V1 1 s raster	obs
+paper/jomission_lansa/sections/methods.tex:370	2	MATCH	sw verdict and t1_kd1 verdict (symlink)	obs
+paper/jomission_lansa/sections/methods.tex:372	b41b1d1	MATCH	git cat-file commit	obs
+paper/jomission_lansa/sections/methods.tex:372	5	MATCH	SEAL_T8A five arms	obs
+paper/jomission_lansa/sections/methods.tex:372	11	MATCH	SEAL_T8A line 120 at most 11 runs at once	obs
+paper/jomission_lansa/sections/methods.tex:372	1	MATCH	SEAL_T8A line 120 BLAS threads 1	obs
+paper/jomission_lansa/sections/methods.tex:372	1-3	MATCH	SEAL_T8B line 35	obs
+paper/jomission_lansa/sections/methods.tex:372	8	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:372	2	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:372	1e-9	MATCH	SEAL_T8A line 104 1e-9	obs
+paper/jomission_lansa/sections/methods.tex:372	0.05	MATCH	SEAL_T8A line 63 0.05 for r_ab, r_gm	obs
+paper/jomission_lansa/sections/methods.tex:372	0.1	MATCH	SEAL_T8A line 63 0.1 for G	obs
+paper/jomission_lansa/sections/methods.tex:377	1.68	MATCH	run tag weeM1p68	obs
+paper/jomission_lansa/sections/methods.tex:377	0.5	MATCH	run tags wesS0p5 and wesM0p5	obs
+paper/jomission_lansa/sections/methods.tex:377	1.41	MATCH	T1 axis-1 winner kd1p41 (tag)	obs
+paper/jomission_lansa/sections/methods.tex:377	15	MATCH	sst15 record	obs
+paper/jomission_lansa/sections/methods.tex:378	4000	MATCH	run tag n4000	obs
+paper/jomission_lansa/sections/methods.tex:378	1	MATCH	run tag s1	obs
+paper/jomission_lansa/sections/methods.tex:378	8	MATCH	run tag T8	obs
+paper/jomission_lansa/sections/methods.tex:380	21	MATCH	depth grid 21 values (e2_depth_placement.py GRID)	obs
+paper/jomission_lansa/sections/methods.tex:380	0.05	MATCH	GRID np.arange step 0.05	obs
+paper/jomission_lansa/sections/methods.tex:380	1330	MATCH	depth_placement.json n_placements 1330 = C(21,3)	obs
+paper/jomission_lansa/sections/methods.tex:380	-0.6	MATCH	GRID start -0.6	obs
+paper/jomission_lansa/sections/methods.tex:380	0.4	MATCH	GRID end 0.4	obs
+paper/jomission_lansa/sections/methods.tex:382	1	MATCH	rng.integers(1,150) draws 1..149	obs
+paper/jomission_lansa/sections/methods.tex:382	149	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:382	0	MATCH	shift_null seed=0	obs
+paper/jomission_lansa/sections/methods.tex:382	20	MATCH	shift_null n=20	obs
+paper/jomission_lansa/sections/methods.tex:382	20	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:381	1	MATCH	1-150 Hz power	obs
+paper/jomission_lansa/sections/methods.tex:381	150	MATCH	same	obs
+paper/jomission_lansa/sections/methods.tex:389	295	MATCH	sources_sha256.txt 295 lines; sha256sum -c 295 OK	obs
+paper/jomission_lansa/sections/backmatter.tex:2	10.1101/2024.03.27.587084	MATCH	paper/jomission_lansa/refs.bib:37-38 DOI	obs
+paper/jomission_lansa/sections/backmatter.tex:2	232423401cca1c60974b0ff644ce4f966f9ca2e49c0224060d6def912f2c1f63	MATCH	lansa_density_X.json source.sha256 (string equal)	obs
+paper/jomission_lansa/sections/backmatter.tex:2	8244f89	MATCH	git cat-file -t 8244f89 = commit; ls-tree path	obs
+paper/jomission_lansa/sections/backmatter.tex:2	ba26d3c	MATCH	git ls-tree 8244f89: blob ba26d3cb74bf...	obs
+paper/jomission_lansa/sections/backmatter.tex:2	7daccf31a2a83c887eb2e63c54c2fec58180f027a032ab6ed38ed7c04ae0708d	MATCH	sha256sum of working-tree lansa_density_X.json (blob hash not separately checked)	obs
+paper/jomission_lansa/sections/backmatter.tex:4	353	MATCH	results/laminar_e2 files named o38s* = 353; o38s_sha256.txt 353 lines	obs
+paper/jomission_lansa/sections/backmatter.tex:4	353	MATCH	sha256sum -c o38s_sha256.txt: 353 OK	obs
+paper/jomission_lansa/sections/backmatter.tex:4	6	MATCH	MANIFEST.sha256 lists 3 + 3 npz; none of the 6 files present in this checkout	obs
+paper/jomission_lansa/sections/backmatter.tex:4	57	MATCH	outside_d6_sha256.txt: 57 t1_*.json entries	obs
+paper/jomission_lansa/sections/backmatter.tex:4	73	MATCH	sha256sum -c outside_d6: 73 OK	obs
+paper/jomission_lansa/sections/backmatter.tex:6	4	MATCH	D6 lists t1_kd/sst/sstd selection and t1_kd unit_power (4)	obs
+paper/jomission_lansa/sections/backmatter.tex:6	281	MATCH	data/rescore_341ca43/REPORT.md: 281/281 hashes	obs
+paper/jomission_lansa/sections/backmatter.tex:6	295	MATCH	sha256sum -c sources_sha256.txt: 295 OK	obs
+paper/jomission_lansa/sections/backmatter.tex:6	2026-12-02	MATCH	sources_sha256_changelog.tsv row dated 2026-12-02	obs
+paper/jomission_lansa/sections/backmatter.tex:6	288	MATCH	changelog: 288 of 292 OK before rehash	obs
+paper/jomission_lansa/sections/backmatter.tex:6	292	MATCH	same	obs
+paper/jomission_lansa/sections/backmatter.tex:6	4	MATCH	changelog: four rehash rows (band_scatter json/png, e2_band_scatter.py, FINDINGS)	obs
+paper/jomission_lansa/sections/backmatter.tex:6	3	MATCH	changelog band_scatter.json, band_scatter.png, e2_band_scatter.py	obs
+paper/jomission_lansa/sections/backmatter.tex:6	269	MATCH	git show 71958ab:sources_sha256.txt = 269 lines	obs
+paper/jomission_lansa/sections/backmatter.tex:6	71958ab	MATCH	git cat-file commit	obs
+paper/jomission_lansa/sections/backmatter.tex:6	26	DERIVED-OK	295 - 269	der
+paper/jomission_lansa/sections/backmatter.tex:6	295	MATCH	sources_sha256.txt 295 lines	obs
+paper/jomission_lansa/sections/backmatter.tex:6	258	MATCH	recomputed: regular, committed blob and working file match	der
+paper/jomission_lansa/sections/backmatter.tex:6	9	MATCH	recomputed: 120000 mode entries (t1 verdict symlinks)	der
+paper/jomission_lansa/sections/backmatter.tex:6	28	MATCH	recomputed: committed blob is LFS pointer, content present	der
+paper/jomission_lansa/sections/backmatter.tex:6	341ca43	MATCH	git cat-file commit (REPORT.md)	obs
+paper/jomission_lansa/sections/backmatter.tex:6	268	MATCH	git show aa868ca:sources_sha256.txt = 268 lines (commit exists)	obs; branch name not resolvable here
+paper/jomission_lansa/sections/backmatter.tex:6	branch tip aa868ca	MATCH	docs/laminar_motif/PLAN_LANSA_SCORE_2026-11-28.md:3 (_temp_lansa_draft_v1_defects, baseline aa868ca); git cat-file -t aa868ca = commit	obs (dispatcher)
+paper/jomission_lansa/sections/backmatter.tex:8	27	MATCH	results/laminar_e1b: 15 e1bA + 12 e1bB counts npy	obs
+paper/jomission_lansa/sections/backmatter.tex:8	6	MATCH	e1b arrays seeds 6-8	obs
+paper/jomission_lansa/sections/backmatter.tex:8	8	MATCH	same	obs
+paper/jomission_lansa/sections/backmatter.tex:8	28	MATCH	recomputed: 28 LFS entries in D6	der
+paper/jomission_lansa/sections/backmatter.tex:8	5	MATCH	5 npz named, present, outside D6	obs
+paper/jomission_lansa/sections/backmatter.tex:8	2026-11-30	UNTRACED	observation date; no receipt in repo	-
+paper/jomission_lansa/sections/backmatter.tex:8	6761f9f894dfc6a27c0b975ec0a0529405c61d654e616f92195e887694b507c0	MATCH	sha256sum results/laminar_e2/lfs_n4000_s2_T8.npz (also t8_ref s2)	obs
+paper/jomission_lansa/sections/backmatter.tex:8	be030b165ccc133ff7fcf9c60bbabd4cfb353e7bec0a50150ae4d7ce3cf37039	MATCH	sha256sum lfs_n4000_s3_T8.npz (also t8_ref s3)	obs
+paper/jomission_lansa/sections/backmatter.tex:9	b46bffb77e27048159681077cd8dd605781b038faae3d29f3a7a7fd43e83b152	MATCH	sha256sum t8_ref_n4000_s1_T8.npz	obs
+paper/jomission_lansa/sections/backmatter.tex:12	b0b7fb84	MATCH	git cat-file commit; original confirm record git_sha = b0b7fb84	obs
+paper/jomission_lansa/sections/backmatter.tex:12	01891ac	MATCH	git cat-file commit	obs
+paper/jomission_lansa/sections/backmatter.tex:12	4-6	MATCH	confirm seeds 4-6 at T12	obs
+paper/jomission_lansa/sections/backmatter.tex:12	12	MATCH	confirm T12	obs
+paper/jomission_lansa/sections/backmatter.tex:14	0.5.8	MATCH	run records 44 at 0.5.8	obs
+paper/jomission_lansa/sections/backmatter.tex:14	0.5.9	MATCH	run records 87 at 0.5.9	obs
+paper/jomission_lansa/sections/backmatter.tex:14	0.5.10	MATCH	run records 31 at 0.5.10 (EPH-1)	obs
+paper/jomission_lansa/sections/backmatter.tex:14	2026-12-03	MATCH	run date	obs
+paper/jomission_lansa/sections/backmatter.tex:14	46	MATCH	code_provenance.tsv 47 lines = header + 46 rows; recomputed 46/46 ancestor and blob match	obs+der

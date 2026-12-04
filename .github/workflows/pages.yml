@@ -2,7 +2,7 @@ name: pages
 
 on:
   push:
-    branches: [main, dev, cowork/focused-ptolemy-dz7hwc]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -28,11 +28,14 @@ jobs:
           python-version: "3.12"
       - name: Build atlas site
         run: python scripts/build_pages.py --out site
-      - name: Publish dashboard (regenerated from receipts; not part of build_pages allowlist)
+      # Owner order 2026-12-03 (restore Pages): the tabbed dashboard replaces docs/DASHBOARD.html at /dashboard/.
+      # build_dash.py applies the omission firewall and fails the build if a hit survives.
+      - name: Publish dashboard and fixation boat
         run: |
-          python scripts/build_dashboard.py
-          mkdir -p site/dashboard
-          cp docs/DASHBOARD.html site/dashboard/index.html
+          python scripts/build_dash.py
+          mkdir -p site/dashboard site/jaxfne_fixation_boat
+          cp dashboards/jomission/index.html site/dashboard/index.html
+          cp dashboards/jaxfne_fixation_boat/index.html site/jaxfne_fixation_boat/index.html
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

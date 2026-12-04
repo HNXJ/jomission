@@ -12,6 +12,38 @@
  ],
  "items": [
   {
+    "id": "SCI-LANSA-NULL-POISSON",
+    "status": "OPEN",
+    "trigger": "owner 2026-12-04 (Hamm, Claude Code session 5d58ce4a, \"Execute Test 1\" in answer to \"Name Test 1 execution as the next authorized task?\")",
+    "goal": "retrospective sensitivity analysis: per stored LANSA run, do r_ab, r_gm, mid-depth gamma and crossing_2se differ from independent Poisson spiking at the same block rates through the same readout",
+    "parent_authority": "seal docs/laminar_motif/SEAL_NULL_POISSON.md (5d15bf7, owner \"Seal Test 1\" 2026-12-04); qualification docs/receipts/qual_null_poisson_2026-12-04.md (a6ef04b). Execution authority: owner 2026-12-04 (Hamm, Claude Code session 5d58ce4a, \"Execute Test 1\" in answer to \"Name Test 1 execution as the next authorized task?\")",
+    "principal_delta": "new analysis lineage on saved runs; no simulation, no change to any sealed verdict",
+    "required_inputs": [
+      "docs/laminar_motif/SEAL_NULL_POISSON.md",
+      "scripts/lansa_nulls_qual.py",
+      "scripts/e2_scorer.py",
+      "scripts/e2_motif_figure.py",
+      "scripts/e2_mid_gamma.py"
+    ],
+    "frozen": [
+      "the 21 input npz (seal hashes)",
+      "every sealed verdict",
+      "the scorer chain",
+      "B=500, seed 20261205",
+      "Holm alpha 0.05 per outcome",
+      "K1-K6"
+    ],
+    "procedure": "write scripts/lansa_nulls_poisson.py; non-writer review against the seal; commit and push; K1, K2, K5, K6; K3 and K4 on run 4; all 21 runs; receipt; register outputs additively",
+    "acceptance": "every run completes with K1-K6 passing; labels per the seal's Decision section; sealed verdicts unchanged",
+    "stop_condition": "the seal's Stop states section; a STOP reports and waits; no criterion change after results",
+    "artifacts_expected": [
+      "results/lansa_nulls/poisson/summary.json",
+      "docs/receipts/null_poisson_2026-12-04.md"
+    ],
+    "downstream_unlock": [],
+    "blocked_by": "code review"
+  },
+  {
      "id": "SCI-AGSDR-CALIBRATION",
      "status": "OPEN",
      "trigger": "owner assessment 2026-09-19: calibrate AGSDR only against a defined plant, after the EI interaction lineage; calibrating against the current PV-silent/SST-dominant regime would absorb substrate defects into calibration",

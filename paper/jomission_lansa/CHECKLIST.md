@@ -376,7 +376,7 @@ its remaining obligation is the rubric gate named.
 - Rows: 157 (paragraph 114, table 18, figure 12, caption 12, bibliography 1); d-155 and d-156 added 2026-12-04 when the E1b Methods paragraph (d-095) was split, and d-157 added 2026-12-04 for the EPH-1 Methods item.
 - Class: S 2 (scores 58-66; both D5 owner-held), D6-accepted 5 (scores 60-68; historical provenance limitations retained without score inflation; d-080 also carries E/M5 m9 for D8), E 50 (75-89; plus d-080), none 100 (89).
 - Status: pending 53 (2 D5 S + 50 E + 1 d-080 D6-accepted/E), done 104 (100 none + 4 D6-accepted provenance-only rows: d-035, d-121, d-124, d-154), semi-final 0, final 0.
-- Disposition (primary): fix 38 (includes d-080 E/M5 m9 under D8), rubric M3 99, verify 8, accepted (D6) 4, Hamm decides 8, wait Test 0 (D6 provenance finalized 2026-12-05; baseline frozen at `764831e`).
+- Disposition (primary): fix 37, rubric M3 99, verify 8, accepted (D6) 4, Hamm decides 9, wait Test 0.
 - Mean score: 84.96 (table, 2026-12-05, v3; sum=13339/157; unchanged under D6 finalization).
   77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits, to 78.77
   the O1 and O4 fixes (d-018, d-048), to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation

@@ -6,7 +6,17 @@
 - **D6 finalized:** Owner-accepted historical provenance limitations (`d-121`, `d-035`, `d-080`, `d-124`, `d-154`); all disclosures preserved, no redundant reruns, and checklist scores retained without inflation.
 - **D5 held:** Class-A local Zenodo staging ready (`761` files, `75,420,329` bytes, `0` Class B files); publication, licensing, and `.mat` access-term declarations held.
 - **Broad scientific repair paused:** No additional simulations solely to increase manuscript scores.
-- **Next campaign (D8 writing convergence — held):** Paused awaiting qualified reference-calibrated Jarness writing skills. Once qualified, run full-scale PREE+GDSS across terminology, sentences, paragraphs, sections, figures, and manuscript-wide narrative; use Neon and Sonnet for independent scientific-fidelity and writing-quality assessments while preserving every material proposition, quantitative result, citation, limitation, and sealed verdict against `764831e`; requalify M1–M5.
+- **Next campaign (D8 writing convergence — held):** Paused awaiting qualified reference-calibrated Jarness writing skills. Once qualified, initiate D8 under the acceptance contract below (using the attached reference papers as the stylistic reference and `764831e` as the scientific authority; neither substitutes for the other):
+
+| Criterion | Requirement |
+|---|---|
+| Scientific fidelity | Zero material drift from `764831e` |
+| Terminology | Consistent with the reference papers and model definitions |
+| Scientific narrative | Question-driven, coherent across sections |
+| Grammar and tone | Reference-calibrated, neutral, natural |
+| Minimality | Remove redundancy without information loss |
+| Cross-agent consistency | Independently assessed (Neon & Sonnet) |
+| M1–M5 | Requalified after integration |
 
 ## 1. Scientific Closure Summary
 

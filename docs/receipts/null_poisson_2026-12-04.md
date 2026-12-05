@@ -36,8 +36,12 @@ Diagnostic (demoted from STOP by owner ruling 2026-12-04, "Demote to diagnostic"
 ## Result
 
 Holm per outcome over 21 runs (crossing: over the m = 7 runs with a true observed call). With B = 500 the minimum p is
-0.0020, so the smallest Holm-adjusted p is 0.0419 for continuous outcomes and 0.0140 for crossing; every labelled run
-has zero null exceedances.
+0.0020, so the smallest Holm-adjusted p is 0.0419 for continuous outcomes and 0.0140 for crossing. Holm step-down
+labels runs with larger raw p once smaller ones are rejected: raw p of labelled runs spans 0.0020–0.0399 (largest:
+e2x wpeM1p25 mid-depth gamma, p 0.0399, Holm 0.0439; in the reference family, t8b_ref s2 mid-depth gamma, p 0.022).
+All 7 crossing labels and all 6 reference r_gm labels have p ≤ 0.004. The seal's Power paragraph (line 171), "a run
+reaches a label at m = 21 only with zero null exceedances", is a derived error; it fixes no criterion, and the labels
+follow the sealed Holm rule.
 
 | outcome | all 21 runs | reference family (runs 1–6: T8 and T8B s1–3) |
 |---|---|---|
@@ -86,20 +90,27 @@ null crossing fraction π against the observed call.
   network.
 - OBSERVED. Five of six reference runs have a true crossing_2se; independent spiking never crossed (π = 0.000), so
   each is above the floor.
-- INFERRED. The reference's gamma-map agreement is not evidence of network gamma dynamics beyond what readout
-  geometry and block rates give; the alpha-beta placement is. How the manuscript states this is the owner's call
-  (checklist d-016 and its pointers).
+- INFERRED. The reference's gamma-map agreement is not evidence of network gamma structure beyond what readout
+  geometry and stationary block rates give. Its alpha-beta score exceeds that floor; the null excludes per-cell rate
+  heterogeneity and rate nonstationarity (seal, "Excluded"), so the excess is not attributable to network dynamics
+  specifically. How the manuscript states this is the owner's call (checklist d-016 and its pointers).
 - One run of 21, e2x wesM0p5, has r_gm above its floor (z +8.5).
 
 ## Limits
 
 - Power: B = 500 sets the floor of p. Labels are reported; p values below 0.0020 are not resolvable.
+- K4 is a one-sided positive control (a planted upward 80 Hz source, passed with margin 0.011 over its threshold);
+  no planted-deficit control exists for the "below" labels.
+- Code: the reviewed code is 6a1ece0; the executed code c6a6d7e differs only by the owner-ruled demotion of one STOP
+  to the diagnostic above, reviewed in the result review.
 - Engine: K6 shows run 4's readout weights identical under 351f6048 and 41beee6; for the other runs that equality is
   ASSUMED (seal, "Engine and readout weights").
 - T8 (s1–3) and T8B (s1–3) are both counted in the reference family as the seal defines it; their hosts and versions
   differ (manuscript O15).
 
-## Outputs (registered additively in `manifests/sealed_artifacts.json`)
+## Outputs (registered additively in `manifests/sealed_artifacts.json` after the result review, in the commit after this receipt's)
+
+Result review (independent, 2026-12-04): accept with additive correction; its four corrections are applied above.
 
 `results/lansa_nulls/poisson/`: 21 per-run JSON, `summary.json`, `fig_reference_nulls.png`; the figure script; this
 receipt.

@@ -2,8 +2,8 @@
 
 Version: 2026-12-04 v3 (Hamm spec and GDSS direction, chat; v3: all S rows in Priority, d-094 edge clause corrected as O21). One row per manuscript item. The main draft is the LaTeX
 in `paper/jomission_lansa/` (main.tex, sections/*.tex) on jomission `dev` (git@github.com:hnxj/jomission.git), read
-at 60b5c43 (Batch 6: D1 Test 4 RWS sign/scan, D2 E0 sealed-raster controls, D3 Herrera2026 trim, D4 Tests 2/3/5, D5 local Zenodo Class-A staging, D7 figure fonts >= 6.00 pt). M1 evidence (2026-12-04): `latexmk -pdf` from clean at 60b5c43 (detached
-worktree), rc 0, 55 pages, main.pdf SHA-256 ff6e1390…00fc8b81; main.log has 0 errors, 0 LaTeX warnings, 0 undefined references or citations, 0 overfull and 12 underfull hboxes. The commit adding this
+at a7d10c9 (Batch 7: SST/SOM closure d-074/d-145, RWS/EPH-1/H06/Test 5 precision, outside_d6 108, Zenodo 761). M1 evidence (2026-12-05): `latexmk -pdf` from clean at a7d10c9 (detached
+worktree), rc 0, 56 pages, main.pdf SHA-256 e79e323d…042765; main.log has 0 errors, 0 LaTeX warnings, 0 undefined references or citations, 0 overfull hboxes. The commit adding this
 line changes only CHECKLIST.md, which the build does not read.
 Rows follow source order; floats sit where their environment appears in the source. Gates M1-M5 (clean build, claim
 within verdict, number traces to source, hash or stated unavailability, fresh review) are owned by

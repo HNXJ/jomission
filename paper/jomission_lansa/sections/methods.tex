@@ -236,6 +236,28 @@ a consistency check: passing it means no difference was detected, not that the r
 Selection uses seeds 1--3. Confirmation uses seeds 4--6 at 12 s, with the config frozen. The even/odd area split
 is not a hold-out.
 
+\subsection{Independent-spiking null baseline}
+
+Twenty-one stored runs were rescored: the T8 and T8B reference and the four T8B control arms on seeds 1--3, and
+three weight runs. Each model was rebuilt from its record and its edge table checked against the record. A block's
+rate was its spike count after the 2 s discard divided by its cell count and 6 s. Each of 500 draws replaced every
+cell's spikes with an independent homogeneous Poisson train at its block's rate, and readout weights rebuilt from
+the record, with the stored filter and scorer, gave $r_{ab}$, $r_{gm}$, mid-depth gamma and the crossing call. The
+baseline omits the external drive, per-cell rate differences and rate changes in time. For a continuous outcome,
+$z$ is the observed value minus the draw mean over the draw SD, and $p$ is two-sided,
+$(1 + \#\{|Y_\text{null} - \bar Y| \ge |Y_\text{obs} - \bar Y|\})/501$; for the crossing, $p = (1 +
+\#\text{crossing draws})/501$ in runs that cross. The draw SD is the spread of the null distribution for one run;
+$z$ is a run's distance from its own baseline in that unit, not a between-seed effect size, and between-seed spread
+is given by the ranges over seeds. Holm's correction runs over the 21 runs for each continuous outcome and over the
+7 crossing runs. A run is above or below the baseline when its adjusted $p < 0.05$, by the sign of $z$; 0.002, the
+smallest attainable $p$, bounds resolution. Rules and checks were sealed before the run; one check was demoted to
+a diagnostic before execution, the only change to the reviewed code. Stored verdicts were reproduced to
+$4.3\times10^{-14}$. The rebuilt readout weights equal those verified against the full spikes for one run; for the
+other 20 they rest on matching edge tables and the same code. In that run, 20 draws with M's E cells modulated at
+80 Hz, depth 0.5, gave mean mid-depth gamma 0.350 against a detection threshold of 0.339. No planted deficit was
+tested, so the below labels have no positive control. The analysis is retrospective and changes no stored verdict,
+\rec{D26}.
+
 \subsection{Readout ceilings}
 
 Ceilings are the similarity of the observed 11-area map with a coherent model map for any PSD $C$ and an incoherent one for diagonal $C$ with non-negative entries at $\sigma = 0.15$, maximized by L-BFGS-B from 32 standard-normal starts, with NumPy seed 0 and 8 starts per frequency for $r_\text{proto}$, \rec{C10}, \rec{R5}, rounded to three decimals as in seal \rec{S4}. The band names are ``image'', the primary pair with alpha-beta 10--30 Hz and gamma 50--150 Hz, and ``manuscript'', the LANSA-style pair with 8--30 Hz and 31--150 Hz.

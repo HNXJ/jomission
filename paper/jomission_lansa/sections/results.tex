@@ -95,11 +95,20 @@ and SST$\to$E decay 15 ms, had alpha-beta peaking in the deep half on seeds 1--3
 Averaged over 50--150 Hz and the
 contacts from $-0.2$ to 0, where the observed gamma is broadest, mid-depth gamma was 0.18--0.31 across the twelve
 ladder and confirmation runs and 0.23--0.26 in the reference alone, against 0.85 in the observed map. No readout covariance without cross terms between units reached it in the searches run: their maximum was 0.66 at $\sigma = 0.15$ (below). From $-0.6$ to $-0.3$ mid-depth gamma was 0.655--0.662 in all twelve
-runs, which we infer is the value the kernel gives when S carries the most power at every gamma frequency. It was not computed separately; over $-0.6$ to $-0.3$ the observed value is 0.80, \rec{D1}, \rec{C3}. At $N = 4000$ for seeds 1--3, the units fired sparsely after the 2 s discard: E 0.39--0.41, 0.73--0.75
+runs, against 0.80 observed, \rec{D1}, \rec{C3}. At $N = 4000$ for seeds 1--3, the units fired sparsely after the 2 s discard: E 0.39--0.41, 0.73--0.75
 and 1.45--1.58 Hz at S, M and D; PV 5.6--5.7, 11.8--11.9 and 22.1--22.6 Hz; SST 4.7--5.0, 6.8--6.9 and 9.0--9.4 Hz, $\rec{R3}$, axis 1, level $B = 1$, the reference level. The scorer compares the model and observed maps by the depth correlations
 of the two band profiles, $r_{ab}$ and $r_{gm}$, each of which must reach 0.6, the band crossing, the whole-map
 correlation $r_\text{proto}$ against two nulls, the unit order and the agreement of the two halves of a run
 (Fig.~\ref{fig:scorer}).
+
+Independent spiking at a run's block rates gives a null baseline for these outcomes. On seeds 1--3 the reference's
+$r_{ab}$, 0.83--0.86, lay 34.7--36.6 null SD above its baseline, $-0.57$ to $-0.56$. Its $r_{gm}$, 0.14--0.41, and
+mid-depth gamma, 0.23--0.26, lay below their baselines, 0.48--0.49 and 0.32--0.33, with $z$ from $-23.1$ to $-5.5$
+and from $-5.0$ to $-3.4$. No draw of independent spiking crossed the two band profiles, against crossings on seeds
+1 and 3. Each of these labels held after Holm correction, adjusted $p = 0.042$, 0.014 for the crossings. The three
+T8B reference runs gave the same labels, with crossings on all three. The baseline's $r_{gm}$ is below the 0.6
+criterion, and its mid-depth gamma is about 0.33 against the observed 0.85. The reference's alpha-beta profile
+therefore lies above the baseline and its gamma map below it, \rec{D26}.
 
 The deficit is in relative power: each frequency's power is divided by its maximum over depth, as in LANSA, and
 LANSA gives no absolute power to compare. Three accounts of a low relative value at mid-depth differ: too little
@@ -110,7 +119,7 @@ terms $K_{zu}^2 S_{uu}$ and cross terms $K_{zu}K_{zv}\,\mathrm{Re}\,S_{uv}$. Ide
 auto-only map gave mid-depth gamma 0.18--0.30 in the clean sensitivity data, \texttt{data/readout\_sensitivity\_clean\_01891ac.json}, and that excludes cancellation. In the three $N = 4000$ reference runs, namely the sw seed 1 run and the lfs seeds 2 and 3 runs, M supplied 75--78\% of the auto-only mid-depth gamma power
 there, S 21--24\%. In those three runs, the per-frequency maximum that sets the normalization sat at S for 97--101 of the
 101 frequencies from 50 to 150 Hz. Across the 12 runs in \texttt{data/readout\_sensitivity\_clean\_01891ac.json} at $\sigma = 0.15$, M supplies 69--81\% and S 19--30\%, and S leads at 97--101 of 101 frequencies in every run. In the circuit's diagonal band power over 50--150 Hz, S holds most of the power and M 15--19\%, as Table~\ref{tab:circuitopt} shows; we infer that the deficit is M's 50--150 Hz power being small relative to S's,
-which the data cannot split into a weak M and a strong S. We infer that M's 50--150 Hz power comes from the tails of the sub-gamma rhythms reported below and from S. This does not exclude a missing fast mode at M. No signature of a misplaced fast mode is reported, so the two observations are consistent with it but do not test it against that alternative. First, seed-mean LFP spectra at $N = 4000$ peaked at 43, 11 and 12 Hz at S, M and D, \rec{R4}. Second, the isolated module, E1, peaks at 26--47 Hz at $\rho \leq 2$, and E1b arm B peaks at 24--26 Hz
+which the data cannot split into a weak M and a strong S. Mid-depth gamma lay below the independent-spiking null baseline in every other run tested as well, the T8B control arms and the weight runs, $z$ from $-22.8$ to $-2.1$ over all 21. The source of M's 50--150 Hz power is not identified. Two observations place the column's rhythms below the scored band. First, seed-mean LFP spectra at $N = 4000$ peaked at 43, 11 and 12 Hz at S, M and D, \rec{R4}. Second, the isolated module, E1, peaks at 26--47 Hz at $\rho \leq 2$, and E1b arm B peaks at 24--26 Hz
 at $\rho = 4$, both below the scored band; its 46, 34 and 27 Hz peaks come from a different estimator and
 are not compared with the column's. Neither observation attributes the peaks to coupling, density scaling, network
 size or the 15 ms SST$\to$E decay. And raising M's power alone does not close the gap: scaling M's spectrum by up to $10^4$ never brought
@@ -258,7 +267,7 @@ weight 1.68-fold lifted $r_{gm}$ to 0.64, but M's alpha-beta then exceeded D's: 
 also halved in S and M, 10--30 Hz power at M exceeded that at D, and the crossing
 broke. Adding M's PV$\to$E weight returned
 the alpha-beta peak to D and restored the crossing, with $r_{ab}$ 0.92 at 1.5-fold, but, against 0.53 without it, lowered $r_{gm}$ to 0.50. The most even setting, PV$\to$E 1.25-fold, gave the crossing, $r_{ab}$ 0.78, $r_{gm}$
-0.54 and $r_\text{proto}$ 0.45. On top of PV$\to$E 1.5, raising M's E$\to$PV weight 1.5-fold did not raise its gamma. M's E rate was 0.25 Hz in that run and 0.70 Hz at PV$\to$E 1.25 alone. The PV$\to$E 1.5 run kept no spike counts, so the E$\to$PV step's effect on the rate is not isolated. No setting passed. We read this as M's recurrent excitation setting both its
+0.54 and $r_\text{proto}$ 0.45. On top of PV$\to$E 1.5, raising M's E$\to$PV weight 1.5-fold did not raise its gamma. M's E rate was 0.25 Hz in that run and 0.70 Hz at PV$\to$E 1.25 alone. The PV$\to$E 1.5 run kept no spike counts, so the E$\to$PV step's effect on the rate is not isolated. No setting passed. Against independent spiking at their block rates, the three runs tested all had $r_{ab}$ above the null baseline; $r_{gm}$ lay above it only in the E$\to$E 1.68-fold run with E$\to$SST halved, 0.64 against 0.44, $z = 8.5$, and below it at PV$\to$E 1.25 and at PV$\to$E 1.5 with E$\to$PV 1.5. We read this as M's recurrent excitation setting both its
 gamma and its alpha-beta, so that no single M rule tried here separates them; this is an inference.
 % FINDINGS §2d table and bullets
 

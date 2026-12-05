@@ -33,12 +33,11 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (all 48 S rows, score ascending, then row id)
+## Priority (all 45 S rows, score ascending, then row id)
 
 | row | score | S defect (owner or pointer) |
 |---|---|---|
 | d-069 | 56 | O17 owner: EPH-1 has no Methods home; Test 3 owner: EPH-1 power |
-| d-016 | 58 | Test 1 owner: null z/p unreported (receipt ready); 0.655-0.662 |
 | d-043 | 58 | O6 owner: "eight" arm-outcome differences vs 16 table cells; O15 site |
 | d-125 | 58 | LANSA density `.mat` absent, access terms unrecorded |
 | d-012 | 60 | O20 owner: E0 PASS has no control on the sealed raster |
@@ -50,9 +49,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-072 | 60 | Mazzoni and Test 4 pointers (d-096, d-097) |
 | d-096 | 60 | RWS delay and GABA coefficient origin unresolved |
 | d-121 | 60 | T8 control-arm run records absent; delivery unknown |
-| d-002 | 62 | Test 1 and O7 pointers in abstract |
 | d-004 | 62 | O19 owner: "per abstract" claims; Mulvey full text read |
-| d-017 | 62 | Test 1 pointer: mid-depth gamma deficit |
 | d-038 | 62 | O15 owner: T8 vs T8B values unlabelled |
 | d-061 | 62 | O19 site; Test 2 site |
 | d-095 | 62 | E1b gate-3 positive-control arrays absent |
@@ -60,7 +57,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-015 | 64 | O20 pointer: table PASS row |
 | d-049 | 64 | O5 site: r_gamma naming; O13 (pointer d-109) |
 | d-054 | 64 | O10 site (pointer d-053) |
-| d-063 | 64 | O19 site :39; Test 1 inference repeated (d-017) |
+| d-063 | 64 | O19 site :39; relative-deficit inference repeated from Results |
 | d-094 | 64 | O21 site: "verdict stands" under excess-only rule not recomputed |
 | d-109 | 64 | O13 owner: 0.852 grid vs 0.853 optimizer unnamed |
 | d-127 | 64 | LFS objects not verified on a fresh clone |
@@ -68,6 +65,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-029 | 65 | Test 5 site: halves call (O2 fixed; pointer d-102) |
 | d-097 | 65 | Test 4 owner: readout dependence on rho |
 | d-102 | 65 | Test 5 owner: calls flipped by t quantiles |
+| d-002 | 66 | abstract: O7 pointer (d-013) |
 | d-006 | 66 | O19 site introduction.tex:33 (pointer d-004) |
 | d-027 | 66 | Test 5 site: seed-2/3 crossing and halves calls |
 | d-042 | 66 | O6 site (pointer d-043) |
@@ -81,7 +79,6 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-123 | 66 | O10 site methods.tex:382 (pointer d-053) |
 | d-145 | 66 | O12 and SOM label sites (d-143, d-074) |
 | d-028 | 68 | Test 5 site: crossing column (pointer d-102) |
-| d-031 | 68 | Test 1 site: weight runs 19-21 (pointer d-016) |
 | d-035 | 68 | T8 control-arm records site (pointer d-121) |
 | d-124 | 68 | T8 records site (pointer d-121) |
 | d-154 | 68 | T8 records site (pointer d-121) |
@@ -89,7 +86,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | item-id | type | section | subject | score | status |
 |---|---|---|---|---|---|
 | d-001 | paragraph | abstract | title and author line (affiliations MISSING) | 75 | pending |
-| d-002 | paragraph | abstract | abstract (~282 words, over 250 target) | 62 | pending |
+| d-002 | paragraph | abstract | abstract (270 words, owner target 271) | 66 | pending |
 | d-003 | paragraph | intro | intro-1 laminar LFP; motif as target | 89 | done |
 | d-004 | paragraph | intro | intro-2 LANSA regression ("per abstract") | 62 | pending |
 | d-005 | paragraph | intro | intro-3 PV/SST and gamma; CAMINOS, AdEx | 89 | done |
@@ -103,8 +100,8 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-013 | paragraph | result | result-4 E1 slope; INCONCLUSIVE at rho 4 | 60 | pending |
 | d-014 | paragraph | result | result-5 E1b arms A and B (post-hoc band) | 80 | pending |
 | d-015 | table | result | Table 1 E0 and E1 tests | 64 | pending |
-| d-016 | paragraph | result | result-6 reference: deep ab, weak mid gamma | 58 | pending |
-| d-017 | paragraph | result | result-7 relative deficit, three accounts | 62 | pending |
+| d-016 | paragraph | result | result-6 reference: deep ab, weak mid gamma | 89 | done |
+| d-017 | paragraph | result | result-7 relative deficit, three accounts | 89 | done |
 | d-018 | paragraph | result | result-8 kernel-width sensitivity | 60 | pending |
 | d-019 | table | result | Table 2 kernel-width sensitivity | 89 | done |
 | d-020 | figure | result | [fig02](../../results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_block.png) reference column block | 80 | pending |
@@ -118,7 +115,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-028 | table | result | Table 3 finite-size ladder | 68 | pending |
 | d-029 | paragraph | result | result-11 T1 search; fresh-seed FAIL | 65 | pending |
 | d-030 | table | result | Table 4 T1 selected levels | 89 | done |
-| d-031 | paragraph | result | result-12 middle-unit weight trade-off | 68 | pending |
+| d-031 | paragraph | result | result-12 middle-unit weight trade-off | 89 | done |
 | d-032 | table | result | Table 5 per-unit weight scaling | 89 | done |
 | d-033 | figure | result | [fig05a](../../results/viz/spectrolaminar/runs/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8.png) [fig05b](../../results/viz/spectrolaminar/runs/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8.png) weight trade-off | 78 | pending |
 | d-034 | caption | result | fig05 caption (~300 words) | 76 | pending |
@@ -249,7 +246,7 @@ Paths are relative to `paper/jomission_lansa/` unless they begin `docs/` or `res
 its remaining obligation is the rubric gate named.
 
 - d-001 [E] close when: main.tex:37 has author names, affiliations, ORCID and corresponding author, and `\date` is the build date · evidence: main.tex:37-38 · disposition: Hamm decides (author list; not an O-id)
-- d-002 [S] close when: d-016 and d-013 closed and abstract ≤250 words or Hamm keeps its length · evidence: sections/abstract.tex:2 · disposition: Hamm decides (Test 1 reading, via d-016)
+- d-002 [S] close when: d-013 closed (O7) · evidence: sections/abstract.tex:2; Test 1 part closed with d-016 (no abstract sentence, Hamm 2026-12-04); length 270 by the stripped-LaTeX count, within the owner's 271-word target (2026-12-01; restored 2026-12-04 by cutting three claim-free phrases added after f59e5ec) · disposition: Hamm decides (O7, via d-013)
 - d-003 [—] close when: rubric M3 trace covers sections/introduction.tex:3-13 · evidence: sections/introduction.tex:3-13 · disposition: rubric M3
 - d-004 [S] close when: each of the 5 "abstract" statements (introduction.tex:15, :33; discussion.tex:16, :39, :94) is checked against the full text or reduced to one "per abstract" · evidence: sections/introduction.tex:15; refs.bib:39 (Mulvey2024 revised preprint read 2026-12-03) · disposition: Hamm decides (O19)
 - d-005 [—] close when: rubric M3 trace covers sections/introduction.tex:21-28 · evidence: sections/introduction.tex:21-28 · disposition: rubric M3
@@ -263,8 +260,8 @@ its remaining obligation is the rubric gate named.
 - d-013 [S] close when: the 10-80 Hz E1 values cite a tracked count array with SHA-256, or the sentence is cut; Hamm rules O7 · evidence: sections/results.tex:56 ("counts ... not in this checkout"); triage O9 PARTIAL, O7 · disposition: verify + Hamm decides (O7)
 - d-014 [E] close when: Clopper-Pearson and multiplicity detail moved to Methods; d-013 O7 ruling applied · evidence: sections/results.tex:59-64 · disposition: fix
 - d-015 [S] close when: d-012 closed (PASS row relabelled) · evidence: sections/results.tex:77 · disposition: fix
-- d-016 [S] close when: reference-run r_ab, r_gm, mid-depth gamma and crossing statements report their Test 1 null z or p, worded as Hamm rules; "0.655-0.662 ... value the kernel gives" either computed and cited or cut · evidence: sections/results.tex:94-102, :98; Test 1 ran 2026-12-04 and its outputs are registered (docs/receipts/null_poisson_2026-12-04.md; runs 1-6: r_ab above the independent-spike floor, r_gm and mid-depth gamma below it, crossing above 5 of 5 tested) · disposition: Hamm decides (Test 1 reading)
-- d-017 [S] close when: d-016 closed for the mid-depth statements (Test 1: mid-depth gamma below the floor in 21 of 21 runs); the "tails of the sub-gamma rhythms" inference appears once (here or disc-4) · evidence: sections/results.tex:113; sections/discussion.tex:32-33; docs/receipts/null_poisson_2026-12-04.md · disposition: Hamm decides (Test 1 reading)
+- d-016 [—] close when: rubric M3 trace · evidence: sections/results.tex:97-98 (0.655-0.662 inference cut), :104-111 (reference null baseline z, p, Holm; Hamm 2026-12-04: Sites A-F, final inference cut, "null baseline" not "floor"); methods.tex:239 (procedure, limits, z vs between-seed spread); supplement.tex:183 D26; docs/laminar_motif/LANSA_TEST1_WORDING_DRAFT_2026-12-04.md · disposition: rubric M3
+- d-017 [—] close when: rubric M3 trace · evidence: sections/results.tex:122 (21-run mid-depth gamma below the null baseline; rhythm-tail inference removed here and at discussion.tex:32, Hamm 2026-12-04) · disposition: rubric M3
 - d-018 [S] close when: text states that the sealed pass rule requires both r_ab and r_gm ≥ 0.6, matching methods.tex:229 · evidence: sections/results.tex:125 vs sections/methods.tex:229 · disposition: fix
 - d-019 [—] close when: rubric M3 trace of all cells against data/readout_sensitivity_clean_01891ac.json · evidence: sections/results.tex:127-144 · disposition: rubric M3
 - d-020 [E] close when: smallest rendered font measured ≥ 6 pt at print width · evidence: evidence/m5_review_2026-12-03.md m6 · disposition: verify
@@ -278,7 +275,7 @@ its remaining obligation is the rubric gate named.
 - d-028 [S] close when: d-102 closed and the crossing column matches the Test 5 record · evidence: sections/results.tex:201-211 · disposition: wait Test 5
 - d-029 [S] close when: halves call follows d-102 · evidence: sections/results.tex:231 (O2 fixed 2026-12-04: eph1_off s4-10 at 8 s, 0.5.10, unscored, results/laminar_e2/eph1_off_n4000_s{4..10}_T8.json; s1-3 bitwise t8b_ref per results/laminar_e2/eph1_stage_a.json; duplicate sentence at :233 removed; discussion.tex:7 "no reference run exists at 12 s" is accurate) · disposition: wait Test 5
 - d-030 [—] close when: rubric M3 trace · evidence: sections/results.tex:236-252 · disposition: rubric M3
-- d-031 [S] close when: d-016 closed for the three weight runs (Test 1 runs 19-21: r_ab above the floor 3 of 3; r_gm above 1, below 2) · evidence: sections/results.tex:254-262; docs/receipts/null_poisson_2026-12-04.md · disposition: Hamm decides (Test 1 reading, via d-016)
+- d-031 [—] close when: rubric M3 trace · evidence: sections/results.tex:270 (weight runs against the null baseline: r_ab above 3 of 3; r_gm above 1, below 2) · disposition: rubric M3
 - d-032 [—] close when: rubric M3 trace against results/laminar_e2/e2x_*_verdict.json · evidence: sections/results.tex:265-290 · disposition: rubric M3
 - d-033 [E] close when: panel D font measured ≥ 6 pt and d-074 closed · evidence: evidence/m5_review_2026-12-03.md m6 · disposition: verify
 - d-034 [E] close when: caption ≤ 150 words with provenance moved to Methods or Table S7 · evidence: sections/results.tex:297 · disposition: fix
@@ -310,7 +307,7 @@ its remaining obligation is the rubric gate named.
 - d-060 [E] close when: Results values (0.243-0.339, 0.354-0.466, 0.83-0.86) not restated · evidence: sections/discussion.tex:3-11 (O2 site :7 accurate as written) · disposition: fix
 - d-061 [S] close when: d-004 and d-045 closed; inference not repeated from result-21 (d-046) · evidence: sections/discussion.tex:16, :22-23 · disposition: wait Test 2
 - d-062 [—] close when: 4.0%, 42-70%, 62-88%, 24.5% and 5.3% each matched to a Brigande2026 page · evidence: sections/discussion.tex:28 · disposition: verify
-- d-063 [S] close when: d-004 closed (site :39); d-017 inference appears once; ≤ one hedge · evidence: sections/discussion.tex:30-44 (467 words), :32-33, :39 · disposition: fix
+- d-063 [S] close when: d-004 closed (site :39); the relative-deficit inference at :32 ("Because the map is relative ...") stated once, here or results.tex:122; ≤ one hedge · evidence: sections/discussion.tex:30-44, :32, :39; rhythm-tail inference removed 2026-12-04 · disposition: fix
 - d-064 [E] close when: hypothesis paragraph cut or tied to a named test; "See Methods" removed · evidence: sections/discussion.tex:46 · disposition: fix
 - d-065 [E] close when: derivation results only in Methods; no Methods number restated (0.25, 0.08, 1.005, 0.65, 0.66) · evidence: sections/discussion.tex:48-49 · disposition: fix
 - d-066 [E] close when: ≤ one hedge · evidence: sections/discussion.tex:51 · disposition: fix
@@ -406,9 +403,11 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 154 (paragraph 111, table 18, figure 12, caption 12, bibliography 1).
-- Class: S 48 (scores 56-68), E 53 (75-89), none 53 (89).
-- Status: pending 101, done 53, semi-final 0, final 0.
-- Disposition (primary): fix 57, rubric M3 52, verify 20 (d-013 also Hamm decides O7), Hamm decides 16, wait Test 9
-  (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 ran 2026-12-04, and its 4 rows (d-002, d-016, d-017, d-031)
-  moved to Hamm decides (Test 1 reading).
-- Mean score: 77.85 (table, 2026-12-04, v3). Means across versions (v1 72.9, v2 77.18, v3 77.85) change with classification and scoring rules, not with manuscript content; they are not manuscript quality, which is the rubric score in quality_rubric.md.
+- Class: S 45 (scores 56-68), E 53 (75-89), none 56 (89).
+- Status: pending 98, done 56, semi-final 0, final 0.
+- Disposition (primary): fix 57, rubric M3 55, verify 20 (d-013 also Hamm decides O7), Hamm decides 13, wait Test 9
+  (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 wording applied 2026-12-04 (Hamm: Sites A-F): d-016, d-017,
+  d-031 done; d-002 waits on d-013 (O7).
+- Mean score: 78.39 (table, 2026-12-04, v3 after the Test 1 wording). Means across versions (v1 72.9, v2 77.18, v3
+  77.85) change with classification and scoring rules; the move from 77.85 to 78.39 within v3 is the Test 1 edits.
+  None is manuscript quality, which is the rubric score in quality_rubric.md.

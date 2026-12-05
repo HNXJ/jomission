@@ -1,6 +1,9 @@
 # Draft: Test 1 wording for the LANSA manuscript (for Hamm's review, 2026-12-04)
 
-Status: DRAFT. No manuscript file is changed. Closes checklist d-016, d-017, d-031 and, through d-016, d-002 once
+Status: APPLIED 2026-12-04. Hamm approved Sites A-F with refinements: Site B's final inference cut; "null baseline"
+replaces "floor"; the rhythm-tail inference removed from Results and Discussion (Site C); Site E states that z is
+in null-SD units, not between-seed spread; Site G left out and the abstract restored to the 271-word owner cap (270).
+The text below is the pre-approval draft; the applied wording is in the .tex files. Closes checklist d-016, d-017, d-031 and, through d-016, d-002 once
 Hamm accepts or edits it. Numbers come from `results/lansa_nulls/poisson/summary.json` and the per-run JSON (receipt
 `docs/receipts/null_poisson_2026-12-04.md`); every value below is copied or rounded from them, rounding stated.
 

@@ -1,0 +1,29 @@
+{
+  "schema": "checkin-reliability-packages/1",
+  "authority": "main-jxm brief, 2026-12-05 (harness work only; no scientific authority, no sealed artifact, no gate threshold)",
+  "note": "Temporary work record. Each package is deleted when its closing check passes and the reviewer accepts. manifests/todo.json is not used: its items are validated against scientific authority.",
+  "packages": [
+    {
+      "id": "task-checkin-B0",
+      "status": "DONE",
+      "what": "provenance of jaxfne 0.5.8 in jomission058, jomission058gpu and jomission_verify_r2 against the PyPI wheel",
+      "closes_when": "installed module files equal the wheel byte-for-byte",
+      "evidence": "142 .py files per venv, digest 60fef819c5e201d7 in all three and in jaxfne-0.5.8-py3-none-any.whl; 0 differing files",
+      "blocked_by": []
+    },
+    {
+      "id": "task-checkin-A",
+      "status": "OPEN",
+      "what": "freshness and task-authority rows in scripts/project_check.py, from jomission/harness/freshness.py (finding 1)",
+      "closes_when": "python -m pytest tests/test_checkin_freshness.py passes; project_check.py PASS on dev; incident replay at 228936e prints FAIL task authority; reviewer ACCEPT",
+      "blocked_by": []
+    },
+    {
+      "id": "task-checkin-B",
+      "status": "OPEN",
+      "what": "venv binding: scripts/bootstrap_env.py and a binding row in project_check (finding 2)",
+      "closes_when": "tests/test_env_binding.py passes; second bootstrap run changes nothing; project_check PASS; reviewer ACCEPT",
+      "blocked_by": []
+    }
+  ]
+}

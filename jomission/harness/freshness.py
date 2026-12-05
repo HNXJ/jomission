@@ -1,0 +1,140 @@
+"""Checkout freshness and task authority, from git alone: no network, no writes.
+
+`freshness_findings` answers four questions before a checkout is trusted: is the integration object (origin dev)
+present locally; is the branch still live; is `dev` behind its remote; is the task this checkout would execute still
+the one origin dev authorizes. `scripts/project_check.py` supplies the remote refs from `git ls-remote`.
+
+Rows are (check, status, detail). Status is ok, FAIL, info or unknown. Under CI (`ci=True`) the two checks that
+depend on the checkout's history print info, never FAIL: the CI checkout is detached, so its history is not the
+working branch's.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+PROTECTED = ("dev", "main")
+STATE, TODO = "manifests/current_state.json", "manifests/todo.json"
+CHECKS = ("integration object", "branch standing", "integration freshness", "task authority")
+
+
+def _git(root: Path, *args: str) -> tuple[int, str]:
+    r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return r.returncode, r.stdout.strip()
+
+
+def _has_commit(root: Path, sha: str) -> bool:
+    return _git(root, "cat-file", "-e", f"{sha}^{{commit}}")[0] == 0
+
+
+def _is_ancestor(root: Path, a: str, b: str) -> bool:
+    return _git(root, "merge-base", "--is-ancestor", a, b)[0] == 0
+
+
+def _count(root: Path, rng: str) -> int | None:
+    rc, out = _git(root, "rev-list", "--count", rng)
+    return int(out) if rc == 0 and out.isdigit() else None
+
+
+def authority(root: Path, rev: str) -> dict | None:
+    """The task authority at `rev`; None when a manifest is missing or does not parse there."""
+    rc1, state_text = _git(root, "show", f"{rev}:{STATE}")
+    rc2, todo_text = _git(root, "show", f"{rev}:{TODO}")
+    if rc1 or rc2:
+        return None
+    try:
+        state, todo = json.loads(state_text), json.loads(todo_text)
+    except ValueError:
+        return None
+    if not isinstance(state, dict) or not isinstance(todo, dict):
+        return None
+    task = state.get("next_authorized_task")
+    item = next((i for i in todo.get("items", []) if i.get("id") == task), {})
+    gate = state.get("current_gate") or {}
+    return {"task": task, "task_status": item.get("status"), "blocked_by": item.get("blocked_by"),
+            "gate": gate.get("id"), "gate_status": gate.get("status"), "jaxfne": state.get("jaxfne_version")}
+
+
+def _show(a: dict) -> str:
+    return f"{a['task']} {a['task_status']} (gate {a['gate']} {a['gate_status']}, jaxfne {a['jaxfne']})"
+
+
+def freshness_findings(root: Path, head: str, branch: str | None, remote: dict[str, str] | None,
+                       *, offline: bool = False, ci: bool = False) -> list[tuple[str, str, str]]:
+    """Rows for one checkout. `remote` maps each origin branch to its SHA; None means origin is unreachable."""
+    if offline:
+        rows = [(c, "unknown", "offline: origin is not read") for c in CHECKS]
+        rows.append(("authority freshness", "unknown",
+                     "offline: task authority freshness is UNKNOWN; this run cannot authorize scientific work"))
+        return rows
+    if remote is None:
+        return [("integration object", "FAIL", "origin unreachable: ls-remote failed; no remote SHA")] + [
+            (c, "unknown", "origin unreachable") for c in CHECKS[1:]]
+
+    soft = " (CI: information)" if ci else ""
+    rows = []
+    rd = remote.get("dev")
+    have = rd is not None and _has_commit(root, rd)
+    if have:
+        rows.append(("integration object", "ok", f"origin dev {rd[:7]} is a local commit"))
+    else:
+        where = rd[:7] if rd else "absent"
+        rows.append(("integration object", "FAIL",
+                     f"origin dev {where} is not a local commit: git fetch origin dev"))
+
+    if branch is None:
+        rows.append(("branch standing", "ok", "detached HEAD: not applicable"))
+    elif branch in remote:
+        rows.append(("branch standing", "ok", f"published: origin {branch} {remote[branch][:7]}"))
+    else:
+        integrated = (have and _is_ancestor(root, head, rd)) or (
+            "main" in remote and _is_ancestor(root, head, remote["main"]))
+        if integrated and branch not in PROTECTED:
+            rows.append(("branch standing", "FAIL",
+                         f"retired branch {branch}: its HEAD is in origin dev or main and origin lacks it; "
+                         f"git branch -d {branch}"))
+        else:
+            rows.append(("branch standing", "ok", f"unpublished: {branch} is not on origin"))
+
+    if not have:
+        rows.append(("integration freshness", "unknown", "needs origin dev, which is not a local commit"))
+        rows.append(("task authority", "unknown", "needs origin dev, which is not a local commit"))
+        return rows
+
+    behind, ahead = _count(root, f"{head}..{rd}"), _count(root, f"{rd}..{head}")
+    if behind is None or ahead is None:
+        rows.append(("integration freshness", "FAIL", "cannot count commits against origin dev"))
+    elif branch == "dev":
+        if behind > 0:
+            rows.append(("integration freshness", "info" if ci else "FAIL",
+                         f"behind origin dev {behind}, ahead {ahead}: git merge --ff-only origin/dev{soft}"))
+        else:
+            rows.append(("integration freshness", "ok", f"behind origin dev 0, ahead {ahead}"))
+    else:
+        rows.append(("integration freshness", "info",
+                     f"behind origin dev {behind}, ahead {ahead} (information on "
+                     f"{branch or 'detached HEAD'})"))
+
+    mb = _git(root, "merge-base", head, rd)
+    if mb[0] != 0 or not mb[1]:
+        rows.append(("task authority", "info" if ci else "FAIL",
+                     f"no merge-base between HEAD and origin dev{soft}"))
+        return rows
+    aM, aR, aH = authority(root, mb[1]), authority(root, rd), authority(root, head)
+    if aM is None or aR is None or aH is None:
+        bad = [n for n, a in (("merge-base", aM), ("origin dev", aR), ("HEAD", aH)) if a is None]
+        rows.append(("task authority", "info" if ci else "FAIL",
+                     f"cannot read {STATE} or {TODO} at {', '.join(bad)}{soft}"))
+    elif aR == aM:
+        note = "" if aH == aM else "; changed on this branch, unmerged"
+        rows.append(("task authority", "ok", f"{_show(aH)}{note}"))
+    elif aH == aR:
+        rows.append(("task authority", "ok", f"origin dev moved the authority to {aR['task']}; HEAD has it"))
+    else:
+        rows.append(("task authority", "info" if ci else "FAIL",
+                     f"task authority stale: this checkout authorizes {_show(aH)}; origin dev authorizes "
+                     f"{_show(aR)}; merge or rebase origin/dev{soft}"))
+    return rows

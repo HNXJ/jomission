@@ -33,6 +33,7 @@ def main():
     ap.add_argument("--no-tests", action="store_true", help="skip the tier-0 pytest subset")
     args = ap.parse_args()
 
+    from jomission.harness import freshness
     from jomission.harness import validate as v
 
     state, todo = v.load("manifests/current_state.json"), v.load("manifests/todo.json")
@@ -54,9 +55,11 @@ def main():
           f"{len(dirty.splitlines())} modified tracked files" + (" (allowed)" if args.allow_dirty and dirty else ""))
     main_head = state["scientific_head"]["main"]
     check("scientific head ancestry", v.is_ancestor(main_head, "HEAD"), f"main {main_head} in HEAD history")
+    heads = None  # origin branch -> SHA; None when origin is not read
     if not args.offline:
-        rc, out, err = git("ls-remote", SSH_REMOTE, "refs/heads/main", f"refs/heads/{branch}")
+        rc, out, err = git("ls-remote", SSH_REMOTE, "refs/heads/main", "refs/heads/dev", f"refs/heads/{branch}")
         remote = dict(reversed(line.split("\t")) for line in out.splitlines()) if rc == 0 else {}
+        heads = {ref.removeprefix("refs/heads/"): sha for ref, sha in remote.items()} if rc == 0 else None
         rmain = remote.get("refs/heads/main", "")
         if rc != 0 or not rmain:
             check("remote main", False, f"ls-remote failed: {err[:120]}")
@@ -68,6 +71,15 @@ def main():
         _, full, _ = git("rev-parse", "HEAD")
         print(f"      origin {branch}: {rbr[:7] if rbr else 'absent'}"
               + ("" if rbr == full else " (local differs: unpushed or behind)"))
+
+    # freshness and task authority: pure git reads; CI checkouts are detached, so their rows are information
+    _, head_sha, _ = git("rev-parse", "HEAD")
+    ci = os.environ.get("GITHUB_ACTIONS") == "true"
+    for name, status, detail in freshness.freshness_findings(
+            ROOT, head_sha, None if branch == "HEAD" else branch, heads, offline=args.offline, ci=ci):
+        print(f"[{status}] {name}: {detail}")
+        if status == "FAIL":
+            failures.append(f"{name}: {detail}")
 
     # execution identity
     want = state["jaxfne_version"]

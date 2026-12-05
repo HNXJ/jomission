@@ -40,7 +40,8 @@
     "tests/test_observation_check_finite.py",
     "tests/test_b10_audit_word_boundary.py",
     "tests/test_dashboard_build.py",
-    "tests/test_e1_verdict.py"
+    "tests/test_e1_verdict.py",
+    "tests/test_checkin_freshness.py"
    ]
   },
   "1": {

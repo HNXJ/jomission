@@ -2,8 +2,8 @@
 
 Version: 2026-12-04 v3 (Hamm spec and GDSS direction, chat; v3: all S rows in Priority, d-094 edge clause corrected as O21). One row per manuscript item. The main draft is the LaTeX
 in `paper/jomission_lansa/` (main.tex, sections/*.tex) on jomission `dev` (git@github.com:hnxj/jomission.git), read
-at 65a8192. M1 evidence (2026-12-04): `latexmk -pdf` from clean at 65a8192 (detached worktree), rc 0, 52 pages,
-main.pdf SHA-256 c802f9d7…0c2509; main.log has 0 errors, 0 LaTeX warnings (its one "warning" match is the infwarerr
+at 96b0481. M1 evidence (2026-12-04): `latexmk -pdf` from clean at 96b0481 (detached worktree), rc 0, 52 pages,
+main.pdf SHA-256 d465ea7e…f3ba24b6; main.log has 0 errors, 0 LaTeX warnings (its one "warning" match is the infwarerr
 package banner), 0 undefined references or citations, 0 overfull and 11 underfull hboxes. The commit adding this
 line changes only CHECKLIST.md, which the build does not read.
 Rows follow source order; floats sit where their environment appears in the source. Gates M1-M5 (clean build, claim

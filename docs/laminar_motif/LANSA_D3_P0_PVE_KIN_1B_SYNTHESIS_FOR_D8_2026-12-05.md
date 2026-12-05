@@ -30,9 +30,36 @@
 
 ---
 
+## 2b. Stage 2 Alpha-Beta (`10–30 Hz`) Decomposition (Zero-Simulation Diagnostic)
+
+A zero-simulation decomposition across all `40/40` SHA-256-verified Stage 2 `.npz` runs (`results/pve_kin_1b/stage2_ab_decomp.json`, `docs/receipts/pve_kin_1b_stage2_ab_decomp_2026-12-05.md`) resolves why `r_ab` collapses (`0.8595` in `Ref` $\to$ `0.0358` in `A2_tau3p0_rm`, `-0.6292` in `A1_tau4p5_Q40`, `-0.2409` in `W1_tau8_matchA1`):
+
+1. **No absolute deep alpha-beta loss; massive `S`/`M` `10–30 Hz` surge:** Absolute `D` `L_-` `10–30 Hz` power actually *increases* across all three perturbed arms (`1.40e13` in `Ref` $\to$ `1.87e13` in `A2`, `7.16e13` in `A1`, `3.25e13` in `W1`, all $p = 0.00195$). However, `S` and `M` `10–30 Hz` `L_-` power surge far more (`S`: `5.06e12` $\to$ `1.66e14` in `A2`, `6.29e14` in `A1`, `9.24e13` in `W1`; `M`: `1.74e13` $\to$ `3.09e14` in `A2`, `1.59e14` in `A1`, `8.45e13` in `W1`), driven by elevated AMPA+GABA synaptic drive with partial `AG_cross` cancellation.
+2. **Frequency redistribution (relative `10–30 Hz` share drops in `D`/`M` and rises in `S`):** Across `4–150 Hz` `L_-` power, `D`'s `10–30 Hz` fraction falls from `66.2%` (`Ref`) to `30.7%` (`A2`), `27.8%` (`A1`), and `52.7%` (`W1`) ($p = 0.00195$ vs `Ref`), while `M`'s falls from `54.4%` to `22.7%` (`A2`) and `27.2%` (`A1`), and `S`'s *rises* from `16.2%` to `30.6%` (`A2`), `34.7%` (`A1`), and `48.9%` (`W1`).
+3. **Cross-module spectral contributions (`P_full = P_diag + P_cross`) & coherence:** `L_-` `10–30 Hz` `(S, M)` coherence rises sharply from `0.2932` (`Ref`) to `0.6418` (`A2`) and `0.6489` (`A1`), while `(M, D)` coherence drops in `A2` (`0.2809 -> 0.0723`, $p = 0.00195$) and rises in `W1` (`0.6217`, $p = 0.00195$). Cross-module interference (`delta_cross_r_ab = r_ab_full - r_ab_diag`) is small in `Ref` (`+0.0337`), `A2` (`-0.0258`), and `A1` (`+0.0244`), and moderately positive in `W1` (`+0.1299`, partially buffering `W1`'s `-0.3708` diagonal collapse).
+4. **Spatial normalization (`max_c P(c, f)`) & peak-depth shift:** In `Ref`, `10–30 Hz` peak depth across contacts averages `+0.091` (`0%` sup / `68%` mid / `31%` deep). In `A2`, `A1`, and `W1`, the `10–30 Hz` peak shifts superficial/mid (`-0.025` in `A2` with `6% / 94% / 0%`; `-0.400` in `A1` with `100% / 0% / 0%`; `-0.248` in `W1` with `64% / 36% / 0%`). Because `r_ab` normalizes each frequency by `max_c P(c, f)`, the `S` and `M` `10–30 Hz` surge directly depresses normalized deep `R(c, f)`. In `W1`, cross-contact normalization also accounts for `delta_norm = r_ab_full - r_ab_raw = -0.2764` (`r_ab_raw = +0.0354` vs `r_ab_full = -0.2409`).
+5. **Single-unit counterfactual waterfall (`S` dominates `r_ab` collapse):** Swapping single-unit `L_-` auto-spectra into `Ref` (`diag_only`) shows that `S` alone drives the largest `r_ab` drop in every arm (`delta_S = -1.5279` in `A2`, `-1.5558` in `A1`, `-1.4466` in `W1`), followed by `M` (`delta_M = -0.3616`, `-0.3130`, `-0.1252`), whereas `D` alone is near zero (`delta_D = +0.0686`, `-0.0333`, `+0.0161`), partially offset by `diag_interaction` (`+1.0567`, `+0.4227`, `+0.3590`). Thus `r_ab` collapses primarily because `M` perturbation propagates upward to amplify `S` (and `M`) `10–30 Hz` synaptic power, inverting the normalized `D > S` gradient.
+
+---
+
+## 2c. `D8` Manuscript Narrative Progression & Re-Qualification Gate
+
+1. Establish the spectrolaminar phenomenon and circuit-level question.
+2. Examine density and inhibitory composition.
+3. Identify the middle-depth gamma discrepancy.
+4. Distinguish neuronal dynamics from observation-model effects (`P0`).
+5. Introduce Herrera et al. (2026) and fast `PV->E` kinetics (`D3`).
+6. Test `PV->E` acceleration in isolated `M` and coupled 3-unit column (`PVE-KIN-1b` Stages 1 & 2, including the `alpha-beta` decomposition).
+7. Synthesize the remaining coupled circuit-and-field challenge (recovering `M` gamma while preserving `D > S` alpha-beta).
+
+> **Re-qualification note:** The Batch 7 `98.0 / 100` manuscript quality score applies strictly to the preserved `764831e` baseline. Once `D8` integrates these `D3 / P0 / PVE-KIN-1b` findings into `.tex`, `.bib`, and `tables/`, the revised manuscript must undergo a full independent re-qualification pass.
+
+---
+
 ## 3. Canonical Provenance & Artifact Index
 
 - **P0 Diagnostic:** [SEAL_HERRERA_SPIKE_COMPARE.md](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/SEAL_HERRERA_SPIKE_COMPARE.md), [herrera_spike_compare_2026-12-05.md](file:///mnt/d/repos/_jomission_clone_2/docs/receipts/herrera_spike_compare_2026-12-05.md), [summary.json](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/herrera_spikes/summary.json) (registered in `manifests/sealed_artifacts.json`, `f40596d`).
 - **`PVE-KIN-1` Pilot Stop:** [SEAL_PVE_KIN_1_STAGE1.md](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/SEAL_PVE_KIN_1_STAGE1.md), `V0` [jaxfne_network_hspice.png](file:///mnt/d/repos/_jomission_clone_2/results/viz/pve_kin_1/jaxfne_network_hspice.png) (`25247b7`).
 - **`PVE-KIN-1b` Stage 1 (`PASS_ADVANCE_STAGE2`):** [SEAL_PVE_KIN_1B_STAGE1.md](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/SEAL_PVE_KIN_1B_STAGE1.md), [pve_kin_1b_stage1_2026-12-05.md](file:///mnt/d/repos/_jomission_clone_2/docs/receipts/pve_kin_1b_stage1_2026-12-05.md), [stage1_summary.json](file:///mnt/d/repos/_jomission_clone_2/results/pve_kin_1b/stage1_summary.json) (`5d349ec` / `60d0d2a`), `V0–V3` under `results/viz/pve_kin_1b/`.
 - **`PVE-KIN-1b` Stage 2 (`GAMMA_RECOVERED_AB_DETERIORATED`):** [SEAL_PVE_KIN_1B_STAGE2.md](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/SEAL_PVE_KIN_1B_STAGE2.md), [pve_kin_1b_stage2_2026-12-05.md](file:///mnt/d/repos/_jomission_clone_2/docs/receipts/pve_kin_1b_stage2_2026-12-05.md), [stage2_summary.json](file:///mnt/d/repos/_jomission_clone_2/results/pve_kin_1b/stage2_summary.json) (`88061af` / `90b9727`), `V0–V3` under `results/viz/pve_kin_1b_stage2/`.
+- **Stage 2 Alpha-Beta Decomposition (zero-sim):** [pve_kin_1b_stage2_ab_decomp_2026-12-05.md](file:///mnt/d/repos/_jomission_clone_2/docs/receipts/pve_kin_1b_stage2_ab_decomp_2026-12-05.md), [stage2_ab_decomp.json](file:///mnt/d/repos/_jomission_clone_2/results/pve_kin_1b/stage2_ab_decomp.json) (registered in `manifests/sealed_artifacts.json`).

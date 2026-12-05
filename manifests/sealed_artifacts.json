@@ -2574,6 +2574,121 @@
    "path": "results/lansa_nulls/qual/qual_t8bref_s1_T8.json",
    "blob": "49891778847cb6ab02ef00e2ccf067b04a455644",
    "sealed_in": "a6ef04b"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8.json",
+   "blob": "a846abe5f4313f7e1152d7d5e23d0d8a22665739",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8.json",
+   "blob": "f59cc4543b9dd887c48f08a6981222ade19d992e",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/e2x_weeM1p68_wesS0p5_wpeM1p5_wepM1p5_kd1p41_n4000_s1_T8.json",
+   "blob": "790650d403bf2cf8ecba422cce8dd8baa7ee1425",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/fig_reference_nulls.png",
+   "blob": "356cb6936813da7bb4908ccd0b6cb9a707fb3176",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/summary.json",
+   "blob": "428ebe250f1845e8474a864c72cc9cd505ab01a1",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8_ref_n4000_s1_T8.json",
+   "blob": "a2609ab2b1d54540d5088fda5184895adc1144c5",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8_ref_n4000_s2_T8.json",
+   "blob": "a5762daed2294a904f44804be22bfaf64363a9e7",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8_ref_n4000_s3_T8.json",
+   "blob": "c51c49aa22c96cfdf3783c22114386855b7d70c5",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_dflat_n4000_s1_T8.json",
+   "blob": "2cd2ed5fa449222c80e4552211c61936f3d8edcc",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_dflat_n4000_s2_T8.json",
+   "blob": "31f67bdd85e3efc5238dd665c262832ea928fc48",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_dflat_n4000_s3_T8.json",
+   "blob": "baa4595ebeeffded9f052940812226c52abe39b9",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_drev_n4000_s1_T8.json",
+   "blob": "781f7942ef1cfa56ab5de243111afb35e98e8864",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_drev_n4000_s2_T8.json",
+   "blob": "01396d281b6408da5dc01e2f3d247dae2f1ac88f",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_drev_n4000_s3_T8.json",
+   "blob": "340dbb7f5f8410abeb6353101550475331e5e164",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_ref_n4000_s1_T8.json",
+   "blob": "a7cc8033e03452bbffd22bdd096176909dd8fae5",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_ref_n4000_s2_T8.json",
+   "blob": "1164dd4e04029419973c5823374a2680709a458c",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_ref_n4000_s3_T8.json",
+   "blob": "ad427ad66676bcf43fa09a31ed23c41389caeeb2",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_rflat_n4000_s1_T8.json",
+   "blob": "9b6075c8db857b38c6d91bc2da55ae7c93839de0",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_rflat_n4000_s2_T8.json",
+   "blob": "16b31bafddc20ee2a2dc95ff7991a502a8221a33",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_rflat_n4000_s3_T8.json",
+   "blob": "f0315a082092145dcd4691587926f189300d7da0",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_rrev_n4000_s1_T8.json",
+   "blob": "440add539959b440abc55f5891c4fe426ee62d89",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_rrev_n4000_s2_T8.json",
+   "blob": "853070037ce00cc2e59e9a21e62e148f7e7bfbb2",
+   "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/lansa_nulls/poisson/t8b_rrev_n4000_s3_T8.json",
+   "blob": "272fdf7c8242b0a2ac3b83b561ab34374d38036f",
+   "sealed_in": "96184d2"
   }
  ]
 }

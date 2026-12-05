@@ -1,5 +1,13 @@
 # LANSA Manuscript Campaign — Scientific Closure Packet (Batch 7, 2026-12-05)
 
+## 0. Accepted Closure & Campaign Hold Status
+
+- **Frozen scientific fidelity baseline:** `764831e875e4dfbb59456577150fa250b21c1799` (Batch 7 accepted at **98.0 / 100**, M1–M5 PASS, `main.pdf` SHA-256 `e79e323d20a90965129e9ca34b1bc7691461825ad790b6027b22ae06f5042765`).
+- **D6 finalized:** Owner-accepted historical provenance limitations (`d-121`, `d-035`, `d-080`, `d-124`, `d-154`); all disclosures preserved, no redundant reruns, and checklist scores retained without inflation.
+- **D5 held:** Class-A local Zenodo staging ready (`761` files, `75,420,329` bytes, `0` Class B files); publication, licensing, and `.mat` access-term declarations held.
+- **Broad scientific repair paused:** No additional simulations solely to increase manuscript scores.
+- **Next campaign (D8 writing convergence — held):** Paused awaiting qualified reference-calibrated Jarness writing skills. Once qualified, run full-scale PREE+GDSS across terminology, sentences, paragraphs, sections, figures, and manuscript-wide narrative; use Neon and Sonnet for independent scientific-fidelity and writing-quality assessments while preserving every material proposition, quantitative result, citation, limitation, and sealed verdict against `764831e`; requalify M1–M5.
+
 ## 1. Scientific Closure Summary
 
 All executable scientific-defect rows and Batch 7 scientific-precision refinements are closed on `dev`:
@@ -15,15 +23,15 @@ All executable scientific-defect rows and Batch 7 scientific-precision refinemen
    - **EPH-1 STOP & H06:** explicitly states **H06 NOT TESTED** alongside EPH-1 STOP and Test 3 S-only $\pm 10\%$ equivalence (`[-0.0950, 0.0940]`), leaving M and D unresolved.
    - **Test 5 sensitivity:** names the `20/166` `halves` flips (`False->True`, including reference seed 3 `lfs_n4000_s3_T8`/`t8_ref_n4000_s3_T8`, `t1_sstd21` seed 1, and 5 weight runs) and `8/64` `crossing_2se` flips (`True->False`, including `t8b_ref` seed 1 reducing T8B reference crossings from `3/3` to `2/3`, `t8a_port_ref_s1`, `eph1smoke_off_s1`, and 5 of 7 `o38s` runs), while confirming `0` overall `FAIL` verdicts change.
 
-## 2. Remaining Owner-Held Items
+## 2. Remaining Owner-Held & Finalized Items
 
-Zero executable scientific-defect rows remain. The 7 remaining `S` rows in `paper/jomission_lansa/CHECKLIST.md` (`sum=13339/157`, `mean=84.96`) and the deferred stylistic pass are all owner-held:
+Zero executable scientific-defect rows remain (`paper/jomission_lansa/CHECKLIST.md`: `S=2` D5 owner-held, `D6-accepted=5` historical provenance limitations, `E=50`, `none=100`; `pending=53`, `done=104`; `sum=13339/157`, `mean=84.96`):
 
-| Item | Scope | Owner Action |
+| Item | Scope | Status & Disposition |
 |---|---|---|
-| **D5** (`d-125`, `d-099`) | Zenodo publication & `LANSA_processed_cyto.mat` access terms | Local Class-A staging verified (`761` files, `75,420,329` bytes, `0` Class B files; `docs/receipts/zenodo_staging_2026-12-04.md`). Provide `.mat` access terms, license, and DOI in `zenodo_metadata_draft.json` and authorize upload/publication |
-| **D6** (`d-121`, `d-035`, `d-080`, `d-124`, `d-154`) | Historical `git_dirty` runs & absent T8 macOS control records | Disclosures retained per owner ruling |
-| **D8** (remaining `E` rows) | Comprehensive stylistic rewrite | Deferred until reference-calibrated Jarness writing skills are qualified |
+| **D5** (`d-125`, `d-099`) | Zenodo publication & `LANSA_processed_cyto.mat` access terms | **Held** — Local Class-A staging ready (`761` files, `75,420,329` bytes, `0` Class B files; `docs/receipts/zenodo_staging_2026-12-04.md`). Publication, licensing, and `.mat` access terms held for owner |
+| **D6** (`d-121`, `d-035`, `d-080`, `d-124`, `d-154`) | Historical `git_dirty` runs & absent T8 macOS control records | **Finalized (owner-accepted)** — Disclosures preserved, no redundant reruns; checklist scores retained without inflation (`d-080` remains `pending` only for editorial split `<250` words under D8) |
+| **D8** (`E=50` + `d-080` split) | Comprehensive reference-calibrated writing convergence | **Held** — Awaiting qualified Jarness writing skills; preserves `764831e` scientific fidelity baseline |
 
 ## 3. Verification Receipts
 

@@ -3,8 +3,7 @@
 Version: 2026-12-04 v3 (Hamm spec and GDSS direction, chat; v3: all S rows in Priority, d-094 edge clause corrected as O21). One row per manuscript item. The main draft is the LaTeX
 in `paper/jomission_lansa/` (main.tex, sections/*.tex) on jomission `dev` (git@github.com:hnxj/jomission.git), read
 at a7d10c9 (Batch 7: SST/SOM closure d-074/d-145, RWS/EPH-1/H06/Test 5 precision, outside_d6 108, Zenodo 761). M1 evidence (2026-12-05): `latexmk -pdf` from clean at a7d10c9 (detached
-worktree), rc 0, 56 pages, main.pdf SHA-256 e79e323d…042765; main.log has 0 errors, 0 LaTeX warnings, 0 undefined references or citations, 0 overfull hboxes. The commit adding this
-line changes only CHECKLIST.md, which the build does not read.
+worktree), rc 0, 56 pages, main.pdf SHA-256 e79e323d…042765; main.log has 0 errors, 0 LaTeX warnings, 0 undefined references or citations, 0 overfull hboxes. Batch 7 scientific closure (`a7d10c9` / `764831e875e4dfbb59456577150fa250b21c1799`, `98.0 / 100` rubric score) is accepted and frozen as the scientific fidelity baseline for the upcoming D8 writing campaign (paused awaiting qualified reference-calibrated Jarness writing skills). This commit touches only `CHECKLIST.md` and `docs/laminar_motif/LANSA_SCIENTIFIC_CLOSURE_PACKET_2026-12-05.md`, which the LaTeX build does not read.
 Rows follow source order; floats sit where their environment appears in the source. Gates M1-M5 (clean build, claim
 within verdict, number traces to source, hash or stated unavailability, fresh review) are owned by
 [quality_rubric.md](quality_rubric.md) and are not restated here; a row whose only open obligation is a gate says
@@ -32,17 +31,22 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (all 7 remaining S rows — all owner-held D5/D6, score ascending, then row id)
+## Priority (2 remaining unresolved S rows — both D5 owner-held, score ascending, then row id)
 
-| row | score | S defect (owner-held D5/D6) |
+| row | score | S defect (D5 owner-held) |
 |---|---|---|
 | d-125 | 58 | [D5 owner-held] LANSA density `.mat` absent, access terms unrecorded |
-| d-121 | 60 | [D6 owner-held] T8 control-arm run records absent; delivery unknown |
-| d-080 | 66 | [D6 owner-held] T8 delivery flags site (pointer d-121) |
 | d-099 | 66 | [D5 owner-held] density `.mat` SHA-256 unverified (with d-125) |
-| d-035 | 68 | [D6 owner-held] T8 control-arm records site (pointer d-121) |
-| d-124 | 68 | [D6 owner-held] T8 records site (pointer d-121) |
-| d-154 | 68 | [D6 owner-held] T8 records site (pointer d-121) |
+
+## Accepted Historical Provenance Limitations (5 finalized D6 rows — owner-accepted, disclosures preserved, no redundant reruns)
+
+| row | score | D6 historical provenance limitation (disclosed; score retained without inflation) |
+|---|---|---|
+| d-121 | 60 | [D6-accepted] T8 control-arm run records absent; delivery unknown |
+| d-080 | 66 | [D6-accepted, E] T8 delivery flags site (pointer d-121; also carries M5 m9 split <250 words for D8) |
+| d-035 | 68 | [D6-accepted] T8 control-arm records site (pointer d-121) |
+| d-124 | 68 | [D6-accepted] T8 records site (pointer d-121) |
+| d-154 | 68 | [D6-accepted] T8 records site (pointer d-121) |
 
 | item-id | type | section | subject | score | status |
 |---|---|---|---|---|---|
@@ -80,7 +84,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-032 | table | result | Table 5 per-unit weight scaling | 89 | done |
 | d-033 | figure | result | [fig05a](../../results/viz/paper_sst_2026-12-05/runs/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8.png) [fig05b](../../results/viz/paper_sst_2026-12-05/runs/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8.png) weight trade-off | 78 | pending |
 | d-034 | caption | result | fig05 caption (~300 words) | 76 | pending |
-| d-035 | paragraph | result | result-13 T8 design; delivery unknown | 68 | pending |
+| d-035 | paragraph | result | result-13 T8 design; delivery unknown | 68 | done |
 | d-036 | paragraph | result | result-14 T8 band-correlation shifts | 82 | pending |
 | d-037 | paragraph | result | result-15 T8 paired label rule | 82 | pending |
 | d-038 | paragraph | result | result-16 T8 other outcomes, t-intervals | 89 | done |
@@ -168,11 +172,11 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-118 | paragraph | method | method-43 T4 silencing (sealed, not run) | 89 | done |
 | d-119 | paragraph | method | method-44 T5 VIP (deferred) | 89 | done |
 | d-120 | paragraph | method | method-45 T6 probe geometry | 89 | done |
-| d-121 | paragraph | method | method-46 T8 design; arm records absent | 60 | pending |
+| d-121 | paragraph | method | method-46 T8 design; arm records absent | 60 | done |
 | d-122 | paragraph | method | method-47 T8B design | 89 | done |
 | d-157 | paragraph | method | method-47b EPH-1 ephaptic coupling (S10, D25) | 89 | done |
 | d-123 | paragraph | method | method-48 weight runs; depth placement | 89 | done |
-| d-124 | paragraph | method | method-49 record identifiers | 68 | pending |
+| d-124 | paragraph | method | method-49 record identifiers | 68 | done |
 | d-125 | paragraph | data | data-1 LANSA source; hash unverified | 58 | pending |
 | d-126 | paragraph | data | data-2 derived data hashes, D6 and outside | 82 | pending |
 | d-127 | paragraph | data | data-3 D6 checks; remote LFS verified | 89 | done |
@@ -202,7 +206,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-151 | caption | supplement | figS4 caption | 89 | done |
 | d-152 | table | supplement | Table S5 sealed tests not run | 89 | done |
 | d-153 | table | supplement | Table S6 T8 paired effects, t-intervals | 89 | done |
-| d-154 | table | supplement | Table S7 records cited (C, S, D, R, N) | 68 | pending |
+| d-154 | table | supplement | Table S7 records cited (C, S, D, R, N) | 68 | done |
 
 ## Row ledger
 
@@ -243,7 +247,7 @@ its remaining obligation is the rubric gate named.
 - d-032 [—] close when: rubric M3 trace against results/laminar_e2/e2x_*_verdict.json · evidence: sections/results.tex:265-290 · disposition: rubric M3
 - d-033 [E] close when: panel D font measured ≥ 6 pt and d-074 closed · evidence: evidence/m5_review_2026-12-03.md m6 · disposition: verify
 - d-034 [E] close when: caption ≤ 150 words with provenance moved to Methods or Table S7 · evidence: sections/results.tex:297 · disposition: fix
-- d-035 [S] close when: d-121 closed · evidence: sections/results.tex:307 · disposition: verify
+- d-035 [D6-accepted] finalized owner-accepted historical provenance limitation (2026-12-05; pointer d-121); disclosures preserved, no redundant reruns; score retained to preserve provenance limitation record · evidence: sections/results.tex:307 · disposition: accepted (D6)
 - d-036 [E] close when: one hedge at most · evidence: sections/results.tex:309-318 · disposition: fix
 - d-037 [E] close when: rule definition only in Methods; "set out in Methods" removed · evidence: sections/results.tex:320-322 · disposition: fix
 - d-038 [—] close when: rubric M3 trace · evidence: sections/results.tex:336, :382-401 (T8 vs T8B values labelled; D9 macOS bitwise reruns cite JaxFNE 0.5.9 commit 351f6048 event delivery, jomission 2afef4da dirty tree vs earlier 0.5.9 side install and 0.5.8; T8B solo-vs-load bitwise rerun cites Linux host, jomission b41b1d1 clean, JaxFNE 0.5.9 side install from 351f6048, jaxfne_git_sha null); triage O15 applied 2026-12-04 · disposition: rubric M3
@@ -288,7 +292,7 @@ its remaining obligation is the rubric gate named.
 - d-077 [—] close when: rubric M3 trace · evidence: sections/methods.tex:22-39 · disposition: rubric M3
 - d-078 [—] close when: rubric M3 trace · evidence: sections/methods.tex:41 (31 EPH-1 records 0.5.10; t1_kd1, t1_sst15, t1_sstd15 verdict-only, version unknown; T8 controls already at :43), :43 (weight runs 0.5.9, event; paper/jomission_lansa/data/weight_runs/*_T8.json 3 of 3); O3 applied 2026-12-04 · disposition: rubric M3
 - d-079 [—] close when: rubric M3 trace · evidence: sections/methods.tex:43 · disposition: rubric M3
-- d-080 [S] close when: d-121 closed (flags at :53); paragraph split below 250 words · evidence: sections/methods.tex:45-55; M5 m9 · disposition: verify
+- d-080 [D6-accepted, E] provenance limitation finalized as owner-accepted (2026-12-05; pointer d-121; disclosures preserved, no redundant reruns; score retained); remains pending only for editorial split below 250 words (`M5 m9`) under D8 · evidence: sections/methods.tex:45-55; M5 m9 · disposition: fix (E under D8)
 - d-081 [—] close when: rubric M3 trace · evidence: sections/methods.tex:57-64 (JaxFNE 351f6048 jaxfne/emitters_adex.py, jaxfne/_runtime_config.py, jaxfne/_model_simulate.py read directly; edge_delivery and _refuse_event_delivery cited; v0.5.9 tag e0160dfc verified absent; 351f6048 on origin/dev, origin/main, v0.5.10) · disposition: rubric M3
 - d-082 [E] close when: framework moved to Discussion or cut, since no result uses it · evidence: sections/methods.tex:68 · disposition: fix
 - d-083 [—] close when: rubric M3 trace · evidence: sections/methods.tex:83 (Tables S2 and S4 peak conductance step PORT_SPEC weight in nS distinguished from Q_XY in nS·ms; d-143 closed 2026-12-04) · disposition: rubric M3
@@ -329,10 +333,10 @@ its remaining obligation is the rubric gate named.
 - d-118 [—] close when: rubric M3 trace · evidence: sections/methods.tex:345-349 · disposition: rubric M3
 - d-119 [—] close when: rubric M3 trace · evidence: sections/methods.tex:351 · disposition: rubric M3
 - d-120 [—] close when: rubric M3 trace · evidence: sections/methods.tex:353-356 · disposition: rubric M3
-- d-121 [S] close when: T8 control-arm run records recovered and their delivery field cited, or every T8 control statement is restricted to T8B runs with recorded delivery · evidence: sections/methods.tex:360-370 ("no run record for them") · disposition: verify
+- d-121 [D6-accepted] finalized owner-accepted historical provenance limitation (2026-12-05); disclosures preserved, no redundant reruns; score retained to preserve provenance limitation record · evidence: sections/methods.tex:360-370 ("no run record for them") · disposition: accepted (D6)
 - d-122 [—] close when: rubric M3 trace · evidence: sections/methods.tex:372 · disposition: rubric M3
 - d-123 [—] close when: rubric M3 trace · evidence: sections/methods.tex:403-408 (O10 site: "same search" removed, selection run named, null formulas; d-053 closed 2026-12-04) · disposition: rubric M3
-- d-124 [S] close when: d-121 closed · evidence: sections/methods.tex:389 · disposition: verify
+- d-124 [D6-accepted] finalized owner-accepted historical provenance limitation (2026-12-05; pointer d-121); disclosures preserved, no redundant reruns; score retained to preserve provenance limitation record · evidence: sections/methods.tex:389 · disposition: accepted (D6)
 - d-125 [S] close when: `LANSA_processed_cyto.mat` SHA-256 verified (done 2026-12-04 via docs/receipts/eph1_laminar_bounds_2026-12-03.json, 8,736 bytes), and access terms recorded · evidence: sections/backmatter.tex:2 · disposition: verify
 - d-126 [E] close when: ≤ 150 words (M5 m9) · evidence: sections/backmatter.tex:4 · disposition: fix
 - d-127 [—] close when: rubric M3 trace · evidence: sections/backmatter.tex:6 (fresh clone of origin/dev at c0d084a on 2026-12-04 verified 295/295 D6 SHA-256 and 33/33 Git LFS objects matching their listed SHA-256) · disposition: rubric M3
@@ -362,7 +366,7 @@ its remaining obligation is the rubric gate named.
 - d-151 [—] close when: rubric M3 trace · evidence: sections/supplement.tex:58-60 · disposition: rubric M3
 - d-152 [—] close when: rubric M3 trace · evidence: sections/supplement.tex:64-79 · disposition: rubric M3
 - d-153 [—] close when: rubric M3 trace against data/t8_paired_intervals.json · evidence: sections/supplement.tex:81-91 · disposition: rubric M3
-- d-154 [S] close when: d-121 closed · evidence: sections/supplement.tex:96 · disposition: verify
+- d-154 [D6-accepted] finalized owner-accepted historical provenance limitation (2026-12-05; pointer d-121); disclosures preserved, no redundant reruns; score retained to preserve provenance limitation record · evidence: sections/supplement.tex:96 · disposition: accepted (D6)
 - d-155 [—] close when: rubric M3 trace · evidence: sections/methods.tex:152-155 (201 words; split from d-095 2026-12-04; both arms p 0 from N 10 000 = results/laminar_e1b/e1b_result.json arm A and arm B p_value, n_draws; Clopper-Pearson 3.0e-4 as E1, methods.tex:146; t-interval assumptions moved from Results under d-014) · disposition: rubric M3
 - d-156 [—] close when: rubric M3 trace · evidence: sections/methods.tex:157 (173 words; split from d-095 2026-12-04; gate-3 arrays = D11 count-validated reruns, outside the repository and D6, SHA-256 in docs/laminar_motif/open51_a1/output_files.sha256, checkable not recoverable, 15/15 reproduced, receipt docs/receipts/e1_counts_reread_2026-12-04.md) · disposition: rubric M3
 - d-157 [—] close when: rubric M3 trace · evidence: sections/methods.tex:398 (EPH-1 ephaptic coupling Methods item: S10, Stage A 386d37b, Stage B 5af9eb2, D25) · disposition: rubric M3
@@ -370,10 +374,10 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 157 (paragraph 114, table 18, figure 12, caption 12, bibliography 1); d-155 and d-156 added 2026-12-04 when the E1b Methods paragraph (d-095) was split, and d-157 added 2026-12-04 for the EPH-1 Methods item.
-- Class: S 7 (scores 58-68; all owner-held D5/D6), E 50 (75-89), none 100 (89).
-- Status: pending 57, done 100, semi-final 0, final 0.
-- Disposition (primary): fix 37, rubric M3 99, verify 13, Hamm decides 8, wait Test 0 (Batch 7 closed d-074, d-145).
-- Mean score: 84.96 (table, 2026-12-05, v3 after Batch 7 SST/SOM closure; sum=13339/157).
+- Class: S 2 (scores 58-66; both D5 owner-held), D6-accepted 5 (scores 60-68; historical provenance limitations retained without score inflation; d-080 also carries E/M5 m9 for D8), E 50 (75-89; plus d-080), none 100 (89).
+- Status: pending 53 (2 D5 S + 50 E + 1 d-080 D6-accepted/E), done 104 (100 none + 4 D6-accepted provenance-only rows: d-035, d-121, d-124, d-154), semi-final 0, final 0.
+- Disposition (primary): fix 38 (includes d-080 E/M5 m9 under D8), rubric M3 99, verify 8, accepted (D6) 4, Hamm decides 8, wait Test 0 (D6 provenance finalized 2026-12-05; baseline frozen at `764831e`).
+- Mean score: 84.96 (table, 2026-12-05, v3; sum=13339/157; unchanged under D6 finalization).
   77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits, to 78.77
   the O1 and O4 fixes (d-018, d-048), to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation
   (d-002, d-013, d-014, d-094, d-095), to 79.62 the two rows from splitting the E1b paragraph (d-155, d-156), to 80.28 the O10 and O13

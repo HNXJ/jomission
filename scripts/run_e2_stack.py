@@ -31,10 +31,59 @@ import numpy as np  # noqa: E402
 from jomission.laminar import caminos_e0 as c0  # noqa: E402
 from jomission.laminar import caminos_stack as cs  # noqa: E402
 
-OUT = ROOT / "results" / "laminar_e2"
+OUT = Path(os.environ["RUN_E2_OUT_DIR"]) if os.environ.get("RUN_E2_OUT_DIR") else ROOT / "results" / "laminar_e2"
 V_REF_MV = -65.0  # fixed driving force for the current proxy (first pass, declared in the plan)
 RASTER_N = {"E": 200, "PV": 50, "SOM": 50}  # cells per block kept for the raster
 CHUNK = 10000
+
+
+def _compute_g_nS(spikes: np.ndarray, model, rows: list[dict], names: list[str], n_steps: int):
+    """Reconstruct recurrent conductance g_nS onto each unit's E cells, honoring per-edge delay_ms."""
+    W, gcols, gtau, grev = cs.lfp_weights(model, rows, names)
+    st = model.static["adex"]
+    edge_d = np.rint(np.asarray(st["delay_ms"], dtype=np.float64) / c0.DT_MS).astype(np.int64)
+    uniq_d = np.unique(edge_d)
+    if uniq_d.size == 1:
+        W = W.astype(np.float32)
+        X = np.empty((n_steps, W.shape[1]), dtype=np.float32)
+        for a in range(0, n_steps, CHUNK):
+            X[a:a + CHUNK] = spikes[a:a + CHUNK].astype(np.float32) @ W
+        d = int(uniq_d[0])
+        decay = np.exp(-c0.DT_MS / gtau)
+        g = np.zeros_like(X, dtype=np.float64)
+        acc = np.zeros(W.shape[1])
+        for t in range(n_steps):
+            acc = acc * decay + (X[t - d] if t >= d else 0.0)
+            g[t] = acc
+        return g, gcols, gtau, grev
+
+    pre = np.asarray(st["pre"])
+    post = np.asarray(st["post"])
+    w = np.abs(np.asarray(st["weight_nS"], dtype=np.float64))
+    rec = np.asarray(st["receptor"])
+    rnames = list(st["receptor_names"])
+    lay = np.array([r["layer"] for r in rows])
+    typ = np.array([r["cell_type"] for r in rows])
+    g = np.zeros((n_steps, len(gcols)), dtype=np.float64)
+    for d_val in uniq_d:
+        d = int(d_val)
+        W_d = np.zeros((len(rows), len(gcols)), dtype=np.float32)
+        d_mask = edge_d == d_val
+        for c, (m, rname) in enumerate(gcols):
+            sel = d_mask & (lay[post] == m) & (typ[post] == "E") & (rec == rnames.index(rname))
+            if np.any(sel):
+                np.add.at(W_d[:, c], pre[sel], w[sel])
+        if not np.any(W_d):
+            continue
+        X_d = np.empty((n_steps, len(gcols)), dtype=np.float32)
+        for a in range(0, n_steps, CHUNK):
+            X_d[a:a + CHUNK] = spikes[a:a + CHUNK].astype(np.float32) @ W_d
+        decay = np.exp(-c0.DT_MS / gtau)
+        acc = np.zeros(len(gcols))
+        for t in range(n_steps):
+            acc = acc * decay + (X_d[t - d] if t >= d else 0.0)
+            g[t] += acc
+    return g, gcols, gtau, grev
 
 
 def runtime_kw(jtfne) -> dict:
@@ -55,13 +104,15 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
     sizes, rho, p_inter, depth = cs.layout(lay)
     mods = cs.variant(lay)[1]
     tau_sst_e = cs.sst_taus(lay, sizes)
+    tau_pv_e = cs.pv_e_taus(lay, sizes)
+    delay_pv_e = cs.pv_e_delays(lay, sizes)
     names = list(sizes)
     t0 = time.time()
     p_local = cs.local_p(lay, sizes)
     tdrive = cs.drive_entries(lay, sizes)
     model, rows = cs.construct(seed, sizes, p_inter, p_local, tau_sst_e_ms=tau_sst_e, k_scale=mods.get("k", 1.0),
                                deep_size=mods.get("dsz", 1.0), gaba_scale=mods.get("gi", 1.0), triple_drive=tdrive,
-                               w_scales=mods.get("w"))
+                               w_scales=mods.get("w"), tau_pv_e_ms=tau_pv_e, delay_pv_e_ms=delay_pv_e)
     t_construct = time.time() - t0
     # EPH-1 (docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md): EPH1_SF names a JSON arm config; unset leaves the
     # Simulation call unchanged (off arm). q is saved beside the npz as <TAG>_q.npy, so the npz stays comparable.
@@ -114,18 +165,7 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
     keys = [(m, t) for m in names for t in cs.POPS]
     counts = np.stack([spikes[:, sl[k]].sum(axis=1) for k in keys], axis=1).astype(np.int32)
 
-    W, gcols, gtau, grev = cs.lfp_weights(model, rows, names)
-    W = W.astype(np.float32)
-    X = np.empty((n_steps, W.shape[1]), dtype=np.float32)
-    for a in range(0, n_steps, CHUNK):
-        X[a:a + CHUNK] = spikes[a:a + CHUNK].astype(np.float32) @ W
-    d = int(round(c0.DELAY_MS / c0.DT_MS))
-    decay = np.exp(-c0.DT_MS / gtau)
-    g = np.zeros_like(X, dtype=np.float64)
-    acc = np.zeros(W.shape[1])
-    for t in range(n_steps):
-        acc = acc * decay + (X[t - d] if t >= d else 0.0)
-        g[t] = acc
+    g, gcols, gtau, grev = _compute_g_nS(spikes, model, rows, names, n_steps)
     I = np.abs(g * (V_REF_MV - grev))  # pA per unit and receptor
     lfp = np.stack([I[:, [c for c, (m, _) in enumerate(gcols) if m == u]].sum(axis=1) for u in names],
                    axis=1).astype(np.float32)
@@ -153,7 +193,7 @@ def main(seed: int, T_s: float, tag: str, lay: str) -> None:
         "experiment": "E2 stack, first pass (unsealed; owner rulings 2026-11-09)",
         "layout": lay, "units": names, "depth_rel_L4": depth,
         "seed": seed, "T_s": T_s, "dt_ms": c0.DT_MS, "p_inter": p_inter, "k_inter": cs.K_INTER if p_inter is None else None,
-        "rho": rho, "sizes": sizes, "edges": cs.edge_table(model), "tau_sst_e_ms": tau_sst_e, "modifiers": mods, "p_local": p_local,
+        "rho": rho, "sizes": sizes, "edges": cs.edge_table(model), "tau_sst_e_ms": tau_sst_e, "tau_pv_e_ms": tau_pv_e, "delay_pv_e_ms": delay_pv_e, "modifiers": mods, "p_local": p_local,
         "triple_drive": tdrive,  # declared (area, layer, cell_type, drive) entries, pA; None when no ipv/isom
         "g_columns": [list(c) for c in gcols], "g_reversal_mV": grev.tolist(), "g_tau_ms": gtau.tolist(),
         "lfp_proxy": f"|g_ampa (V-0)| + |g_gaba (V+80)| onto E cells per module, V fixed {V_REF_MV} mV, recurrent only",

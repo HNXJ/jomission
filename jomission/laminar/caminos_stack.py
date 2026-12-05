@@ -85,6 +85,19 @@ def _drive_token(rest: str, tok: str) -> tuple[str, float]:
     return rest[0], value
 
 
+def _unit_pos_token(rest: str, tok: str) -> tuple[str, float]:
+    """(unit, X > 0) of a pveUX / dpveUX token; rest is the text after the key. 'p' is the point."""
+    if not rest or rest[0] not in DRIVE_UNITS:
+        raise ValueError(f"modifier {tok!r}: unit must be one of {'/'.join(DRIVE_UNITS)}")
+    try:
+        value = float(rest[1:].replace("p", "."))
+    except ValueError:
+        raise ValueError(f"modifier {tok!r}: {rest[1:]!r} is not a number") from None
+    if not (math.isfinite(value) and value > 0):
+        raise ValueError(f"modifier {tok!r}: value must be finite and > 0")
+    return rest[0], value
+
+
 W_RULES = {"ee": "e_e", "ep": "e_pv", "es": "e_sst", "pe": "pv_e", "pp": "pv_pv", "se": "sst_e", "sp": "sst_pv"}
 
 
@@ -130,11 +143,11 @@ def variant(name: str) -> tuple[str, dict]:
              {"e_e:S": X}; a (rule, unit) given twice is refused. weeS2 doubles E->E inside S.
     """
     toks = name.split("_")
-    nb = 2 if name.startswith("e2_") else 1
+    nb = 2 if name.startswith(("e2_", "m_iso")) else 1
     base, mods = "_".join(toks[:nb]), {}
     for t in toks[nb:]:
-        # longer keys first: sstd before sst, kd before k (the other keys do not share a prefix)
-        for key in ("sstd", "isom", "rhou", "rhos", "rhod", "rhof", "rhor", "densr", "dens", "sst", "ipv", "dsz", "gi", "kd",
+        # longer keys first: sstd before sst, dpve before pve, kd before k
+        for key in ("sstd", "isom", "rhou", "rhos", "rhod", "rhof", "rhor", "dpve", "densr", "dens", "pve", "sst", "ipv", "dsz", "gi", "kd",
                     "n", "k", "w"):
             if t.startswith(key):
                 rest = t[len(key):]
@@ -145,6 +158,11 @@ def variant(name: str) -> tuple[str, dict]:
                     mods.setdefault("w", {})[rk] = value
                 elif key in ("isom", "ipv"):
                     unit, value = _drive_token(rest, t)
+                    if unit in mods.get(key, {}):
+                        raise ValueError(f"{key} declared twice for unit {unit!r} in {name!r}")
+                    mods.setdefault(key, {})[unit] = value
+                elif key in ("pve", "dpve"):
+                    unit, value = _unit_pos_token(rest, t)
                     if unit in mods.get(key, {}):
                         raise ValueError(f"{key} declared twice for unit {unit!r} in {name!r}")
                     mods.setdefault(key, {})[unit] = value
@@ -193,8 +211,34 @@ def local_p(name: str, sizes: dict[str, dict[str, int]]) -> dict[str, float] | N
     if "kd" not in mods:
         return None
     dens = stack_density(mods)
-    mean = np.mean([dens[m] for m in sizes])
+    mean = np.mean([dens[m] for m in MODULES])
     return {m: _prob(K_E * (dens[m] / mean) ** mods["kd"] / sizes[m]["E"], f"local p (kd) of unit {m}") for m in sizes}
+
+
+def _resolve_unit_mod(name: str, units, key: str) -> dict[str, float] | None:
+    """Resolve a per-unit modifier dict (supporting 'a' for every unit in units); refuse unknown/duplicate units."""
+    raw = variant(name)[1].get(key, {})
+    if not raw:
+        return None
+    out: dict[str, float] = {}
+    for u, v in raw.items():
+        for m in (list(units) if u == "a" else [u]):
+            if m not in units:
+                raise ValueError(f"{key}{u} names unit {m!r}, which is not in {list(units)}")
+            if m in out:
+                raise ValueError(f"{name!r}: {key} declared twice for unit {m!r}")
+            out[m] = v
+    return out
+
+
+def pv_e_taus(name: str, units) -> dict[str, float] | None:
+    """Per-unit PV->E decay (ms) from 'pveUX'; units without one keep CAMINOS gaba (8 ms)."""
+    return _resolve_unit_mod(name, units, "pve")
+
+
+def pv_e_delays(name: str, units) -> dict[str, float] | None:
+    """Per-unit PV->E delay (ms) from 'dpveUX'; units without one keep CAMINOS DELAY_MS (2 ms)."""
+    return _resolve_unit_mod(name, units, "dpve")
 
 
 def sst_taus(name: str, units) -> dict[str, float] | None:
@@ -259,6 +303,11 @@ def layout(name: str) -> tuple[dict[str, dict[str, int]], dict[str, float], floa
         mean = np.mean(list(dens.values()))
         sizes = {m: unit_sizes(int(round(n_mean * dens[m] / mean)), rho[m]) for m in MODULES}
         return sizes, rho, None, depth
+    if name == "m_iso":
+        dens = unit_density(MODULE_BINS)
+        mean = np.mean([dens[m] for m in MODULES])
+        n_e = int(round(4000 * dens["M"] / mean))
+        return {"M": unit_sizes(n_e, RHO["M"])}, {"M": RHO["M"]}, None, {"M": 0.0}
     if name.startswith("unit") and name[4:].isdigit():  # one small unit at rho 1: finite-size check against E0
         return {"U": unit_sizes(int(name[4:]), 1.0)}, {"U": 1.0}, None, {"U": 0.0}
     if name == "e2_21bin":
@@ -285,14 +334,16 @@ def neuron_rows(sizes: dict[str, dict[str, int]]) -> list[dict]:
 def build_config(seed: int, sizes: dict[str, dict[str, int]], p_inter: float | None = None,
                  p_local: dict[str, float] | None = None, tau_sst_e_ms: float | dict[str, float] | None = None,
                  k_scale: float = 1.0, gaba_scale: float = 1.0, triple_drive: list[dict] | None = None,
-                 w_scales: dict[str, float] | None = None):
+                 w_scales: dict[str, float] | None = None, tau_pv_e_ms: float | dict[str, float] | None = None,
+                 delay_pv_e_ms: float | dict[str, float] | None = None):
     """w_scales: {'rule:unit': X} from the wRUX modifier, applied last to that unit's within-unit rule.
     p_local: per-unit within-unit probability (default K_E / N_E). p_inter: fixed inter-unit probability
     (the 3-unit stack's 0.01); None means K_INTER / N_E of the source unit. tau_sst_e_ms (one value, or per
     unit): SST->E synapses on their own receptor with this decay ('gaba_sst' when one value, else
     'gaba_sstNN'), weight scaled by TAU_I / tau so the charge per spike is unchanged; units without one keep
-    CAMINOS (gaba, 8 ms). gaba_scale multiplies every GABA rule weight after that rescale. triple_drive:
-    tensor_triple_drive entries (drive_entries), stored as config metadata; None writes nothing."""
+    CAMINOS (gaba, 8 ms). tau_pv_e_ms / delay_pv_e_ms: same pattern for PV->E ('gaba_pve' / 'gaba_pveNN'
+    receptor and per-unit delay_ms). gaba_scale multiplies every GABA rule weight after that rescale.
+    triple_drive: tensor_triple_drive entries (drive_entries), stored as config metadata; None writes nothing."""
     import jaxfne as jtfne
 
     names = list(sizes)
@@ -311,6 +362,14 @@ def build_config(seed: int, sizes: dict[str, dict[str, int]], p_inter: float | N
     rname = {t: "gaba_sst" if len(distinct) == 1 else f"gaba_sst{t:g}".replace(".", "p") for t in distinct}
     for t in distinct:
         cfg = cfg.mechanisms(name=rname[t], kind="receptor", params={"tau_ms": t, "reversal_mV": c0.REV_I_MV})
+    pve_taus = tau_pv_e_ms if isinstance(tau_pv_e_ms, dict) else (
+        {} if tau_pv_e_ms is None else {m: tau_pv_e_ms for m in names})
+    pve_distinct = sorted({float(t) for t in pve_taus.values()})
+    pve_rname = {t: "gaba_pve" if len(pve_distinct) == 1 else f"gaba_pve{t:g}".replace(".", "p") for t in pve_distinct}
+    for t in pve_distinct:
+        cfg = cfg.mechanisms(name=pve_rname[t], kind="receptor", params={"tau_ms": t, "reversal_mV": c0.REV_I_MV})
+    pve_delays = delay_pv_e_ms if isinstance(delay_pv_e_ms, dict) else (
+        {} if delay_pv_e_ms is None else {m: delay_pv_e_ms for m in names})
     ws = dict(w_scales or {})
     for k in ws:
         if k.split(":")[1] not in names:
@@ -320,12 +379,15 @@ def build_config(seed: int, sizes: dict[str, dict[str, int]], p_inter: float | N
         if p is None:
             p = _prob(K_E / sizes[m]["E"], f"local p of unit {m}")
         for name, pre, post, weight, mech in c0.RULES:
-            scale = gaba_scale if mech == "gaba" else 1.0  # read before the SST receptor replaces the mechanism
+            scale = gaba_scale if mech == "gaba" else 1.0  # read before the custom receptor replaces the mechanism
             if name == "sst_e" and m in taus:
                 weight, mech = weight * c0.TAU_I_MS / taus[m], rname[float(taus[m])]
+            elif name == "pv_e" and m in pve_taus:
+                weight, mech = weight * c0.TAU_I_MS / pve_taus[m], pve_rname[float(pve_taus[m])]
+            delay_ms = float(pve_delays[m]) if (name == "pv_e" and m in pve_delays) else c0.DELAY_MS
             cfg = cfg.connections(
                 name=f"{name}_{m}", source={"cell_type": pre, "layer": m}, target={"cell_type": post, "layer": m},
-                probability=float(p), weight=weight * scale * ws.get(f"{name}:{m}", 1.0), mechanism=mech, delay_ms=c0.DELAY_MS, sampling="bernoulli",
+                probability=float(p), weight=weight * scale * ws.get(f"{name}:{m}", 1.0), mechanism=mech, delay_ms=delay_ms, sampling="bernoulli",
             )
     n_nb = {m: (len(names) > 1) * (2 - (m in (names[0], names[-1]))) for m in names}
     for i in range(len(names) - 1):
@@ -349,7 +411,9 @@ def build_config(seed: int, sizes: dict[str, dict[str, int]], p_inter: float | N
 def construct(seed: int, sizes: dict[str, dict[str, int]], p_inter: float | None = None,
               p_local: dict[str, float] | None = None, tau_sst_e_ms: float | dict[str, float] | None = None,
               k_scale: float = 1.0, deep_size: float = 1.0, gaba_scale: float = 1.0,
-              triple_drive: list[dict] | None = None, w_scales: dict[str, float] | None = None):
+              triple_drive: list[dict] | None = None, w_scales: dict[str, float] | None = None,
+              tau_pv_e_ms: float | dict[str, float] | None = None,
+              delay_pv_e_ms: float | dict[str, float] | None = None):
     from jaxfne._construct_adex import construct_adex_model
     from jaxfne.emitters_adex import ADEX_CELL_TYPE_DEFAULTS
 
@@ -358,7 +422,7 @@ def construct(seed: int, sizes: dict[str, dict[str, int]], p_inter: float | None
     if deep_size != 1.0:
         over = {DEEP_E: {f: ADEX_CELL_TYPE_DEFAULTS["E"][f] * deep_size for f in E_SIZE_FIELDS}}
     model = construct_adex_model(build_config(seed, sizes, p_inter, p_local, tau_sst_e_ms, k_scale, gaba_scale,
-                                              triple_drive, w_scales),
+                                              triple_drive, w_scales, tau_pv_e_ms, delay_pv_e_ms),
                                  neuron_rows=rows, positions=np.zeros((len(rows), 3)), param_overrides=over)
     labels = tuple(model.params["emitter"].labels)
     if labels != tuple(r["cell_type"] for r in rows):

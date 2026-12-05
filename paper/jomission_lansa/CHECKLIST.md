@@ -32,7 +32,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (all 35 S rows, score ascending, then row id)
+## Priority (all 34 S rows, score ascending, then row id)
 
 | row | score | S defect (owner or pointer) |
 |---|---|---|
@@ -49,7 +49,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-061 | 62 | O19 site; Test 2 site |
 | d-143 | 62 | O12 owner: "Q (nS)" header is a weight, not weight x tau |
 | d-015 | 64 | O20 pointer: table PASS row |
-| d-049 | 64 | O5 site: r_gamma naming; O13 (pointer d-109) |
+| d-049 | 64 | O5 site: r_gamma naming |
 | d-063 | 64 | O19 site :39; relative-deficit inference repeated from Results |
 | d-127 | 64 | LFS objects not verified on a fresh clone |
 | d-130 | 64 | PNG regeneration in fixed fonts not established |
@@ -65,7 +65,6 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-083 | 66 | O12 site: Q basis (pointer d-143) |
 | d-093 | 66 | O20 site methods.tex:139 (pointer d-012) |
 | d-099 | 66 | density `.mat` SHA-256 unverified (with d-125) |
-| d-123 | 66 | O10 site methods.tex:382 (pointer d-053) |
 | d-145 | 66 | O12 and SOM label sites (d-143, d-074) |
 | d-028 | 68 | Test 5 site: crossing column (pointer d-102) |
 | d-035 | 68 | T8 control-arm records site (pointer d-121) |
@@ -198,7 +197,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-120 | paragraph | method | method-45 T6 probe geometry | 89 | done |
 | d-121 | paragraph | method | method-46 T8 design; arm records absent | 60 | pending |
 | d-122 | paragraph | method | method-47 T8B design | 89 | done |
-| d-123 | paragraph | method | method-48 weight runs; depth placement | 66 | pending |
+| d-123 | paragraph | method | method-48 weight runs; depth placement | 89 | done |
 | d-124 | paragraph | method | method-49 record identifiers | 68 | pending |
 | d-125 | paragraph | data | data-1 LANSA source; hash unverified | 58 | pending |
 | d-126 | paragraph | data | data-2 derived data hashes, D6 and outside | 82 | pending |
@@ -284,7 +283,7 @@ its remaining obligation is the rubric gate named.
 - d-046 [E] close when: the inference appears once (here or disc-2) · evidence: sections/results.tex:398-401; sections/discussion.tex:23 · disposition: fix
 - d-047 [E] close when: "above" removed · evidence: sections/results.tex:405 · disposition: fix
 - d-048 [—] close when: rubric M3 trace · evidence: sections/results.tex:419-428 (0.853 named maximum r, cross terms allowed = readout_capacity.json sigma.0.15.maxr_full.r 0.8531; the separate 0.853 mid-depth maximum = ceiling_mid.mid 0.8528; 0.845 named constrained optimum, D5), Table circuitopt header, caption; methods.tex:274 and the capacity table name their own columns; triage O4 applied 2026-12-04 · disposition: rubric M3
-- d-049 [S] close when: d-109 closed; the band-mean profile correlation uses r_gamma in text, Table 7 and Methods (O5) · evidence: sections/results.tex:417 · disposition: fix
+- d-049 [S] close when: the band-mean profile correlation uses r_gamma in text, Table 7 and Methods (O5) · evidence: sections/results.tex:417; O13 part closed with d-109 (2026-12-04) · disposition: fix
 - d-050 [—] close when: rubric M3 trace · evidence: sections/results.tex:441-451 (column "constrained optimum", O4 naming via d-048, closed); optimum column = data/readout_joint_clean_01891ac.json joint.0.15.map_mid_full share 0.4632/0.4868/0.05, coh S-M +1, S-D -1, M-D -1 (D5) · disposition: rubric M3
 - d-051 [E] close when: "0.62 +- 0.09 ... 7 of 11" stated once (result-23 or here) · evidence: sections/results.tex:463, :412 · disposition: fix
 - d-052 [—] close when: rubric M3 trace against data/readout_capacity_loao.json · evidence: sections/results.tex:470-485 · disposition: rubric M3
@@ -358,7 +357,7 @@ its remaining obligation is the rubric gate named.
 - d-120 [—] close when: rubric M3 trace · evidence: sections/methods.tex:353-356 · disposition: rubric M3
 - d-121 [S] close when: T8 control-arm run records recovered and their delivery field cited, or every T8 control statement is restricted to T8B runs with recorded delivery · evidence: sections/methods.tex:360-370 ("no run record for them") · disposition: verify
 - d-122 [—] close when: rubric M3 trace · evidence: sections/methods.tex:372 · disposition: rubric M3
-- d-123 [S] close when: d-053 closed (methods.tex:382) · evidence: sections/methods.tex:377-382 · disposition: fix
+- d-123 [—] close when: rubric M3 trace · evidence: sections/methods.tex:403-408 (O10 site: "same search" removed, selection run named, null formulas; d-053 closed 2026-12-04) · disposition: rubric M3
 - d-124 [S] close when: d-121 closed · evidence: sections/methods.tex:389 · disposition: verify
 - d-125 [S] close when: `LANSA_processed_cyto.mat` obtained, SHA-256 equals 232423401c…6def912f2c1f63, and access terms recorded · evidence: sections/backmatter.tex:2 · disposition: verify
 - d-126 [E] close when: ≤ 150 words (M5 m9) · evidence: sections/backmatter.tex:4 · disposition: fix
@@ -396,14 +395,14 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 156 (paragraph 113, table 18, figure 12, caption 12, bibliography 1); d-155 and d-156 added 2026-12-04 when the E1b Methods paragraph (d-095) was split.
-- Class: S 35 (scores 56-68), E 52 (75-89), none 69 (89).
-- Status: pending 87, done 69, semi-final 0, final 0.
-- Disposition (primary): fix 50, rubric M3 68, verify 17, Hamm decides 12, wait Test 9
+- Class: S 34 (scores 56-68), E 52 (75-89), none 70 (89).
+- Status: pending 86, done 70, semi-final 0, final 0.
+- Disposition (primary): fix 49, rubric M3 69, verify 17, Hamm decides 12, wait Test 9
   (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 wording applied 2026-12-04 (Hamm: Sites A-F): d-016, d-017,
   d-031 done; O7 ruled 2026-12-04 (INCONCLUSIVE retained): d-002, d-013, d-014, d-094 done.
-- Mean score: 80.28 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
+- Mean score: 80.42 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
   77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits, to 78.77
   the O1 and O4 fixes (d-018, d-048), to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation
-  (d-002, d-013, d-014, d-094, d-095), to 79.62 the two rows from splitting the E1b paragraph (d-155, d-156), and to 80.28 the O10 and O13
-  search naming (d-050, d-053, d-054, d-109).
+  (d-002, d-013, d-014, d-094, d-095), to 79.62 the two rows from splitting the E1b paragraph (d-155, d-156), to 80.28 the O10 and O13
+  search naming (d-053, d-054, d-109) with the O4 pointer d-050, and to 80.42 the O10 pointer d-123.
   None is manuscript quality, which is the rubric score in quality_rubric.md.

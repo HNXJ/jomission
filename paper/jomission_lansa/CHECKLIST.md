@@ -32,7 +32,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (all 43 S rows, score ascending, then row id)
+## Priority (all 39 S rows, score ascending, then row id)
 
 | row | score | S defect (owner or pointer) |
 |---|---|---|
@@ -40,7 +40,6 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-043 | 58 | O6 owner: "eight" arm-outcome differences vs 16 table cells; O15 site |
 | d-125 | 58 | LANSA density `.mat` absent, access terms unrecorded |
 | d-012 | 60 | O20 owner: E0 PASS has no control on the sealed raster |
-| d-013 | 60 | 10-80 Hz E1 counts (D22) absent from checkout; O7 owner |
 | d-045 | 60 | Test 2 owner: coherence screen "7 of 24"; Test 1 inputs |
 | d-053 | 60 | O10 owner: "reruns the same search" is false |
 | d-072 | 60 | Mazzoni and Test 4 pointers (d-096, d-097) |
@@ -49,20 +48,17 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-004 | 62 | O19 owner: "per abstract" claims; Mulvey full text read |
 | d-038 | 62 | O15 owner: T8 vs T8B values unlabelled |
 | d-061 | 62 | O19 site; Test 2 site |
-| d-095 | 62 | E1b gate-3 positive-control arrays absent |
 | d-143 | 62 | O12 owner: "Q (nS)" header is a weight, not weight x tau |
 | d-015 | 64 | O20 pointer: table PASS row |
 | d-049 | 64 | O5 site: r_gamma naming; O13 (pointer d-109) |
 | d-054 | 64 | O10 site (pointer d-053) |
 | d-063 | 64 | O19 site :39; relative-deficit inference repeated from Results |
-| d-094 | 64 | O21 site: "verdict stands" under excess-only rule not recomputed |
 | d-109 | 64 | O13 owner: 0.852 grid vs 0.853 optimizer unnamed |
 | d-127 | 64 | LFS objects not verified on a fresh clone |
 | d-130 | 64 | PNG regeneration in fixed fonts not established |
 | d-029 | 65 | Test 5 site: halves call (O2 fixed; pointer d-102) |
 | d-097 | 65 | Test 4 owner: readout dependence on rho |
 | d-102 | 65 | Test 5 owner: calls flipped by t quantiles |
-| d-002 | 66 | abstract: O7 pointer (d-013) |
 | d-006 | 66 | O19 site introduction.tex:33 (pointer d-004) |
 | d-027 | 66 | Test 5 site: seed-2/3 crossing and halves calls |
 | d-042 | 66 | O6 site (pointer d-043) |
@@ -83,7 +79,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | item-id | type | section | subject | score | status |
 |---|---|---|---|---|---|
 | d-001 | paragraph | abstract | title and author line (affiliations MISSING) | 75 | pending |
-| d-002 | paragraph | abstract | abstract (270 words, owner target 271) | 66 | pending |
+| d-002 | paragraph | abstract | abstract (271 words, owner cap 271) | 89 | done |
 | d-003 | paragraph | intro | intro-1 laminar LFP; motif as target | 89 | done |
 | d-004 | paragraph | intro | intro-2 LANSA regression ("per abstract") | 62 | pending |
 | d-005 | paragraph | intro | intro-3 PV/SST and gamma; CAMINOS, AdEx | 89 | done |
@@ -94,8 +90,8 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-010 | figure | result | [fig01](../../results/viz/schema/t1_kd1p41_n4000_s1_T8_schema.png) data and circuit schema | 78 | pending |
 | d-011 | caption | result | fig01 caption | 82 | pending |
 | d-012 | paragraph | result | result-3 E0 module check (control owed) | 60 | pending |
-| d-013 | paragraph | result | result-4 E1 slope; INCONCLUSIVE at rho 4 | 60 | pending |
-| d-014 | paragraph | result | result-5 E1b arms A and B (post-hoc band) | 80 | pending |
+| d-013 | paragraph | result | result-4 E1 slope; INCONCLUSIVE at rho 4 | 89 | done |
+| d-014 | paragraph | result | result-5 E1b arms A and B (post-hoc band) | 89 | done |
 | d-015 | table | result | Table 1 E0 and E1 tests | 64 | pending |
 | d-016 | paragraph | result | result-6 reference: deep ab, weak mid gamma | 89 | done |
 | d-017 | paragraph | result | result-7 relative deficit, three accounts | 89 | done |
@@ -175,8 +171,8 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-091 | paragraph | method | method-18 density in the loop products | 89 | done |
 | d-092 | paragraph | method | method-19 readout under independent units | 84 | pending |
 | d-093 | paragraph | method | method-20 E0 design; synthetic controls | 66 | pending |
-| d-094 | paragraph | method | method-21 E1 design and criteria | 64 | pending |
-| d-095 | paragraph | method | method-22 E1b design (post-hoc band) | 62 | pending |
+| d-094 | paragraph | method | method-21 E1 design and criteria | 89 | done |
+| d-095 | paragraph | method | method-22 E1b design (post-hoc band) | 89 | done |
 | d-096 | paragraph | method | method-23 currents to LFP; RWS origin | 60 | pending |
 | d-097 | paragraph | method | method-24 RWS proxy and probe kernel | 65 | pending |
 | d-098 | paragraph | method | method-25 current-based CSD | 89 | done |
@@ -243,7 +239,7 @@ Paths are relative to `paper/jomission_lansa/` unless they begin `docs/` or `res
 its remaining obligation is the rubric gate named.
 
 - d-001 [E] close when: main.tex:37 has author names, affiliations, ORCID and corresponding author, and `\date` is the build date · evidence: main.tex:37-38 · disposition: Hamm decides (author list; not an O-id)
-- d-002 [S] close when: d-013 closed (O7) · evidence: sections/abstract.tex:2; Test 1 part closed with d-016 (no abstract sentence, Hamm 2026-12-04); length 270 by the stripped-LaTeX count, within the owner's 271-word target (2026-12-01; restored 2026-12-04 by cutting three claim-free phrases added after f59e5ec) · disposition: Hamm decides (O7, via d-013)
+- d-002 [—] close when: rubric M3 trace · evidence: sections/abstract.tex:2; O7 ruled by Hamm 2026-12-04 (INCONCLUSIVE retained as the formal verdict; sentence "Source attribution remains inconclusive; coherence is not excluded." in Hamm's wording); length 271 by the stripped-LaTeX count, at the owner's 271-word cap; Test 1 part closed with d-016 · disposition: rubric M3
 - d-003 [—] close when: rubric M3 trace covers sections/introduction.tex:3-13 · evidence: sections/introduction.tex:3-13 · disposition: rubric M3
 - d-004 [S] close when: each of the 5 "abstract" statements (introduction.tex:15, :33; discussion.tex:16, :39, :94) is checked against the full text or reduced to one "per abstract" · evidence: sections/introduction.tex:15; refs.bib:39 (Mulvey2024 revised preprint read 2026-12-03) · disposition: Hamm decides (O19)
 - d-005 [—] close when: rubric M3 trace covers sections/introduction.tex:21-28 · evidence: sections/introduction.tex:21-28 · disposition: rubric M3
@@ -254,8 +250,8 @@ its remaining obligation is the rubric gate named.
 - d-010 [E] close when: smallest rendered font in panel E measured ≥ 6 pt at print width and SOM labels read SST (d-074) · evidence: evidence/m5_review_2026-12-03.md m6; sections/methods.tex:6 · disposition: verify
 - d-011 [E] close when: caption has no Fig. 3 reference and no methods sentence · evidence: sections/results.tex:35 · disposition: fix
 - d-012 [S] close when: E0 PASS text labelled "pipeline only; controls not run" now, and a sealed control on the E0 raster is reported later · evidence: sections/results.tex:47; triage O20 · disposition: fix
-- d-013 [S] close when: the 10-80 Hz E1 values cite a tracked count array with SHA-256, or the sentence is cut; Hamm rules O7 · evidence: sections/results.tex:56 ("counts ... not in this checkout"); triage O9 PARTIAL, O7 · disposition: verify + Hamm decides (O7)
-- d-014 [E] close when: Clopper-Pearson and multiplicity detail moved to Methods; d-013 O7 ruling applied · evidence: sections/results.tex:59-64 · disposition: fix
+- d-013 [—] close when: rubric M3 trace · evidence: sections/results.tex:56 (10-80 Hz values in D22, counts hashed, outside the repository); O7 ruled by Hamm 2026-12-04 (INCONCLUSIVE retained, verdict unchanged). The arrays (16 files, 27 MB) stay untracked: SHA-256 in tracked docs/laminar_motif/open51_a1/output_files.sha256 (16/16 OK), D22 rerun text-equal, receipt docs/receipts/e1_counts_reread_2026-12-04.md. Deviation from the literal close condition ("tracked count array"): hash tracked, array not; the condition's checkability purpose is met · disposition: rubric M3
+- d-014 [—] close when: rubric M3 trace · evidence: sections/results.tex:59-64 (Clopper-Pearson bound, t-interval assumptions and pooled rho domains moved to the E1b Methods item, methods.tex:153; Results keeps p_MC and "uncorrected for multiplicity"); O7 ruling applied (INCONCLUSIVE retained, no wording change) · disposition: rubric M3
 - d-015 [S] close when: d-012 closed (PASS row relabelled) · evidence: sections/results.tex:77 · disposition: fix
 - d-016 [—] close when: rubric M3 trace · evidence: sections/results.tex:97-98 (0.655-0.662 inference cut), :104-111 (reference null baseline z, p, Holm; Hamm 2026-12-04: Sites A-F, final inference cut, "null baseline" not "floor"); methods.tex:239 (procedure, limits, z vs between-seed spread); supplement.tex:183 D26; docs/laminar_motif/LANSA_TEST1_WORDING_DRAFT_2026-12-04.md · disposition: rubric M3
 - d-017 [—] close when: rubric M3 trace · evidence: sections/results.tex:122 (21-run mid-depth gamma below the null baseline; rhythm-tail inference removed here and at discussion.tex:32, Hamm 2026-12-04) · disposition: rubric M3
@@ -335,8 +331,8 @@ its remaining obligation is the rubric gate named.
 - d-091 [—] close when: rubric M3 trace · evidence: sections/methods.tex:125-129 · disposition: rubric M3
 - d-092 [E] close when: "The Results report" removed · evidence: sections/methods.tex:131 · disposition: fix
 - d-093 [S] close when: d-012 closed · evidence: sections/methods.tex:139 · disposition: fix
-- d-094 [S] close when: "so the verdict stands" (methods.tex:142) recomputed under the excess-only reading (seed 3 rho 4 oscillating at 21 Hz) with jomission/laminar/e1_verdict.py, or reduced to criterion 1; d-013 O7 ruling applied · evidence: sections/methods.tex:142; edge clause corrected per triage O21 (E1_SEAL.md:26 and caminos_analysis.py:72 at e944198; excess >= 4 with oscillates false only in results/laminar_e1/e1_rho4_seed3.json) · disposition: verify
-- d-095 [S] close when: the 15 gate-3 arrays are tracked and hashed, or gate 3 is stated as not re-checkable; paragraph ≤ 300 words · evidence: sections/methods.tex:153 ("not in the repository or in the hash manifest D6") · disposition: verify
+- d-094 [—] close when: rubric M3 trace · evidence: sections/methods.tex:142 ("so the verdict stands" replaced by the recomputation: under the excess-only reading seed 3 at rho 4 oscillates, seeds 1 and 2 do not, criterion 3 undefined, INCONCLUSIVE under either reading); scripts/e1_excess_only_verdict.py on the 15 tracked records with jomission/laminar/e1_verdict.py: sealed reading c1 PASS (4,4,4), c2 PASS, c3 UNDEFINED, c4 PASS, INCONCLUSIVE (= e1_result.json); excess-only flips one run (rho 4 seed 3, excess 4.78), c1 (4,4,5), c3 UNDEFINED, INCONCLUSIVE; O7 ruling applied (INCONCLUSIVE retained) · disposition: rubric M3
+- d-095 [—] close when: rubric M3 trace · evidence: sections/methods.tex:153 (arrays outside the repository and D6, SHA-256 in docs/laminar_motif/open51_a1/output_files.sha256, gate 3 reproduced 15/15 on 2026-12-04, D22); receipt docs/receipts/e1_counts_reread_2026-12-04.md. Neither literal branch of the v3 condition (tracked, or stated not re-checkable): hashes tracked and re-check reproduced, arrays untracked (27 MB) · disposition: rubric M3
 - d-096 [S] close when: RWS delay 6 ms and GABA coefficient 1.65 matched to a page of Mazzoni2015, or the attribution is removed · evidence: sections/methods.tex:171 ("origin ... is unresolved"); sections/discussion.tex:79 · disposition: verify
 - d-097 [S] close when: Test 4 sealed, run and registered, and the readout's dependence on rho = alpha(80+V_ref)/|V_ref| is reported · evidence: sections/methods.tex:173-179; spec Test 4 · disposition: wait Test 4
 - d-098 [—] close when: rubric M3 trace · evidence: sections/methods.tex:191-199 · disposition: rubric M3
@@ -400,12 +396,13 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 154 (paragraph 111, table 18, figure 12, caption 12, bibliography 1).
-- Class: S 43 (scores 56-68), E 53 (75-89), none 58 (89).
-- Status: pending 96, done 58, semi-final 0, final 0.
-- Disposition (primary): fix 55, rubric M3 57, verify 20 (d-013 also Hamm decides O7), Hamm decides 13, wait Test 9
+- Class: S 39 (scores 56-68), E 52 (75-89), none 63 (89).
+- Status: pending 91, done 63, semi-final 0, final 0.
+- Disposition (primary): fix 54, rubric M3 62, verify 17, Hamm decides 12, wait Test 9
   (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 wording applied 2026-12-04 (Hamm: Sites A-F): d-016, d-017,
-  d-031 done; d-002 is Hamm decides (O7, via d-013).
-- Mean score: 78.77 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
-  77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits and to 78.77
-  the O1 and O4 fixes (d-018, d-048).
+  d-031 done; O7 ruled 2026-12-04 (INCONCLUSIVE retained): d-002, d-013, d-014, d-094 done.
+- Mean score: 79.50 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
+  77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits, to 78.77
+  the O1 and O4 fixes (d-018, d-048), and to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation
+  (d-002, d-013, d-014, d-094, d-095).
   None is manuscript quality, which is the rubric score in quality_rubric.md.

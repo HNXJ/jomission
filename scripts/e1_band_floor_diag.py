@@ -1,16 +1,17 @@
 """Diagnostic, not a test: re-read saved E1 A1-rerun counts with the sealed 20-80 Hz peak band (its rows should match the
 recorded calls; no check is run) and with a 10-80 Hz band, to see whether the rho=4 'no oscillation' is the band floor.
-Read-only on inputs; prints only."""
+Read-only on inputs; prints only. Optional args: repo root, A1 counts dir (defaults: the Windows paths of the 2026-11-19 run)."""
 import sys
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, "D:/jomission")
+ROOT = sys.argv[1] if len(sys.argv) > 1 else "D:/jomission"
+sys.path.insert(0, ROOT)
 from jaxfne.analysis import aperiodic_spectral_peak, oscillation_call  # noqa: E402
 from jomission.laminar import caminos_analysis as ca  # noqa: E402
 
-A1 = Path("D:/tmp/_temp_o51_a1")
+A1 = Path(sys.argv[2] if len(sys.argv) > 2 else "D:/tmp/_temp_o51_a1")
 DT = 1e-4
 N_E = 8000
 
@@ -32,7 +33,7 @@ for rho in ("0.25", "0.5", "2", "4"):
         c = np.load(hits[0])
         keep = c[ca.kept_slice(c.shape[0], DT)]
         e = keep[:, 0] / DT / N_E
-        rec = Path(f"D:/jomission/results/laminar_e1/e1_rho{rho}_seed{s}.json").read_text(encoding="utf-8")
+        rec = Path(f"{ROOT}/results/laminar_e1/e1_rho{rho}_seed{s}.json").read_text(encoding="utf-8")
         a = call(e, 20.0)
         b = call(e, 10.0)
         print(f"rho {rho:>4} s{s} | sealed 20-80: f {a[0]} pe {a[1]:.2f} edge {a[2]} osc {a[3]} | "

@@ -173,6 +173,8 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-093 | paragraph | method | method-20 E0 design; synthetic controls | 66 | pending |
 | d-094 | paragraph | method | method-21 E1 design and criteria | 89 | done |
 | d-095 | paragraph | method | method-22 E1b design (post-hoc band) | 89 | done |
+| d-155 | paragraph | method | method-22b E1b runs, arms, p and intervals | 89 | done |
+| d-156 | paragraph | method | method-22c E1b gates; count provenance | 89 | done |
 | d-096 | paragraph | method | method-23 currents to LFP; RWS origin | 60 | pending |
 | d-097 | paragraph | method | method-24 RWS proxy and probe kernel | 65 | pending |
 | d-098 | paragraph | method | method-25 current-based CSD | 89 | done |
@@ -332,7 +334,7 @@ its remaining obligation is the rubric gate named.
 - d-092 [E] close when: "The Results report" removed · evidence: sections/methods.tex:131 · disposition: fix
 - d-093 [S] close when: d-012 closed · evidence: sections/methods.tex:139 · disposition: fix
 - d-094 [—] close when: rubric M3 trace · evidence: sections/methods.tex:142 ("so the verdict stands" replaced by the recomputation: under the excess-only reading seed 3 at rho 4 oscillates, seeds 1 and 2 do not, criterion 3 undefined, INCONCLUSIVE under either reading); scripts/e1_excess_only_verdict.py on the 15 tracked records with jomission/laminar/e1_verdict.py: sealed reading c1 PASS (4,4,4), c2 PASS, c3 UNDEFINED, c4 PASS, INCONCLUSIVE (= e1_result.json); excess-only flips one run (rho 4 seed 3, excess 4.78), c1 (4,4,5), c3 UNDEFINED, INCONCLUSIVE; O7 ruling applied (INCONCLUSIVE retained) · disposition: rubric M3
-- d-095 [—] close when: rubric M3 trace · evidence: sections/methods.tex:153 (arrays outside the repository and D6, SHA-256 in docs/laminar_motif/open51_a1/output_files.sha256, gate 3 reproduced 15/15 on 2026-12-04, D22); receipt docs/receipts/e1_counts_reread_2026-12-04.md. Neither literal branch of the v3 condition (tracked, or stated not re-checkable): hashes tracked and re-check reproduced, arrays untracked (27 MB) · disposition: rubric M3
+- d-095 [—] close when: rubric M3 trace · evidence: sections/methods.tex:149-150 (176 words; the 535-word E1b paragraph split into d-095, d-155, d-156, each ≤ 300 words); gate-3 provenance now in d-156. Neither literal branch of the v3 condition (tracked, or stated not re-checkable): hashes tracked, re-check reproduced, arrays untracked (27 MB), stated in the text as checkable, not recoverable · disposition: rubric M3
 - d-096 [S] close when: RWS delay 6 ms and GABA coefficient 1.65 matched to a page of Mazzoni2015, or the attribution is removed · evidence: sections/methods.tex:171 ("origin ... is unresolved"); sections/discussion.tex:79 · disposition: verify
 - d-097 [S] close when: Test 4 sealed, run and registered, and the readout's dependence on rho = alpha(80+V_ref)/|V_ref| is reported · evidence: sections/methods.tex:173-179; spec Test 4 · disposition: wait Test 4
 - d-098 [—] close when: rubric M3 trace · evidence: sections/methods.tex:191-199 · disposition: rubric M3
@@ -392,17 +394,19 @@ its remaining obligation is the rubric gate named.
 - d-152 [—] close when: rubric M3 trace · evidence: sections/supplement.tex:64-79 · disposition: rubric M3
 - d-153 [—] close when: rubric M3 trace against data/t8_paired_intervals.json · evidence: sections/supplement.tex:81-91 · disposition: rubric M3
 - d-154 [S] close when: d-121 closed · evidence: sections/supplement.tex:96 · disposition: verify
+- d-155 [—] close when: rubric M3 trace · evidence: sections/methods.tex:152-155 (201 words; split from d-095 2026-12-04; both arms p 0 from N 10 000 = results/laminar_e1b/e1b_result.json arm A and arm B p_value, n_draws; Clopper-Pearson 3.0e-4 as E1, methods.tex:146; t-interval assumptions moved from Results under d-014) · disposition: rubric M3
+- d-156 [—] close when: rubric M3 trace · evidence: sections/methods.tex:157 (173 words; split from d-095 2026-12-04; gate-3 arrays = D11 count-validated reruns, outside the repository and D6, SHA-256 in docs/laminar_motif/open51_a1/output_files.sha256, checkable not recoverable, 15/15 reproduced, receipt docs/receipts/e1_counts_reread_2026-12-04.md) · disposition: rubric M3
 
 ## Counts
 
-- Rows: 154 (paragraph 111, table 18, figure 12, caption 12, bibliography 1).
-- Class: S 39 (scores 56-68), E 52 (75-89), none 63 (89).
-- Status: pending 91, done 63, semi-final 0, final 0.
-- Disposition (primary): fix 54, rubric M3 62, verify 17, Hamm decides 12, wait Test 9
+- Rows: 156 (paragraph 113, table 18, figure 12, caption 12, bibliography 1); d-155 and d-156 added 2026-12-04 when the E1b Methods paragraph (d-095) was split.
+- Class: S 39 (scores 56-68), E 52 (75-89), none 65 (89).
+- Status: pending 91, done 65, semi-final 0, final 0.
+- Disposition (primary): fix 54, rubric M3 64, verify 17, Hamm decides 12, wait Test 9
   (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 wording applied 2026-12-04 (Hamm: Sites A-F): d-016, d-017,
   d-031 done; O7 ruled 2026-12-04 (INCONCLUSIVE retained): d-002, d-013, d-014, d-094 done.
-- Mean score: 79.50 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
+- Mean score: 79.62 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
   77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits, to 78.77
-  the O1 and O4 fixes (d-018, d-048), and to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation
-  (d-002, d-013, d-014, d-094, d-095).
+  the O1 and O4 fixes (d-018, d-048), to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation
+  (d-002, d-013, d-014, d-094, d-095), and to 79.62 the two rows from splitting the E1b paragraph (d-155, d-156).
   None is manuscript quality, which is the rubric score in quality_rubric.md.

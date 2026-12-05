@@ -11,7 +11,7 @@ provenance gap in LANSA checklist rows d-013 (D22 counts "not in this checkout")
   `counts_comparison.equal` true against the original array, SHA-256 672b81ed…).
 - Hash manifest (tracked): `docs/laminar_motif/open51_a1/output_files.sha256`, SHA-256 77a8e5a7…dc875d63.
 - `sha256sum -c` on the manifest lines for the 13 E1 count files (`R4_*`, `R4a_1`, `R4a_2`) and the 3 E0 files used by
-  gate 3 (`R1`, `R3_s2`, `R3_s3`): 16 of 16 OK (observed, 2026-12-05T02:38Z).
+  gate 3 (`R1`, `R3_s2`, `R3_s3`): 16 of 16 OK (observed, 2026-12-05T02:38Z, which is 2026-12-04 local time; dates in this receipt and the manuscript are local).
 
 ## Re-reads (observed)
 

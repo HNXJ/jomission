@@ -144,6 +144,7 @@ C31 & E1b scorer, gates 3 and 4 (added ca7a5a0; last change 03c8766) & \path{scr
 C32 & CAMINOS estimators (ea72109) & \path{jomission/laminar/caminos_analysis.py} \\
 C33 & analytic onsets, with its tests (5e9d7b9) & \path{scripts/e2_analytic_onsets.py} \\
 C34 & T8 paired differences and t-intervals for Table~\ref{tab:t8paired} (78c687e) & \path{scripts/t8_paired_intervals.py} \\
+C35 & E1 verdict under the stored and the excess-only oscillation calls (a6e7c25) & \path{scripts/e1_excess_only_verdict.py} \\
 \multicolumn{3}{@{}l}{\textit{Seals}: pre-registration, commit first added} \\
 S1 & E0 (757c6a7) & \path{docs/laminar_motif/E0_SEAL.md} \\
 S2 & E1 (e944198) & \path{docs/laminar_motif/E1_SEAL.md} \\
@@ -176,7 +177,7 @@ D18 & T1 confirmation seeds 4--6, clean control at b0b7fb8 & \path{results/lamin
 D19 & analytic onsets for Methods, from \path{scripts/e2_analytic_onsets.py} & \path{paper/jomission_lansa/data/analytic_onsets.txt} \\
 D20 & CSD check, reference seed 1, rerun 2026-12-01 & \path{paper/jomission_lansa/data/csd_reference_check_2026-12-01.txt} \\
 D21 & exact E1 permutation enumeration, descriptive; frozen Monte Carlo criterion unchanged & \path{paper/jomission_lansa/data/e1_exact_permutation.txt} \\
-D22 & E1 band-floor diagnostic: peak frequency and excess per seed in the sealed 20--80 Hz and 10--80 Hz bands, from a re-read of the saved E1 counts, which lie outside the repository with SHA-256 in \path{docs/laminar_motif/open51_a1/output_files.sha256}; reproduced on 2026-12-04, with E1b gate 3, in \path{docs/receipts/e1_counts_reread_2026-12-04.md} & \path{docs/laminar_motif/E1_BAND_FLOOR_DIAG_2026-11-19.txt} \\
+D22 & E1 band-floor diagnostic, peak frequency and excess per seed in two bands, re-read from the \rec{D11} counts (SHA-256 in \path{docs/laminar_motif/open51_a1/output_files.sha256}); 2026-12-04 re-read with E1b gate 3 in \path{docs/receipts/e1_counts_reread_2026-12-04.md} & \path{docs/laminar_motif/E1_BAND_FLOOR_DIAG_2026-11-19.txt} \\
 D23 & T8B checks, per-seed decomposition and labels, with the result receipt \path{docs/receipts/t8b_result.md}; SHA-256 of both in \path{data/outside\_d6\_sha256.txt} & \path{results/laminar_e2/t8b_summary.json} \\
 D24 & Table~\ref{tab:t8paired} values, from \rec{D8} by \rec{C34}, and \path{tables/t8_paired.tex}; SHA-256 of both in \path{data/outside\_d6\_sha256.txt} & \path{paper/jomission_lansa/data/t8_paired_intervals.json} \\
 D25 & EPH-1 result receipt, source of the EPH-1 intervals in the Discussion; SHA-256 in \path{data/outside\_d6\_sha256.txt} & \path{docs/receipts/eph1_result.md} \\

@@ -32,7 +32,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (all 39 S rows, score ascending, then row id)
+## Priority (all 35 S rows, score ascending, then row id)
 
 | row | score | S defect (owner or pointer) |
 |---|---|---|
@@ -41,7 +41,6 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-125 | 58 | LANSA density `.mat` absent, access terms unrecorded |
 | d-012 | 60 | O20 owner: E0 PASS has no control on the sealed raster |
 | d-045 | 60 | Test 2 owner: coherence screen "7 of 24"; Test 1 inputs |
-| d-053 | 60 | O10 owner: "reruns the same search" is false |
 | d-072 | 60 | Mazzoni and Test 4 pointers (d-096, d-097) |
 | d-096 | 60 | RWS delay and GABA coefficient origin unresolved |
 | d-121 | 60 | T8 control-arm run records absent; delivery unknown |
@@ -51,9 +50,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-143 | 62 | O12 owner: "Q (nS)" header is a weight, not weight x tau |
 | d-015 | 64 | O20 pointer: table PASS row |
 | d-049 | 64 | O5 site: r_gamma naming; O13 (pointer d-109) |
-| d-054 | 64 | O10 site (pointer d-053) |
 | d-063 | 64 | O19 site :39; relative-deficit inference repeated from Results |
-| d-109 | 64 | O13 owner: 0.852 grid vs 0.853 optimizer unnamed |
 | d-127 | 64 | LFS objects not verified on a fresh clone |
 | d-130 | 64 | PNG regeneration in fixed fonts not established |
 | d-029 | 65 | Test 5 site: halves call (O2 fixed; pointer d-102) |
@@ -62,7 +59,6 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-006 | 66 | O19 site introduction.tex:33 (pointer d-004) |
 | d-027 | 66 | Test 5 site: seed-2/3 crossing and halves calls |
 | d-042 | 66 | O6 site (pointer d-043) |
-| d-050 | 66 | O4 site (pointer d-048) |
 | d-073 | 66 | O19 site discussion.tex:94 (pointer d-004) |
 | d-080 | 66 | T8 delivery flags site (pointer d-121) |
 | d-081 | 66 | event delivery stated without JaxFNE source read |
@@ -127,11 +123,11 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-047 | paragraph | result | result-22 what the readout can identify | 85 | pending |
 | d-048 | paragraph | result | result-23 readout capacity, cross terms | 89 | done |
 | d-049 | paragraph | result | result-24 mid-depth optimum vs circuit | 64 | pending |
-| d-050 | table | result | Table 7 circuit vs readout optimum | 66 | pending |
+| d-050 | table | result | Table 7 circuit vs readout optimum | 89 | done |
 | d-051 | paragraph | result | result-25 leave-one-area-out readout | 80 | pending |
 | d-052 | table | result | Table 8 leave-one-area-out | 89 | done |
-| d-053 | paragraph | result | result-26 depth placement 0.72, unsealed | 60 | pending |
-| d-054 | paragraph | result | result-27 spectral-shift null, p 0.19/0.44 | 64 | pending |
+| d-053 | paragraph | result | result-26 depth placement 0.72, unsealed | 89 | done |
+| d-054 | paragraph | result | result-27 spectral-shift null, p 0.19/0.44 | 89 | done |
 | d-055 | paragraph | result | result-28 probe tilt and offset; CSD check | 76 | pending |
 | d-056 | figure | result | [fig07](../../results/viz/paper_w5/probe_summary.png) probe geometry summary | 89 | done |
 | d-057 | caption | result | fig07 caption | 89 | done |
@@ -188,7 +184,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-106 | paragraph | method | method-32 circuit block of the joint file | 89 | done |
 | d-107 | paragraph | method | method-33 covariance parameterization | 89 | done |
 | d-108 | paragraph | method | method-34 capacity objectives, optimizer | 89 | done |
-| d-109 | paragraph | method | method-35 capacity checks | 64 | pending |
+| d-109 | paragraph | method | method-35 capacity checks | 89 | done |
 | d-110 | paragraph | method | method-36 distributed 41-source model | 89 | done |
 | d-111 | paragraph | method | method-37 cross-area generalization | 89 | done |
 | d-112 | paragraph | method | method-38 finite-size ladder L-FS | 89 | done |
@@ -289,11 +285,11 @@ its remaining obligation is the rubric gate named.
 - d-047 [E] close when: "above" removed · evidence: sections/results.tex:405 · disposition: fix
 - d-048 [—] close when: rubric M3 trace · evidence: sections/results.tex:419-428 (0.853 named maximum r, cross terms allowed = readout_capacity.json sigma.0.15.maxr_full.r 0.8531; the separate 0.853 mid-depth maximum = ceiling_mid.mid 0.8528; 0.845 named constrained optimum, D5), Table circuitopt header, caption; methods.tex:274 and the capacity table name their own columns; triage O4 applied 2026-12-04 · disposition: rubric M3
 - d-049 [S] close when: d-109 closed; the band-mean profile correlation uses r_gamma in text, Table 7 and Methods (O5) · evidence: sections/results.tex:417 · disposition: fix
-- d-050 [S] close when: d-048 closed · evidence: sections/results.tex:443-445 · disposition: fix
+- d-050 [—] close when: rubric M3 trace · evidence: sections/results.tex:441-451 (column "constrained optimum", O4 naming via d-048, closed); optimum column = data/readout_joint_clean_01891ac.json joint.0.15.map_mid_full share 0.4632/0.4868/0.05, coh S-M +1, S-D -1, M-D -1 (D5) · disposition: rubric M3
 - d-051 [E] close when: "0.62 +- 0.09 ... 7 of 11" stated once (result-23 or here) · evidence: sections/results.tex:463, :412 · disposition: fix
 - d-052 [—] close when: rubric M3 trace against data/readout_capacity_loao.json · evidence: sections/results.tex:470-485 · disposition: rubric M3
-- d-053 [S] close when: each p names its search (0.725, 70 placements, incoherent spectra vs 0.720, 59, reported run) and "reruns the same search" is removed at results.tex:489 and methods.tex:382 · evidence: sections/results.tex:489, :492; triage O10 · disposition: fix
-- d-054 [S] close when: d-053 closed; null method detail in Methods only · evidence: sections/results.tex:492 · disposition: fix
+- d-053 [—] close when: rubric M3 trace · evidence: sections/results.tex:498 ("reruns the same search" removed), :500 (null's observed value named as the incoherent-spectra search, 0.725 from 70 of 1,330 at the selected depths, vs 0.720 from 59 on the selection run; p ≈ 0.19 stated against 0.725); methods.tex:408 (search named: selection run's placement search and selection on its incoherent spectra); values = results/laminar_e2/depth_placement.json shift_null.diag_real [0.7249, (-0.25,-0.05,0.20)], 70; 8 of 20 draws with a passing placement, 3 > 0.725; triage O10 applied 2026-12-04 · disposition: rubric M3
+- d-054 [—] close when: rubric M3 trace · evidence: sections/results.tex:500 (circular-shift procedure, p, SE and conditional formulas moved to methods.tex:408; Results keeps values 0.19, 0.08, 4/9); d-053 closed · disposition: rubric M3
 - d-055 [E] close when: ≤ 300 words and the untested "would test" sentence cut · evidence: sections/results.tex:497-503 (570 words), :502 · disposition: fix
 - d-056 [—] close when: rubric M3 trace · evidence: results/viz/paper_w5/probe_summary.png · disposition: rubric M3
 - d-057 [—] close when: rubric M3 trace · evidence: sections/results.tex:509-510 · disposition: rubric M3
@@ -348,7 +344,7 @@ its remaining obligation is the rubric gate named.
 - d-106 [—] close when: rubric M3 trace · evidence: sections/methods.tex:269 · disposition: rubric M3
 - d-107 [—] close when: rubric M3 trace · evidence: sections/methods.tex:271-276 · disposition: rubric M3
 - d-108 [—] close when: rubric M3 trace · evidence: sections/methods.tex:278-281 · disposition: rubric M3
-- d-109 [S] close when: methods.tex:292 (0.852, grid) and results.tex:417 (0.853, optimizer) each name their search · evidence: sections/methods.tex:292; sections/results.tex:417; triage O13 · disposition: fix
+- d-109 [—] close when: rubric M3 trace · evidence: sections/methods.tex:318 (0.852 named as the rank-one grid maximum of mid = data/readout_joint_check.json sigma.0.15.rank_one_mid_max 0.8522, against 0.853 from 48-start Nelder-Mead = data/readout_capacity.json sigma.0.15.ceiling_mid.mid 0.8528, STARTS 48 in scripts/e2_readout_capacity.py:48); results.tex:425 (0.853 named as the multistart Nelder-Mead search); triage O13 applied 2026-12-04 · disposition: rubric M3
 - d-110 [—] close when: rubric M3 trace · evidence: sections/methods.tex:296-297 · disposition: rubric M3
 - d-111 [—] close when: rubric M3 trace · evidence: sections/methods.tex:299-304 · disposition: rubric M3
 - d-112 [—] close when: rubric M3 trace · evidence: sections/methods.tex:308-312 · disposition: rubric M3
@@ -400,13 +396,14 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 156 (paragraph 113, table 18, figure 12, caption 12, bibliography 1); d-155 and d-156 added 2026-12-04 when the E1b Methods paragraph (d-095) was split.
-- Class: S 39 (scores 56-68), E 52 (75-89), none 65 (89).
-- Status: pending 91, done 65, semi-final 0, final 0.
-- Disposition (primary): fix 54, rubric M3 64, verify 17, Hamm decides 12, wait Test 9
+- Class: S 35 (scores 56-68), E 52 (75-89), none 69 (89).
+- Status: pending 87, done 69, semi-final 0, final 0.
+- Disposition (primary): fix 50, rubric M3 68, verify 17, Hamm decides 12, wait Test 9
   (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 wording applied 2026-12-04 (Hamm: Sites A-F): d-016, d-017,
   d-031 done; O7 ruled 2026-12-04 (INCONCLUSIVE retained): d-002, d-013, d-014, d-094 done.
-- Mean score: 79.62 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
+- Mean score: 80.28 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
   77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits, to 78.77
   the O1 and O4 fixes (d-018, d-048), to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation
-  (d-002, d-013, d-014, d-094, d-095), and to 79.62 the two rows from splitting the E1b paragraph (d-155, d-156).
+  (d-002, d-013, d-014, d-094, d-095), to 79.62 the two rows from splitting the E1b paragraph (d-155, d-156), and to 80.28 the O10 and O13
+  search naming (d-050, d-053, d-054, d-109).
   None is manuscript quality, which is the rubric score in quality_rubric.md.

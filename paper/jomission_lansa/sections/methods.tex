@@ -315,7 +315,7 @@ equal to their own mid were recovered feasible at $r \geq 0.9999$, and an unatta
 infeasible. Independent of Nelder--Mead, a Fibonacci grid of $2\times10^5$ rank-one covariances $C = uu^\top$ gave
 the constrained optimum $r$ 0.8450 at $\sigma = 0.15$ and $m = 0.848$, against 0.8452 for the optimizer, and at $\sigma = 0.20$
 0.9775 and 0.9814 for $m$ = 0.946 and 0.848, against 0.9779 and 0.9814 for the optimizer; $2\times10^5$ random full-rank $L$ gave
-at most 0.8423 at 0.15. No grid point reached $m = 0.946$ at 0.15; the largest rank-one mid was 0.852. The diagonal case
+at most 0.8423 at 0.15. No grid point reached $m = 0.946$ at 0.15; the largest mid on the rank-one grid was 0.852, against 0.853 from 48-start Nelder--Mead maximization of mid alone. The diagonal case
 was checked on a simplex grid of power shares with step 1/400 (\rec{C11}, \rec{D7}). Grids and samples are lower
 bounds on the constrained maximum, so the joint optimum is a numerical solution, not a proven global maximum.
 
@@ -405,7 +405,7 @@ $N = 4000$, seed 1, 8 s; each setting was chosen by hand after the previous resu
 placement (\rec{C9}) re-reads saved runs with the measured cross-spectra held fixed and the three unit depths moved over a grid
 of 21 values from $-0.6$ to $0.4$ in steps of 0.05, with $z_S < z_M < z_D$, 1,330 placements in all. The spectral-shift null uses
 diagonal, incoherent spectra; each unit's 1--150 Hz power is circularly shifted along frequency by an integer drawn
-from 1--149, keeping its total power; seed 0; 20 draws; the same search and selection; \rec{R9}. A draw with no placement meeting both band thresholds counts as not exceeding the observed value; $p = (k+1)/(n+1)$ with $k$ draws exceeding it and $n = 20$.
+from 1--149, keeping its total power; seed 0; 20 draws; the placement search and selection of the selection run, applied to its incoherent spectra, whose unshifted best $r_\text{proto}$ is the observed value; \rec{R9}. A draw with no placement meeting both band thresholds counts as not exceeding the observed value; $p = (k+1)/(n+1)$ with $k$ draws exceeding it and $n = 20$; the standard error of the exceedance fraction $q = k/n$ is $\sqrt{q(1-q)/n}$; the conditional sensitivity value is $(k+1)/(n_\text{pass}+1)$ over the $n_\text{pass}$ draws with a passing placement.
 
 \subsection{Data and code}
 

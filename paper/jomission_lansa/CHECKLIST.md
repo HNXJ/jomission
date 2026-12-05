@@ -33,7 +33,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (all 45 S rows, score ascending, then row id)
+## Priority (all 43 S rows, score ascending, then row id)
 
 | row | score | S defect (owner or pointer) |
 |---|---|---|
@@ -42,9 +42,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-125 | 58 | LANSA density `.mat` absent, access terms unrecorded |
 | d-012 | 60 | O20 owner: E0 PASS has no control on the sealed raster |
 | d-013 | 60 | 10-80 Hz E1 counts (D22) absent from checkout; O7 owner |
-| d-018 | 60 | O1 owner: r_gm called secondary; pass rule needs both |
 | d-045 | 60 | Test 2 owner: coherence screen "7 of 24"; Test 1 inputs |
-| d-048 | 60 | O4 owner: 0.853 vs 0.845 unnamed quantities |
 | d-053 | 60 | O10 owner: "reruns the same search" is false |
 | d-072 | 60 | Mazzoni and Test 4 pointers (d-096, d-097) |
 | d-096 | 60 | RWS delay and GABA coefficient origin unresolved |
@@ -102,7 +100,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-015 | table | result | Table 1 E0 and E1 tests | 64 | pending |
 | d-016 | paragraph | result | result-6 reference: deep ab, weak mid gamma | 89 | done |
 | d-017 | paragraph | result | result-7 relative deficit, three accounts | 89 | done |
-| d-018 | paragraph | result | result-8 kernel-width sensitivity | 60 | pending |
+| d-018 | paragraph | result | result-8 kernel-width sensitivity | 89 | done |
 | d-019 | table | result | Table 2 kernel-width sensitivity | 89 | done |
 | d-020 | figure | result | [fig02](../../results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_block.png) reference column block | 80 | pending |
 | d-021 | caption | result | fig02 caption | 82 | pending |
@@ -132,7 +130,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-045 | paragraph | result | result-20 T8B gain null, phi, coherence | 60 | pending |
 | d-046 | paragraph | result | result-21 T8B inference: source amplitude | 82 | pending |
 | d-047 | paragraph | result | result-22 what the readout can identify | 85 | pending |
-| d-048 | paragraph | result | result-23 readout capacity, cross terms | 60 | pending |
+| d-048 | paragraph | result | result-23 readout capacity, cross terms | 89 | done |
 | d-049 | paragraph | result | result-24 mid-depth optimum vs circuit | 64 | pending |
 | d-050 | table | result | Table 7 circuit vs readout optimum | 66 | pending |
 | d-051 | paragraph | result | result-25 leave-one-area-out readout | 80 | pending |
@@ -262,7 +260,7 @@ its remaining obligation is the rubric gate named.
 - d-015 [S] close when: d-012 closed (PASS row relabelled) · evidence: sections/results.tex:77 · disposition: fix
 - d-016 [—] close when: rubric M3 trace · evidence: sections/results.tex:97-98 (0.655-0.662 inference cut), :104-111 (reference null baseline z, p, Holm; Hamm 2026-12-04: Sites A-F, final inference cut, "null baseline" not "floor"); methods.tex:239 (procedure, limits, z vs between-seed spread); supplement.tex:183 D26; docs/laminar_motif/LANSA_TEST1_WORDING_DRAFT_2026-12-04.md · disposition: rubric M3
 - d-017 [—] close when: rubric M3 trace · evidence: sections/results.tex:122 (21-run mid-depth gamma below the null baseline; rhythm-tail inference removed here and at discussion.tex:32, Hamm 2026-12-04) · disposition: rubric M3
-- d-018 [S] close when: text states that the sealed pass rule requires both r_ab and r_gm ≥ 0.6, matching methods.tex:229 · evidence: sections/results.tex:125 vs sections/methods.tex:229 · disposition: fix
+- d-018 [—] close when: rubric M3 trace · evidence: sections/results.tex:133-134 (pass rule requires both r_ab and r_gm ≥ 0.6, as methods.tex:229; r_gm ≥ 0.6 in 0 of 12 at σ 0.15, Table sigma); the S7 primary-outcome clause, which governs T8 control comparisons only (SEAL_T8.md:38-39), removed; triage O1 applied 2026-12-04 · disposition: rubric M3
 - d-019 [—] close when: rubric M3 trace of all cells against data/readout_sensitivity_clean_01891ac.json · evidence: sections/results.tex:127-144 · disposition: rubric M3
 - d-020 [E] close when: smallest rendered font measured ≥ 6 pt at print width · evidence: evidence/m5_review_2026-12-03.md m6 · disposition: verify
 - d-021 [E] close when: caption has no Fig. 3 reference · evidence: sections/results.tex:152-153 · disposition: fix
@@ -292,7 +290,7 @@ its remaining obligation is the rubric gate named.
 - d-045 [S] close when: Test 2 sealed, run and registered, and "7 of the 24" restated from it; Test 1 outputs for T8B arms cited · evidence: sections/results.tex:393; docs/laminar_motif/SPEC_DRAFT_LANSA_ANALYSIS_NULLS_2026-12-04.md Test 2 · disposition: wait Test 2
 - d-046 [E] close when: the inference appears once (here or disc-2) · evidence: sections/results.tex:398-401; sections/discussion.tex:23 · disposition: fix
 - d-047 [E] close when: "above" removed · evidence: sections/results.tex:405 · disposition: fix
-- d-048 [S] close when: 0.853 named "maximum r, cross terms allowed" and 0.845 named "constrained optimum" wherever each appears · evidence: sections/results.tex:411-412; Table 7 rows r_gamma, r_gm; triage O4 · disposition: fix
+- d-048 [—] close when: rubric M3 trace · evidence: sections/results.tex:419-428 (0.853 named maximum r, cross terms allowed = readout_capacity.json sigma.0.15.maxr_full.r 0.8531; the separate 0.853 mid-depth maximum = ceiling_mid.mid 0.8528; 0.845 named constrained optimum, D5), Table circuitopt header, caption; methods.tex:274 and the capacity table name their own columns; triage O4 applied 2026-12-04 · disposition: rubric M3
 - d-049 [S] close when: d-109 closed; the band-mean profile correlation uses r_gamma in text, Table 7 and Methods (O5) · evidence: sections/results.tex:417 · disposition: fix
 - d-050 [S] close when: d-048 closed · evidence: sections/results.tex:443-445 · disposition: fix
 - d-051 [E] close when: "0.62 +- 0.09 ... 7 of 11" stated once (result-23 or here) · evidence: sections/results.tex:463, :412 · disposition: fix
@@ -403,11 +401,12 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 154 (paragraph 111, table 18, figure 12, caption 12, bibliography 1).
-- Class: S 45 (scores 56-68), E 53 (75-89), none 56 (89).
-- Status: pending 98, done 56, semi-final 0, final 0.
-- Disposition (primary): fix 57, rubric M3 55, verify 20 (d-013 also Hamm decides O7), Hamm decides 13, wait Test 9
+- Class: S 43 (scores 56-68), E 53 (75-89), none 58 (89).
+- Status: pending 96, done 58, semi-final 0, final 0.
+- Disposition (primary): fix 55, rubric M3 57, verify 20 (d-013 also Hamm decides O7), Hamm decides 13, wait Test 9
   (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 wording applied 2026-12-04 (Hamm: Sites A-F): d-016, d-017,
-  d-031 done; d-002 waits on d-013 (O7).
-- Mean score: 78.39 (table, 2026-12-04, v3 after the Test 1 wording). Means across versions (v1 72.9, v2 77.18, v3
-  77.85) change with classification and scoring rules; the move from 77.85 to 78.39 within v3 is the Test 1 edits.
+  d-031 done; d-002 is Hamm decides (O7, via d-013).
+- Mean score: 78.77 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
+  77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits and to 78.77
+  the O1 and O4 fixes (d-018, d-048).
   None is manuscript quality, which is the rubric score in quality_rubric.md.

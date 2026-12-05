@@ -119,7 +119,7 @@ terms $K_{zu}^2 S_{uu}$ and cross terms $K_{zu}K_{zv}\,\mathrm{Re}\,S_{uv}$. Ide
 auto-only map gave mid-depth gamma 0.18--0.30 in the clean sensitivity data, \texttt{data/readout\_sensitivity\_clean\_01891ac.json}, and that excludes cancellation. In the three $N = 4000$ reference runs, namely the sw seed 1 run and the lfs seeds 2 and 3 runs, M supplied 75--78\% of the auto-only mid-depth gamma power
 there, S 21--24\%. In those three runs, the per-frequency maximum that sets the normalization sat at S for 97--101 of the
 101 frequencies from 50 to 150 Hz. Across the 12 runs in \texttt{data/readout\_sensitivity\_clean\_01891ac.json} at $\sigma = 0.15$, M supplies 69--81\% and S 19--30\%, and S leads at 97--101 of 101 frequencies in every run. In the circuit's diagonal band power over 50--150 Hz, S holds most of the power and M 15--19\%, as Table~\ref{tab:circuitopt} shows; we infer that the deficit is M's 50--150 Hz power being small relative to S's,
-which the data cannot split into a weak M and a strong S. Mid-depth gamma lay below the independent-spiking null baseline in every other run tested as well, the T8B control arms and the weight runs, $z$ from $-22.8$ to $-2.1$ over all 21. The source of M's 50--150 Hz power is not identified. Two observations place the column's rhythms below the scored band. First, seed-mean LFP spectra at $N = 4000$ peaked at 43, 11 and 12 Hz at S, M and D, \rec{R4}. Second, the isolated module, E1, peaks at 26--47 Hz at $\rho \leq 2$, and E1b arm B peaks at 24--26 Hz
+which the data cannot split into a weak M and a strong S. Mid-depth gamma lay below the independent-spiking null baseline in every other run tested as well, the T8B control arms and the weight runs, $z$ from $-22.8$ to $-2.1$ over all 21. The source of M's 50--150 Hz power is not identified, and a missing fast mode at M is not excluded. Two observations place the column's and the isolated module's rhythms below the scored band. First, seed-mean LFP spectra at $N = 4000$ peaked at 43, 11 and 12 Hz at S, M and D, \rec{R4}. Second, the isolated module, E1, peaks at 26--47 Hz at $\rho \leq 2$, and E1b arm B peaks at 24--26 Hz
 at $\rho = 4$, both below the scored band; its 46, 34 and 27 Hz peaks come from a different estimator and
 are not compared with the column's. Neither observation attributes the peaks to coupling, density scaling, network
 size or the 15 ms SST$\to$E decay. And raising M's power alone does not close the gap: scaling M's spectrum by up to $10^4$ never brought
@@ -130,8 +130,8 @@ of a source at 0, $e^{-z^2/\sigma^2}$, whose mean over the five contacts from $-
 The kernel width $\sigma$ is assumed, so we rescored the same 12 runs at four widths (Table~\ref{tab:sigma}). The
 gamma depth correlation depends on it: $r_{gm} \geq 0.6$ in 9 of 12 runs at $\sigma = 0.20$ and 11 of 12 at 0.25.
 These are not passes, because the scorer's nulls and ceilings were computed at 0.15. The mid-depth deficit
-persists at every width: mid-depth gamma at $-0.2$ to 0 rose from 0.10--0.19 at $\sigma = 0.10$ to 0.44--0.62 at 0.25, against 0.85 observed. We therefore report the
-weak mid-depth gamma as a secondary outcome, since the sealed primary outcome is $r_{ab}$ (\rec{S7}); the $r_{gm}$ threshold is not met.
+persists at every width: mid-depth gamma at $-0.2$ to 0 rose from 0.10--0.19 at $\sigma = 0.10$ to 0.44--0.62 at 0.25, against 0.85 observed. Mid-depth gamma is
+not a pass criterion; the scorer's pass rule requires both $r_{ab} \geq 0.6$ and $r_{gm} \geq 0.6$, and $r_{gm}$ reached 0.6 in none of the 12 runs at $\sigma = 0.15$.
 
 \begin{table}[tbp]
 \centering
@@ -416,16 +416,16 @@ kernel and a current-based proxy. We asked what this readout can represent witho
 far the circuit is from that, and how much the scores depend on the readout's geometry.
 
 The 0.615 bound above holds for M alone. Over all symmetric positive semidefinite source covariances of the three declared
-sources, with cross terms allowed, as set out in Methods and records \rec{C5} and \rec{D3}, one covariance for the
-50--150 Hz band reaches a gamma depth correlation of 0.853 with the observed profile at $\sigma = 0.15$ with cross
-terms and 0.657 without them. Without cross terms at $\sigma = 0.15$, the independent S and M gamma carry 58\% and 42\% of power and none at D. At $\sigma = 0.20$ the maximum $r$ is 0.98 with cross terms and 0.84 without them. A readout fitted on ten areas and tested on the held-out area reaches $0.62 \pm 0.09$, as mean $\pm$ SD over $n = 11$ held-out areas for the auto covariance at $\sigma = 0.15$, with 4 of 11 areas below $r_{gm} = 0.6$. The mean is not tested against 0.6. Without cross terms between units, the readout meets $r_{gm} \geq 0.6$ in 7 of 11 held-out areas at the declared width.
+sources, with cross terms allowed, as set out in Methods and records \rec{C5} and \rec{D3}, the maximum gamma depth
+correlation $r$ of one 50--150 Hz covariance with the observed profile at $\sigma = 0.15$ is 0.853 with cross
+terms allowed and 0.657 without them. Without cross terms at $\sigma = 0.15$, the independent S and M gamma carry 58\% and 42\% of power and none at D. At $\sigma = 0.20$ the maximum $r$ is 0.98 with cross terms and 0.84 without them. A readout fitted on ten areas and tested on the held-out area reaches $0.62 \pm 0.09$, as mean $\pm$ SD over $n = 11$ held-out areas for the auto covariance at $\sigma = 0.15$, with 4 of 11 areas below $r_{gm} = 0.6$. The mean is not tested against 0.6. Without cross terms between units, the readout meets $r_{gm} \geq 0.6$ in 7 of 11 held-out areas at the declared width.
 So under this readout the attribution of the circuit's $r_{gm}$ of 0.14--0.51 across the twelve ladder and confirmation runs to its source spectra, rather than to inter-unit coherence, is conditional on this readout, which does not exclude inter-unit coherence. This attribution is conditional on the three-source readout; it says nothing about where gamma
 is generated in macaque cortex.
 
-The mid-depth gamma is examined separately. The largest mean mid-depth gamma found over $-0.2$ to 0 at one frequency is 0.853 at
-$\sigma = 0.15$, just above the observed 0.848. The optimum found has S and M fully coherent with D in antiphase, with coherences
+The mid-depth gamma is examined separately. The largest mean mid-depth gamma found over $-0.2$ to 0 at one frequency, a separate maximum from $r$, is 0.853 at
+$\sigma = 0.15$, just above the observed 0.848. The covariance that reaches it has S and M fully coherent with D in antiphase, with coherences
 1.00 and $-0.98$. At 0.20 the S--D coherence needed falls to 0.13. Requiring the band's depth profile and the
-map's mid-depth gamma together (\rec{C7}, \rec{D5}), we found a numerical solution with $r = 0.845$ at mid-depth
+map's mid-depth gamma together (\rec{C7}, \rec{D5}), the constrained optimum found numerically has $r = 0.845$, against the maximum 0.853, at mid-depth
 0.828, the lower edge of the 0.02 tolerance, with S, M and D carrying 46, 49 and 5\% of the power and the sources
 fully coherent. In the searches run, without cross terms no covariance exceeds mid-depth 0.66. The band-mean profile's own level, 0.946,
 is not reached at 0.15, with or without cross terms. This optimum is found numerically and is not a proven global
@@ -438,7 +438,7 @@ and the real parts of its source coherences are $-0.06$ to 0.34, against $\pm 1$
 \small
 \begin{tabular}{lccc}
 \toprule
- & reference, seeds 1--3 & T1 selected, seeds 4--6 & readout optimum \\
+ & reference, seeds 1--3 & T1 selected, seeds 4--6 & constrained optimum \\
 \midrule
 power share S & 0.63--0.71 & 0.73--0.79 & 0.46 \\
 power share M & 0.18--0.19 & 0.15--0.19 & 0.49 \\
@@ -456,14 +456,14 @@ mid-depth gamma, map & 0.23--0.26 & 0.18--0.24 & 0.828 \\
 $r_\text{proto}$ & 0.21--0.40 & 0.34--0.36 & -- \\
 \bottomrule
 \end{tabular}
-\caption{The circuit against the readout optimum, 50--150 Hz, $\sigma = 0.15$. Circuit columns: ranges over seeds
+\caption{The circuit against the constrained readout optimum, 50--150 Hz, $\sigma = 0.15$. Circuit columns: ranges over seeds
 of the window-mean unit cross-spectra with 2 s discarded; power shares from the diagonal summed over the band;
 coherence $S_{uv}/\sqrt{S_{uu}S_{vv}}$ averaged over the band, its modulus and its real part, where only the real part
 enters the contact power. $r_\gamma$: Pearson $r$ of the band-mean contact power with the observed band-mean
-profile; $r_{gm}$, $r_\text{proto}$ and the map's mid-depth gamma as scored. Optimum: the numerical solution for
+profile; $r_{gm}$, $r_\text{proto}$ and the map's mid-depth gamma as scored. Constrained optimum: the numerical solution for
 one covariance across the band, maximum $r$ with mid-depth relative gamma within 0.02 of the observed 0.848; with
 one covariance $r_{gm} = r_\gamma$; $r_\text{proto}$ is not defined because the optimum has no alpha-beta.
-Observed: mid-depth 0.848 for the map and 0.946 for the band-mean profile. The second column, T1 selected, is the clean rerun at commit 01891ac, from \texttt{data/readout\_joint\_clean\_01891ac.json}; the original dirty-tree values in that column, power share S 0.74--0.78 and $r_{gm}$ 0.46--0.50, are in \texttt{data/readout\_joint.json}. The third column is the readout optimum, the same in both files. Records \rec{C7}, \rec{D5}.}
+Observed: mid-depth 0.848 for the map and 0.946 for the band-mean profile. The second column, T1 selected, is the clean rerun at commit 01891ac, from \texttt{data/readout\_joint\_clean\_01891ac.json}; the original dirty-tree values in that column, power share S 0.74--0.78 and $r_{gm}$ 0.46--0.50, are in \texttt{data/readout\_joint.json}. The third column is the constrained optimum, the same in both files. Records \rec{C7}, \rec{D5}.}
 \label{tab:circuitopt}
 \end{table}
 

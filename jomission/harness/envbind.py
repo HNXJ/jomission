@@ -21,6 +21,7 @@ SCHEMA = "jomission-venv-binding/1"
 POINTER_SCHEMA = "jomission-env-pointer/1"
 BINDING = "jomission_binding.json"
 POINTER = ".jomission_env.json"
+REQUIRED = ("schema", "checkout", "python", "versions", "jaxfne_sha256", "fingerprint", "adopted", "created")
 
 # Run by the target interpreter from an empty directory with PYTHONPATH cleared, so `import jomission` means what a
 # standalone script would see. Prints one JSON line.
@@ -82,23 +83,29 @@ def dumps(obj: dict) -> str:
 
 
 def read_binding(venv: Path) -> dict | None:
-    """The binding in `venv`, None when there is none. Raises ValueError when it does not parse."""
+    """The binding in `venv`, None when there is none. Raises ValueError when it does not parse or lacks fields."""
     path = venv / BINDING
     if not path.is_file():
         return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    rec = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(rec, dict) or any(k not in rec for k in REQUIRED) or not isinstance(rec["versions"], dict):
+        raise ValueError(f"not a binding: needs {', '.join(REQUIRED)}")
+    return rec
 
 
 def differences(bound: dict, current: dict) -> list[str]:
     """What differs between a recorded binding and the running environment; empty when they agree."""
     out = []
+    bv = bound["versions"]
     for n in PACKAGES:
-        a, b = bound.get("versions", {}).get(n), current["versions"].get(n)
+        a, b = bv.get(n), current["versions"].get(n)
         if a != b:
             out.append(f"{n} {a} bound, {b} running")
-    if bound.get("fingerprint") != fingerprint(bound.get("versions", {})):
+    if bound["python"] != current["python"]:
+        out.append(f"python {bound['python']} bound, {current['python']} running")
+    if bound["fingerprint"] != fingerprint(bv):
         out.append("binding fingerprint does not match its own versions")
-    if bound.get("jaxfne_sha256") != current.get("jaxfne_sha256"):
+    if bound["jaxfne_sha256"] != current.get("jaxfne_sha256"):
         out.append("jaxfne sources differ from the binding")
     return out
 
@@ -118,10 +125,13 @@ def binding_rows(checkout: Path, prefix: Path, current: dict,
         return rows + [("venv binding", "warn",
                         f"{prefix} has no binding; bind it: python scripts/bootstrap_env.py --venv {prefix} --adopt")]
     diffs = []
-    if bound.get("schema") != SCHEMA:
-        diffs.append(f"schema {bound.get('schema')} is not {SCHEMA}")
-    if bound.get("checkout") != str(checkout.resolve()):
-        diffs.append(f"bound to {bound.get('checkout')}, this checkout is {checkout.resolve()}")
+    if bound["schema"] != SCHEMA:
+        diffs.append(f"schema {bound['schema']} is not {SCHEMA}")
+    if bound["checkout"] != str(checkout.resolve()):
+        diffs.append(f"bound to {bound['checkout']}, this checkout is {checkout.resolve()}")
+    expected = checkout.resolve() / "jomission" / "__init__.py"
+    if current.get("jomission_file") != str(expected):
+        diffs.append(f"running jomission imports from {current.get('jomission_file')}, not {expected}")
     diffs += differences(bound, current)
     if diffs:
         return rows + [("venv binding", "FAIL", "; ".join(diffs))]
@@ -145,30 +155,53 @@ def rebind_decision(bound_checkout: str | None, checkout: Path, *, rebind: bool,
     return True, f"rebinding from {bound_checkout}" + (" (--rebind)" if rebind else " (checkout missing)")
 
 
+def _runs_from(proc: Path, prefix: str) -> bool:
+    """Best effort. True when the process's argv names a path under `prefix`, it was activated there
+    (VIRTUAL_ENV), or it holds an open file under it. Unreadable entries (other users) count as no evidence."""
+    try:
+        if any(a.decode("utf-8", "replace").startswith(prefix + os.sep)
+               for a in (proc / "cmdline").read_bytes().split(b"\0") if a):
+            return True
+    except OSError:
+        pass
+    try:
+        if f"VIRTUAL_ENV={prefix}".encode() in (proc / "environ").read_bytes().split(b"\0"):
+            return True
+    except OSError:
+        pass
+    try:
+        for fd in (proc / "fd").iterdir():
+            try:
+                if os.readlink(fd).startswith(prefix + os.sep):
+                    return True
+            except OSError:
+                continue
+    except OSError:
+        pass
+    return False
+
+
 def live_pids_in(venv: Path) -> list[int] | None:
-    """PIDs whose command line names a path under `venv` (best effort: other users' processes are unreadable).
-    None where /proc is absent."""
+    """PIDs that run from `venv` (see _runs_from; best effort). None where /proc is absent."""
     proc = Path("/proc")
     if not proc.is_dir():
         return None
     prefix = str(venv.resolve())
-    found = []
-    for d in proc.iterdir():
-        if not d.name.isdigit() or int(d.name) == os.getpid():
-            continue
-        try:
-            argv = (d / "cmdline").read_bytes().split(b"\0")
-        except OSError:
-            continue
-        if any(a.decode("utf-8", "replace").startswith(prefix + os.sep) for a in argv if a):
-            found.append(int(d.name))
-    return sorted(found)
+    return sorted(int(d.name) for d in proc.iterdir()
+                  if d.name.isdigit() and int(d.name) != os.getpid() and _runs_from(d, prefix))
+
+
+def write_atomic(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(tmp, path)
 
 
 def bind(checkout: Path, venv: Path, *, adopt: bool = False, rebind: bool = False, dry_run: bool = False,
          binding_dir: Path | None = None, pointer_dir: Path | None = None) -> tuple[int, list[str]]:
-    """Verify that `venv` imports this checkout, then write its binding and the checkout's pointer. Installs nothing.
-    Returns (exit code, messages): 0 bound or unchanged, 2 refused."""
+    """Verify that `venv` imports this checkout's jomission, then write its binding and the checkout's pointer.
+    Installs nothing. Returns (exit code, messages): 0 bound or unchanged, 2 refused."""
     checkout = checkout.resolve()
     venv = venv.resolve()
     py = venv / "bin" / "python"
@@ -181,8 +214,9 @@ def bind(checkout: Path, venv: Path, *, adopt: bool = False, rebind: bool = Fals
     except RuntimeError as e:
         return 2, [str(e)]
     jf = probed["jomission_file"]
-    if jf is None or not Path(jf).is_relative_to(checkout):
-        return 2, [f"jomission imports from {jf}, not {checkout}: this venv is not bound to this checkout"]
+    own = checkout / "jomission" / "__init__.py"
+    if jf is None or Path(jf) != own:
+        return 2, [f"jomission imports from {jf}, not {own}: this venv is not bound to this checkout"]
     missing = [n for n in PACKAGES if not probed["versions"].get(n)]
     if missing or not probed["jaxfne_sha256"]:
         return 2, [f"missing {', '.join(missing) or 'jaxfne sources'}; this tool installs nothing"]
@@ -209,6 +243,5 @@ def bind(checkout: Path, venv: Path, *, adopt: bool = False, rebind: bool = Fals
             continue
         msgs.append(f"{path}: {'would write' if dry_run else 'written'}")
         if not dry_run:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8", newline="\n")
+            write_atomic(path, text)
     return 0, msgs

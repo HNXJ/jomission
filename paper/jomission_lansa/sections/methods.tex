@@ -54,12 +54,11 @@ uncommitted changes when the run started; the records do not enumerate them, so 
 Every code and seal file the paper cites is tracked in the project repository, and \rec{D6} hashes 295 files; the analysis scripts that read these outputs are
 at the commits in Table~\ref{tab:records}.
 
-Event-driven delivery. The event route computes AdEx synaptic input only from presynaptic cells that
-spiked in the step. The default route is JaxFNE's delivery when no event option is set. It was compared with the default route on all 22 saved output arrays in two layouts: one 8 s T1
+Event-driven delivery. In JaxFNE commit 351f6048 (\texttt{jaxfne/emitters\_adex.py}, \texttt{jaxfne/\_runtime\_config.py} and \texttt{jaxfne/\_model\_simulate.py}), \texttt{edge\_delivery} selects \texttt{all\_edges} (default, summing all delayed edges each step) or \texttt{event} (summing only out-edges of \texttt{(pre, delay)} sources that spiked \texttt{delay} steps earlier, in capacity tiers with the all-edges sum as overflow; bitwise equal on CPU when \texttt{order\_exact} is true), and \texttt{\_refuse\_event\_delivery} raises \texttt{ValueError} if \texttt{event} is requested outside the serial AdEx \texttt{simulate} route. Tag \texttt{v0.5.9} (commit e0160dfc) contains no \texttt{edge\_delivery} option or guard in \texttt{jaxfne/}, whereas commit 351f6048 is on JaxFNE \texttt{origin/dev} and \texttt{origin/main} (and tag \texttt{v0.5.10}), so the version string 0.5.9 alone does not identify the event code, as set out under Software. The event route was compared with the default route on all 22 saved output arrays in two layouts: one 8 s T1
 run, \texttt{kd1p41}, seed 1, with equal edge tables, and the three T8 reference runs
-\texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seeds 1--3, \rec{D9}. The event runs used JaxFNE version 0.5.9; the T8 reference runs name commit 351f6048 for it, which is on JaxFNE \texttt{origin/dev}, and the v0.5.9 tag, commit e0160dfc, is stated to have no delivery guard, with JaxFNE source not in this checkout, so the version string alone does not identify the event code, as set out under Software; the comparison runs, which have no delivery field, used 0.5.8, except reference seed 1. All
+\texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seeds 1--3, \rec{D9}; the comparison runs, which have no delivery field, used 0.5.8, except reference seed 1. All
 arrays were bitwise equal; as a negative control reported in \rec{N1}~\S5, a different layout did not reproduce them.
-T1 axis 3 and the confirmation runs used this route, as their records name it, and the T8 reference runs requested it; their three records in \texttt{results/laminar\_e2} name \texttt{edge\_delivery} = \texttt{event}, the requested mode, \rec{D9};
+T1 axis 3 and the confirmation runs used this route, as their records name it, and the T8 reference runs requested it; their three records in \texttt{results/laminar\_e2} name \texttt{edge\_delivery} = \texttt{event}, the requested mode, \rec{D9}.
 Runs on other layouts and at 12 s rely
 on these checks; equality was not shown for them.
 
@@ -81,7 +80,7 @@ where $\mathbf w(z)$, a row vector, is the depth-dependent source/readout coupli
 
 \subsection{Analytic loop conditions}
 
-These results come from a rate reduction of one unit with a common lag $\tau$ and gains $g_X=\phi_X'$. They are derived from the stated reduction, not fitted to the simulations, and they are not checked against the spiking model. Each population obeys $\tau\dot r_X=-r_X+\phi_X(I_X)$, so $\tau\,\delta\dot{\mathbf r}=(-I+GW)\,\delta\mathbf r$, where $W_{XY}$ is the in-degree of $X$ from $Y$ times the integrated conductance per spike $Q_{XY}$ in nS$\cdot$ms, the synaptic weight times the decay constant of its receptor. The reduction has no driving-force factor, so $Q_{XY}$ is a conductance integral, not a charge; at the reference potential the charge is $Q_{XY}\,|V_\text{ref}-E_\text{rev}|$, which is 65 mV for AMPA and 15 mV for GABA. The ratios below are ratios of conductance integrals. $W_{XY}$ is negative for inhibition. The reduction keeps PV self-inhibition. It omits recurrent E$\to$E excitation, within each unit and from neighbouring units. The expected summed conductance integral per E cell from E within its unit is 3,240, 2,054 and 1,426 nS$\cdot$ms at S, M and D, against 4,861, 1,926 and 890 nS$\cdot$ms from PV to E in the same unit, so the ratio of E to PV conductance integrals is 0.67 at S, 1.07 at M and 1.60 at D. These values are the in-degree times the conductance integral per spike, with connection probability 0.14, an E-to-E conductance integral of 4 nS$\cdot$ms, a PV-to-E conductance integral of 40 nS$\cdot$ms, and the sizes in Table S1. Each E cell also receives 160 inter-unit E inputs, 640 nS$\cdot$ms, in every unit. The bounds below apply to the reduced loop without E$\to$E, so they do not establish the stability of the reference network. Synaptic lags enter separately, in the lag results below.
+These results come from a rate reduction of one unit with a common lag $\tau$ and gains $g_X=\phi_X'$. They are derived from the stated reduction, not fitted to the simulations, and they are not checked against the spiking model. Each population obeys $\tau\dot r_X=-r_X+\phi_X(I_X)$, so $\tau\,\delta\dot{\mathbf r}=(-I+GW)\,\delta\mathbf r$, where $W_{XY}$ is the in-degree of $X$ from $Y$ times the integrated conductance per spike $Q_{XY}$ in nS$\cdot$ms, the synaptic weight times the decay constant of its receptor. Tables~S2 and S4 list the peak conductance step in nS as PORT\_SPEC weight (denoted $Q$ in PORT\_SPEC), distinct from the conductance integral $Q_{XY}$ in nS$\cdot$ms used here. The reduction has no driving-force factor, so $Q_{XY}$ is a conductance integral, not a charge; at the reference potential the charge is $Q_{XY}\,|V_\text{ref}-E_\text{rev}|$, which is 65 mV for AMPA and 15 mV for GABA. The ratios below are ratios of conductance integrals. $W_{XY}$ is negative for inhibition. The reduction keeps PV self-inhibition. It omits recurrent E$\to$E excitation, within each unit and from neighbouring units. The expected summed conductance integral per E cell from E within its unit is 3,240, 2,054 and 1,426 nS$\cdot$ms at S, M and D, against 4,861, 1,926 and 890 nS$\cdot$ms from PV to E in the same unit, so the ratio of E to PV conductance integrals is 0.67 at S, 1.07 at M and 1.60 at D. These values are the in-degree times the conductance integral per spike, with connection probability 0.14, an E-to-E conductance integral of 4 nS$\cdot$ms, a PV-to-E conductance integral of 40 nS$\cdot$ms, and the sizes in Table S1. Each E cell also receives 160 inter-unit E inputs, 640 nS$\cdot$ms, in every unit. The bounds below apply to the reduced loop without E$\to$E, so they do not establish the stability of the reference network. Synaptic lags enter separately, in the lag results below.
 
 Characteristic equation. With $\mu=1+s\tau$, the characteristic equation of the E, PV and SST populations is
 \begin{equation}
@@ -290,37 +289,37 @@ the three unit depths and the Gaussian kernel $K$. A source model gives contact 
 3 $\times$ 3 source covariance $C$, which is one frequency or one covariance for a band-mean profile, and the scored
 quantity is $R_z = P_z/\max_{z'} P_{z'}$; ``mid'' is the mean of $R$ over the five contacts from $-0.2$ to 0.
 Targets: the observed 50--150 Hz band-mean profile divided by its maximum, $y$, with mid 0.946, and the mean of the
-observed per-frequency map over 50--150 Hz and the mid contacts, which is 0.848. Both are computed from the observed LFP map \texttt{docs/laminar\_motif/data/lansa\_lfp\_Y.json}, SHA-256 7b93510bf065fa654b50852904ee6a36a9757b3fff54850ef23b99957524ddcc, averaged over areas using \texttt{scripts/e2\_motif\_similarity.py}.
+observed per-frequency map over 50--150 Hz and the mid contacts, which is 0.848. Both are computed from the observed LFP map \texttt{docs/laminar\_motif/data/lansa\_lfp\_Y.json}, SHA-256 7b93510bf065fa654b50852904ee6a36a9757b3fff54850ef23b99957524ddcc, averaged over areas using \texttt{scripts/e2\_motif\_similarity.py}. The band-mean gamma profile correlation is $r_\gamma = r(P, y)$, the Pearson correlation of $P$ with $y$; for one covariance across the band, $r_\gamma = r_{gm}$.
 
-Circuit block. \texttt{data/readout\_joint\_clean\_01891ac.json} is the primary source for the T1 winner over seeds 4--6, and \texttt{data/readout\_joint.json} is the original dirty-tree run, kept as historical and not reproduced. The reference over seeds 1--3 is identical in both. Each file, with key \texttt{circuit}, reports, for the reference layout over seeds 1--3 and the T1 winner over seeds 4--6: the 50--150 Hz power shares of S, M and D, key \texttt{share}; band-mean coherence $|S_{uv}|/\sqrt{S_{uu}S_{vv}}$ and its real part, keys \texttt{coh\_*} and \texttt{recoh\_*}; the correlation of the band-mean contact power with $y$ and the mid of that profile, keys \texttt{r\_y} and \texttt{mid\_profile}; and the scorer's \texttt{r\_gm}, \texttt{r\_proto} and mid of the relative map, key \texttt{mid\_map}.
+Circuit block. \texttt{data/readout\_joint\_clean\_01891ac.json} is the primary source for the T1 winner over seeds 4--6, and \texttt{data/readout\_joint.json} is the original dirty-tree run, kept as historical and not reproduced. The reference over seeds 1--3 is identical in both. Each file, with key \texttt{circuit}, reports, for the reference layout over seeds 1--3 and the T1 winner over seeds 4--6: the 50--150 Hz power shares of S, M and D, key \texttt{share}; band-mean coherence $|S_{uv}|/\sqrt{S_{uu}S_{vv}}$ and its real part, keys \texttt{coh\_*} and \texttt{recoh\_*}; the correlation $r_\gamma$ of the band-mean contact power with $y$ and the mid of that profile, keys \texttt{r\_y} and \texttt{mid\_profile}; and the scorer's \texttt{r\_gm}, \texttt{r\_proto} and mid of the relative map, key \texttt{mid\_map}.
 
 Parameterization. $C = LL^\top$ with $L$ real lower-triangular, having six free entries, so every $C$ is
 PSD, meaning symmetric positive semidefinite, by construction. With a real kernel only $\mathrm{Re}\,C$ enters $P$, and
 the real part of a Hermitian PSD cross-spectral matrix is PSD, so no admissible spectral covariance is excluded.
 Without cross-terms $C$ is diagonal with entries $a_u^2$, which gives three free entries. Each reported optimum carries the
-eigenvalues of $C$ over its trace; for $\sigma \leq 0.20$ the smallest lies between $-4\times10^{-19}$ and $7.7\times10^{-6}$, so the $r$
+eigenvalues of $C$ over its trace; for $\sigma \leq 0.20$ the smallest lies between $-4\times10^{-19}$ and $7.7\times10^{-6}$, so the $r_\gamma$
 maxima are rank one at $\sigma \leq 0.20$ and lie on the boundary of the PSD set.
 
-Objectives. First, maximum mid at one frequency. Second, maximum Pearson $r(P, y)$, full or diagonal $C$. Third, joint: maximum $r(P, y)$ subject to $|\text{mid}(P) - m| \leq \varepsilon$, $\varepsilon = 0.02$, for $m$ = 0.946
-and 0.848, minimized as $-r + 100\max(0, |\text{mid} - m| - \varepsilon)$; a solution is feasible when it meets the
+Objectives. First, maximum mid at one frequency. Second, maximum $r_\gamma$, full or diagonal $C$. Third, joint: maximum $r_\gamma$ subject to $|\text{mid}(P) - m| \leq \varepsilon$, $\varepsilon = 0.02$, for $m$ = 0.946
+and 0.848, minimized as $-r_\gamma + 100\max(0, |\text{mid} - m| - \varepsilon)$; a solution is feasible when it meets the
 constraint to $10^{-9}$. Optimizer: Nelder--Mead, with \texttt{xatol} $10^{-10}$, \texttt{fatol} $10^{-13}$, and at most
 8000 iterations, from 48 standard-normal starts, best objective kept; seed 20261110 for the optimizer and the C5 checks below, namely self-recovery, negative control and order; seed 20261111 for the C15 known-answer and random-full checks.
 
 Checks. Self-recovery: five profiles generated by random $C$ on the three sources were recovered at
-$r \geq 0.99999$ at each width. Negative control: on an alternating 1/0 profile over the contacts, finer than every
-kernel, $r$ stayed at 0.07--0.14. Order: maximum $r$ was never below that of a least-squares fit of $y$, which gives 0.45 at
-$\sigma = 0.15$, for full or diagonal $C$; least squares understates the reachable $r$. For the joint objective
+$r_\gamma \geq 0.99999$ at each width. Negative control: on an alternating 1/0 profile over the contacts, finer than every
+kernel, $r_\gamma$ stayed at 0.07--0.14. Order: maximum $r_\gamma$ was never below that of a least-squares fit of $y$, which gives 0.45 at
+$\sigma = 0.15$, for full or diagonal $C$; least squares understates the reachable $r_\gamma$. For the joint objective
 (\rec{C15}, \rec{D10}), four synthetic targets, two rank one and two full rank, made by the readout itself, with $m$
-equal to their own mid were recovered feasible at $r \geq 0.9999$, and an unattainable $m = 1.2$ was returned
+equal to their own mid were recovered feasible at $r_\gamma \geq 0.9999$, and an unattainable $m = 1.2$ was returned
 infeasible. Independent of Nelder--Mead, a Fibonacci grid of $2\times10^5$ rank-one covariances $C = uu^\top$ gave
-the constrained optimum $r$ 0.8450 at $\sigma = 0.15$ and $m = 0.848$, against 0.8452 for the optimizer, and at $\sigma = 0.20$
+the constrained optimum $r_\gamma$ 0.8450 at $\sigma = 0.15$ and $m = 0.848$, against 0.8452 for the optimizer, and at $\sigma = 0.20$
 0.9775 and 0.9814 for $m$ = 0.946 and 0.848, against 0.9779 and 0.9814 for the optimizer; $2\times10^5$ random full-rank $L$ gave
 at most 0.8423 at 0.15. No grid point reached $m = 0.946$ at 0.15; the largest mid on the rank-one grid was 0.852, against 0.853 from 48-start Nelder--Mead maximization of mid alone. The diagonal case
 was checked on a simplex grid of power shares with step 1/400 (\rec{C11}, \rec{D7}). Grids and samples are lower
 bounds on the constrained maximum, so the joint optimum is a numerical solution, not a proven global maximum.
 
 Distributed model, \rec{C5}, \rec{D3}, record key \texttt{dist}, every $\sigma$; 41 sources from $-0.6$ to 0.4 in steps of 0.025 with non-negative weights fitted by non-negative least squares, NNLS,
-reached $r$ 0.997--0.999; with 41 weights for 21 contacts this is a capacity check, not a validation.
+reached $r_\gamma$ 0.997--0.999; with 41 weights for 21 contacts this is a capacity check, not a validation.
 
 Cross-area generalization. For each of the 11 areas, the covariance is fitted on the mean profile of the
 other 10 and its profile correlated with the held-out area (\rec{C6}); the baseline correlates the 10-area mean

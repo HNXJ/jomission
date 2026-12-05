@@ -19,7 +19,7 @@ D & +0.3 & 2 & 2,547 & 159 & 319 & 3,025 \\
 \caption{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8: Edges per rule.}
 \begin{tabular}{lllllll}
 \toprule
-\textbf{rule} & \textbf{pre to post} & \textbf{module or pair} & \textbf{Q (nS)} & \textbf{weight (nS)} & \textbf{mechanism} & \textbf{edges} \\
+\textbf{rule} & \textbf{pre to post} & \textbf{module or pair} & \textbf{PORT\_SPEC weight (nS)} & \textbf{weight (nS)} & \textbf{mechanism} & \textbf{edges} \\
 \midrule
 e\_e\_S & E to E & S & 2 & 2 & ampa & 4,684,637 \\
 e\_pv\_S & E to PV & S & 3 & 3 & ampa & 705,032 \\
@@ -130,11 +130,11 @@ synapse & tau\_E (AMPA) & 2 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 synapse & tau\_I (GABA) & 8 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 synapse & E\_rev E (AMPA) & 0 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 synapse & E\_rev I (GABA) & -80 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-synapse & Q E$\to$E & 2 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-synapse & Q E$\to$PV, E$\to$SST & 3 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-synapse & Q PV$\to$E, PV$\to$PV, SST$\to$E, SST$\to$PV & 5 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-synapse & Q PV$\to$SST, SST$\to$SST & 0 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) (absent in the reference model) \\
-drive & Q external $\to$ E, PV & 2.5 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+synapse & PORT\_SPEC weight (Q) E$\to$E & 2 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+synapse & PORT\_SPEC weight (Q) E$\to$PV, E$\to$SST & 3 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+synapse & PORT\_SPEC weight (Q) PV$\to$E, PV$\to$PV, SST$\to$E, SST$\to$PV & 5 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+synapse & PORT\_SPEC weight (Q) PV$\to$SST, SST$\to$SST & 0 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) (absent in the reference model) \\
+drive & PORT\_SPEC weight (Q) external $\to$ E, PV & 2.5 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 drive & external sources per E and PV cell & 560 & count & PORT\_SPEC (Tahvili, Vinck, di Volo) (round(p NE), p 0.07; per-cell sources are the port's assumption) \\
 drive & external rate per source & 4 & Hz & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 drive & external drive to SST & none &  & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
@@ -187,4 +187,5 @@ analysis & probe contacts & 21 at -0.6 to 0.4 rel. L4 &  & LANSA bin centres (la
 \item Local p and the inter-module edges are as recorded; the inter-module autapse rule is not checked here.
 \item Run JSON has no git\_dirty, jaxfne\_source key (written by later runner versions); reported as not recorded.
 \item tau\_sst\_e\_ms is a scalar in the run JSON; the current runner writes a per-module dict (caminos\_stack.sst\_taus). Both are read the same way here.
+\item Conductance basis: PORT\_SPEC weight (nS) in Edges per rule and Parameters is the peak conductance step (denoted Q in PORT\_SPEC), distinct from the integrated conductance per spike Q\_XY = weight $\times$ tau (nS$\cdot$ms) used in Methods (Analytic loop conditions). With tau\_E = 2 ms, tau\_I = 8 ms and SST$\to$E tau = 15 ms, Q\_XY is 4 nS$\cdot$ms for E$\to$E (2 nS $\times$ 2 ms), 6 nS$\cdot$ms for E$\to$PV and E$\to$SST (3 nS $\times$ 2 ms), 40 nS$\cdot$ms for PV$\to$E, PV$\to$PV, SST$\to$PV (5 nS $\times$ 8 ms) and SST$\to$E (2.667 nS $\times$ 15 ms, preserving 5 $\times$ 8 = 40 nS$\cdot$ms), and 5 nS$\cdot$ms for external drive (2.5 nS $\times$ 2 ms).
 \end{itemize}}

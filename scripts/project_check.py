@@ -33,7 +33,7 @@ def main():
     ap.add_argument("--no-tests", action="store_true", help="skip the tier-0 pytest subset")
     args = ap.parse_args()
 
-    from jomission.harness import freshness
+    from jomission.harness import envbind, freshness
     from jomission.harness import validate as v
 
     state, todo = v.load("manifests/current_state.json"), v.load("manifests/todo.json")
@@ -80,6 +80,19 @@ def main():
         print(f"[{status}] {name}: {detail}")
         if status == "FAIL":
             failures.append(f"{name}: {detail}")
+
+    # venv binding: the interpreter running this check must be bound to this checkout (absent binding = warn)
+    try:
+        running = envbind.probe(Path(sys.executable))
+    except RuntimeError as e:
+        running = None
+        check("venv binding", False, str(e))
+    if running is not None:
+        for name, status, detail in envbind.binding_rows(ROOT, Path(sys.prefix), running,
+                                                         os.environ.get("JOMISSION_CHECKOUT")):
+            print(f"[{status}] {name}: {detail}")
+            if status == "FAIL":
+                failures.append(f"{name}: {detail}")
 
     # execution identity
     want = state["jaxfne_version"]

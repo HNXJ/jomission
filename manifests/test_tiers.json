@@ -41,7 +41,8 @@
     "tests/test_b10_audit_word_boundary.py",
     "tests/test_dashboard_build.py",
     "tests/test_e1_verdict.py",
-    "tests/test_checkin_freshness.py"
+    "tests/test_checkin_freshness.py",
+    "tests/test_env_binding.py"
    ]
   },
   "1": {

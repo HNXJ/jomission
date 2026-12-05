@@ -20,7 +20,8 @@
     },
     {
       "id": "task-checkin-B",
-      "status": "OPEN",
+      "status": "CHECKS PASS; reviewer pending",
+      "evidence": "tests/test_env_binding.py 23 passed; scratch mutants (live-process refusal, checkout mismatch) fail 3 targeted tests; bootstrap run 1 written, run 2 unchanged, sha256 151cea65 and 595ee950 identical; project_check --allow-dirty PASS, binding row ok, tier-0 306 passed",
       "what": "venv binding: scripts/bootstrap_env.py and a binding row in project_check (finding 2)",
       "closes_when": "tests/test_env_binding.py passes; second bootstrap run changes nothing; project_check PASS; reviewer ACCEPT",
       "blocked_by": []

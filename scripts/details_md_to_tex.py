@@ -74,7 +74,7 @@ def to_tex(tag: str, md: str) -> str:
             continue
         spec = "l" * ncol
         parts.append(
-            "\\begin{table}[p]\n\\centering\\scriptsize\n"
+            "\\begin{table}[p]\n\\centering\\scriptsize\n\\setlength{\\tabcolsep}{4pt}\n"
             f"\\caption{{{esc(tag)}: {esc(sec)}.}}\n"
             f"\\begin{{tabular}}{{{spec}}}\n\\toprule\n{head}\n\\midrule\n{body}\n\\bottomrule\n\\end{{tabular}}\n"
             "\\end{table}\n")

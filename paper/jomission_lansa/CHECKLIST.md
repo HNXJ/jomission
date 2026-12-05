@@ -187,6 +187,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-120 | paragraph | method | method-45 T6 probe geometry | 89 | done |
 | d-121 | paragraph | method | method-46 T8 design; arm records absent | 60 | pending |
 | d-122 | paragraph | method | method-47 T8B design | 89 | done |
+| d-157 | paragraph | method | method-47b EPH-1 ephaptic coupling (S10, D25) | 89 | done |
 | d-123 | paragraph | method | method-48 weight runs; depth placement | 89 | done |
 | d-124 | paragraph | method | method-49 record identifiers | 68 | pending |
 | d-125 | paragraph | data | data-1 LANSA source; hash unverified | 58 | pending |
@@ -228,7 +229,7 @@ its remaining obligation is the rubric gate named.
 - d-001 [E] close when: main.tex:37 has author names, affiliations, ORCID and corresponding author, and `\date` is the build date · evidence: main.tex:37-38 · disposition: Hamm decides (author list; not an O-id)
 - d-002 [—] close when: rubric M3 trace · evidence: sections/abstract.tex:2; O7 ruled by Hamm 2026-12-04 (INCONCLUSIVE retained as the formal verdict; sentence "Source attribution remains inconclusive; coherence is not excluded." in Hamm's wording); length 271 by the stripped-LaTeX count, at the owner's 271-word cap; Test 1 part closed with d-016 · disposition: rubric M3
 - d-003 [—] close when: rubric M3 trace covers sections/introduction.tex:3-13 · evidence: sections/introduction.tex:3-13 · disposition: rubric M3
-- d-004 [S] close when: each of the 5 "abstract" statements (introduction.tex:15, :33; discussion.tex:16, :39, :94) is checked against the full text or reduced to one "per abstract" · evidence: sections/introduction.tex:15; refs.bib:39 (Mulvey2024 revised preprint read 2026-12-03) · disposition: Hamm decides (O19)
+- d-004 [S] close when: each of the 4 remaining "abstract" statements (introduction.tex:33; discussion.tex:16, :39, :94, Herrera2026) is checked against the full text or reduced to one "per abstract" · evidence: sections/introduction.tex:15 (Mulvey2024 qualifier removed 2026-12-04); refs.bib:39 · disposition: Hamm decides (O19)
 - d-005 [—] close when: rubric M3 trace covers sections/introduction.tex:21-28 · evidence: sections/introduction.tex:21-28 · disposition: rubric M3
 - d-006 [S] close when: d-004 closed · evidence: sections/introduction.tex:33 · disposition: Hamm decides (O19)
 - d-007 [E] close when: the findings summary carries no number that Results states (0.72, 0.38) · evidence: sections/introduction.tex:105-106 · disposition: fix
@@ -236,7 +237,7 @@ its remaining obligation is the rubric gate named.
 - d-009 [E] close when: "stated in Methods" removed · evidence: sections/results.tex:18 · disposition: fix
 - d-010 [E] close when: smallest rendered font in panel E measured ≥ 6 pt at print width and SOM labels read SST (d-074) · evidence: evidence/m5_review_2026-12-03.md m6; sections/methods.tex:6 · disposition: verify
 - d-011 [E] close when: caption has no Fig. 3 reference and no methods sentence · evidence: sections/results.tex:35 · disposition: fix
-- d-012 [S] close when: E0 PASS text labelled "pipeline only; controls not run" now, and a sealed control on the E0 raster is reported later · evidence: sections/results.tex:47; triage O20 · disposition: fix
+- d-012 [S] close when: E0 PASS text labelled "pipeline only; controls not run" now (done 2026-12-04, pipeline-only vs untested-controls reconciled), and a sealed control on the E0 raster is reported later · evidence: sections/results.tex:47; triage O20 · disposition: fix
 - d-013 [—] close when: rubric M3 trace · evidence: sections/results.tex:56 (10-80 Hz values in D22, counts hashed, outside the repository); O7 ruled by Hamm 2026-12-04 (INCONCLUSIVE retained, verdict unchanged). The arrays (16 files, 27 MB) stay untracked: SHA-256 in tracked docs/laminar_motif/open51_a1/output_files.sha256 (16/16 OK), D22 rerun text-equal, receipt docs/receipts/e1_counts_reread_2026-12-04.md. Deviation from the literal close condition ("tracked count array"): hash tracked, array not; the condition's checkability purpose is met · disposition: rubric M3
 - d-014 [—] close when: rubric M3 trace · evidence: sections/results.tex:59-64 (Clopper-Pearson bound, t-interval assumptions and pooled rho domains moved to the E1b Methods item, methods.tex:153; Results keeps p_MC and "uncorrected for multiplicity"); O7 ruling applied (INCONCLUSIVE retained, no wording change) · disposition: rubric M3
 - d-015 [S] close when: d-012 closed (sealed E0 control raster reported; "pipeline only; controls not run" label applied 2026-12-04) · evidence: sections/results.tex:77 · disposition: fix
@@ -293,7 +294,7 @@ its remaining obligation is the rubric gate named.
 - d-066 [E] close when: ≤ one hedge · evidence: sections/discussion.tex:51 · disposition: fix
 - d-067 [E] close when: analytic tests in Methods or Table 9 only; "follows from Methods" removed · evidence: sections/discussion.tex:53 · disposition: fix
 - d-068 [—] close when: rubric M3 trace · evidence: sections/discussion.tex:54-70 · disposition: rubric M3
-- d-069 [S] close when: EPH-1 has a Methods paragraph from SEAL_EPH1 and docs/receipts/eph1_result.md, and the ±12% / -25%/+15% bounds are restated from the registered Test 3 · evidence: sections/discussion.tex:72; triage O17; spec Test 3 · disposition: wait Test 3
+- d-069 [S] close when: EPH-1 has a Methods paragraph (done 2026-12-04, d-157; 4 M4 hashes added to outside_d6_sha256.txt), and the ±12% / -25%/+15% bounds are restated from the registered Test 3 · evidence: sections/discussion.tex:71; sections/methods.tex:398; triage O17; spec Test 3 · disposition: wait Test 3
 - d-070 [E] close when: "in Results" removed · evidence: sections/discussion.tex:74 · disposition: fix
 - d-071 [E] close when: first sentence states a checkable claim; "See Methods" removed · evidence: sections/discussion.tex:76 · disposition: fix
 - d-072 [S] close when: d-097 closed; Results values (0.10-0.19, 0.44-0.62, 0.720, 59 of 1,330) not restated · evidence: sections/discussion.tex:78, :81-82; d-096 closed 2026-12-04 · disposition: wait Test 4
@@ -317,11 +318,11 @@ its remaining obligation is the rubric gate named.
 - d-090 [—] close when: rubric M3 trace against data/analytic_onsets.txt · evidence: sections/methods.tex:123 · disposition: rubric M3
 - d-091 [—] close when: rubric M3 trace · evidence: sections/methods.tex:125-129 · disposition: rubric M3
 - d-092 [E] close when: "The Results report" removed · evidence: sections/methods.tex:131 · disposition: fix
-- d-093 [S] close when: d-012 closed · evidence: sections/methods.tex:139 · disposition: fix
+- d-093 [S] close when: d-012 closed · evidence: sections/methods.tex:138 (pipeline-only vs untested-controls reconciled 2026-12-04) · disposition: fix
 - d-094 [—] close when: rubric M3 trace · evidence: sections/methods.tex:142 ("so the verdict stands" replaced by the recomputation: under the excess-only reading seed 3 at rho 4 oscillates, seeds 1 and 2 do not, criterion 3 undefined, INCONCLUSIVE under either reading); scripts/e1_excess_only_verdict.py on the 15 tracked records with jomission/laminar/e1_verdict.py: sealed reading c1 PASS (4,4,4), c2 PASS, c3 UNDEFINED, c4 PASS, INCONCLUSIVE (= e1_result.json); excess-only flips one run (rho 4 seed 3, excess 4.78), c1 (4,4,5), c3 UNDEFINED, INCONCLUSIVE; O7 ruling applied (INCONCLUSIVE retained) · disposition: rubric M3
 - d-095 [—] close when: rubric M3 trace · evidence: sections/methods.tex:149-150 (176 words; the 535-word E1b paragraph split into d-095, d-155, d-156, each ≤ 300 words); gate-3 provenance now in d-156. Neither literal branch of the v3 condition (tracked, or stated not re-checkable): hashes tracked, re-check reproduced, arrays untracked (27 MB), stated in the text as checkable, not recoverable · disposition: rubric M3
 - d-096 [—] close when: rubric M3 trace · evidence: sections/methods.tex:175 (Mazzoni2015 Results, "New class of LFP proxies", Eq. 4, Table 1: tau_AMPA = 6 ms, tau_GABA = 0 ms, alpha = 1.65 verified from PLOS XML 10.1371/journal.pcbi.1004584); sections/discussion.tex:78 · disposition: rubric M3
-- d-097 [S] close when: Test 4 sealed, run and registered, and the readout's dependence on rho = alpha(80+V_ref)/|V_ref| is reported · evidence: sections/methods.tex:173-179; spec Test 4 · disposition: wait Test 4
+- d-097 [S] close when: Test 4 sealed, run and registered, and the readout's dependence on rho = alpha(80+V_ref)/|V_ref| is reported (RWS sign reversal vs Mazzoni2015 Eq. 4, units, and alpha=-1.65 documented 2026-12-04) · evidence: sections/methods.tex:174-184; sections/discussion.tex:78; spec Test 4 · disposition: wait Test 4
 - d-098 [—] close when: rubric M3 trace · evidence: sections/methods.tex:191-199 · disposition: rubric M3
 - d-099 [S] close when: `spectrolaminar_data.mat` obtained and its SHA-256 equals aad7f702…a0a9ebef, with access terms recorded · evidence: sections/methods.tex:201 · disposition: verify
 - d-100 [—] close when: rubric M3 trace · evidence: sections/methods.tex:206 · disposition: rubric M3
@@ -349,7 +350,7 @@ its remaining obligation is the rubric gate named.
 - d-122 [—] close when: rubric M3 trace · evidence: sections/methods.tex:372 · disposition: rubric M3
 - d-123 [—] close when: rubric M3 trace · evidence: sections/methods.tex:403-408 (O10 site: "same search" removed, selection run named, null formulas; d-053 closed 2026-12-04) · disposition: rubric M3
 - d-124 [S] close when: d-121 closed · evidence: sections/methods.tex:389 · disposition: verify
-- d-125 [S] close when: `LANSA_processed_cyto.mat` obtained, SHA-256 equals 232423401c…6def912f2c1f63, and access terms recorded · evidence: sections/backmatter.tex:2 · disposition: verify
+- d-125 [S] close when: `LANSA_processed_cyto.mat` SHA-256 verified (done 2026-12-04 via docs/receipts/eph1_laminar_bounds_2026-12-03.json, 8,736 bytes), and access terms recorded · evidence: sections/backmatter.tex:2 · disposition: verify
 - d-126 [E] close when: ≤ 150 words (M5 m9) · evidence: sections/backmatter.tex:4 · disposition: fix
 - d-127 [—] close when: rubric M3 trace · evidence: sections/backmatter.tex:6 (fresh clone of origin/dev at c0d084a on 2026-12-04 verified 295/295 D6 SHA-256 and 33/33 Git LFS objects matching their listed SHA-256) · disposition: rubric M3
 - d-128 [—] close when: rubric M3 trace of the three inline SHA-256 values · evidence: sections/backmatter.tex:8-9 · disposition: rubric M3
@@ -381,20 +382,21 @@ its remaining obligation is the rubric gate named.
 - d-154 [S] close when: d-121 closed · evidence: sections/supplement.tex:96 · disposition: verify
 - d-155 [—] close when: rubric M3 trace · evidence: sections/methods.tex:152-155 (201 words; split from d-095 2026-12-04; both arms p 0 from N 10 000 = results/laminar_e1b/e1b_result.json arm A and arm B p_value, n_draws; Clopper-Pearson 3.0e-4 as E1, methods.tex:146; t-interval assumptions moved from Results under d-014) · disposition: rubric M3
 - d-156 [—] close when: rubric M3 trace · evidence: sections/methods.tex:157 (173 words; split from d-095 2026-12-04; gate-3 arrays = D11 count-validated reruns, outside the repository and D6, SHA-256 in docs/laminar_motif/open51_a1/output_files.sha256, checkable not recoverable, 15/15 reproduced, receipt docs/receipts/e1_counts_reread_2026-12-04.md) · disposition: rubric M3
+- d-157 [—] close when: rubric M3 trace · evidence: sections/methods.tex:398 (EPH-1 ephaptic coupling Methods item: S10, Stage A 386d37b, Stage B 5af9eb2, D25) · disposition: rubric M3
 
 ## Counts
 
-- Rows: 156 (paragraph 113, table 18, figure 12, caption 12, bibliography 1); d-155 and d-156 added 2026-12-04 when the E1b Methods paragraph (d-095) was split.
-- Class: S 24 (scores 56-68), E 52 (75-89), none 80 (89).
-- Status: pending 76, done 80, semi-final 0, final 0.
-- Disposition (primary): fix 42, rubric M3 79, verify 14, Hamm decides 12, wait Test 9
+- Rows: 157 (paragraph 114, table 18, figure 12, caption 12, bibliography 1); d-155 and d-156 added 2026-12-04 when the E1b Methods paragraph (d-095) was split, and d-157 added 2026-12-04 for the EPH-1 Methods item.
+- Class: S 24 (scores 56-68), E 52 (75-89), none 81 (89).
+- Status: pending 76, done 81, semi-final 0, final 0.
+- Disposition (primary): fix 42, rubric M3 80, verify 14, Hamm decides 12, wait Test 9
   (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 wording applied 2026-12-04 (Hamm: Sites A-F): d-016, d-017,
   d-031 done; O7 ruled 2026-12-04 (INCONCLUSIVE retained): d-002, d-013, d-014, d-094 done.
-- Mean score: 82.05 (table, 2026-12-04, v3 after content fixes). Means across versions (v1 72.9, v2 77.18, v3
+- Mean score: 82.10 (table, 2026-12-04, v3 after Batch 5 content fixes). Means across versions (v1 72.9, v2 77.18, v3
   77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits, to 78.77
   the O1 and O4 fixes (d-018, d-048), to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation
   (d-002, d-013, d-014, d-094, d-095), to 79.62 the two rows from splitting the E1b paragraph (d-155, d-156), to 80.28 the O10 and O13
   search naming (d-053, d-054, d-109) with the O4 pointer d-050, to 80.42 the O10 pointer d-123, to 81.71
-  the O15, O6, O12, O5 and d-081 fixes (d-038, d-042, d-043, d-049, d-081, d-083, d-105, d-143, plus d-145 S->E), and to 82.05
-  the Mazzoni2015 primary-XML check (d-096) and fresh remote LFS verification (d-127), plus d-063 repetition removal and O20 Table 1 label (d-015).
+  the O15, O6, O12, O5 and d-081 fixes (d-038, d-042, d-043, d-049, d-081, d-083, d-105, d-143, plus d-145 S->E), to 82.05
+  the Mazzoni2015 primary-XML check (d-096) and fresh remote LFS verification (d-127), plus d-063 repetition removal and O20 Table 1 label (d-015), and to 82.10 the Batch 5 fixes (d-157 EPH-1 Methods, O17 4 M4 hashes, P1 RWS sign/units, P1 E0 pipeline-only reconciliation, O19 Mulvey2024 qualifier removal, backmatter 80-entry manifest and .mat hash verification).
   None is manuscript quality, which is the rubric score in quality_rubric.md.

@@ -55,7 +55,7 @@ def to_tex(tag: str, md: str) -> str:
         if sec == "Edges per rule":
             for i, c in enumerate(header):
                 if c.strip() == "Q (nS)":
-                    header[i] = "PORT_SPEC weight (nS)"
+                    header[i] = "PORT_SPEC wt (nS)"
                     has_port_spec_q = True
         elif sec == "Parameters" and len(header) == 5:
             for r in body_rows:

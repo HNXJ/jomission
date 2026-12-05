@@ -61,7 +61,7 @@ def test_edges_per_rule_q_header_and_note():
 | e_e_S | E to E | S | 2 | 2 | ampa | 100 |
 """
     tex_edges = d.to_tex("y_T8", md_edges)
-    assert r"\textbf{PORT\_SPEC weight (nS)}" in tex_edges
+    assert r"\textbf{PORT\_SPEC wt (nS)}" in tex_edges
     assert r"\textbf{Q (nS)}" not in tex_edges
     assert r"4 nS$\cdot$ms" in tex_edges and r"40 nS$\cdot$ms" in tex_edges
 

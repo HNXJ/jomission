@@ -369,7 +369,7 @@ its remaining obligation is the rubric gate named.
 - d-140 [—] close when: rubric M3 trace · evidence: results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_V0_architecture.png · disposition: rubric M3
 - d-141 [E] close when: Fig. 8 reference removed · evidence: sections/supplement.tex:19 · disposition: fix
 - d-142 [E] close when: caption states content, not the run tag only · evidence: tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:5 · disposition: fix
-- d-143 [—] close when: rubric M3 trace · evidence: scripts/details_md_to_tex.py; tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:22 ("PORT_SPEC weight (nS)"), :133-137 ("PORT_SPEC weight (Q) ..."), :190 (Conductance basis note giving Q_XY = weight x tau in nS·ms); triage O12 applied 2026-12-04 · disposition: rubric M3
+- d-143 [—] close when: rubric M3 trace · evidence: scripts/details_md_to_tex.py; tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:22 ("PORT_SPEC wt (nS)"), :133-137 ("PORT_SPEC weight (Q) ..."), :190 (Conductance basis note giving Q_XY = weight x tau in nS·ms); triage O12 applied 2026-12-04 · disposition: rubric M3
 - d-144 [E] close when: caption states content, not the run tag only · evidence: tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:63 · disposition: fix
 - d-145 [E] close when: d-074 closed (10 SOM rows) · evidence: tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:99-126; O12 Q rows closed with d-143 (2026-12-04) · disposition: fix
 - d-146 [—] close when: rubric M3 trace against results/viz/paper_w6/seed_diff.json · evidence: results/viz/paper_w6/seed_diff.png · disposition: rubric M3

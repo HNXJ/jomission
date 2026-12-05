@@ -13,7 +13,7 @@ Facts read from the repository at the candidate commit. Items marked UNKNOWN are
 ## JaxFNE versions
 
 - The manuscript states that each run record names JaxFNE 0.5.8 or 0.5.9 (`refs.bib`: tags v0.5.8 at 11957afa and
-  v0.5.9 at e0160dfc; concept DOI 10.5281/zenodo.21448155).
+  v0.5.9 at e0160dfc; concept DOI 10.5281/zenodo.21448155), and 0.5.10 (`41beee6`, GPU precision `highest`) for the EPH-1 runs behind D25.
 - `pyproject.toml` pins 0.5.8. Runs recorded as 0.5.9 therefore do not match the declared pin. This is a mismatch to
   resolve in the statement, not a fact to reconcile here.
 

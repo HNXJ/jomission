@@ -1,0 +1,51 @@
+{
+ "schema": "jomission.e0_controls.v1",
+ "seal": "docs/laminar_motif/SEAL_E0_CONTROLS.md",
+ "B_per_seed": 500,
+ "total_null_draws": 2500,
+ "total_oscillates": 0,
+ "max_null_peak_excess_E": 2.533137897955257,
+ "all_pass": true,
+ "per_seed": {
+  "1": {
+   "k1_converter_equal": true,
+   "k2_max_estimand_err": 0.0,
+   "B": 500,
+   "n_oscillates": 0,
+   "max_peak_excess_E": 2.4221018817666753,
+   "observed_peak_excess_E": 16.293689366029596
+  },
+  "2": {
+   "k1_converter_equal": true,
+   "k2_max_estimand_err": 0.0,
+   "B": 500,
+   "n_oscillates": 0,
+   "max_peak_excess_E": 2.3499581296548993,
+   "observed_peak_excess_E": 18.34602058465062
+  },
+  "3": {
+   "k1_converter_equal": true,
+   "k2_max_estimand_err": 0.0,
+   "B": 500,
+   "n_oscillates": 0,
+   "max_peak_excess_E": 2.083381900968874,
+   "observed_peak_excess_E": 20.797820476498632
+  },
+  "4": {
+   "k1_converter_equal": true,
+   "k2_max_estimand_err": 0.0,
+   "B": 500,
+   "n_oscillates": 0,
+   "max_peak_excess_E": 2.3960624408857627,
+   "observed_peak_excess_E": 14.435480293237017
+  },
+  "5": {
+   "k1_converter_equal": true,
+   "k2_max_estimand_err": 0.0,
+   "B": 500,
+   "n_oscillates": 0,
+   "max_peak_excess_E": 2.533137897955257,
+   "observed_peak_excess_E": 17.290530050485888
+  }
+ }
+}

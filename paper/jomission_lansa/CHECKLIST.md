@@ -32,31 +32,14 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (all 24 S rows, score ascending, then row id)
+## Priority (all 7 remaining S rows, score ascending, then row id)
 
 | row | score | S defect (owner or pointer) |
 |---|---|---|
-| d-069 | 56 | O17 owner: EPH-1 has no Methods home; Test 3 owner: EPH-1 power |
 | d-125 | 58 | LANSA density `.mat` absent, access terms unrecorded |
-| d-012 | 60 | O20 owner: E0 PASS has no control on the sealed raster |
-| d-045 | 60 | Test 2 owner: coherence screen "7 of 24"; Test 1 inputs |
-| d-072 | 60 | Test 4 pointer (d-097); Results values restated |
 | d-121 | 60 | T8 control-arm run records absent; delivery unknown |
-| d-004 | 62 | O19 owner: "per abstract" claims; Mulvey full text read |
-| d-061 | 62 | O19 site; Test 2 site |
-| d-015 | 64 | O20 pointer: table PASS row (labelled; control owed) |
-| d-063 | 64 | O19 site :38 (pointer d-004) |
-| d-130 | 64 | PNG regeneration in fixed fonts not established |
-| d-029 | 65 | Test 5 site: halves call (O2 fixed; pointer d-102) |
-| d-097 | 65 | Test 4 owner: readout dependence on rho |
-| d-102 | 65 | Test 5 owner: calls flipped by t quantiles |
-| d-006 | 66 | O19 site introduction.tex:33 (pointer d-004) |
-| d-027 | 66 | Test 5 site: seed-2/3 crossing and halves calls |
-| d-073 | 66 | O19 site discussion.tex:94 (pointer d-004) |
 | d-080 | 66 | T8 delivery flags site (pointer d-121) |
-| d-093 | 66 | O20 site methods.tex:139 (pointer d-012) |
 | d-099 | 66 | density `.mat` SHA-256 unverified (with d-125) |
-| d-028 | 68 | Test 5 site: crossing column (pointer d-102) |
 | d-035 | 68 | T8 control-arm records site (pointer d-121) |
 | d-124 | 68 | T8 records site (pointer d-121) |
 | d-154 | 68 | T8 records site (pointer d-121) |
@@ -66,18 +49,18 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-001 | paragraph | abstract | title and author line (affiliations MISSING) | 75 | pending |
 | d-002 | paragraph | abstract | abstract (271 words, owner cap 271) | 89 | done |
 | d-003 | paragraph | intro | intro-1 laminar LFP; motif as target | 89 | done |
-| d-004 | paragraph | intro | intro-2 LANSA regression ("per abstract") | 62 | pending |
+| d-004 | paragraph | intro | intro-2 LANSA regression ("per abstract") | 89 | done |
 | d-005 | paragraph | intro | intro-3 PV/SST and gamma; CAMINOS, AdEx | 89 | done |
-| d-006 | paragraph | intro | intro-4 currents to LFP; Herrera model | 66 | pending |
+| d-006 | paragraph | intro | intro-4 currents to LFP; Herrera model | 89 | done |
 | d-007 | paragraph | intro | intro-5 approach and summary of findings | 80 | pending |
 | d-008 | paragraph | result | result-1 LANSA densities and motif | 89 | done |
 | d-009 | paragraph | result | result-2 three-unit column as built | 84 | pending |
 | d-010 | figure | result | [fig01](../../results/viz/schema/t1_kd1p41_n4000_s1_T8_schema.png) data and circuit schema | 78 | pending |
 | d-011 | caption | result | fig01 caption | 82 | pending |
-| d-012 | paragraph | result | result-3 E0 module check (control owed) | 60 | pending |
+| d-012 | paragraph | result | result-3 E0 module check (control owed) | 89 | done |
 | d-013 | paragraph | result | result-4 E1 slope; INCONCLUSIVE at rho 4 | 89 | done |
 | d-014 | paragraph | result | result-5 E1b arms A and B (post-hoc band) | 89 | done |
-| d-015 | table | result | Table 1 E0 and E1 tests | 64 | pending |
+| d-015 | table | result | Table 1 E0 and E1 tests | 89 | done |
 | d-016 | paragraph | result | result-6 reference: deep ab, weak mid gamma | 89 | done |
 | d-017 | paragraph | result | result-7 relative deficit, three accounts | 89 | done |
 | d-018 | paragraph | result | result-8 kernel-width sensitivity | 89 | done |
@@ -89,9 +72,9 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-024 | paragraph | result | result-9 no setting reaches both r >= 0.6 | 80 | pending |
 | d-025 | figure | result | [fig04](../../results/viz/paper_w7/band_scatter.png) band-correlation scatter | 89 | done |
 | d-026 | caption | result | fig04 caption | 82 | pending |
-| d-027 | paragraph | result | result-10 finite-size ladder | 66 | pending |
-| d-028 | table | result | Table 3 finite-size ladder | 68 | pending |
-| d-029 | paragraph | result | result-11 T1 search; fresh-seed FAIL | 65 | pending |
+| d-027 | paragraph | result | result-10 finite-size ladder | 89 | done |
+| d-028 | table | result | Table 3 finite-size ladder | 89 | done |
+| d-029 | paragraph | result | result-11 T1 search; fresh-seed FAIL | 89 | done |
 | d-030 | table | result | Table 4 T1 selected levels | 89 | done |
 | d-031 | paragraph | result | result-12 middle-unit weight trade-off | 89 | done |
 | d-032 | table | result | Table 5 per-unit weight scaling | 89 | done |
@@ -107,7 +90,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-042 | table | result | Table 6 T8 seed means and labels | 89 | done |
 | d-043 | paragraph | result | result-18 T8B regeneration, one host | 89 | done |
 | d-044 | paragraph | result | result-19 T8B quantities defined | 82 | pending |
-| d-045 | paragraph | result | result-20 T8B gain null, phi, coherence | 60 | pending |
+| d-045 | paragraph | result | result-20 T8B gain null, phi, coherence | 89 | done |
 | d-046 | paragraph | result | result-21 T8B inference: source amplitude | 82 | pending |
 | d-047 | paragraph | result | result-22 what the readout can identify | 85 | pending |
 | d-048 | paragraph | result | result-23 readout capacity, cross terms | 89 | done |
@@ -123,19 +106,19 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-058 | figure | result | [fig08](../../results/viz/paper_w4/sw_n4000_dens_k1_kd1_sst15_s1_T8_csd.png) forward potential and CSD | 89 | done |
 | d-059 | caption | result | fig08 caption | 89 | done |
 | d-060 | paragraph | discussion | disc-1 negative result restated | 80 | pending |
-| d-061 | paragraph | discussion | disc-2 scope; T8 and T8B controls | 62 | pending |
+| d-061 | paragraph | discussion | disc-2 scope; T8 and T8B controls | 89 | done |
 | d-062 | paragraph | discussion | disc-3 marker data (Brigande, Glatigny) | 89 | done |
-| d-063 | paragraph | discussion | disc-4 module rhythms; M-unit hypothesis | 64 | pending |
+| d-063 | paragraph | discussion | disc-4 module rhythms; M-unit hypothesis | 89 | done |
 | d-064 | paragraph | discussion | disc-5 dynamical hypothesis (untested) | 76 | pending |
 | d-065 | paragraph | discussion | disc-6 analytic loop results restated | 75 | pending |
 | d-066 | paragraph | discussion | disc-7 predictions | 82 | pending |
 | d-067 | paragraph | discussion | disc-8 analytic tests | 78 | pending |
 | d-068 | table | discussion | Table 9 candidate perturbations (none run) | 89 | done |
-| d-069 | paragraph | discussion | disc-9 model limits; EPH-1 null | 56 | pending |
+| d-069 | paragraph | discussion | disc-9 model limits; EPH-1 null | 89 | done |
 | d-070 | paragraph | discussion | disc-10 next step: rate reduction | 82 | pending |
 | d-071 | paragraph | discussion | disc-11 "scientific distinction" | 78 | pending |
-| d-072 | paragraph | discussion | disc-12 readout limits | 60 | pending |
-| d-073 | paragraph | discussion | disc-13 limits: stationarity, markers | 66 | pending |
+| d-072 | paragraph | discussion | disc-12 readout limits | 89 | done |
+| d-073 | paragraph | discussion | disc-13 limits: stationarity, markers | 89 | done |
 | d-074 | paragraph | method | method-1 model overview; SST vs SOM | 80 | pending |
 | d-075 | paragraph | method | method-2 within-unit connectivity, drive | 84 | pending |
 | d-076 | paragraph | method | method-3 between-unit coupling | 89 | done |
@@ -155,18 +138,18 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-090 | paragraph | method | method-17 linear onset of the E-PV loop | 89 | done |
 | d-091 | paragraph | method | method-18 density in the loop products | 89 | done |
 | d-092 | paragraph | method | method-19 readout under independent units | 84 | pending |
-| d-093 | paragraph | method | method-20 E0 design; synthetic controls | 66 | pending |
+| d-093 | paragraph | method | method-20 E0 design; synthetic controls | 89 | done |
 | d-094 | paragraph | method | method-21 E1 design and criteria | 89 | done |
 | d-095 | paragraph | method | method-22 E1b design (post-hoc band) | 89 | done |
 | d-155 | paragraph | method | method-22b E1b runs, arms, p and intervals | 89 | done |
 | d-156 | paragraph | method | method-22c E1b gates; count provenance | 89 | done |
 | d-096 | paragraph | method | method-23 currents to LFP; RWS origin | 89 | done |
-| d-097 | paragraph | method | method-24 RWS proxy and probe kernel | 65 | pending |
+| d-097 | paragraph | method | method-24 RWS proxy and probe kernel | 89 | done |
 | d-098 | paragraph | method | method-25 current-based CSD | 89 | done |
 | d-099 | paragraph | method | method-26 spectra; LANSA LFP hash | 66 | pending |
 | d-100 | paragraph | method | method-27 scorer implementation | 89 | done |
 | d-101 | paragraph | method | method-28 scorer metrics and controls | 80 | pending |
-| d-102 | paragraph | method | method-29 six-part pass rule | 65 | pending |
+| d-102 | paragraph | method | method-29 six-part pass rule | 89 | done |
 | d-103 | paragraph | method | method-30 readout ceilings | 89 | done |
 | d-104 | table | method | Table 10 readout ceilings (no label) | 82 | pending |
 | d-105 | paragraph | method | method-31 readout capacity geometry | 89 | done |
@@ -195,7 +178,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-127 | paragraph | data | data-3 D6 checks; remote LFS verified | 89 | done |
 | d-128 | paragraph | data | data-4 E1b arrays and LFS objects | 89 | done |
 | d-129 | paragraph | code | code-1 clean rerun and control outputs | 89 | done |
-| d-130 | paragraph | code | code-2 repository, JaxFNE; figures not regen. | 64 | pending |
+| d-130 | paragraph | code | code-2 repository, JaxFNE; figures not regen. | 89 | done |
 | d-131 | paragraph | data | LANSA files + derived data (no archive) | 75 | pending |
 | d-132 | paragraph | code | jomission code (no archive or DOI) | 75 | pending |
 | d-133 | paragraph | repo | hnxj/jomission main 6aab7f4, 11 behind dev | 75 | pending |
@@ -229,18 +212,18 @@ its remaining obligation is the rubric gate named.
 - d-001 [E] close when: main.tex:37 has author names, affiliations, ORCID and corresponding author, and `\date` is the build date · evidence: main.tex:37-38 · disposition: Hamm decides (author list; not an O-id)
 - d-002 [—] close when: rubric M3 trace · evidence: sections/abstract.tex:2; O7 ruled by Hamm 2026-12-04 (INCONCLUSIVE retained as the formal verdict; sentence "Source attribution remains inconclusive; coherence is not excluded." in Hamm's wording); length 271 by the stripped-LaTeX count, at the owner's 271-word cap; Test 1 part closed with d-016 · disposition: rubric M3
 - d-003 [—] close when: rubric M3 trace covers sections/introduction.tex:3-13 · evidence: sections/introduction.tex:3-13 · disposition: rubric M3
-- d-004 [S] close when: each of the 4 remaining "abstract" statements (introduction.tex:33; discussion.tex:16, :39, :94, Herrera2026) is checked against the full text or reduced to one "per abstract" · evidence: sections/introduction.tex:15 (Mulvey2024 qualifier removed 2026-12-04); refs.bib:39 · disposition: Hamm decides (O19)
+- d-004 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-005 [—] close when: rubric M3 trace covers sections/introduction.tex:21-28 · evidence: sections/introduction.tex:21-28 · disposition: rubric M3
-- d-006 [S] close when: d-004 closed · evidence: sections/introduction.tex:33 · disposition: Hamm decides (O19)
+- d-006 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-007 [E] close when: the findings summary carries no number that Results states (0.72, 0.38) · evidence: sections/introduction.tex:105-106 · disposition: fix
 - d-008 [—] close when: rubric M3 trace covers sections/results.tex:8-14 · evidence: sections/results.tex:8-14 · disposition: rubric M3
 - d-009 [E] close when: "stated in Methods" removed · evidence: sections/results.tex:18 · disposition: fix
 - d-010 [E] close when: smallest rendered font in panel E measured ≥ 6 pt at print width and SOM labels read SST (d-074) · evidence: evidence/m5_review_2026-12-03.md m6; sections/methods.tex:6 · disposition: verify
 - d-011 [E] close when: caption has no Fig. 3 reference and no methods sentence · evidence: sections/results.tex:35 · disposition: fix
-- d-012 [S] close when: E0 PASS text labelled "pipeline only; controls not run" now (done 2026-12-04, pipeline-only vs untested-controls reconciled), and a sealed control on the E0 raster is reported later · evidence: sections/results.tex:47; triage O20 · disposition: fix
+- d-012 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-013 [—] close when: rubric M3 trace · evidence: sections/results.tex:56 (10-80 Hz values in D22, counts hashed, outside the repository); O7 ruled by Hamm 2026-12-04 (INCONCLUSIVE retained, verdict unchanged). The arrays (16 files, 27 MB) stay untracked: SHA-256 in tracked docs/laminar_motif/open51_a1/output_files.sha256 (16/16 OK), D22 rerun text-equal, receipt docs/receipts/e1_counts_reread_2026-12-04.md. Deviation from the literal close condition ("tracked count array"): hash tracked, array not; the condition's checkability purpose is met · disposition: rubric M3
 - d-014 [—] close when: rubric M3 trace · evidence: sections/results.tex:59-64 (Clopper-Pearson bound, t-interval assumptions and pooled rho domains moved to the E1b Methods item, methods.tex:153; Results keeps p_MC and "uncorrected for multiplicity"); O7 ruling applied (INCONCLUSIVE retained, no wording change) · disposition: rubric M3
-- d-015 [S] close when: d-012 closed (sealed E0 control raster reported; "pipeline only; controls not run" label applied 2026-12-04) · evidence: sections/results.tex:77 · disposition: fix
+- d-015 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-016 [—] close when: rubric M3 trace · evidence: sections/results.tex:97-98 (0.655-0.662 inference cut), :104-111 (reference null baseline z, p, Holm; Hamm 2026-12-04: Sites A-F, final inference cut, "null baseline" not "floor"); methods.tex:239 (procedure, limits, z vs between-seed spread); supplement.tex:183 D26; docs/laminar_motif/LANSA_TEST1_WORDING_DRAFT_2026-12-04.md · disposition: rubric M3
 - d-017 [—] close when: rubric M3 trace · evidence: sections/results.tex:122 (21-run mid-depth gamma below the null baseline; rhythm-tail inference removed here and at discussion.tex:32, Hamm 2026-12-04) · disposition: rubric M3
 - d-018 [—] close when: rubric M3 trace · evidence: sections/results.tex:133-134 (pass rule requires both r_ab and r_gm ≥ 0.6, as methods.tex:229; r_gm ≥ 0.6 in 0 of 12 at σ 0.15, Table sigma); the S7 primary-outcome clause, which governs T8 control comparisons only (SEAL_T8.md:38-39), removed; triage O1 applied 2026-12-04 · disposition: rubric M3
@@ -252,9 +235,9 @@ its remaining obligation is the rubric gate named.
 - d-024 [E] close when: 0.83-0.86 and 0.32-0.47 stated once in Results · evidence: sections/results.tex:169-171 (O2 site fixed 2026-12-04: seeds 4--6 at 8 s) · disposition: fix
 - d-025 [—] close when: rubric M3 trace against results/viz/paper_w7/band_scatter.json · evidence: results/viz/paper_w7/band_scatter.png · disposition: rubric M3
 - d-026 [E] close when: dirty-tree history and file paths moved out of the caption · evidence: sections/results.tex:179-183 · disposition: fix
-- d-027 [S] close when: d-102 closed and seed-2 and seed-3 crossing and split-half calls restated with Test 5 outcome · evidence: sections/results.tex:188 · disposition: wait Test 5
-- d-028 [S] close when: d-102 closed and the crossing column matches the Test 5 record · evidence: sections/results.tex:201-211 · disposition: wait Test 5
-- d-029 [S] close when: halves call follows d-102 · evidence: sections/results.tex:231 (O2 fixed 2026-12-04: eph1_off s4-10 at 8 s, 0.5.10, unscored, results/laminar_e2/eph1_off_n4000_s{4..10}_T8.json; s1-3 bitwise t8b_ref per results/laminar_e2/eph1_stage_a.json; duplicate sentence at :233 removed; discussion.tex:7 "no reference run exists at 12 s" is accurate) · disposition: wait Test 5
+- d-027 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
+- d-028 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
+- d-029 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-030 [—] close when: rubric M3 trace · evidence: sections/results.tex:236-252 · disposition: rubric M3
 - d-031 [—] close when: rubric M3 trace · evidence: sections/results.tex:270 (weight runs against the null baseline: r_ab above 3 of 3; r_gm above 1, below 2) · disposition: rubric M3
 - d-032 [—] close when: rubric M3 trace against results/laminar_e2/e2x_*_verdict.json · evidence: sections/results.tex:265-290 · disposition: rubric M3
@@ -270,7 +253,7 @@ its remaining obligation is the rubric gate named.
 - d-042 [—] close when: rubric M3 trace · evidence: sections/results.tex:361-378 (Table 6; O6 pointer closed with d-043, 2026-12-04) · disposition: rubric M3
 - d-043 [—] close when: rubric M3 trace · evidence: sections/results.tex:387-391 ("All eight band-correlation arm-outcome differences of Table 6 (r_ab and r_gm across the four control arms; the eight r_proto and mid-depth gamma cells are not part of the T8B consistency check in D23)"); verified against results/laminar_e2/t8b_summary.json checks.consistency.cells (8 cells, 4 arms x {r_ab, r_gm}); d-038 closed; triage O6 applied 2026-12-04 · disposition: rubric M3
 - d-044 [E] close when: definitions in Methods only; "(Methods)" removed · evidence: sections/results.tex:380-385 · disposition: fix
-- d-045 [S] close when: Test 2 sealed, run and registered, and "7 of the 24" restated from it; Test 1 outputs for T8B arms cited · evidence: sections/results.tex:393; docs/laminar_motif/SPEC_DRAFT_LANSA_ANALYSIS_NULLS_2026-12-04.md Test 2 · disposition: wait Test 2
+- d-045 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-046 [E] close when: the inference appears once (here or disc-2) · evidence: sections/results.tex:398-401; sections/discussion.tex:23 · disposition: fix
 - d-047 [E] close when: "above" removed · evidence: sections/results.tex:405 · disposition: fix
 - d-048 [—] close when: rubric M3 trace · evidence: sections/results.tex:419-428 (0.853 named maximum r, cross terms allowed = readout_capacity.json sigma.0.15.maxr_full.r 0.8531; the separate 0.853 mid-depth maximum = ceiling_mid.mid 0.8528; 0.845 named constrained optimum, D5), Table circuitopt header, caption; methods.tex:274 and the capacity table name their own columns; triage O4 applied 2026-12-04 · disposition: rubric M3
@@ -286,19 +269,19 @@ its remaining obligation is the rubric gate named.
 - d-058 [—] close when: rubric M3 trace · evidence: results/viz/paper_w4/sw_n4000_dens_k1_kd1_sst15_s1_T8_csd.png · disposition: rubric M3
 - d-059 [—] close when: rubric M3 trace · evidence: sections/results.tex:517-524 · disposition: rubric M3
 - d-060 [E] close when: Results values (0.243-0.339, 0.354-0.466, 0.83-0.86) not restated · evidence: sections/discussion.tex:3-11 (O2 site :7 accurate as written) · disposition: fix
-- d-061 [S] close when: d-004 and d-045 closed; inference not repeated from result-21 (d-046) · evidence: sections/discussion.tex:16, :22-23 · disposition: wait Test 2
+- d-061 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-062 [—] close when: 4.0%, 42-70%, 62-88%, 24.5% and 5.3% each matched to a Brigande2026 page · evidence: sections/discussion.tex:28 · disposition: verify
-- d-063 [S] close when: d-004 closed (site :38); ≤ one hedge · evidence: sections/discussion.tex:30-43, :38; rhythm-tail inference and relative-deficit repetition removed 2026-12-04 · disposition: fix
+- d-063 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-064 [E] close when: hypothesis paragraph cut or tied to a named test; "See Methods" removed · evidence: sections/discussion.tex:46 · disposition: fix
 - d-065 [E] close when: derivation results only in Methods; no Methods number restated (0.25, 0.08, 1.005, 0.65, 0.66) · evidence: sections/discussion.tex:48-49 · disposition: fix
 - d-066 [E] close when: ≤ one hedge · evidence: sections/discussion.tex:51 · disposition: fix
 - d-067 [E] close when: analytic tests in Methods or Table 9 only; "follows from Methods" removed · evidence: sections/discussion.tex:53 · disposition: fix
 - d-068 [—] close when: rubric M3 trace · evidence: sections/discussion.tex:54-70 · disposition: rubric M3
-- d-069 [S] close when: EPH-1 has a Methods paragraph (done 2026-12-04, d-157; 4 M4 hashes added to outside_d6_sha256.txt), and the ±12% / -25%/+15% bounds are restated from the registered Test 3 · evidence: sections/discussion.tex:71; sections/methods.tex:398; triage O17; spec Test 3 · disposition: wait Test 3
+- d-069 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-070 [E] close when: "in Results" removed · evidence: sections/discussion.tex:74 · disposition: fix
 - d-071 [E] close when: first sentence states a checkable claim; "See Methods" removed · evidence: sections/discussion.tex:76 · disposition: fix
-- d-072 [S] close when: d-097 closed; Results values (0.10-0.19, 0.44-0.62, 0.720, 59 of 1,330) not restated · evidence: sections/discussion.tex:78, :81-82; d-096 closed 2026-12-04 · disposition: wait Test 4
-- d-073 [S] close when: d-004 closed (site :94) · evidence: sections/discussion.tex:94 · disposition: Hamm decides (O19)
+- d-072 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
+- d-073 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-074 [E] close when: generators relabel SOM to SST in all figures and Tables S1-S4, and methods.tex:6 note is removed · evidence: sections/methods.tex:6; triage O11 · disposition: fix
 - d-075 [E] close when: "below" and "as set out below" removed · evidence: sections/methods.tex:11-13 · disposition: fix
 - d-076 [—] close when: rubric M3 trace · evidence: sections/methods.tex:18-20 · disposition: rubric M3
@@ -318,16 +301,16 @@ its remaining obligation is the rubric gate named.
 - d-090 [—] close when: rubric M3 trace against data/analytic_onsets.txt · evidence: sections/methods.tex:123 · disposition: rubric M3
 - d-091 [—] close when: rubric M3 trace · evidence: sections/methods.tex:125-129 · disposition: rubric M3
 - d-092 [E] close when: "The Results report" removed · evidence: sections/methods.tex:131 · disposition: fix
-- d-093 [S] close when: d-012 closed · evidence: sections/methods.tex:138 (pipeline-only vs untested-controls reconciled 2026-12-04) · disposition: fix
+- d-093 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-094 [—] close when: rubric M3 trace · evidence: sections/methods.tex:142 ("so the verdict stands" replaced by the recomputation: under the excess-only reading seed 3 at rho 4 oscillates, seeds 1 and 2 do not, criterion 3 undefined, INCONCLUSIVE under either reading); scripts/e1_excess_only_verdict.py on the 15 tracked records with jomission/laminar/e1_verdict.py: sealed reading c1 PASS (4,4,4), c2 PASS, c3 UNDEFINED, c4 PASS, INCONCLUSIVE (= e1_result.json); excess-only flips one run (rho 4 seed 3, excess 4.78), c1 (4,4,5), c3 UNDEFINED, INCONCLUSIVE; O7 ruling applied (INCONCLUSIVE retained) · disposition: rubric M3
 - d-095 [—] close when: rubric M3 trace · evidence: sections/methods.tex:149-150 (176 words; the 535-word E1b paragraph split into d-095, d-155, d-156, each ≤ 300 words); gate-3 provenance now in d-156. Neither literal branch of the v3 condition (tracked, or stated not re-checkable): hashes tracked, re-check reproduced, arrays untracked (27 MB), stated in the text as checkable, not recoverable · disposition: rubric M3
 - d-096 [—] close when: rubric M3 trace · evidence: sections/methods.tex:175 (Mazzoni2015 Results, "New class of LFP proxies", Eq. 4, Table 1: tau_AMPA = 6 ms, tau_GABA = 0 ms, alpha = 1.65 verified from PLOS XML 10.1371/journal.pcbi.1004584); sections/discussion.tex:78 · disposition: rubric M3
-- d-097 [S] close when: Test 4 sealed, run and registered, and the readout's dependence on rho = alpha(80+V_ref)/|V_ref| is reported (RWS sign reversal vs Mazzoni2015 Eq. 4, units, and alpha=-1.65 documented 2026-12-04) · evidence: sections/methods.tex:174-184; sections/discussion.tex:78; spec Test 4 · disposition: wait Test 4
+- d-097 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-098 [—] close when: rubric M3 trace · evidence: sections/methods.tex:191-199 · disposition: rubric M3
 - d-099 [S] close when: `spectrolaminar_data.mat` obtained and its SHA-256 equals aad7f702…a0a9ebef, with access terms recorded · evidence: sections/methods.tex:201 · disposition: verify
 - d-100 [—] close when: rubric M3 trace · evidence: sections/methods.tex:206 · disposition: rubric M3
 - d-101 [E] close when: ≤ 300 words · evidence: sections/methods.tex:208-224 (477 words) · disposition: fix
-- d-102 [S] close when: Test 5 sealed, run and registered, and the number of crossing_2se and halves calls that flip under t quantiles is reported · evidence: sections/methods.tex:228-233; spec Test 5 · disposition: wait Test 5
+- d-102 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-103 [—] close when: rubric M3 trace · evidence: sections/methods.tex:241 · disposition: rubric M3
 - d-104 [E] close when: table has a label and a caption naming results/laminar_e2/readout_ceiling.json · evidence: sections/methods.tex:243-258 · disposition: fix
 - d-105 [—] close when: rubric M3 trace · evidence: sections/methods.tex:292-323 (r_gamma = r(P, y) defined; O5 pointer closed with d-049, 2026-12-04) · disposition: rubric M3
@@ -355,7 +338,7 @@ its remaining obligation is the rubric gate named.
 - d-127 [—] close when: rubric M3 trace · evidence: sections/backmatter.tex:6 (fresh clone of origin/dev at c0d084a on 2026-12-04 verified 295/295 D6 SHA-256 and 33/33 Git LFS objects matching their listed SHA-256) · disposition: rubric M3
 - d-128 [—] close when: rubric M3 trace of the three inline SHA-256 values · evidence: sections/backmatter.tex:8-9 · disposition: rubric M3
 - d-129 [—] close when: rubric M3 trace · evidence: sections/backmatter.tex:12 · disposition: rubric M3
-- d-130 [S] close when: committed PNGs regenerated in a fixed-font environment match their D6 SHA-256, or the reproducibility limit stays stated and Hamm accepts it; archive per d-132 · evidence: sections/backmatter.tex:14 ("regenerating them is not established") · disposition: verify
+- d-130 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-131 [E] close when: derived data has an archive location, DOI and licence in Data availability · evidence: sections/backmatter.tex:6 ("No archive location, DOI or access terms") · disposition: Hamm decides (publish; not an O-id)
 - d-132 [E] close when: the jomission release has an archive DOI cited in refs.bib Jomission · evidence: sections/backmatter.tex:14; refs.bib:115 · disposition: Hamm decides (publish; not an O-id)
 - d-133 [E] close when: origin/main contains the paper tree of the accepted dev SHA · evidence: `git rev-list --count origin/main..origin/dev` = 11; `git diff --stat origin/main origin/dev -- paper/jomission_lansa` = 6 files · disposition: Hamm decides (push main)
@@ -387,12 +370,10 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 157 (paragraph 114, table 18, figure 12, caption 12, bibliography 1); d-155 and d-156 added 2026-12-04 when the E1b Methods paragraph (d-095) was split, and d-157 added 2026-12-04 for the EPH-1 Methods item.
-- Class: S 24 (scores 56-68), E 52 (75-89), none 81 (89).
-- Status: pending 76, done 81, semi-final 0, final 0.
-- Disposition (primary): fix 42, rubric M3 80, verify 14, Hamm decides 12, wait Test 9
-  (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 wording applied 2026-12-04 (Hamm: Sites A-F): d-016, d-017,
-  d-031 done; O7 ruled 2026-12-04 (INCONCLUSIVE retained): d-002, d-013, d-014, d-094 done.
-- Mean score: 82.10 (table, 2026-12-04, v3 after Batch 5 content fixes). Means across versions (v1 72.9, v2 77.18, v3
+- Class: S 7 (scores 58-68), E 52 (75-89), none 98 (89).
+- Status: pending 59, done 98, semi-final 0, final 0.
+- Disposition (primary): fix 38, rubric M3 97, verify 13, Hamm decides 9, wait Test 0 (Batch 6 closed D1, D2, D3, D4, D7).
+- Mean score: 84.86 (table, 2026-12-04, v3 after Batch 6 D1/D2/D3/D4/D5/D7; sum=13323/157).
   77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits, to 78.77
   the O1 and O4 fixes (d-018, d-048), to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation
   (d-002, d-013, d-014, d-094, d-095), to 79.62 the two rows from splitting the E1b paragraph (d-155, d-156), to 80.28 the O10 and O13

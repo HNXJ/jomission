@@ -9,7 +9,7 @@
 
 \begin{figure}[tbp]
 \centering
-\cell{1.0\linewidth}{../../results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_V0_architecture.png}{architecture}\\[0.5em]
+\cell{0.95\linewidth}{../../results/viz/paper_fonts_2026-12-04/sw_n4000_dens_k1_kd1_sst15_s1_T8_V0_architecture.png}{architecture}\\[0.4em]
 \cell{0.78\linewidth}{../../results/viz/s1/sw_n4000_dens_k1_kd1_sst15_s1_T8_refmap.png}{LFP and SL map}
 \caption{Reference column \texttt{e2\_3unit\_n4000\_dens\_k1\_kd1\_sst15}, seed 1, 8 s. Top: architecture
 as built, drawn by \texttt{scripts/\allowbreak e2\_paper\_block.py}, at the full text width so its labels print at 6.5--7.0 pt. Bottom: relative power, the RWS-probe signal of each unit divided by its E cell count, normalized to its maximum over depth at each
@@ -145,6 +145,13 @@ C32 & CAMINOS estimators (ea72109) & \path{jomission/laminar/caminos_analysis.py
 C33 & analytic onsets, with its tests (5e9d7b9) & \path{scripts/e2_analytic_onsets.py} \\
 C34 & T8 paired differences and t-intervals for Table~\ref{tab:t8paired} (78c687e) & \path{scripts/t8_paired_intervals.py} \\
 C35 & E1 verdict under the stored and the excess-only oscillation calls (a6e7c25) & \path{scripts/e1_excess_only_verdict.py} \\
+C36 & Test 4 RWS sign reversal, spectral decomposition and 42-point scan & \path{scripts/lansa_nulls_rws_scan.py} \\
+C37 & E0 sealed-raster converter and rate-matched Poisson controls & \path{scripts/run_e0_controls_additive.py} \\
+C38 & Test 2 T8B circular-shift coherence null & \path{scripts/lansa_nulls_coh.py} \\
+C39 & Test 3 EPH-1 exhaustive sign-flip power and TOST equivalence & \path{scripts/lansa_nulls_eph1_power.py} \\
+C40 & Test 5 small-sample $t$-quantile sensitivity & \path{scripts/lansa_nulls_t_sens.py} \\
+C41 & figure rendered font audit at print width & \path{scripts/audit_lansa_figure_fonts.py} \\
+C42 & local Zenodo Class-A archive stager & \path{scripts/build_lansa_zenodo_package.py} \\
 \multicolumn{3}{@{}l}{\textit{Seals}: pre-registration, commit first added} \\
 S1 & E0 (757c6a7) & \path{docs/laminar_motif/E0_SEAL.md} \\
 S2 & E1 (e944198) & \path{docs/laminar_motif/E1_SEAL.md} \\
@@ -156,6 +163,11 @@ S7 & T8 density and SST/PV controls, 8aa14d5 and final 6dc8a38 & \path{docs/lami
 S8 & E1b 10--80 Hz peak band; band-floor arm at fixed inhibitory count and fixed-PV arm; first added 37393ff and sealed 4c99e05 & \path{docs/laminar_motif/E1B_SEAL.md} \\
 S9 & T8B regeneration of the five T8 arms on one host and gain decomposition (b41b1d1); definitions in \path{docs/laminar_motif/SEAL_T8A.md}; SHA-256 of both in \path{data/outside\_d6\_sha256.txt} & \path{docs/laminar_motif/SEAL_T8B.md} \\
 S10 & EPH-1 ephaptic coupling seal, revision 13 (449d31e); SHA-256 in \path{data/outside_d6_sha256.txt} & \path{docs/laminar_motif/SEAL_EPH1.md} \\
+S11 & Test 4 RWS sign reversal and signed $\rho$ scan (045f991); SHA-256 in \path{data/outside_d6_sha256.txt} & \path{docs/laminar_motif/SEAL_RWS_SCAN.md} \\
+S12 & E0 sealed-raster controls (045f991); SHA-256 in \path{data/outside_d6_sha256.txt} & \path{docs/laminar_motif/SEAL_E0_CONTROLS.md} \\
+S13 & Test 2 T8B circular-shift coherence null (045f991); SHA-256 in \path{data/outside_d6_sha256.txt} & \path{docs/laminar_motif/SEAL_NULL_COH.md} \\
+S14 & Test 3 EPH-1 power and TOST equivalence (045f991); SHA-256 in \path{data/outside_d6_sha256.txt} & \path{docs/laminar_motif/SEAL_EPH1_POWER.md} \\
+S15 & Test 5 small-sample $t$-quantile sensitivity (045f991); SHA-256 in \path{data/outside_d6_sha256.txt} & \path{docs/laminar_motif/SEAL_T_SENS.md} \\
 \multicolumn{3}{@{}l}{\textit{Derived data, version-controlled}} \\
 D1 & mid-depth relative gamma per run, clean rerun (primary) & \path{paper/jomission_lansa/data/mid_gamma_clean_01891ac.json} \\
 D2 & cross terms and kernel width, clean rerun (primary) & \path{paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json} \\
@@ -183,6 +195,13 @@ D23 & T8B checks, per-seed decomposition and labels, with the result receipt \pa
 D24 & Table~\ref{tab:t8paired} values, from \rec{D8} by \rec{C34}, and \path{tables/t8_paired.tex}; SHA-256 of both in \path{data/outside\_d6\_sha256.txt} & \path{paper/jomission_lansa/data/t8_paired_intervals.json} \\
 D25 & EPH-1 result receipt, Stage~A/B records (\path{results/laminar_e2/eph1_stage_a.json}, \path{eph1_stage_b.json}) and laminar bounds verification (\path{docs/receipts/eph1_laminar_bounds_2026-12-03.json}); SHA-256 of all four in \path{data/outside_d6_sha256.txt} & \path{docs/receipts/eph1_result.md} \\
 D26 & independent-spiking null baseline (Test 1): per-run nulls in the same folder and the receipt \path{docs/receipts/null_poisson_2026-12-04.md}; SHA-256 of both in \path{data/outside\_d6\_sha256.txt} & \path{results/lansa_nulls/poisson/summary.json} \\
+D27 & Test 4 RWS sign reversal and 42-point scan, with \path{results/lansa_nulls/rws_scan/grid_42.json} and receipt \path{docs/receipts/null_rws_scan_2026-12-04.md}; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{results/lansa_nulls/rws_scan/summary.json} \\
+D28 & E0 sealed-raster controls, with receipt \path{docs/receipts/e0_controls_2026-12-04.md}; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{results/laminar_e0/e0_controls_2026-12-04.json} \\
+D29 & Test 2 coherence circular-shift null, with receipt \path{docs/receipts/null_coh_2026-12-04.md}; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{results/lansa_nulls/coh/summary.json} \\
+D30 & Test 3 EPH-1 power and TOST equivalence, with receipt \path{docs/receipts/null_eph1_power_2026-12-04.md}; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{results/lansa_nulls/eph1_power/summary.json} \\
+D31 & Test 5 $t$-quantile sensitivity, with receipt \path{docs/receipts/null_t_sens_2026-12-04.md}; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{results/lansa_nulls/t_sens/summary.json} \\
+D32 & figure rendered font audit at print width ($\ge 6.0$ pt); SHA-256 of receipt and 3 regenerated PNGs in \path{data/outside_d6_sha256.txt} & \path{docs/receipts/figure_font_audit_2026-12-04.md} \\
+D33 & local Zenodo Class-A staging verification; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{docs/receipts/zenodo_staging_2026-12-04.md} \\
 \multicolumn{3}{@{}l}{\textit{Run records, hashed in D6}} \\
 R1 & E0 result & \path{results/laminar_e0/e0_result.json} \\
 R2 & E1 result & \path{results/laminar_e1/e1_result.json} \\

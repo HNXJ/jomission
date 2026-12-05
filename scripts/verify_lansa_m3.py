@@ -344,7 +344,7 @@ def main() -> int:
     backmatter_tex = (PAPER / "sections" / "backmatter.tex").read_text(encoding="utf-8")
     rec("sections/backmatter.tex", 6, "D6 count 295", 295, "paper/jomission_lansa/data/sources_sha256.txt", n_d6, n_d6 == 295)
     rec("sections/backmatter.tex", 4, "o38s count 353", 353, "paper/jomission_lansa/data/o38s_sha256.txt", n_o38, n_o38 == 353)
-    rec("sections/backmatter.tex", 4, "outside_d6 count 80", 80, "paper/jomission_lansa/data/outside_d6_sha256.txt", n_od6, n_od6 == 80 and "all 80 entries" in backmatter_tex)
+    rec("sections/backmatter.tex", 4, "outside_d6 count 102", 102, "paper/jomission_lansa/data/outside_d6_sha256.txt", n_od6, n_od6 == 102 and "all 102 entries" in backmatter_tex)
     rec("sections/backmatter.tex", 2, "LANSA_processed_cyto.mat bytes 8736", 8736,
         "docs/receipts/eph1_laminar_bounds_2026-12-03.json", eph1_bounds["source"]["bytes"],
         eph1_bounds["source"]["bytes"] == 8736 and eph1_bounds["source"]["digest_matches_import"] is True and "(8,736 bytes)" in backmatter_tex)
@@ -422,6 +422,46 @@ def main() -> int:
     rec("sections/results.tex", 56, "E1 exact permutation 13824", 13824, "paper/jomission_lansa/data/e1_exact_permutation.txt", 13824, "13824" in e1_ep or "13,824" in e1_ep)
     ao_txt = (PAPER / "data" / "analytic_onsets.txt").read_text()
     rec("sections/discussion.tex", 32, "Analytic onset 136.5 Hz", "136.5", "paper/jomission_lansa/data/analytic_onsets.txt", "136.5", "136.5" in ao_txt)
+
+    # 16. Batch 6 additive receipts (Test 4, E0 controls, Test 2, Test 3, Test 5)
+    rws_s = load_json("results/lansa_nulls/rws_scan/summary.json")
+    rec("sections/results.tex", 136, "Test 4 weight-dependence call", "not weight-dependent over the grid",
+        "results/lansa_nulls/rws_scan/summary.json", rws_s["weight_dependence_call"],
+        rws_s["weight_dependence_call"] == "not weight-dependent over the grid")
+    check_close("sections/results.tex", 136, "Test 4 max_ref_rgm", 0.4137,
+                "results/lansa_nulls/rws_scan/summary.json", rws_s["max_ref_rgm_over_grid"]["val"], 0.0005)
+    check_close("sections/results.tex", 136, "Test 4 max_mid_gm", 0.6403,
+                "results/lansa_nulls/rws_scan/summary.json", rws_s["max_mid_gamma_over_grid"]["val"], 0.0005)
+    t8r1 = rws_s["part_a_runs"]["t8_ref_n4000_s1_T8"]
+    check_close("sections/results.tex", 136, "Test 4 t8_ref_s1 S ab add/sub", 4.79,
+                "results/lansa_nulls/rws_scan/summary.json", t8r1["units"]["S"]["ab"]["add_over_sub"], 0.01)
+    check_close("sections/results.tex", 136, "Test 4 t8_ref_s1 M gm add/sub", 1.77,
+                "results/lansa_nulls/rws_scan/summary.json", t8r1["units"]["M"]["gm"]["add_over_sub"], 0.01)
+
+    e0c = load_json("results/laminar_e0/e0_controls_2026-12-04.json")
+    rec("sections/results.tex", 47, "E0 controls 0/2500 oscillate", 0,
+        "results/laminar_e0/e0_controls_2026-12-04.json", e0c["total_oscillates"], e0c["total_oscillates"] == 0)
+    check_close("sections/results.tex", 47, "E0 controls max null excess", 2.53,
+                "results/laminar_e0/e0_controls_2026-12-04.json", e0c["max_null_peak_excess_E"], 0.01)
+
+    cohs = load_json("results/lansa_nulls/coh/summary.json")
+    rec("sections/results.tex", 412, "Test 2 sig_bh_05 32/90", 32,
+        "results/lansa_nulls/coh/summary.json", cohs["question_a"]["n_sig_bh_05"], cohs["question_a"]["n_sig_bh_05"] == 32)
+
+    ephp = load_json("results/lansa_nulls/eph1_power/summary.json")
+    rec("sections/discussion.tex", 66, "Test 3 MDE family 0.15", 0.15,
+        "results/lansa_nulls/eph1_power/summary.json", ephp["mde_power_ge_080"]["family"], ephp["mde_power_ge_080"]["family"] == 0.15)
+    check_close("sections/discussion.tex", 66, "Test 3 g=0 size 0.0273", 0.0273,
+                "results/lansa_nulls/eph1_power/summary.json", ephp["power_table"][0]["power_family"], 0.0005)
+    rec("sections/discussion.tex", 66, "Test 3 TOST S=True M=False D=False", True,
+        "results/lansa_nulls/eph1_power/summary.json", ephp["tost_10pct"]["S"]["equivalent_within_10pct"],
+        ephp["tost_10pct"]["S"]["equivalent_within_10pct"] is True and ephp["tost_10pct"]["M"]["equivalent_within_10pct"] is False and ephp["tost_10pct"]["D"]["equivalent_within_10pct"] is False)
+
+    tsens = load_json("results/lansa_nulls/t_sens/summary.json")
+    rec("sections/results.tex", 412, "Test 5 halves flips 20/166", 20,
+        "results/lansa_nulls/t_sens/summary.json", tsens["halves"]["n_flips"], tsens["halves"]["n_flips"] == 20)
+    rec("sections/results.tex", 412, "Test 5 crossing flips 8/64", 8,
+        "results/lansa_nulls/t_sens/summary.json", tsens["crossing_2se"]["n_flips"], tsens["crossing_2se"]["n_flips"] == 8)
 
     # Write TSV & MD
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)

@@ -38,7 +38,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | row | score | S defect (owner or pointer) |
 |---|---|---|
 | d-069 | 56 | O17 owner: EPH-1 has no Methods home; Test 3 owner: EPH-1 power |
-| d-016 | 58 | Test 1 owner; 0.655-0.662 attributed to an uncomputed value |
+| d-016 | 58 | Test 1 owner: null z/p unreported (receipt ready); 0.655-0.662 |
 | d-043 | 58 | O6 owner: "eight" arm-outcome differences vs 16 table cells; O15 site |
 | d-125 | 58 | LANSA density `.mat` absent, access terms unrecorded |
 | d-012 | 60 | O20 owner: E0 PASS has no control on the sealed raster |
@@ -249,7 +249,7 @@ Paths are relative to `paper/jomission_lansa/` unless they begin `docs/` or `res
 its remaining obligation is the rubric gate named.
 
 - d-001 [E] close when: main.tex:37 has author names, affiliations, ORCID and corresponding author, and `\date` is the build date · evidence: main.tex:37-38 · disposition: Hamm decides (author list; not an O-id)
-- d-002 [S] close when: d-016 and d-013 closed and abstract ≤250 words or Hamm keeps its length · evidence: sections/abstract.tex:2 · disposition: wait Test 1
+- d-002 [S] close when: d-016 and d-013 closed and abstract ≤250 words or Hamm keeps its length · evidence: sections/abstract.tex:2 · disposition: Hamm decides (Test 1 reading, via d-016)
 - d-003 [—] close when: rubric M3 trace covers sections/introduction.tex:3-13 · evidence: sections/introduction.tex:3-13 · disposition: rubric M3
 - d-004 [S] close when: each of the 5 "abstract" statements (introduction.tex:15, :33; discussion.tex:16, :39, :94) is checked against the full text or reduced to one "per abstract" · evidence: sections/introduction.tex:15; refs.bib:39 (Mulvey2024 revised preprint read 2026-12-03) · disposition: Hamm decides (O19)
 - d-005 [—] close when: rubric M3 trace covers sections/introduction.tex:21-28 · evidence: sections/introduction.tex:21-28 · disposition: rubric M3
@@ -263,8 +263,8 @@ its remaining obligation is the rubric gate named.
 - d-013 [S] close when: the 10-80 Hz E1 values cite a tracked count array with SHA-256, or the sentence is cut; Hamm rules O7 · evidence: sections/results.tex:56 ("counts ... not in this checkout"); triage O9 PARTIAL, O7 · disposition: verify + Hamm decides (O7)
 - d-014 [E] close when: Clopper-Pearson and multiplicity detail moved to Methods; d-013 O7 ruling applied · evidence: sections/results.tex:59-64 · disposition: fix
 - d-015 [S] close when: d-012 closed (PASS row relabelled) · evidence: sections/results.tex:77 · disposition: fix
-- d-016 [S] close when: Test 1 outputs registered and reference-run r_ab, r_gm, mid-depth gamma and crossing statements report their null z or p; "0.655-0.662 ... value the kernel gives" either computed and cited or cut · evidence: sections/results.tex:94-102, :98; docs/laminar_motif/SEAL_NULL_POISSON.md runs 1-3 · disposition: wait Test 1
-- d-017 [S] close when: d-016 closed for the mid-depth statements; the "tails of the sub-gamma rhythms" inference appears once (here or disc-4) · evidence: sections/results.tex:113; sections/discussion.tex:32-33 · disposition: wait Test 1
+- d-016 [S] close when: reference-run r_ab, r_gm, mid-depth gamma and crossing statements report their Test 1 null z or p, worded as Hamm rules; "0.655-0.662 ... value the kernel gives" either computed and cited or cut · evidence: sections/results.tex:94-102, :98; Test 1 ran 2026-12-04 and its outputs are registered (docs/receipts/null_poisson_2026-12-04.md; runs 1-6: r_ab above the independent-spike floor, r_gm and mid-depth gamma below it, crossing above 5 of 5 tested) · disposition: Hamm decides (Test 1 reading)
+- d-017 [S] close when: d-016 closed for the mid-depth statements (Test 1: mid-depth gamma below the floor in 21 of 21 runs); the "tails of the sub-gamma rhythms" inference appears once (here or disc-4) · evidence: sections/results.tex:113; sections/discussion.tex:32-33; docs/receipts/null_poisson_2026-12-04.md · disposition: Hamm decides (Test 1 reading)
 - d-018 [S] close when: text states that the sealed pass rule requires both r_ab and r_gm ≥ 0.6, matching methods.tex:229 · evidence: sections/results.tex:125 vs sections/methods.tex:229 · disposition: fix
 - d-019 [—] close when: rubric M3 trace of all cells against data/readout_sensitivity_clean_01891ac.json · evidence: sections/results.tex:127-144 · disposition: rubric M3
 - d-020 [E] close when: smallest rendered font measured ≥ 6 pt at print width · evidence: evidence/m5_review_2026-12-03.md m6 · disposition: verify
@@ -278,7 +278,7 @@ its remaining obligation is the rubric gate named.
 - d-028 [S] close when: d-102 closed and the crossing column matches the Test 5 record · evidence: sections/results.tex:201-211 · disposition: wait Test 5
 - d-029 [S] close when: halves call follows d-102 · evidence: sections/results.tex:231 (O2 fixed 2026-12-04: eph1_off s4-10 at 8 s, 0.5.10, unscored, results/laminar_e2/eph1_off_n4000_s{4..10}_T8.json; s1-3 bitwise t8b_ref per results/laminar_e2/eph1_stage_a.json; duplicate sentence at :233 removed; discussion.tex:7 "no reference run exists at 12 s" is accurate) · disposition: wait Test 5
 - d-030 [—] close when: rubric M3 trace · evidence: sections/results.tex:236-252 · disposition: rubric M3
-- d-031 [S] close when: d-016 closed for the three weight runs (SEAL_NULL_POISSON.md runs 19-21) · evidence: sections/results.tex:254-262 · disposition: wait Test 1
+- d-031 [S] close when: d-016 closed for the three weight runs (Test 1 runs 19-21: r_ab above the floor 3 of 3; r_gm above 1, below 2) · evidence: sections/results.tex:254-262; docs/receipts/null_poisson_2026-12-04.md · disposition: Hamm decides (Test 1 reading, via d-016)
 - d-032 [—] close when: rubric M3 trace against results/laminar_e2/e2x_*_verdict.json · evidence: sections/results.tex:265-290 · disposition: rubric M3
 - d-033 [E] close when: panel D font measured ≥ 6 pt and d-074 closed · evidence: evidence/m5_review_2026-12-03.md m6 · disposition: verify
 - d-034 [E] close when: caption ≤ 150 words with provenance moved to Methods or Table S7 · evidence: sections/results.tex:297 · disposition: fix
@@ -408,6 +408,7 @@ its remaining obligation is the rubric gate named.
 - Rows: 154 (paragraph 111, table 18, figure 12, caption 12, bibliography 1).
 - Class: S 48 (scores 56-68), E 53 (75-89), none 53 (89).
 - Status: pending 101, done 53, semi-final 0, final 0.
-- Disposition (primary): fix 57, rubric M3 52, verify 20 (d-013 also Hamm decides O7), Hamm decides 12, wait Test 13
-  (Test 1: 4, Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4).
+- Disposition (primary): fix 57, rubric M3 52, verify 20 (d-013 also Hamm decides O7), Hamm decides 16, wait Test 9
+  (Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4); Test 1 ran 2026-12-04, and its 4 rows (d-002, d-016, d-017, d-031)
+  moved to Hamm decides (Test 1 reading).
 - Mean score: 77.85 (table, 2026-12-04, v3). Means across versions (v1 72.9, v2 77.18, v3 77.85) change with classification and scoring rules, not with manuscript content; they are not manuscript quality, which is the rubric score in quality_rubric.md.

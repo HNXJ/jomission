@@ -2689,6 +2689,36 @@
    "path": "results/lansa_nulls/poisson/t8b_rrev_n4000_s3_T8.json",
    "blob": "272fdf7c8242b0a2ac3b83b561ab34374d38036f",
    "sealed_in": "96184d2"
+  },
+  {
+   "path": "results/laminar_e0/e0_controls_2026-12-04.json",
+   "blob": "c6ee1e80f0072a1fdf0f153a80e3fe174a8b9e1e",
+   "sealed_in": "60b5c43"
+  },
+  {
+   "path": "results/lansa_nulls/coh/summary.json",
+   "blob": "3ac1d090b0ce9eba126f852fbc2206e67b187f50",
+   "sealed_in": "60b5c43"
+  },
+  {
+   "path": "results/lansa_nulls/eph1_power/summary.json",
+   "blob": "15811e318204778ff2b6164b51b514a915ff812b",
+   "sealed_in": "60b5c43"
+  },
+  {
+   "path": "results/lansa_nulls/rws_scan/grid_42.json",
+   "blob": "aa6a96babc5008b238ce80991ad8ec735c2b55e8",
+   "sealed_in": "60b5c43"
+  },
+  {
+   "path": "results/lansa_nulls/rws_scan/summary.json",
+   "blob": "513f3be76a1957ffe3febb1fc11efc1fe9f28c90",
+   "sealed_in": "60b5c43"
+  },
+  {
+   "path": "results/lansa_nulls/t_sens/summary.json",
+   "blob": "073b4d158fcb2389ff3f948136892f2d2edd1ba5",
+   "sealed_in": "60b5c43"
   }
  ]
 }

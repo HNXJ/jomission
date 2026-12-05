@@ -33,11 +33,10 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (all 52 S rows, score ascending, then row id)
+## Priority (all 48 S rows, score ascending, then row id)
 
 | row | score | S defect (owner or pointer) |
 |---|---|---|
-| d-029 | 52 | O2 owner: false "none exists for seed 6" (eph1_off s4-6 exist); halves call awaits Test 5 |
 | d-069 | 56 | O17 owner: EPH-1 has no Methods home; Test 3 owner: EPH-1 power |
 | d-016 | 58 | Test 1 owner; 0.655-0.662 attributed to an uncomputed value |
 | d-043 | 58 | O6 owner: "eight" arm-outcome differences vs 16 table cells; O15 site |
@@ -48,9 +47,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-045 | 60 | Test 2 owner: coherence screen "7 of 24"; Test 1 inputs |
 | d-048 | 60 | O4 owner: 0.853 vs 0.845 unnamed quantities |
 | d-053 | 60 | O10 owner: "reruns the same search" is false |
-| d-060 | 60 | O2 site discussion.tex:7 (pointer d-029) |
 | d-072 | 60 | Mazzoni and Test 4 pointers (d-096, d-097) |
-| d-078 | 60 | O3 owner: 0.5.10 unnamed; weight-run delivery misstated |
 | d-096 | 60 | RWS delay and GABA coefficient origin unresolved |
 | d-121 | 60 | T8 control-arm run records absent; delivery unknown |
 | d-002 | 62 | Test 1 and O7 pointers in abstract |
@@ -61,15 +58,14 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-095 | 62 | E1b gate-3 positive-control arrays absent |
 | d-143 | 62 | O12 owner: "Q (nS)" header is a weight, not weight x tau |
 | d-015 | 64 | O20 pointer: table PASS row |
-| d-024 | 64 | O2 site results.tex:171 |
 | d-049 | 64 | O5 site: r_gamma naming; O13 (pointer d-109) |
 | d-054 | 64 | O10 site (pointer d-053) |
 | d-063 | 64 | O19 site :39; Test 1 inference repeated (d-017) |
-| d-079 | 64 | O3 site methods.tex:43 (pointer d-078) |
 | d-094 | 64 | O21 site: "verdict stands" under excess-only rule not recomputed |
 | d-109 | 64 | O13 owner: 0.852 grid vs 0.853 optimizer unnamed |
 | d-127 | 64 | LFS objects not verified on a fresh clone |
 | d-130 | 64 | PNG regeneration in fixed fonts not established |
+| d-029 | 65 | Test 5 site: halves call (O2 fixed; pointer d-102) |
 | d-097 | 65 | Test 4 owner: readout dependence on rho |
 | d-102 | 65 | Test 5 owner: calls flipped by t quantiles |
 | d-006 | 66 | O19 site introduction.tex:33 (pointer d-004) |
@@ -115,12 +111,12 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-021 | caption | result | fig02 caption | 82 | pending |
 | d-022 | figure | result | [fig03](../../results/viz/spectrolaminar/runs/t1_kd1p41_n4000_s1_T8.png) scorer view, T1 axis-1 winner | 84 | pending |
 | d-023 | caption | result | fig03 caption | 89 | done |
-| d-024 | paragraph | result | result-9 no setting reaches both r >= 0.6 | 64 | pending |
+| d-024 | paragraph | result | result-9 no setting reaches both r >= 0.6 | 80 | pending |
 | d-025 | figure | result | [fig04](../../results/viz/paper_w7/band_scatter.png) band-correlation scatter | 89 | done |
 | d-026 | caption | result | fig04 caption | 82 | pending |
 | d-027 | paragraph | result | result-10 finite-size ladder | 66 | pending |
 | d-028 | table | result | Table 3 finite-size ladder | 68 | pending |
-| d-029 | paragraph | result | result-11 T1 search; fresh-seed FAIL | 52 | pending |
+| d-029 | paragraph | result | result-11 T1 search; fresh-seed FAIL | 65 | pending |
 | d-030 | table | result | Table 4 T1 selected levels | 89 | done |
 | d-031 | paragraph | result | result-12 middle-unit weight trade-off | 68 | pending |
 | d-032 | table | result | Table 5 per-unit weight scaling | 89 | done |
@@ -151,7 +147,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-057 | caption | result | fig07 caption | 89 | done |
 | d-058 | figure | result | [fig08](../../results/viz/paper_w4/sw_n4000_dens_k1_kd1_sst15_s1_T8_csd.png) forward potential and CSD | 89 | done |
 | d-059 | caption | result | fig08 caption | 89 | done |
-| d-060 | paragraph | discussion | disc-1 negative result restated | 60 | pending |
+| d-060 | paragraph | discussion | disc-1 negative result restated | 80 | pending |
 | d-061 | paragraph | discussion | disc-2 scope; T8 and T8B controls | 62 | pending |
 | d-062 | paragraph | discussion | disc-3 marker data (Brigande, Glatigny) | 89 | done |
 | d-063 | paragraph | discussion | disc-4 module rhythms; M-unit hypothesis | 64 | pending |
@@ -169,8 +165,8 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-075 | paragraph | method | method-2 within-unit connectivity, drive | 84 | pending |
 | d-076 | paragraph | method | method-3 between-unit coupling | 89 | done |
 | d-077 | paragraph | method | method-4 layout modifiers, dens and kd rules | 89 | done |
-| d-078 | paragraph | method | method-5 software versions | 60 | pending |
-| d-079 | paragraph | method | method-6 version rulings; delivery | 64 | pending |
+| d-078 | paragraph | method | method-5 software versions | 89 | done |
+| d-079 | paragraph | method | method-6 version rulings; delivery | 89 | done |
 | d-080 | paragraph | method | method-7 device, jax, dirty-tree runs | 66 | pending |
 | d-081 | paragraph | method | method-8 event-driven delivery check | 66 | pending |
 | d-082 | paragraph | method | method-9 linear-response framework | 80 | pending |
@@ -275,12 +271,12 @@ its remaining obligation is the rubric gate named.
 - d-021 [E] close when: caption has no Fig. 3 reference · evidence: sections/results.tex:152-153 · disposition: fix
 - d-022 [E] close when: d-074 closed (SOM relabelled at the generator) · evidence: sections/methods.tex:6 · disposition: fix
 - d-023 [—] close when: rubric M3 trace · evidence: sections/results.tex:160-161 · disposition: rubric M3
-- d-024 [S] close when: d-029 closed for the site at results.tex:171; 0.83-0.86 and 0.32-0.47 stated once in Results · evidence: sections/results.tex:169-171 · disposition: fix
+- d-024 [E] close when: 0.83-0.86 and 0.32-0.47 stated once in Results · evidence: sections/results.tex:169-171 (O2 site fixed 2026-12-04: seeds 4--6 at 8 s) · disposition: fix
 - d-025 [—] close when: rubric M3 trace against results/viz/paper_w7/band_scatter.json · evidence: results/viz/paper_w7/band_scatter.png · disposition: rubric M3
 - d-026 [E] close when: dirty-tree history and file paths moved out of the caption · evidence: sections/results.tex:179-183 · disposition: fix
 - d-027 [S] close when: d-102 closed and seed-2 and seed-3 crossing and split-half calls restated with Test 5 outcome · evidence: sections/results.tex:188 · disposition: wait Test 5
 - d-028 [S] close when: d-102 closed and the crossing column matches the Test 5 record · evidence: sections/results.tex:201-211 · disposition: wait Test 5
-- d-029 [S] close when: all three O2 sites (results.tex:171, :231; discussion.tex:7) state that eph1_off s4-6 exist as unscored reference-layout runs on JaxFNE 0.5.10; duplicated sentences at :231-233 appear once; halves call follows d-102 · evidence: sections/results.tex:231-233; results/laminar_e2/eph1_off_n4000_s{4,5,6}_T8.json present · disposition: fix
+- d-029 [S] close when: halves call follows d-102 · evidence: sections/results.tex:231 (O2 fixed 2026-12-04: eph1_off s4-10 at 8 s, 0.5.10, unscored, results/laminar_e2/eph1_off_n4000_s{4..10}_T8.json; s1-3 bitwise t8b_ref per results/laminar_e2/eph1_stage_a.json; duplicate sentence at :233 removed; discussion.tex:7 "no reference run exists at 12 s" is accurate) · disposition: wait Test 5
 - d-030 [—] close when: rubric M3 trace · evidence: sections/results.tex:236-252 · disposition: rubric M3
 - d-031 [S] close when: d-016 closed for the three weight runs (SEAL_NULL_POISSON.md runs 19-21) · evidence: sections/results.tex:254-262 · disposition: wait Test 1
 - d-032 [—] close when: rubric M3 trace against results/laminar_e2/e2x_*_verdict.json · evidence: sections/results.tex:265-290 · disposition: rubric M3
@@ -311,7 +307,7 @@ its remaining obligation is the rubric gate named.
 - d-057 [—] close when: rubric M3 trace · evidence: sections/results.tex:509-510 · disposition: rubric M3
 - d-058 [—] close when: rubric M3 trace · evidence: results/viz/paper_w4/sw_n4000_dens_k1_kd1_sst15_s1_T8_csd.png · disposition: rubric M3
 - d-059 [—] close when: rubric M3 trace · evidence: sections/results.tex:517-524 · disposition: rubric M3
-- d-060 [S] close when: d-029 closed for discussion.tex:7; Results values not restated · evidence: sections/discussion.tex:3-11 · disposition: fix
+- d-060 [E] close when: Results values (0.243-0.339, 0.354-0.466, 0.83-0.86) not restated · evidence: sections/discussion.tex:3-11 (O2 site :7 accurate as written) · disposition: fix
 - d-061 [S] close when: d-004 and d-045 closed; inference not repeated from result-21 (d-046) · evidence: sections/discussion.tex:16, :22-23 · disposition: wait Test 2
 - d-062 [—] close when: 4.0%, 42-70%, 62-88%, 24.5% and 5.3% each matched to a Brigande2026 page · evidence: sections/discussion.tex:28 · disposition: verify
 - d-063 [S] close when: d-004 closed (site :39); d-017 inference appears once; ≤ one hedge · evidence: sections/discussion.tex:30-44 (467 words), :32-33, :39 · disposition: fix
@@ -329,8 +325,8 @@ its remaining obligation is the rubric gate named.
 - d-075 [E] close when: "below" and "as set out below" removed · evidence: sections/methods.tex:11-13 · disposition: fix
 - d-076 [—] close when: rubric M3 trace · evidence: sections/methods.tex:18-20 · disposition: rubric M3
 - d-077 [—] close when: rubric M3 trace · evidence: sections/methods.tex:22-39 · disposition: rubric M3
-- d-078 [S] close when: Methods names 0.5.10 for the 31 EPH-1 records, lists the 7 verdict-only families as version unknown, and methods.tex:43 states the weight runs' recorded 0.5.9 and event delivery · evidence: sections/methods.tex:41, :43; data/weight_runs/*_T8.json (jaxfne 0.5.9, edge_delivery event, 3 of 3); triage O3 · disposition: fix
-- d-079 [S] close when: d-078 closed · evidence: sections/methods.tex:43 · disposition: fix
+- d-078 [—] close when: rubric M3 trace · evidence: sections/methods.tex:41 (31 EPH-1 records 0.5.10; t1_kd1, t1_sst15, t1_sstd15 verdict-only, version unknown; T8 controls already at :43), :43 (weight runs 0.5.9, event; paper/jomission_lansa/data/weight_runs/*_T8.json 3 of 3); O3 applied 2026-12-04 · disposition: rubric M3
+- d-079 [—] close when: rubric M3 trace · evidence: sections/methods.tex:43 · disposition: rubric M3
 - d-080 [S] close when: d-121 closed (flags at :53); paragraph split below 250 words · evidence: sections/methods.tex:45-55; M5 m9 · disposition: verify
 - d-081 [S] close when: event-delivery code at JaxFNE 351f6048 read and cited by commit and path, or the claim restricted to the recorded field · evidence: sections/methods.tex:60 ("JaxFNE source not in this checkout") · disposition: verify
 - d-082 [E] close when: framework moved to Discussion or cut, since no result uses it · evidence: sections/methods.tex:68 · disposition: fix
@@ -410,8 +406,8 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 154 (paragraph 111, table 18, figure 12, caption 12, bibliography 1).
-- Class: S 52 (scores 52-68), E 51 (75-89), none 51 (89).
-- Status: pending 103, done 51, semi-final 0, final 0.
-- Disposition (primary): fix 60, rubric M3 50, verify 20 (d-013 also Hamm decides O7), Hamm decides 12, wait Test 12
-  (Test 1: 4, Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 3).
-- Mean score: 77.18 (table, 2026-12-04, v3). Means across versions (v1 72.9, v2 77.18, v3 77.18) change with classification and scoring rules, not with manuscript content; they are not manuscript quality, which is the rubric score in quality_rubric.md.
+- Class: S 48 (scores 56-68), E 53 (75-89), none 53 (89).
+- Status: pending 101, done 53, semi-final 0, final 0.
+- Disposition (primary): fix 57, rubric M3 52, verify 20 (d-013 also Hamm decides O7), Hamm decides 12, wait Test 13
+  (Test 1: 4, Test 2: 2, Test 3: 1, Test 4: 2, Test 5: 4).
+- Mean score: 77.85 (table, 2026-12-04, v3). Means across versions (v1 72.9, v2 77.18, v3 77.85) change with classification and scoring rules, not with manuscript content; they are not manuscript quality, which is the rubric score in quality_rubric.md.

@@ -51,13 +51,13 @@
 - **Feasibility verdict:** **P0 zero-simulation analyses are 100% feasible** on the 6 reference runs and all 15 T8B arm runs (`counts` at `0.1 ms` bins cleanly to `2 ms` for Welch `nperseg=500`, `scaling="spectrum"`).
 
 ### 4.2 Ranked Analysis Plan
-| Priority | Analysis | New Simulation? | Objective |
+| Priority | Analysis | New Simulation? | Status & Finding |
 |---|---|---|---|
-| **P0** | Herrera-equivalent population firing-rate SL maps from saved `counts` (`6` ref + `15` T8B runs) | **No** | Distinguish circuit oscillation failure from RWS/kernel projection failure on identical trajectories |
-| **P0** | Aggregate vs. per-neuron-normalized population spectra (`counts / N_pop` and `counts / N_unit`) | **No** | Quantify population-size scaling vs. intrinsic rate synchrony across `S/M/D` |
-| **P0** | Matched-band comparison (`15–35 Hz` & `50–80 Hz` vs. `10–30 Hz` & `50–150 Hz`) across `counts`, `g_nS` (`L_-`, `L_+`), and kernel $K$ | **No** | Remove band-definition confounds when comparing LANSA to Herrera et al. |
-| **P1** | Prospective sealed rate-matched middle-module (`M`) `PV->E` kinetics (`SPEC_DRAFT_PV_E_KINETICS_2026-12-05.md`) | **Yes (requires owner seal)** | Test whether faster `PV->E` decay/delay in `M` recovers `50–80 Hz` or `50–150 Hz` mid-depth gamma |
-| **P2** | Prospective isolated-`M` vs. coupled `S-M-D` propagation test | **Yes (requires owner seal)** | Test whether `M` sustains intrinsic gamma or requires inter-module coupling |
+| **P0** | Herrera-equivalent population firing-rate SL maps from saved `counts` (`6` ref + `15` T8B + `3` weight + `10` `eph1_off` runs) | **No** | **Executed (`docs/receipts/herrera_spike_compare_2026-12-05.md`, `results/lansa_nulls/herrera_spikes/summary.json`):** Supports **Hypothesis 1** (missing local `M` gamma dynamics): `M` peaks at `11–12 Hz` in all 6 ref runs (`0/10` `eph1_off` in `50–150 Hz`) and stays below `max(S,M,D)` (`D > M > S`, reversing to `S > M, D` in Tier 2 RWS) in Tier 1a (`0.343–0.670` at `50–80 Hz`; `0.321–0.609` at `50–150 Hz`) and Tier 1b (`0.167–0.384`; `0.155–0.318`) |
+| **P0** | Aggregate vs. per-neuron-normalized population spectra (`counts / N_pop` and `counts / N_unit`) | **No** | **Executed (same receipt):** Per-neuron normalization lowers `M / max(S,M,D)` from `0.321–0.670` (Tier 1a) to `0.155–0.384` (Tier 1b), confirming cell-count weighting inflates Tier 1a |
+| **P0** | Matched-band comparison (`15–35 Hz` & `50–80 Hz` vs. `10–30 Hz` & `50–150 Hz`) across `counts`, `g_nS` (`L_-`, `L_+`), and kernel $K$ | **No** | **Executed (same receipt):** Tier 3 `r_gm` in `50–80 Hz` (`0.248–0.357`) remains close to `50–150 Hz` (`0.137–0.407`); band choice does not account for the deficit |
+| **P1** | Prospective sealed rate-matched middle-module (`M`) `PV->E` kinetics (`SPEC_DRAFT_PV_E_KINETICS_2026-12-05.md`) | **Yes (requires owner seal)** | Drafted (`UNSEALED`); directly motivated by P0 Hypothesis 1 finding |
+| **P2** | Prospective isolated-`M` vs. coupled `S-M-D` propagation test | **Yes (requires owner seal)** | Deferred pending P1 seal/outcome |
 
 ---
 

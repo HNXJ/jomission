@@ -23,8 +23,8 @@ Identical 21 distinct runs and SHA-256 hashes as `docs/laminar_motif/SEAL_NULL_P
 
 ## Discrimination Criteria (Hypothesis 1 vs. Hypothesis 2)
 - Report per-unit dominant frequency, `M / max(S, M, D)` relative band power in `50–80 Hz` and `50–150 Hz` across Tiers 1a, 1b, 2 (`L_-`, `L_+`), and 3 (`mid_gamma`), and `S/M/D` ordering in `10–30 Hz` and `15–35 Hz`.
-- **Hypothesis 1 (missing local M gamma dynamics):** Supported on the current substrate if `M` lacks a `50–80 Hz` or `50–150 Hz` gamma peak and remains below `S` in BOTH Tier 1a and Tier 1b across reference runs.
-- **Hypothesis 2 (observation-operator suppression):** Isolated to RWS (Tier 1 -> Tier 2) or spatial kernel $K$ (Tier 2 -> Tier 3) if `M` dominates or peaks in `50–80 Hz` / `50–150 Hz` in Tier 1a/1b but drops in Tier 2 or Tier 3.
+- **Hypothesis 1 (missing local M gamma dynamics):** Supported on the current substrate if `M` lacks a `50–80 Hz` or `50–150 Hz` gamma peak and remains below `max(S, M, D)` in BOTH Tier 1a and Tier 1b across reference runs.
+- **Hypothesis 2 (observation-operator suppression):** Isolated to RWS (Tier 1 -> Tier 2) or spatial kernel $K$ (Tier 2 -> Tier 3) if `M` dominates (`M == max(S, M, D)`) or peaks in `50–80 Hz` / `50–150 Hz` in Tier 1a/1b but drops in Tier 2 or Tier 3. (Amended 2026-12-05 post-audit: replaced initial `below S` phrasing with `below max(S, M, D)`, since `D > M > S` in Tier 1a/1b while `S > M, D` in Tier 2.)
 
 ## Known-Answer Checks (Failure = STOP)
 - **K1:** Synthetic `2 ms` binned signal with planted `65 Hz` cosine of amplitude `A` in `M` recovers exact `65 Hz` peak (`A^2 / 2` to `< 1e-6`), and doubling neuron count `N` at fixed per-neuron rate scales aggregate power by `4.0` while leaving per-neuron power invariant (`< 1e-12`).

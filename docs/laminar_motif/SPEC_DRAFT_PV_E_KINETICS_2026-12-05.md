@@ -11,6 +11,8 @@ Herrera et al. (2026, DOI `10.64898/2026.11.04.763717`, Figs. 4–5) report that
 
 **Question:** Does accelerating `PV->E` synaptic decay and/or reducing `PV->E` delay in the middle module (`M`) of the reference 3-unit column (`sw_n4000_dens_k1_kd1_sst15` / `t8_ref`, `N_mean = 4000`) increase `M` gamma power (`50–80 Hz` and `50–150 Hz`) and gamma depth correlation $r_{gm}$ without breaking the alpha-beta/gamma crossing, after controlling for `M_E` firing rate and integrated conductance?
 
+**P0 Diagnostic Motivation (`docs/receipts/herrera_spike_compare_2026-12-05.md`):** Zero-simulation Herrera-equivalent firing-rate spectral analysis of the 6 reference runs and 10 `eph1_off` seeds shows that `M` peaks at `11–12 Hz` (`10–34 Hz` across `eph1_off`, `0/10` in `50–150 Hz`) and remains below `max(S, M, D)` (`D > M > S`, reversing to `S > M, D` in Tier 2 RWS) in both aggregate (`0.321–0.670`) and per-neuron-normalized (`0.155–0.384`) firing-rate gamma power, directly supporting missing local `M` gamma dynamics (Hypothesis 1) over observation-operator suppression alone.
+
 ---
 
 ## 2. Reference Substrate & Implementation Hook

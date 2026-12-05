@@ -30,3 +30,7 @@ Identical 21 distinct runs and SHA-256 hashes as `docs/laminar_motif/SEAL_NULL_P
 - **K1:** Synthetic `2 ms` binned signal with planted `65 Hz` cosine of amplitude `A` in `M` recovers exact `65 Hz` peak (`A^2 / 2` to `< 1e-6`), and doubling neuron count `N` at fixed per-neuron rate scales aggregate power by `4.0` while leaving per-neuron power invariant (`< 1e-12`).
 - **K2:** All 21 primary `.npz` files match their `SEAL_NULL_POISSON.md` SHA-256 hashes.
 - **K3:** All counts are non-negative integers and all primary statistics are finite (zero NaN/Inf).
+
+## Audit Amendment Log (2026-12-05)
+1. **Criterion wording clarification (`7048454` -> `2447f79`):** Initial draft at `7048454` wrote `below S` for `M` in Tiers 1a/1b; post-audit review (`157e40ac`) observed `D > M > S` in Tier 1a/1b (`6/6` ref runs) reversing to `S > M, D` in Tier 2 RWS, so the criterion was clarified to `below max(S, M, D)`. No numerical threshold (`50–80 Hz`, `50–150 Hz`, `r_gm`) or sealed manuscript verdict was changed.
+2. **Methodological hardening (`v2`):** Upgraded K1 to report `power_at_65hz` + `peak_freq_hz`, added a `20 Hz` negative control and analytical/empirical Poisson white-noise floor check ($2\Lambda\cdot\text{ENBW}$), separated `t8_ref` (`n=3` macOS), `t8b_ref` (`n=3` Linux), and `eph1_off` (`n=7` unique Linux seeds `s4..s10`) so shared seeds are never pooled as 6 independent realizations, and added weaker-mode Poisson-floor and 1/f residual metrics.

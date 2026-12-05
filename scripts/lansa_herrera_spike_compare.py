@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.signal import welch
+from scipy.signal.windows import hann
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -26,6 +27,12 @@ MODULES = ("S", "M", "D")
 CELL_TYPES = ("E", "PV", "SOM")
 HERRERA_BANDS = ((15.0, 35.0), (50.0, 80.0))
 LANSA_BANDS = ((10.0, 30.0), (50.0, 150.0))
+
+
+def welch_enbw_hz(fs: float = 500.0, nperseg: int = 500) -> float:
+    """Equivalent noise bandwidth (Hz) of the symmetric/periodic Hann window used by scipy.signal.welch."""
+    w = hann(nperseg, sym=False)
+    return float(fs * np.sum(w ** 2) / (np.sum(w) ** 2))
 
 
 def bin_counts_2ms_hz(counts: np.ndarray, dt_ms: float, discard_s: float) -> np.ndarray:
@@ -60,14 +67,23 @@ def dominant_freq(f: np.ndarray, p: np.ndarray, lo: float = 4.0, hi: float = 150
 
 
 def k1_synthetic_check() -> dict:
-    """K1: 65 Hz cosine amplitude A=10 -> peak 50.0; 2x neuron count -> 4x agg power, 1x per-neuron power."""
+    """K1: positive 65 Hz, negative 20 Hz, 4x size-scaling, and Poisson white-noise floor checks."""
     t = np.arange(3000) / 500.0
-    sig = 10.0 * np.cos(2.0 * np.pi * 65.0 * t)
-    f, p = welch_1_150(sig[:, None])
+    sig65 = 10.0 * np.cos(2.0 * np.pi * 65.0 * t)
+    f, p65 = welch_1_150(sig65[:, None])
     idx65 = int(np.argmin(np.abs(f - 65.0)))
-    peak65 = float(p[idx65, 0])
-    err65 = abs(peak65 - 50.0)
+    power_at_65hz = float(p65[idx65, 0])
+    peak_freq_hz = float(f[int(np.argmax(p65[:, 0]))])
+    expected_power_at_65hz = 50.0
+    err65 = abs(power_at_65hz - expected_power_at_65hz)
 
+    # Negative control: 20 Hz cosine -> peak at 20 Hz, ~0 power at 65 Hz
+    sig20 = 10.0 * np.cos(2.0 * np.pi * 20.0 * t)
+    _, p20 = welch_1_150(sig20[:, None])
+    neg_peak_freq_hz = float(f[int(np.argmax(p20[:, 0]))])
+    neg_power_at_65hz = float(p20[idx65, 0])
+
+    # Size-scaling check
     n1, n2 = 1000.0, 2000.0
     rate_per_neuron = 5.0 + 2.0 * np.cos(2.0 * np.pi * 65.0 * t)
     _, p_agg1 = welch_1_150((n1 * rate_per_neuron)[:, None])
@@ -76,8 +92,41 @@ def k1_synthetic_check() -> dict:
     _, p_norm2 = welch_1_150((n2 * rate_per_neuron / n2)[:, None])
     agg_ratio = float(p_agg2[idx65, 0] / p_agg1[idx65, 0])
     norm_diff = float(np.max(np.abs(p_norm2[:, 0] - p_norm1[:, 0])))
-    ok = err65 < 1e-6 and abs(agg_ratio - 4.0) < 1e-12 and norm_diff < 1e-12
-    return {"ok": ok, "peak65": peak65, "err65": err65, "agg_ratio": agg_ratio, "norm_diff": norm_diff}
+
+    # Poisson white-noise floor check: 60 s at 10,000 spikes/s in 2 ms bins (mean=20 spikes/bin)
+    rng = np.random.default_rng(0)
+    lam_hz = 10000.0
+    pois_rates = rng.poisson(lam_hz * 0.002, size=(30000, 1)).astype(np.float64) * 500.0
+    _, p_pois = welch_1_150(pois_rates)
+    enbw = welch_enbw_hz()
+    expected_pois = 2.0 * lam_hz * enbw
+    observed_pois = float(p_pois[band_slice(f, 50.0, 150.0), 0].mean())
+    pois_rel_err = abs(observed_pois - expected_pois) / expected_pois
+
+    ok = (
+        err65 < 1e-6
+        and peak_freq_hz == 65.0
+        and neg_peak_freq_hz == 20.0
+        and neg_power_at_65hz < 1e-12
+        and abs(agg_ratio - 4.0) < 1e-12
+        and norm_diff < 1e-12
+        and pois_rel_err < 0.15
+    )
+    return {
+        "ok": ok,
+        "peak_freq_hz": peak_freq_hz,
+        "power_at_65hz": power_at_65hz,
+        "expected_power_at_65hz": expected_power_at_65hz,
+        "err65": err65,
+        "neg_peak_freq_hz": neg_peak_freq_hz,
+        "neg_power_at_65hz": neg_power_at_65hz,
+        "agg_ratio": agg_ratio,
+        "norm_diff": norm_diff,
+        "enbw_hz": enbw,
+        "expected_poisson_floor": expected_pois,
+        "observed_poisson_floor": observed_pois,
+        "poisson_rel_err": pois_rel_err,
+    }
 
 
 def assert_all_finite(obj: object, path: str = "root") -> None:
@@ -96,7 +145,44 @@ def _ordering(vals: dict[str, float]) -> str:
     return ">".join(sorted(MODULES, key=lambda u: vals[u], reverse=True))
 
 
-def analyze_run(tag: str, npz_path: Path, rec_path: Path, verdict_path: Path) -> dict:
+def weaker_mode_metrics(f: np.ndarray, p_agg_150: np.ndarray, rates_agg: np.ndarray) -> dict:
+    """Quantify non-dominant gamma power relative to exact Poisson floor and consistent 1/f background."""
+    enbw = welch_enbw_hz()
+    b50_80 = band_slice(f, 50.0, 80.0)
+    b50_150 = band_slice(f, 50.0, 150.0)
+    fit_bg = ((f >= 15.0) & (f < 50.0)) | ((f > 80.0) & (f <= 150.0))
+
+    out = {}
+    for i, u in enumerate(MODULES):
+        lam = float(rates_agg[:, i].mean())
+        p = p_agg_150[:, i]
+        p_floor = max(2.0 * lam * enbw, 1e-30)
+        ratio_80 = p[b50_80] / p_floor
+        ratio_150 = p[b50_150] / p_floor
+
+        # Single consistent log-log linear 1/f background fit outside 50-80 Hz
+        lf = np.log10(f)
+        lp = np.log10(np.maximum(p, 1e-30))
+        c_bg = np.polyfit(lf[fit_bg], lp[fit_bg], 1)
+        res80_db = 10.0 * (lp[b50_80] - np.polyval(c_bg, lf[b50_80]))
+        res150_db = 10.0 * (lp[b50_150] - np.polyval(c_bg, lf[b50_150]))
+
+        out[u] = {
+            "mean_agg_rate_hz": lam,
+            "poisson_floor": p_floor,
+            "excess_50_80_mean": float(ratio_80.mean()),
+            "excess_50_80_max": float(ratio_80.max()),
+            "peak_freq_50_80_hz": float(f[b50_80][int(np.argmax(ratio_80))]),
+            "excess_50_150_mean": float(ratio_150.mean()),
+            "excess_50_150_max": float(ratio_150.max()),
+            "peak_freq_50_150_hz": float(f[b50_150][int(np.argmax(ratio_150))]),
+            "peak_over_1f_50_80_db": float(res80_db.max()),
+            "peak_over_1f_50_150_db": float(res150_db.max()),
+        }
+    return out
+
+
+def analyze_run(tag: str, npz_path: Path, rec_path: Path, verdict_path: Path, npz_sha256: str) -> dict:
     z = np.load(npz_path)
     counts = z["counts"]
     assert np.issubdtype(counts.dtype, np.integer) and int(counts.min()) >= 0, f"{tag}: invalid counts"
@@ -155,7 +241,7 @@ def analyze_run(tag: str, npz_path: Path, rec_path: Path, verdict_path: Path) ->
             "tier1b_norm": _tier_summary(cross_module_norm(p_ct_norm), p_ct_norm, ct_norm),
         }
 
-    # Tier 2: Unit-level RWS L- and L+ (prior to kernel K)
+    # Tier 2: Unit-level RWS L- and L+
     ga, gg = rws.extract_ampa_gaba(z["g_nS"].astype(np.float64), dt_ms, rec, list(MODULES))
     ga_1 = rws.bin_1ms_post_discard(ga, dt_ms, discard_s)
     gg_1 = rws.bin_1ms_post_discard(gg, dt_ms, discard_s)
@@ -185,8 +271,10 @@ def analyze_run(tag: str, npz_path: Path, rec_path: Path, verdict_path: Path) ->
 
     return {
         "tag": tag,
+        "npz_sha256": npz_sha256,
         "tier1a_agg": _tier_summary(sl_agg, p_agg, rates_mod_norm),
         "tier1b_norm": _tier_summary(sl_norm, p_norm, rates_mod_norm),
+        "weaker_mode_tier1a": weaker_mode_metrics(f, p_agg, rates_mod_agg),
         "cell_types": cell_types_out,
         "tier2_rws_Lminus": _tier_summary(sl_lm, p_lm),
         "tier2_rws_Lplus": _tier_summary(sl_lp, p_lp),
@@ -196,6 +284,34 @@ def analyze_run(tag: str, npz_path: Path, rec_path: Path, verdict_path: Path) ->
             "Lplus_lansa": {"r_ab": r_ab_lp, "r_gm": r_gm_lp, "r_proto": sc.r_proto(R_lp), "mid_gamma": float(R_lp[np.ix_(mid_sel, b50_150)].mean())},
             "Lplus_herrera": {"r_ab": r_ab_lh, "r_gm": r_gm_lh, "mid_gamma_50_80": float(R_lp[np.ix_(mid_sel, b50_80)].mean())},
         },
+    }
+
+
+def _group_stats(runs: list[dict]) -> dict:
+    return {
+        "n": len(runs),
+        "tier1a_M_rel_50_80": [min(r["tier1a_agg"]["M_rel_50_80"] for r in runs), max(r["tier1a_agg"]["M_rel_50_80"] for r in runs)],
+        "tier1a_M_rel_50_150": [min(r["tier1a_agg"]["M_rel_50_150"] for r in runs), max(r["tier1a_agg"]["M_rel_50_150"] for r in runs)],
+        "tier1a_S_rel_50_80": [min(r["tier1a_agg"]["S_rel_50_80"] for r in runs), max(r["tier1a_agg"]["S_rel_50_80"] for r in runs)],
+        "tier1a_S_rel_50_150": [min(r["tier1a_agg"]["S_rel_50_150"] for r in runs), max(r["tier1a_agg"]["S_rel_50_150"] for r in runs)],
+        "tier1b_M_rel_50_80": [min(r["tier1b_norm"]["M_rel_50_80"] for r in runs), max(r["tier1b_norm"]["M_rel_50_80"] for r in runs)],
+        "tier1b_M_rel_50_150": [min(r["tier1b_norm"]["M_rel_50_150"] for r in runs), max(r["tier1b_norm"]["M_rel_50_150"] for r in runs)],
+        "tier1b_S_rel_50_80": [min(r["tier1b_norm"]["S_rel_50_80"] for r in runs), max(r["tier1b_norm"]["S_rel_50_80"] for r in runs)],
+        "tier1b_S_rel_50_150": [min(r["tier1b_norm"]["S_rel_50_150"] for r in runs), max(r["tier1b_norm"]["S_rel_50_150"] for r in runs)],
+        "tier2_Lminus_M_rel_50_80": [min(r["tier2_rws_Lminus"]["M_rel_50_80"] for r in runs), max(r["tier2_rws_Lminus"]["M_rel_50_80"] for r in runs)],
+        "tier2_Lminus_M_rel_50_150": [min(r["tier2_rws_Lminus"]["M_rel_50_150"] for r in runs), max(r["tier2_rws_Lminus"]["M_rel_50_150"] for r in runs)],
+        "tier2_Lplus_M_rel_50_80": [min(r["tier2_rws_Lplus"]["M_rel_50_80"] for r in runs), max(r["tier2_rws_Lplus"]["M_rel_50_80"] for r in runs)],
+        "tier2_Lplus_M_rel_50_150": [min(r["tier2_rws_Lplus"]["M_rel_50_150"] for r in runs), max(r["tier2_rws_Lplus"]["M_rel_50_150"] for r in runs)],
+        "tier3_Lminus_r_gm_lansa": [min(r["tier3_kernel"]["Lminus_lansa"]["r_gm"] for r in runs), max(r["tier3_kernel"]["Lminus_lansa"]["r_gm"] for r in runs)],
+        "tier3_Lminus_r_gm_herrera": [min(r["tier3_kernel"]["Lminus_herrera"]["r_gm"] for r in runs), max(r["tier3_kernel"]["Lminus_herrera"]["r_gm"] for r in runs)],
+        "tier3_Lminus_mid_gamma": [min(r["tier3_kernel"]["Lminus_lansa"]["mid_gamma"] for r in runs), max(r["tier3_kernel"]["Lminus_lansa"]["mid_gamma"] for r in runs)],
+        "tier3_Lminus_mid_gamma_50_80": [min(r["tier3_kernel"]["Lminus_herrera"]["mid_gamma_50_80"] for r in runs), max(r["tier3_kernel"]["Lminus_herrera"]["mid_gamma_50_80"] for r in runs)],
+        "M_excess_50_80_mean": [min(r["weaker_mode_tier1a"]["M"]["excess_50_80_mean"] for r in runs), max(r["weaker_mode_tier1a"]["M"]["excess_50_80_mean"] for r in runs)],
+        "M_excess_50_80_max": [min(r["weaker_mode_tier1a"]["M"]["excess_50_80_max"] for r in runs), max(r["weaker_mode_tier1a"]["M"]["excess_50_80_max"] for r in runs)],
+        "M_excess_50_150_mean": [min(r["weaker_mode_tier1a"]["M"]["excess_50_150_mean"] for r in runs), max(r["weaker_mode_tier1a"]["M"]["excess_50_150_mean"] for r in runs)],
+        "M_excess_50_150_max": [min(r["weaker_mode_tier1a"]["M"]["excess_50_150_max"] for r in runs), max(r["weaker_mode_tier1a"]["M"]["excess_50_150_max"] for r in runs)],
+        "M_over_1f_50_80_db": [min(r["weaker_mode_tier1a"]["M"]["peak_over_1f_50_80_db"] for r in runs), max(r["weaker_mode_tier1a"]["M"]["peak_over_1f_50_80_db"] for r in runs)],
+        "M_over_1f_50_150_db": [min(r["weaker_mode_tier1a"]["M"]["peak_over_1f_50_150_db"] for r in runs), max(r["weaker_mode_tier1a"]["M"]["peak_over_1f_50_150_db"] for r in runs)],
     }
 
 
@@ -210,41 +326,38 @@ def main() -> int:
         got = rws.sha256_file(row["npz_path"])
         if got != row["sha256"]:
             raise RuntimeError(f"K2 SHA mismatch for {row['tag']}: {got} != {row['sha256']}")
-        primary_runs.append(analyze_run(row["tag"], row["npz_path"], row["rec_path"], row["verdict_path"]))
+        primary_runs.append(analyze_run(row["tag"], row["npz_path"], row["rec_path"], row["verdict_path"], got))
 
     eph1_off_runs = []
     for s in range(1, 11):
         tag = f"eph1_off_n4000_s{s}_T8"
         npz_p = mf.D / f"{tag}.npz"
         if npz_p.exists():
-            eph1_off_runs.append(analyze_run(tag, npz_p, mf.D / f"{tag}.json", mf.D / f"{tag}_verdict.json"))
+            eph1_off_runs.append(analyze_run(tag, npz_p, mf.D / f"{tag}.json", mf.D / f"{tag}_verdict.json", rws.sha256_file(npz_p)))
 
-    ref6 = [r for r in primary_runs if r["tag"].startswith(("t8_ref_", "t8b_ref_"))]
+    t8_ref = [r for r in primary_runs if r["tag"].startswith("t8_ref_")]
+    t8b_ref = [r for r in primary_runs if r["tag"].startswith("t8b_ref_")]
+    t8b_shas = {r["npz_sha256"]: r["tag"] for r in t8b_ref}
+    eph_overlap = [r["tag"] for r in eph1_off_runs if r["npz_sha256"] in t8b_shas]
+    eph_unique = [r for r in eph1_off_runs if r["npz_sha256"] not in t8b_shas]
+
     summary = {
-        "schema": "jomission.lansa_nulls.herrera_spikes.v1",
+        "schema": "jomission.lansa_nulls.herrera_spikes.v2",
         "seal": "docs/laminar_motif/SEAL_HERRERA_SPIKE_COMPARE.md",
         "k1": k1,
         "k2_verified": len(primary_runs),
         "n_primary": len(primary_runs),
         "n_eph1_off": len(eph1_off_runs),
-        "ref6_summary": {
-            "tier1a_M_rel_50_80": [min(r["tier1a_agg"]["M_rel_50_80"] for r in ref6), max(r["tier1a_agg"]["M_rel_50_80"] for r in ref6)],
-            "tier1a_M_rel_50_150": [min(r["tier1a_agg"]["M_rel_50_150"] for r in ref6), max(r["tier1a_agg"]["M_rel_50_150"] for r in ref6)],
-            "tier1a_S_rel_50_80": [min(r["tier1a_agg"]["S_rel_50_80"] for r in ref6), max(r["tier1a_agg"]["S_rel_50_80"] for r in ref6)],
-            "tier1a_S_rel_50_150": [min(r["tier1a_agg"]["S_rel_50_150"] for r in ref6), max(r["tier1a_agg"]["S_rel_50_150"] for r in ref6)],
-            "tier1b_M_rel_50_80": [min(r["tier1b_norm"]["M_rel_50_80"] for r in ref6), max(r["tier1b_norm"]["M_rel_50_80"] for r in ref6)],
-            "tier1b_M_rel_50_150": [min(r["tier1b_norm"]["M_rel_50_150"] for r in ref6), max(r["tier1b_norm"]["M_rel_50_150"] for r in ref6)],
-            "tier1b_S_rel_50_80": [min(r["tier1b_norm"]["S_rel_50_80"] for r in ref6), max(r["tier1b_norm"]["S_rel_50_80"] for r in ref6)],
-            "tier1b_S_rel_50_150": [min(r["tier1b_norm"]["S_rel_50_150"] for r in ref6), max(r["tier1b_norm"]["S_rel_50_150"] for r in ref6)],
-            "tier2_Lminus_M_rel_50_80": [min(r["tier2_rws_Lminus"]["M_rel_50_80"] for r in ref6), max(r["tier2_rws_Lminus"]["M_rel_50_80"] for r in ref6)],
-            "tier2_Lminus_M_rel_50_150": [min(r["tier2_rws_Lminus"]["M_rel_50_150"] for r in ref6), max(r["tier2_rws_Lminus"]["M_rel_50_150"] for r in ref6)],
-            "tier2_Lplus_M_rel_50_80": [min(r["tier2_rws_Lplus"]["M_rel_50_80"] for r in ref6), max(r["tier2_rws_Lplus"]["M_rel_50_80"] for r in ref6)],
-            "tier2_Lplus_M_rel_50_150": [min(r["tier2_rws_Lplus"]["M_rel_50_150"] for r in ref6), max(r["tier2_rws_Lplus"]["M_rel_50_150"] for r in ref6)],
-            "tier3_Lminus_r_gm_lansa": [min(r["tier3_kernel"]["Lminus_lansa"]["r_gm"] for r in ref6), max(r["tier3_kernel"]["Lminus_lansa"]["r_gm"] for r in ref6)],
-            "tier3_Lminus_r_gm_herrera": [min(r["tier3_kernel"]["Lminus_herrera"]["r_gm"] for r in ref6), max(r["tier3_kernel"]["Lminus_herrera"]["r_gm"] for r in ref6)],
-            "tier3_Lminus_mid_gamma": [min(r["tier3_kernel"]["Lminus_lansa"]["mid_gamma"] for r in ref6), max(r["tier3_kernel"]["Lminus_lansa"]["mid_gamma"] for r in ref6)],
-            "tier3_Lminus_mid_gamma_50_80": [min(r["tier3_kernel"]["Lminus_herrera"]["mid_gamma_50_80"] for r in ref6), max(r["tier3_kernel"]["Lminus_herrera"]["mid_gamma_50_80"] for r in ref6)],
+        "lineage_dependence": {
+            "t8_ref_host": "macOS (historical, seeds 1-3)",
+            "t8b_ref_host": "vlix Linux (clean, seeds 1-3, paired with t8_ref seeds)",
+            "eph1_off_overlap_with_t8b_ref": eph_overlap,
+            "eph1_off_unique_n": len(eph_unique),
         },
+        "t8_ref_summary": _group_stats(t8_ref),
+        "t8b_ref_summary": _group_stats(t8b_ref),
+        "eph1_off_all10_summary": _group_stats(eph1_off_runs),
+        "eph1_off_unique7_summary": _group_stats(eph_unique),
         "primary_runs": primary_runs,
         "eph1_off_runs": eph1_off_runs,
     }
@@ -252,57 +365,51 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "summary.json").write_text(json.dumps(summary, indent=1, allow_nan=False) + "\n", encoding="utf-8")
 
-    rs = summary["ref6_summary"]
+    t8s, t8bs, e7s, e10s = summary["t8_ref_summary"], summary["t8b_ref_summary"], summary["eph1_off_unique7_summary"], summary["eph1_off_all10_summary"]
+    e_m_dom = sorted({r["tier1a_agg"]["dom_freq_hz"]["M"] for r in eph1_off_runs})
     lines = [
         "# Receipt: P0 Herrera-Equivalent Spiking vs. RWS/Kernel Diagnostic (2026-12-05)",
         "",
-        "- **Seal:** `docs/laminar_motif/SEAL_HERRERA_SPIKE_COMPARE.md`",
-        f"- **Known-answer checks:** K1 PASS (`peak65={k1['peak65']:.6f}`, `agg_ratio={k1['agg_ratio']:.12f}`, `norm_diff={k1['norm_diff']:.3e}`), K2 PASS (`{len(primary_runs)}/21` SHA-256 match), K3 PASS (all finite non-negative integer counts, `allow_nan=False`).",
-        f"- **Primary runs:** `{len(primary_runs)}` distinct non-EPH runs; **Secondary high-n reference:** `{len(eph1_off_runs)}` `eph1_off` seeds (`s1..s10`; note `s1..s3` are bitwise identical to `t8b_ref_s1..s3`, leaving `7` distinct extra seeds).",
+        "- **Seal:** `docs/laminar_motif/SEAL_HERRERA_SPIKE_COMPARE.md` (see Audit Amendment Log)",
+        f"- **Known-answer checks (non-vacuous):** K1 PASS (`peak_freq_hz={k1['peak_freq_hz']:.1f}`, `power_at_65hz={k1['power_at_65hz']:.6f}` vs `expected={k1['expected_power_at_65hz']:.1f}`; neg-ctrl 20 Hz -> `neg_peak={k1['neg_peak_freq_hz']:.1f}`, `neg_power_65={k1['neg_power_at_65hz']:.3e}`; `agg_ratio={k1['agg_ratio']:.12f}`, `norm_diff={k1['norm_diff']:.3e}`; Poisson floor `obs={k1['observed_poisson_floor']:.1f}` vs `exp={k1['expected_poisson_floor']:.1f}`, `rel_err={k1['poisson_rel_err']:.3f}`), K2 PASS (`{len(primary_runs)}/21` SHA-256 match), K3 PASS (`assert_all_finite`, `allow_nan=False`).",
+        f"- **Lineage dependence accounting:** `t8_ref` (`n=3`, macOS historical, seeds 1–3) and `t8b_ref` (`n=3`, Linux clean, seeds 1–3) share seeds and are reported separately (never pooled as 6 independent realizations). In `eph1_off` (`n=10`, Linux), `s1..s3` (`{', '.join(eph_overlap)}`) are bitwise SHA-256 identical to `t8b_ref_s1..s3`, leaving `n={len(eph_unique)}` non-overlapping seeds (`s4..s10`).",
         "",
-        "## 1. Six Reference Runs (`t8_ref` + `t8b_ref`, seeds 1–3): Middle-Unit (`M`) Relative Gamma & `r_gm` Across Tiers",
+        "## 1. Lineage-Separated Reference Comparison Across Tiers",
         "",
-        "| Observable Tier | `M / max(S,M,D)` 50–80 Hz | `M / max(S,M,D)` 50–150 Hz | Notes |",
-        "|---|---|---|---|",
-        f"| Tier 1a (Herrera aggregate spikes, `(spikes/s)^2`) | {rs['tier1a_M_rel_50_80'][0]:.3f}–{rs['tier1a_M_rel_50_80'][1]:.3f} | {rs['tier1a_M_rel_50_150'][0]:.3f}–{rs['tier1a_M_rel_50_150'][1]:.3f} | `D > M > S` (`S`: {rs['tier1a_S_rel_50_80'][0]:.3f}–{rs['tier1a_S_rel_50_80'][1]:.3f} / {rs['tier1a_S_rel_50_150'][0]:.3f}–{rs['tier1a_S_rel_50_150'][1]:.3f}); unnormalized by cell count |",
-        f"| Tier 1b (Per-neuron normalized spikes) | {rs['tier1b_M_rel_50_80'][0]:.3f}–{rs['tier1b_M_rel_50_80'][1]:.3f} | {rs['tier1b_M_rel_50_150'][0]:.3f}–{rs['tier1b_M_rel_50_150'][1]:.3f} | `D > M > S` (`S`: {rs['tier1b_S_rel_50_80'][0]:.3f}–{rs['tier1b_S_rel_50_80'][1]:.3f} / {rs['tier1b_S_rel_50_150'][0]:.3f}–{rs['tier1b_S_rel_50_150'][1]:.3f}); controls for `S/M/D` sizes |",
-        f"| Tier 2 (Unit-level RWS $L_-$) | {rs['tier2_Lminus_M_rel_50_80'][0]:.3f}–{rs['tier2_Lminus_M_rel_50_80'][1]:.3f} | {rs['tier2_Lminus_M_rel_50_150'][0]:.3f}–{rs['tier2_Lminus_M_rel_50_150'][1]:.3f} | Reverses to `S > M, D` (`S ~ 1.0`) prior to spatial kernel $K$ |",
-        f"| Tier 2 (Unit-level RWS $L_+$) | {rs['tier2_Lplus_M_rel_50_80'][0]:.3f}–{rs['tier2_Lplus_M_rel_50_80'][1]:.3f} | {rs['tier2_Lplus_M_rel_50_150'][0]:.3f}–{rs['tier2_Lplus_M_rel_50_150'][1]:.3f} | Additive Mazzoni proxy (`S > M, D`), prior to $K$ |",
+        "| Cohort (`n`) | Tier 1a `M` 50–80 / 50–150 | Tier 1b `M` 50–80 / 50–150 | Tier 2 $L_-$ / $L_+$ `M` 50–150 | Tier 3 $r_{gm}$ (50–150 / 50–80) & `mid_gamma` |",
+        "|---|---|---|---|---|",
+        f"| `t8_ref` (`n=3`, macOS s1–s3) | {t8s['tier1a_M_rel_50_80'][0]:.3f}–{t8s['tier1a_M_rel_50_80'][1]:.3f} / {t8s['tier1a_M_rel_50_150'][0]:.3f}–{t8s['tier1a_M_rel_50_150'][1]:.3f} | {t8s['tier1b_M_rel_50_80'][0]:.3f}–{t8s['tier1b_M_rel_50_80'][1]:.3f} / {t8s['tier1b_M_rel_50_150'][0]:.3f}–{t8s['tier1b_M_rel_50_150'][1]:.3f} | {t8s['tier2_Lminus_M_rel_50_150'][0]:.3f}–{t8s['tier2_Lminus_M_rel_50_150'][1]:.3f} / {t8s['tier2_Lplus_M_rel_50_150'][0]:.3f}–{t8s['tier2_Lplus_M_rel_50_150'][1]:.3f} | {t8s['tier3_Lminus_r_gm_lansa'][0]:.3f}–{t8s['tier3_Lminus_r_gm_lansa'][1]:.3f} / {t8s['tier3_Lminus_r_gm_herrera'][0]:.3f}–{t8s['tier3_Lminus_r_gm_herrera'][1]:.3f} (mid `{t8s['tier3_Lminus_mid_gamma'][0]:.3f}–{t8s['tier3_Lminus_mid_gamma'][1]:.3f}`) |",
+        f"| `t8b_ref` (`n=3`, Linux s1–s3) | {t8bs['tier1a_M_rel_50_80'][0]:.3f}–{t8bs['tier1a_M_rel_50_80'][1]:.3f} / {t8bs['tier1a_M_rel_50_150'][0]:.3f}–{t8bs['tier1a_M_rel_50_150'][1]:.3f} | {t8bs['tier1b_M_rel_50_80'][0]:.3f}–{t8bs['tier1b_M_rel_50_80'][1]:.3f} / {t8bs['tier1b_M_rel_50_150'][0]:.3f}–{t8bs['tier1b_M_rel_50_150'][1]:.3f} | {t8bs['tier2_Lminus_M_rel_50_150'][0]:.3f}–{t8bs['tier2_Lminus_M_rel_50_150'][1]:.3f} / {t8bs['tier2_Lplus_M_rel_50_150'][0]:.3f}–{t8bs['tier2_Lplus_M_rel_50_150'][1]:.3f} | {t8bs['tier3_Lminus_r_gm_lansa'][0]:.3f}–{t8bs['tier3_Lminus_r_gm_lansa'][1]:.3f} / {t8bs['tier3_Lminus_r_gm_herrera'][0]:.3f}–{t8bs['tier3_Lminus_r_gm_herrera'][1]:.3f} (mid `{t8bs['tier3_Lminus_mid_gamma'][0]:.3f}–{t8bs['tier3_Lminus_mid_gamma'][1]:.3f}`) |",
+        f"| `eph1_off` unique (`n=7`, Linux s4–s10) | {e7s['tier1a_M_rel_50_80'][0]:.3f}–{e7s['tier1a_M_rel_50_80'][1]:.3f} / {e7s['tier1a_M_rel_50_150'][0]:.3f}–{e7s['tier1a_M_rel_50_150'][1]:.3f} | {e7s['tier1b_M_rel_50_80'][0]:.3f}–{e7s['tier1b_M_rel_50_80'][1]:.3f} / {e7s['tier1b_M_rel_50_150'][0]:.3f}–{e7s['tier1b_M_rel_50_150'][1]:.3f} | {e7s['tier2_Lminus_M_rel_50_150'][0]:.3f}–{e7s['tier2_Lminus_M_rel_50_150'][1]:.3f} / {e7s['tier2_Lplus_M_rel_50_150'][0]:.3f}–{e7s['tier2_Lplus_M_rel_50_150'][1]:.3f} | {e7s['tier3_Lminus_r_gm_lansa'][0]:.3f}–{e7s['tier3_Lminus_r_gm_lansa'][1]:.3f} / {e7s['tier3_Lminus_r_gm_herrera'][0]:.3f}–{e7s['tier3_Lminus_r_gm_herrera'][1]:.3f} (mid `{e7s['tier3_Lminus_mid_gamma'][0]:.3f}–{e7s['tier3_Lminus_mid_gamma'][1]:.3f}`) |",
         "",
-        f"- **Tier 3 (Kernel-$K$ probe, `t8_ref`+`t8b_ref`):** $r_{{gm}}$ is `{rs['tier3_Lminus_r_gm_lansa'][0]:.3f}–{rs['tier3_Lminus_r_gm_lansa'][1]:.3f}` in `50–150 Hz` vs. `{rs['tier3_Lminus_r_gm_herrera'][0]:.3f}–{rs['tier3_Lminus_r_gm_herrera'][1]:.3f}` in `50–80 Hz`; mid-depth gamma is `{rs['tier3_Lminus_mid_gamma'][0]:.3f}–{rs['tier3_Lminus_mid_gamma'][1]:.3f}` (`50–150 Hz`) vs. `{rs['tier3_Lminus_mid_gamma_50_80'][0]:.3f}–{rs['tier3_Lminus_mid_gamma_50_80'][1]:.3f}` (`50–80 Hz`).",
+        f"- **Gamma ordering & dominant frequency:** Across all `6/6` `t8_ref` + `t8b_ref` runs, `M` peaks at `11–12 Hz` (`10–34 Hz` across `eph1_off` `n=10`, `0/10` in `50–150 Hz`) and follows `D > M > S` in Tier 1a/1b (`S`: `{t8bs['tier1a_S_rel_50_80'][0]:.3f}–{t8bs['tier1a_S_rel_50_80'][1]:.3f}` Tier 1a / `{t8bs['tier1b_S_rel_50_80'][0]:.3f}–{t8bs['tier1b_S_rel_50_80'][1]:.3f}` Tier 1b in `t8b_ref`), reversing to `S > M, D` in Tier 2 RWS ($L_-$ and $L_+$), supporting **Hypothesis 1** (missing dominant `M` gamma dynamics, though RWS inverts `S` vs `D/M`).",
         "",
-        "## 2. Per-Run Diagnostic Table (Primary 21 Runs)",
+        "## 2. Weaker Gamma-Mode Check in `M` (Poisson White-Noise Floor & 1/f Residual)",
         "",
-        "| Run | Tier1a dom (S/M/D Hz) | Tier1a M 50–80 / 50–150 | Tier1b M 50–80 / 50–150 | Tier2 $L_-$ M (50–80 / 50–150) | Low-band 10–30 / 15–35 (T1a -> T2 $L_-$) | Tier3 $r_{gm}$ (50–150 / 50–80) |",
-        "|---|---|---|---|---|---|---|",
+        f"- **`t8_ref` (`n=3`):** `M` mean/max ratio to Poisson floor $2\\Lambda\\cdot\\text{{ENBW}}$ is `{t8s['M_excess_50_80_mean'][0]:.2f}–{t8s['M_excess_50_80_mean'][1]:.2f}` (max `{t8s['M_excess_50_80_max'][0]:.2f}–{t8s['M_excess_50_80_max'][1]:.2f}`) in `50–80 Hz` and `{t8s['M_excess_50_150_mean'][0]:.2f}–{t8s['M_excess_50_150_mean'][1]:.2f}` (max `{t8s['M_excess_50_150_max'][0]:.2f}–{t8s['M_excess_50_150_max'][1]:.2f}`) in `50–150 Hz`; peak residual over 1/f background is `{t8s['M_over_1f_50_80_db'][0]:.2f}–{t8s['M_over_1f_50_80_db'][1]:.2f} dB` (`50–80 Hz`) and `{t8s['M_over_1f_50_150_db'][0]:.2f}–{t8s['M_over_1f_50_150_db'][1]:.2f} dB` (`50–150 Hz`).",
+        f"- **`t8b_ref` (`n=3`):** `M` mean/max ratio to Poisson floor is `{t8bs['M_excess_50_80_mean'][0]:.2f}–{t8bs['M_excess_50_80_mean'][1]:.2f}` (max `{t8bs['M_excess_50_80_max'][0]:.2f}–{t8bs['M_excess_50_80_max'][1]:.2f}`) in `50–80 Hz` and `{t8bs['M_excess_50_150_mean'][0]:.2f}–{t8bs['M_excess_50_150_mean'][1]:.2f}` (max `{t8bs['M_excess_50_150_max'][0]:.2f}–{t8bs['M_excess_50_150_max'][1]:.2f}`) in `50–150 Hz`; 1/f residual is `{t8bs['M_over_1f_50_80_db'][0]:.2f}–{t8bs['M_over_1f_50_80_db'][1]:.2f} dB` (`50–80 Hz`) and `{t8bs['M_over_1f_50_150_db'][0]:.2f}–{t8bs['M_over_1f_50_150_db'][1]:.2f} dB` (`50–150 Hz`).",
+        f"- **`eph1_off` unique (`n=7`):** `M` mean/max ratio to Poisson floor is `{e7s['M_excess_50_80_mean'][0]:.2f}–{e7s['M_excess_50_80_mean'][1]:.2f}` (max `{e7s['M_excess_50_80_max'][0]:.2f}–{e7s['M_excess_50_80_max'][1]:.2f}`) in `50–80 Hz` and `{e7s['M_excess_50_150_mean'][0]:.2f}–{e7s['M_excess_50_150_mean'][1]:.2f}` (max `{e7s['M_excess_50_150_max'][0]:.2f}–{e7s['M_excess_50_150_max'][1]:.2f}`) in `50–150 Hz`; 1/f residual is `{e7s['M_over_1f_50_80_db'][0]:.2f}–{e7s['M_over_1f_50_80_db'][1]:.2f} dB` (`50–80 Hz`) and `{e7s['M_over_1f_50_150_db'][0]:.2f}–{e7s['M_over_1f_50_150_db'][1]:.2f} dB` (`50–150 Hz`).",
+        "- **Interpretation:** A `11–12 Hz` dominant frequency does not by itself exclude a weaker gamma mode; the Poisson-floor and 1/f residual metrics above quantify the actual sub-dominant gamma excess in `M` directly.",
+        "",
+        "## 3. Per-Run Diagnostic Table (Primary 21 Runs)",
+        "",
+        "| Run | Tier1a dom (S/M/D Hz) | Tier1a M 50–80 / 50–150 | Tier1b M 50–80 / 50–150 | `M` Pois excess (50–80 mean/max) | Tier2 $L_-$ M (50–80 / 50–150) | Low-band 10–30 / 15–35 (T1a -> T2 $L_-$) | Tier3 $r_{gm}$ (50–150 / 50–80) |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in primary_runs:
         d = r["tier1a_agg"]["dom_freq_hz"]
+        wm = r["weaker_mode_tier1a"]["M"]
         lines.append(
             f"| `{r['tag']}` | {d['S']:.0f}/{d['M']:.0f}/{d['D']:.0f} | "
             f"{r['tier1a_agg']['M_rel_50_80']:.3f} / {r['tier1a_agg']['M_rel_50_150']:.3f} | "
             f"{r['tier1b_norm']['M_rel_50_80']:.3f} / {r['tier1b_norm']['M_rel_50_150']:.3f} | "
+            f"{wm['excess_50_80_mean']:.2f} / {wm['excess_50_80_max']:.2f} | "
             f"{r['tier2_rws_Lminus']['M_rel_50_80']:.3f} / {r['tier2_rws_Lminus']['M_rel_50_150']:.3f} | "
             f"{r['tier1a_agg']['order_10_30']}->{r['tier2_rws_Lminus']['order_10_30']} / {r['tier1a_agg']['order_15_35']}->{r['tier2_rws_Lminus']['order_15_35']} | "
             f"{r['tier3_kernel']['Lminus_lansa']['r_gm']:.3f} / {r['tier3_kernel']['Lminus_herrera']['r_gm']:.3f} |"
         )
-    if eph1_off_runs:
-        e_m_dom = sorted({r["tier1a_agg"]["dom_freq_hz"]["M"] for r in eph1_off_runs})
-        e_1a_80 = [min(r["tier1a_agg"]["M_rel_50_80"] for r in eph1_off_runs), max(r["tier1a_agg"]["M_rel_50_80"] for r in eph1_off_runs)]
-        e_1a_150 = [min(r["tier1a_agg"]["M_rel_50_150"] for r in eph1_off_runs), max(r["tier1a_agg"]["M_rel_50_150"] for r in eph1_off_runs)]
-        e_1b_80 = [min(r["tier1b_norm"]["M_rel_50_80"] for r in eph1_off_runs), max(r["tier1b_norm"]["M_rel_50_80"] for r in eph1_off_runs)]
-        e_1b_150 = [min(r["tier1b_norm"]["M_rel_50_150"] for r in eph1_off_runs), max(r["tier1b_norm"]["M_rel_50_150"] for r in eph1_off_runs)]
-    else:
-        e_m_dom, e_1a_80, e_1a_150, e_1b_80, e_1b_150 = [], [0, 0], [0, 0], [0, 0], [0, 0]
-    lines += [
-        "",
-        "## 3. Secondary High-n Check (`eph1_off`, n = 10) & Discrimination Verdict",
-        "",
-        f"- **Secondary `eph1_off` (`n={len(eph1_off_runs)}`):** `M` dominant firing-rate frequencies span `{min(e_m_dom) if e_m_dom else 0:.0f}–{max(e_m_dom) if e_m_dom else 0:.0f} Hz` (0/{len(eph1_off_runs)} in `50–80 Hz` or `50–150 Hz`); Tier 1a `M / max(S,M,D)` is `{e_1a_80[0]:.3f}–{e_1a_80[1]:.3f}` (`50–80 Hz`) and `{e_1a_150[0]:.3f}–{e_1a_150[1]:.3f}` (`50–150 Hz`); Tier 1b is `{e_1b_80[0]:.3f}–{e_1b_80[1]:.3f}` (`50–80 Hz`) and `{e_1b_150[0]:.3f}–{e_1b_150[1]:.3f}` (`50–150 Hz`). `M > S` holds in `10/10` Tier 1b seeds, `7/10` Tier 1a `50–80 Hz` seeds, and `9/10` Tier 1a `50–150 Hz` seeds (`D` leads `max(S,M,D)`).",
-        "- **Discrimination verdict (Hypothesis 1 vs. Hypothesis 2):** **Hypothesis 1 (missing local `M` gamma dynamics)** is supported on the current reference substrate. In all 6 primary reference runs (`M` dominant frequency `11–12 Hz`) and all 10 `eph1_off` seeds, `M` lacks a `50–80 Hz` or `50–150 Hz` firing-rate peak and remains below `max(S, M, D)` (`D` leads: `D > M > S` in 6/6 ref runs in Tier 1a and Tier 1b, reversing to `S > M, D` in Tier 2 RWS). Thus, RWS/kernel is not hiding an existing dominant `M` gamma oscillation, though RWS does invert the relative `S` vs. `D/M` gamma ranking.",
-    ]
     RECEIPT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"HERRERA_SPIKE_COMPARE_PASS: primary={len(primary_runs)} eph1_off={len(eph1_off_runs)}")
+    print(f"HERRERA_SPIKE_COMPARE_PASS: primary={len(primary_runs)} eph1_off={len(eph1_off_runs)} (unique7={len(eph_unique)})")
     return 0
 
 

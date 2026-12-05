@@ -90,8 +90,8 @@ Retired axes and interpretation rules: `docs/project-sources/SUBSTRATE_PROGRAM.m
 
 ### Next authorized task
 
-- `SCI-LANSA-NULL-POISSON` (OPEN): retrospective sensitivity analysis: per stored LANSA run, do r_ab, r_gm, mid-depth gamma and crossing_2se differ from independent Poisson spiking at the same block rates through the same readout
-- stop: the seal's Stop states section; a STOP reports and waits; no criterion change after results
+- `SCI-LANSA-GEOM-R2` (OPEN): test whether an anatomically placed readout (fixed depths, fixed sigma) of unit spectra generated without any Y-informed parameter reproduces each held-out area's gamma depth profile (LOAO over 11 LANSA areas)
+- stop: any pre-seal bitwise difference blocks the seal; a P0 motif failure is a result, not a reason to retune; any change of parameter or criterion is a new lineage
 
 ### Locked gates
 

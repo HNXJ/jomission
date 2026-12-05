@@ -13,7 +13,8 @@
  "items": [
   {
     "id": "SCI-LANSA-NULL-POISSON",
-    "status": "OPEN",
+    "status": "DONE",
+      "delivered_verdict": "SENSITIVITY_RESULT (sealed verdicts unchanged): K1-K6 PASS; reference runs 1-6: r_ab above the independent-spike floor 6/6, r_gm below 6/6, mid-depth gamma below 6/6, crossing_2se above 5 untested 1; all 21: r_ab above 12 below 9, r_gm below 14 n.d. 6 above 1, mid gamma below 21, crossing above 7 untested 14 (docs/receipts/null_poisson_2026-12-04.md)",
     "trigger": "owner 2026-12-04 (Hamm, Claude Code session 5d58ce4a, \"Execute Test 1\" in answer to \"Name Test 1 execution as the next authorized task?\")",
     "goal": "retrospective sensitivity analysis: per stored LANSA run, do r_ab, r_gm, mid-depth gamma and crossing_2se differ from independent Poisson spiking at the same block rates through the same readout",
     "parent_authority": "seal docs/laminar_motif/SEAL_NULL_POISSON.md (5d15bf7, owner \"Seal Test 1\" 2026-12-04); qualification docs/receipts/qual_null_poisson_2026-12-04.md (a6ef04b). Execution authority: owner 2026-12-04 (Hamm, Claude Code session 5d58ce4a, \"Execute Test 1\" in answer to \"Name Test 1 execution as the next authorized task?\")",

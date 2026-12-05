@@ -344,7 +344,7 @@ def main() -> int:
     backmatter_tex = (PAPER / "sections" / "backmatter.tex").read_text(encoding="utf-8")
     rec("sections/backmatter.tex", 6, "D6 count 295", 295, "paper/jomission_lansa/data/sources_sha256.txt", n_d6, n_d6 == 295)
     rec("sections/backmatter.tex", 4, "o38s count 353", 353, "paper/jomission_lansa/data/o38s_sha256.txt", n_o38, n_o38 == 353)
-    rec("sections/backmatter.tex", 4, "outside_d6 count 102", 102, "paper/jomission_lansa/data/outside_d6_sha256.txt", n_od6, n_od6 == 102 and "all 102 entries" in backmatter_tex)
+    rec("sections/backmatter.tex", 4, "outside_d6 count 108", 108, "paper/jomission_lansa/data/outside_d6_sha256.txt", n_od6, n_od6 == 108 and "all 108 entries" in backmatter_tex)
     rec("sections/backmatter.tex", 2, "LANSA_processed_cyto.mat bytes 8736", 8736,
         "docs/receipts/eph1_laminar_bounds_2026-12-03.json", eph1_bounds["source"]["bytes"],
         eph1_bounds["source"]["bytes"] == 8736 and eph1_bounds["source"]["digest_matches_import"] is True and "(8,736 bytes)" in backmatter_tex)

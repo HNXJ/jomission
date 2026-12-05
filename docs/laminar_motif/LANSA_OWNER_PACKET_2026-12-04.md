@@ -1,5 +1,7 @@
 # LANSA Manuscript Campaign — Remaining Owner-Only Decisions (Post-Batch 6, 2026-12-04)
 
+> Superseded by Batch 7 scientific closure summary: [LANSA_SCIENTIFIC_CLOSURE_PACKET_2026-12-05.md](LANSA_SCIENTIFIC_CLOSURE_PACKET_2026-12-05.md).
+
 Batch 6 executed all owner-authorized items (`D1` Test 4 RWS sign/scan, `D2` E0 sealed-raster controls, `D3` `Herrera2026` full-text check & discussion trim, `D4` Tests 2/3/5, `D5` local Zenodo Class-A staging, `D7` rendered figure font audit & 3-figure regeneration). Comprehensive stylistic rewrite (`D8`) remains deferred until Jarness scientific-writing skills are qualified.
 
 ## Remaining Owner-Only Decisions

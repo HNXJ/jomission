@@ -2,6 +2,7 @@
 
 \begin{table}[p]
 \centering\scriptsize
+\setlength{\tabcolsep}{4pt}
 \caption{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8: Modules.}
 \begin{tabular}{lllllll}
 \toprule
@@ -61,6 +62,7 @@ x\_D\_M\_e\_som & E to SST & D$\to$M & 3 & 3 & ampa & 27,430 \\
 
 \begin{table}[p]
 \centering\scriptsize
+\setlength{\tabcolsep}{4pt}
 \caption{sw\_n4000\_dens\_k1\_kd1\_sst15\_s1\_T8: Run.}
 \begin{tabular}{ll}
 \toprule
@@ -97,34 +99,34 @@ wall\_s & 2367.11 \\
 \endlastfoot
 neuron & E VT\_mV & -50 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV VT\_mV & -50 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM VT\_mV & -50 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST VT\_mV & -50 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & E Delta\_mV & 2 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV Delta\_mV & 0.5 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM Delta\_mV & 2 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST Delta\_mV & 2 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & E Tref\_ms & 5 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV Tref\_ms & 5 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM Tref\_ms & 5 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST Tref\_ms & 5 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & E tauw\_ms & 500 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV tauw\_ms & 500 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM tauw\_ms & 500 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST tauw\_ms & 500 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & E a\_nS & 4 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV a\_nS & 0 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM a\_nS & 4 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST a\_nS & 4 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & E b\_pA & 50 & pA & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV b\_pA & 0 & pA & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM b\_pA & 80 & pA & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST b\_pA & 80 & pA & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & E C\_pF & 200 & pF & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV C\_pF & 200 & pF & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM C\_pF & 200 & pF & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST C\_pF & 200 & pF & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & E gL\_nS & 10 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV gL\_nS & 10 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM gL\_nS & 10 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST gL\_nS & 10 & nS & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & E EL\_mV & -65 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV EL\_mV & -65 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM EL\_mV & -55 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST EL\_mV & -55 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & E Vreset\_mV & -65 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & PV Vreset\_mV & -65 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
-neuron & SOM Vreset\_mV & -65 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
+neuron & SST Vreset\_mV & -65 & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 neuron & spike registered at & V $\geq$ VT + 5 Delta & mV & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 synapse & tau\_delay & 2 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
 synapse & tau\_E (AMPA) & 2 & ms & PORT\_SPEC (Tahvili, Vinck, di Volo) \\
@@ -171,11 +173,11 @@ modifier & kd (local in-degree exponent) & 1 &  & agent choice (layout modifier 
 modifier & sst (SST$\to$E decay, all modules) & 15 & ms & agent choice (layout modifier sst) \\
 analysis & sigma (probe Gaussian, relative depth) & 0.15 &  & agent choice (e2\_motif\_figure.SIGMA) \\
 analysis & V\_ref (current proxy) & -65 & mV & agent choice (e2\_motif\_figure.V\_REF\_MV) \\
-analysis & discard & 2 & s & PLAN\_LANSA\_E2.md (hash not recorded here), C6 (2 s discarded) \\
+analysis & discard & 2 & s & PLAN\_LANSA\_E2.md, C6 (2 s discarded) \\
 analysis & multitaper half-bandwidth (smoothing) & 2 & Hz & e2\_motif\_figure.SMOOTH\_HZ (as the published analysis) \\
-analysis & RWS delay & 6 & ms & scripts/e2\_motif\_figure.py RWS\_DELAY\_MS; origin not verified \\
-analysis & RWS alpha & 1.65 &  & scripts/e2\_motif\_figure.py RWS\_ALPHA; origin not verified \\
-analysis & bands alpha-beta / gamma & 10-30 / 50-150 & Hz & owner ruling 2026-11-09 (PLAN\_LANSA\_E2.md, hash not recorded here; Owner rulings) \\
+analysis & RWS delay & 6 & ms & e2\_motif\_figure.py RWS\_DELAY\_MS; origin not verified \\
+analysis & RWS alpha & 1.65 &  & e2\_motif\_figure.py RWS\_ALPHA; origin not verified \\
+analysis & bands alpha-beta / gamma & 10-30 / 50-150 & Hz & owner ruling 2026-11-09 (PLAN\_LANSA\_E2.md, Owner rulings) \\
 analysis & probe contacts & 21 at -0.6 to 0.4 rel. L4 &  & LANSA bin centres (lansa\_density\_X.json axes; e2\_motif\_figure.CHANNELS) \\
 \end{longtable}}
 
@@ -183,10 +185,11 @@ analysis & probe contacts & 21 at -0.6 to 0.4 rel. L4 &  & LANSA bin centres (la
 {\small\begin{itemize}
 \item Total N = 14,251.
 \item Exploratory, unsealed E2 run (run JSON experiment). The recorded JaxFNE version is 0.5.9. Used here as a reference level. The 2026-11-24 ruling sets 0.5.8 as the minimum and does not cover 0.5.9 outside E0 and E1b. The 2026-11-25 ruling names the sw records as the T1 reference level and states that T8 records are not covered; whether this T8-tagged run falls under that admission is unresolved. Its event-delivery comparison is not an authority ruling.
-\item Raster: sampled cells only (200 E, 50 PV and 50 SST per module, a random sample by scripts/run\_e2\_stack.py).
+\item Raster: sampled cells only (200 E, 50 PV and 50 SST per module, a random sample by run\_e2\_stack.py).
 \item Module N is the sum of the recorded cell counts; the run JSON has no N key.
 \item Local p and the inter-module edges are as recorded; the inter-module autapse rule is not checked here.
 \item Run JSON has no git\_dirty, jaxfne\_source key (written by later runner versions); reported as not recorded.
 \item tau\_sst\_e\_ms is a scalar in the run JSON; the current runner writes a per-module dict (caminos\_stack.sst\_taus). Both are read the same way here.
 \item Conductance basis: PORT\_SPEC weight (nS) in Edges per rule and Parameters is the peak conductance step (denoted Q in PORT\_SPEC), distinct from the integrated conductance per spike Q\_XY = weight $\times$ tau (nS$\cdot$ms) used in Methods (Analytic loop conditions). With tau\_E = 2 ms, tau\_I = 8 ms and SST$\to$E tau = 15 ms, Q\_XY is 4 nS$\cdot$ms for E$\to$E (2 nS $\times$ 2 ms), 6 nS$\cdot$ms for E$\to$PV and E$\to$SST (3 nS $\times$ 2 ms), 40 nS$\cdot$ms for PV$\to$E, PV$\to$PV, SST$\to$PV (5 nS $\times$ 8 ms) and SST$\to$E (2.667 nS $\times$ 15 ms, preserving 5 $\times$ 8 = 40 nS$\cdot$ms), and 5 nS$\cdot$ms for external drive (2.5 nS $\times$ 2 ms).
+\item Terminology: source PORT\_SPEC rows labeled SOM are displayed as SST (somatostatin-expressing interneurons) to match the manuscript; edge-key identifiers (e.g. x\_*\_e\_som) in the Parameter column are preserved verbatim.
 \end{itemize}}

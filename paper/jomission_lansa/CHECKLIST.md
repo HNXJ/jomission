@@ -32,17 +32,17 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
   (`evidence/m5_review_2026-12-03.md`). Every defect below was re-read at its path:line on 2026-12-04; v1 defects that
   could not be grounded were dropped (literature values in disc-3, weight-run launcher, O12 in-degree basis, O18).
 
-## Priority (all 7 remaining S rows, score ascending, then row id)
+## Priority (all 7 remaining S rows — all owner-held D5/D6, score ascending, then row id)
 
-| row | score | S defect (owner or pointer) |
+| row | score | S defect (owner-held D5/D6) |
 |---|---|---|
-| d-125 | 58 | LANSA density `.mat` absent, access terms unrecorded |
-| d-121 | 60 | T8 control-arm run records absent; delivery unknown |
-| d-080 | 66 | T8 delivery flags site (pointer d-121) |
-| d-099 | 66 | density `.mat` SHA-256 unverified (with d-125) |
-| d-035 | 68 | T8 control-arm records site (pointer d-121) |
-| d-124 | 68 | T8 records site (pointer d-121) |
-| d-154 | 68 | T8 records site (pointer d-121) |
+| d-125 | 58 | [D5 owner-held] LANSA density `.mat` absent, access terms unrecorded |
+| d-121 | 60 | [D6 owner-held] T8 control-arm run records absent; delivery unknown |
+| d-080 | 66 | [D6 owner-held] T8 delivery flags site (pointer d-121) |
+| d-099 | 66 | [D5 owner-held] density `.mat` SHA-256 unverified (with d-125) |
+| d-035 | 68 | [D6 owner-held] T8 control-arm records site (pointer d-121) |
+| d-124 | 68 | [D6 owner-held] T8 records site (pointer d-121) |
+| d-154 | 68 | [D6 owner-held] T8 records site (pointer d-121) |
 
 | item-id | type | section | subject | score | status |
 |---|---|---|---|---|---|
@@ -55,7 +55,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-007 | paragraph | intro | intro-5 approach and summary of findings | 80 | pending |
 | d-008 | paragraph | result | result-1 LANSA densities and motif | 89 | done |
 | d-009 | paragraph | result | result-2 three-unit column as built | 84 | pending |
-| d-010 | figure | result | [fig01](../../results/viz/schema/t1_kd1p41_n4000_s1_T8_schema.png) data and circuit schema | 78 | pending |
+| d-010 | figure | result | [fig01](../../results/viz/paper_sst_2026-12-05/t1_kd1p41_n4000_s1_T8_schema.png) data and circuit schema | 78 | pending |
 | d-011 | caption | result | fig01 caption | 82 | pending |
 | d-012 | paragraph | result | result-3 E0 module check (control owed) | 89 | done |
 | d-013 | paragraph | result | result-4 E1 slope; INCONCLUSIVE at rho 4 | 89 | done |
@@ -67,10 +67,10 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-019 | table | result | Table 2 kernel-width sensitivity | 89 | done |
 | d-020 | figure | result | [fig02](../../results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_block.png) reference column block | 80 | pending |
 | d-021 | caption | result | fig02 caption | 82 | pending |
-| d-022 | figure | result | [fig03](../../results/viz/spectrolaminar/runs/t1_kd1p41_n4000_s1_T8.png) scorer view, T1 axis-1 winner | 84 | pending |
+| d-022 | figure | result | [fig03](../../results/viz/paper_sst_2026-12-05/runs/t1_kd1p41_n4000_s1_T8.png) scorer view, T1 axis-1 winner | 84 | pending |
 | d-023 | caption | result | fig03 caption | 89 | done |
 | d-024 | paragraph | result | result-9 no setting reaches both r >= 0.6 | 80 | pending |
-| d-025 | figure | result | [fig04](../../results/viz/paper_w7/band_scatter.png) band-correlation scatter | 89 | done |
+| d-025 | figure | result | [fig04](../../results/viz/paper_sst_2026-12-05/band_scatter.png) band-correlation scatter | 89 | done |
 | d-026 | caption | result | fig04 caption | 82 | pending |
 | d-027 | paragraph | result | result-10 finite-size ladder | 89 | done |
 | d-028 | table | result | Table 3 finite-size ladder | 89 | done |
@@ -78,14 +78,14 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-030 | table | result | Table 4 T1 selected levels | 89 | done |
 | d-031 | paragraph | result | result-12 middle-unit weight trade-off | 89 | done |
 | d-032 | table | result | Table 5 per-unit weight scaling | 89 | done |
-| d-033 | figure | result | [fig05a](../../results/viz/spectrolaminar/runs/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8.png) [fig05b](../../results/viz/spectrolaminar/runs/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8.png) weight trade-off | 78 | pending |
+| d-033 | figure | result | [fig05a](../../results/viz/paper_sst_2026-12-05/runs/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8.png) [fig05b](../../results/viz/paper_sst_2026-12-05/runs/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8.png) weight trade-off | 78 | pending |
 | d-034 | caption | result | fig05 caption (~300 words) | 76 | pending |
 | d-035 | paragraph | result | result-13 T8 design; delivery unknown | 68 | pending |
 | d-036 | paragraph | result | result-14 T8 band-correlation shifts | 82 | pending |
 | d-037 | paragraph | result | result-15 T8 paired label rule | 82 | pending |
 | d-038 | paragraph | result | result-16 T8 other outcomes, t-intervals | 89 | done |
 | d-039 | paragraph | result | result-17 T8 unit rates; confounds | 82 | pending |
-| d-040 | figure | result | [fig06](../../results/viz/t8/V3_t8_atlas.png) T8 density and SST/PV atlas | 78 | pending |
+| d-040 | figure | result | [fig06](../../results/viz/paper_sst_2026-12-05/V3_t8_atlas.png) T8 density and SST/PV atlas | 78 | pending |
 | d-041 | caption | result | fig06 caption | 89 | done |
 | d-042 | table | result | Table 6 T8 seed means and labels | 89 | done |
 | d-043 | paragraph | result | result-18 T8B regeneration, one host | 89 | done |
@@ -119,7 +119,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-071 | paragraph | discussion | disc-11 "scientific distinction" | 78 | pending |
 | d-072 | paragraph | discussion | disc-12 readout limits | 89 | done |
 | d-073 | paragraph | discussion | disc-13 limits: stationarity, markers | 89 | done |
-| d-074 | paragraph | method | method-1 model overview; SST vs SOM | 80 | pending |
+| d-074 | paragraph | method | method-1 model overview; SST vs SOM | 89 | done |
 | d-075 | paragraph | method | method-2 within-unit connectivity, drive | 84 | pending |
 | d-076 | paragraph | method | method-3 between-unit coupling | 89 | done |
 | d-077 | paragraph | method | method-4 layout modifiers, dens and kd rules | 89 | done |
@@ -193,7 +193,7 @@ within verdict, number traces to source, hash or stated unavailability, fresh re
 | d-142 | table | supplement | Table S1 modules (tag-only caption) | 82 | pending |
 | d-143 | table | supplement | Table S2 edges per rule (Q header) | 89 | done |
 | d-144 | table | supplement | Table S3 run record (tag-only caption) | 82 | pending |
-| d-145 | table | supplement | Table S4 parameters (10 SOM rows) | 82 | pending |
+| d-145 | table | supplement | Table S4 parameters (10 SOM rows) | 89 | done |
 | d-146 | figure | supplement | [figS2](../../results/viz/paper_w6/seed_diff.png) seed agreement, ladder | 89 | done |
 | d-147 | caption | supplement | figS2 caption | 89 | done |
 | d-148 | figure | supplement | [figS3](../../results/viz/ladder/lfs_n1000_s1_T8_laddermap.png) ladder maps, 9 runs | 89 | done |
@@ -282,7 +282,7 @@ its remaining obligation is the rubric gate named.
 - d-071 [E] close when: first sentence states a checkable claim; "See Methods" removed · evidence: sections/discussion.tex:76 · disposition: fix
 - d-072 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
 - d-073 [—] close when: rubric M3 trace (Batch 6 resolved 2026-12-04) · disposition: rubric M3
-- d-074 [E] close when: generators relabel SOM to SST in all figures and Tables S1-S4, and methods.tex:6 note is removed · evidence: sections/methods.tex:6; triage O11 · disposition: fix
+- d-074 [—] close when: rubric M3 trace (Batch 7 closed 2026-12-05: 6 figures regenerated with SST labels into results/viz/paper_sst_2026-12-05/, details_md_to_tex.py relabels SOM->SST in Parameters, methods.tex:6 updated; edge-key x_*_e_som preserved verbatim) · evidence: sections/methods.tex:6; scripts/regen_lansa_sst_figures.py; triage O11 · disposition: rubric M3
 - d-075 [E] close when: "below" and "as set out below" removed · evidence: sections/methods.tex:11-13 · disposition: fix
 - d-076 [—] close when: rubric M3 trace · evidence: sections/methods.tex:18-20 · disposition: rubric M3
 - d-077 [—] close when: rubric M3 trace · evidence: sections/methods.tex:22-39 · disposition: rubric M3
@@ -353,7 +353,7 @@ its remaining obligation is the rubric gate named.
 - d-142 [E] close when: caption states content, not the run tag only · evidence: tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:5 · disposition: fix
 - d-143 [—] close when: rubric M3 trace · evidence: scripts/details_md_to_tex.py; tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:22 ("PORT_SPEC wt (nS)"), :133-137 ("PORT_SPEC weight (Q) ..."), :190 (Conductance basis note giving Q_XY = weight x tau in nS·ms); triage O12 applied 2026-12-04 · disposition: rubric M3
 - d-144 [E] close when: caption states content, not the run tag only · evidence: tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:63 · disposition: fix
-- d-145 [E] close when: d-074 closed (10 SOM rows) · evidence: tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:99-126; O12 Q rows closed with d-143 (2026-12-04) · disposition: fix
+- d-145 [—] close when: rubric M3 trace (Batch 7 closed 2026-12-05: details_md_to_tex.py relabels 10 Parameters rows SOM->SST + terminology note; x_*_e_som preserved verbatim) · evidence: tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex:99-126, :194; O12 Q rows closed with d-143 (2026-12-04) · disposition: rubric M3
 - d-146 [—] close when: rubric M3 trace against results/viz/paper_w6/seed_diff.json · evidence: results/viz/paper_w6/seed_diff.png · disposition: rubric M3
 - d-147 [—] close when: rubric M3 trace · evidence: sections/supplement.tex:29-30 · disposition: rubric M3
 - d-148 [—] close when: rubric M3 trace · evidence: results/viz/ladder/*_laddermap.png (9 files) · disposition: rubric M3
@@ -370,10 +370,10 @@ its remaining obligation is the rubric gate named.
 ## Counts
 
 - Rows: 157 (paragraph 114, table 18, figure 12, caption 12, bibliography 1); d-155 and d-156 added 2026-12-04 when the E1b Methods paragraph (d-095) was split, and d-157 added 2026-12-04 for the EPH-1 Methods item.
-- Class: S 7 (scores 58-68), E 52 (75-89), none 98 (89).
-- Status: pending 59, done 98, semi-final 0, final 0.
-- Disposition (primary): fix 38, rubric M3 97, verify 13, Hamm decides 9, wait Test 0 (Batch 6 closed D1, D2, D3, D4, D7).
-- Mean score: 84.86 (table, 2026-12-04, v3 after Batch 6 D1/D2/D3/D4/D5/D7; sum=13323/157).
+- Class: S 7 (scores 58-68; all owner-held D5/D6), E 50 (75-89), none 100 (89).
+- Status: pending 57, done 100, semi-final 0, final 0.
+- Disposition (primary): fix 37, rubric M3 99, verify 13, Hamm decides 8, wait Test 0 (Batch 7 closed d-074, d-145).
+- Mean score: 84.96 (table, 2026-12-05, v3 after Batch 7 SST/SOM closure; sum=13339/157).
   77.85) change with classification and scoring rules; within v3 the move to 78.39 is the Test 1 edits, to 78.77
   the O1 and O4 fixes (d-018, d-048), to 79.50 the O7 ruling, E1 count provenance and the excess-only recomputation
   (d-002, d-013, d-014, d-094, d-095), to 79.62 the two rows from splitting the E1b paragraph (d-155, d-156), to 80.28 the O10 and O13

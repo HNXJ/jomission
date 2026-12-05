@@ -152,6 +152,7 @@ C39 & Test 3 EPH-1 exhaustive sign-flip power and TOST equivalence & \path{scrip
 C40 & Test 5 small-sample $t$-quantile sensitivity & \path{scripts/lansa_nulls_t_sens.py} \\
 C41 & figure rendered font audit at print width & \path{scripts/audit_lansa_figure_fonts.py} \\
 C42 & local Zenodo Class-A archive stager & \path{scripts/build_lansa_zenodo_package.py} \\
+C43 & SST-relabeled figure regenerator (6 figures, preserving frozen D6 data) & \path{scripts/regen_lansa_sst_figures.py} \\
 \multicolumn{3}{@{}l}{\textit{Seals}: pre-registration, commit first added} \\
 S1 & E0 (757c6a7) & \path{docs/laminar_motif/E0_SEAL.md} \\
 S2 & E1 (e944198) & \path{docs/laminar_motif/E1_SEAL.md} \\
@@ -200,7 +201,7 @@ D28 & E0 sealed-raster controls, with receipt \path{docs/receipts/e0_controls_20
 D29 & Test 2 coherence circular-shift null, with receipt \path{docs/receipts/null_coh_2026-12-04.md}; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{results/lansa_nulls/coh/summary.json} \\
 D30 & Test 3 EPH-1 power and TOST equivalence, with receipt \path{docs/receipts/null_eph1_power_2026-12-04.md}; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{results/lansa_nulls/eph1_power/summary.json} \\
 D31 & Test 5 $t$-quantile sensitivity, with receipt \path{docs/receipts/null_t_sens_2026-12-04.md}; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{results/lansa_nulls/t_sens/summary.json} \\
-D32 & figure rendered font audit at print width ($\ge 6.0$ pt); SHA-256 of receipt and 3 regenerated PNGs in \path{data/outside_d6_sha256.txt} & \path{docs/receipts/figure_font_audit_2026-12-04.md} \\
+D32 & figure rendered font audit at print width ($\ge 6.0$ pt); SHA-256 of receipt, 3 print-width PNGs and 6 SST-relabeled PNGs in \path{data/outside_d6_sha256.txt} & \path{docs/receipts/figure_font_audit_2026-12-04.md} \\
 D33 & local Zenodo Class-A staging verification; SHA-256 in \path{data/outside_d6_sha256.txt} & \path{docs/receipts/zenodo_staging_2026-12-04.md} \\
 \multicolumn{3}{@{}l}{\textit{Run records, hashed in D6}} \\
 R1 & E0 result & \path{results/laminar_e0/e0_result.json} \\

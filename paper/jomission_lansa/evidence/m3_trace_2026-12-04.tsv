@@ -309,7 +309,7 @@ M3-0307	sections/methods.tex	399	EPH-1 CI D lo	-0.283	results/laminar_e2/eph1_st
 M3-0308	sections/methods.tex	399	EPH-1 CI D hi	0.138	results/laminar_e2/eph1_stage_b.json	0.13841	PASS	
 M3-0309	sections/backmatter.tex	6	D6 count 295	295	paper/jomission_lansa/data/sources_sha256.txt	295	PASS	
 M3-0310	sections/backmatter.tex	4	o38s count 353	353	paper/jomission_lansa/data/o38s_sha256.txt	353	PASS	
-M3-0311	sections/backmatter.tex	4	outside_d6 count 102	102	paper/jomission_lansa/data/outside_d6_sha256.txt	102	PASS	
+M3-0311	sections/backmatter.tex	4	outside_d6 count 108	108	paper/jomission_lansa/data/outside_d6_sha256.txt	108	PASS	
 M3-0312	sections/backmatter.tex	2	LANSA_processed_cyto.mat bytes 8736	8736	docs/receipts/eph1_laminar_bounds_2026-12-03.json	8736	PASS	
 M3-0313	tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex	10	Total cells 14251	14251	sections/results.tex	14251	PASS	
 M3-0314	tables/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.tex	10	PV counts 868/344/159	868/344/159	sections/results.tex	868/344/159	PASS	

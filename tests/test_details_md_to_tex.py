@@ -75,3 +75,20 @@ def test_edges_per_rule_q_header_and_note():
 """
     tex_no_q = d.to_tex("z_T8", md_no_q)
     assert "Conductance basis:" not in tex_no_q
+
+
+def test_parameters_som_relabeled_to_sst():
+    md_som = """# Details: s_T8
+
+## Parameters
+
+| Group | Parameter | Value | Units | Source |
+|---|---|---|---|---|
+| Neurons | SOM fraction of inhibitory | 0.30 | | PORT_SPEC |
+| Connectivity | x_d_e_som | 12 | | PORT_SPEC |
+"""
+    tex_som = d.to_tex("s_T8", md_som)
+    assert "SST fraction of inhibitory" in tex_som
+    assert "SOM fraction of inhibitory" not in tex_som
+    assert r"x\_d\_e\_som" in tex_som
+    assert "Terminology: source PORT\\_SPEC rows labeled SOM are displayed as SST" in tex_som

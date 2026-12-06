@@ -228,6 +228,8 @@ def test_jomission_checkout_env_must_equal_this_checkout(tmp_path):
 # --- jaxfne reference digest (RB3) -----------------------------------------------------------------------
 
 def test_reference_manifest_names_the_pinned_version_with_full_digests():
+    state = json.loads((REPO / "manifests" / "current_state.json").read_text(encoding="utf-8"))
+    assert REF["jaxfne_version"] == state["jaxfne_version"]
     fields = {"schema", "jaxfne_version", "source", "wheel_sha256", "py_files", "digest", "digest_algorithm",
               "computed"}
     assert fields <= set(REF)

@@ -22,14 +22,16 @@ REPO = Path(__file__).resolve().parents[1]
 OWN = REPO / "jomission" / "__init__.py"
 VERS = {"jax": "0.10.2", "jaxlib": "0.10.2", "numpy": "2.5.5", "scipy": "1.18.1", "jaxfne": "0.5.8"}
 BOUND_PY = "3.14.0"
+REF = json.loads((REPO / envbind.REFERENCE).read_text(encoding="utf-8"))
+REF_SHA = REF["digest"]
 
 
-def current(versions=None, jaxfne_sha="a" * 64, python=BOUND_PY, jomission_file=OWN):
+def current(versions=None, jaxfne_sha=REF_SHA, python=BOUND_PY, jomission_file=OWN):
     return {"python": python, "versions": dict(versions or VERS), "jaxfne_sha256": jaxfne_sha,
             "jomission_file": str(jomission_file)}
 
 
-def bound_record(checkout, versions=None, jaxfne_sha="a" * 64, python=BOUND_PY, adopted=True,
+def bound_record(checkout, versions=None, jaxfne_sha=REF_SHA, python=BOUND_PY, adopted=True,
                  created="2026-12-05T00:00:00Z"):
     v = dict(versions or VERS)
     return {"schema": envbind.SCHEMA, "checkout": str(checkout), "python": python, "versions": v,
@@ -42,15 +44,15 @@ def write_binding(venv, rec):
     (venv / envbind.BINDING).write_text(json.dumps(rec), encoding="utf-8")
 
 
-def fake_venv(root, *, jomission_file, versions=None, jaxfne_sha="a" * 64, python=BOUND_PY):
-    """A venv whose bin/python prints a canned probe; envbind.probe passes `-c PROBE`, which the script ignores."""
+def fake_venv(root, *, jomission_file, versions=None, jaxfne_sha=REF_SHA, python=BOUND_PY, rel="bin/python"):
+    """A venv whose interpreter (at `rel`) prints a canned probe; envbind.probe passes `-c PROBE`, which is ignored."""
     venv = root / "venv"
-    (venv / "bin").mkdir(parents=True)
+    py = venv / rel
+    py.parent.mkdir(parents=True, exist_ok=True)
     canned = venv / "probe.json"
     canned.write_text(json.dumps({"python": python, "prefix": str(venv), "versions": dict(versions or VERS),
                                   "jaxfne_sha256": jaxfne_sha, "jomission_file": str(jomission_file)}),
                       encoding="utf-8")
-    py = venv / "bin" / "python"
     py.write_text(f"#!/bin/sh\ncat '{canned}'\n", encoding="utf-8")
     py.chmod(0o755)
     return venv
@@ -86,6 +88,28 @@ def running(argv, **kw):
         proc.wait()
 
 
+def wait_for(pred, timeout=10.0):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if pred():
+            return True
+        time.sleep(0.05)
+    return False
+
+
+def dynload_module():
+    """A compiled extension module of the base interpreter that is not built in: (path, name), or None. A venv's
+    sysconfig points at the venv's own lib, so the base prefix is named directly."""
+    d = Path(sys.base_prefix) / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "lib-dynload"
+    if not d.is_dir():
+        return None
+    for so in sorted(d.glob("*.so"), key=lambda p: p.stat().st_size):
+        name = so.name.split(".")[0]
+        if name not in sys.builtin_module_names:
+            return so, name
+    return None
+
+
 # --- fingerprint and differences ---------------------------------------------------------------------------
 
 def test_fingerprint_is_order_free_and_sensitive_to_each_version():
@@ -118,12 +142,18 @@ def test_differences_catch_a_binding_whose_fingerprint_does_not_match_its_versio
     assert "binding fingerprint does not match its own versions" in envbind.differences(rec, current())
 
 
+def test_micro_release_is_micro_only_and_a_minor_change_is_not():
+    assert envbind.micro_only("3.14.4", "3.14.5")
+    assert not envbind.micro_only("3.14.4", "3.15.0")
+    assert not envbind.micro_only("3.14.4", "3.14.4")
+
+
 # --- binding_rows: the truth table for project_check -----------------------------------------------------
 
 def test_no_binding_is_a_warning_with_the_adopt_command_not_a_failure(tmp_path):
     rows = envbind.binding_rows(REPO, tmp_path, current(), None)
     assert [r[1] for r in rows] == ["warn"]
-    assert "--adopt" in rows[0][2]
+    assert "--adopt" in rows[0][2] and "scripts/bind_env.py" in rows[0][2]
 
 
 def test_binding_to_this_checkout_with_matching_versions_is_ok(tmp_path):
@@ -151,6 +181,13 @@ def test_python_drift_fails_even_when_every_package_matches(tmp_path):
     assert rows[0][1] == "FAIL" and "python 3.14.0 bound, 3.15.0 running" in rows[0][2]
 
 
+def test_micro_python_change_is_a_warning_and_a_minor_change_fails(tmp_path):
+    write_binding(tmp_path, bound_record(REPO.resolve()))
+    micro = envbind.binding_rows(REPO, tmp_path, current(python="3.14.5"), None)
+    assert [(r[0], r[1]) for r in micro] == [("venv binding", "warn")] and "micro release" in micro[0][2]
+    assert envbind.binding_rows(REPO, tmp_path, current(python="3.15.0"), None)[0][1] == "FAIL"
+
+
 @pytest.mark.parametrize("content", ["{not json", '{"schema": 1}', "[]"])
 def test_unparseable_or_partial_binding_fails_closed(tmp_path, content):
     (tmp_path / envbind.BINDING).write_text(content, encoding="utf-8")
@@ -162,6 +199,12 @@ def test_running_jomission_from_elsewhere_fails_even_with_a_matching_binding(tmp
     write_binding(tmp_path, bound_record(REPO.resolve()))
     rows = envbind.binding_rows(REPO, tmp_path, current(jomission_file="/elsewhere/jomission/__init__.py"), None)
     assert rows[0][1] == "FAIL" and "imports from /elsewhere" in rows[0][2]
+
+
+def test_a_venv_that_does_not_import_this_checkout_is_told_the_two_install_commands(tmp_path):
+    write_binding(tmp_path, bound_record(REPO.resolve()))
+    rows = envbind.binding_rows(REPO, tmp_path, current(jomission_file="/elsewhere/jomission/__init__.py"), None)
+    assert "python -m venv " in rows[0][2] and 'pip install -e ".[dev]"' in rows[0][2]
 
 
 def test_running_copy_inside_the_checkout_venv_fails(tmp_path):
@@ -178,21 +221,59 @@ def test_jomission_checkout_env_must_equal_this_checkout(tmp_path):
     assert all(r[1] != "FAIL" for r in envbind.binding_rows(REPO, tmp_path, current(), str(REPO)))
 
 
-# --- rebind_decision: the refusal table ------------------------------------------------------------------
+# --- jaxfne reference digest (RB3) -----------------------------------------------------------------------
 
-@pytest.mark.parametrize("bound, rebind, other_exists, live, allowed", [
-    (None, False, False, [], True),                  # new binding
-    (str(REPO.resolve()), False, False, [], True),   # same checkout: rewrite
-    ("/elsewhere", False, True, [], False),          # other exists, no flag
-    ("/elsewhere", True, True, [], True),            # other exists, flag, nothing running
-    ("/elsewhere", True, True, [4242], False),       # other exists, flag, live process in the venv
-    ("/elsewhere", True, True, None, False),         # cannot list processes: UNKNOWN, refuse
-    ("/elsewhere", False, False, [], True),          # other missing, no flag needed
-    ("/elsewhere", False, False, [7], False),        # other missing, live process in the venv
+def test_reference_manifest_names_the_pinned_version_with_full_digests():
+    state = json.loads((REPO / "manifests" / "current_state.json").read_text(encoding="utf-8"))
+    assert REF["jaxfne_version"] == state["jaxfne_version"]
+    assert len(REF["digest"]) == 64 and len(REF["wheel_sha256"]) == 64 and REF["py_files"] > 0
+
+
+def test_equal_reference_passes_silently():
+    assert envbind.reference_row(REPO, current(jaxfne_sha=REF_SHA)) is None
+
+
+def test_changed_source_warns_and_names_the_reference(tmp_path):
+    write_binding(tmp_path, bound_record(REPO.resolve(), jaxfne_sha="b" * 64))
+    rows = envbind.binding_rows(REPO, tmp_path, current(jaxfne_sha="b" * 64), None)
+    assert [(r[0], r[1]) for r in rows] == [("venv binding", "ok"), ("jaxfne reference", "warn")]
+    assert envbind.REFERENCE in rows[1][2]
+
+
+def test_missing_reference_for_the_named_version_warns(tmp_path):
+    (tmp_path / "manifests").mkdir()
+    (tmp_path / "manifests" / "current_state.json").write_text(json.dumps({"jaxfne_version": "9.9.9"}),
+                                                               encoding="utf-8")
+    row = envbind.reference_row(tmp_path, current())
+    assert row[1] == "warn" and "9.9.9" in row[2]
+    (tmp_path / "manifests" / "harness").mkdir()
+    (tmp_path / envbind.REFERENCE).write_text(json.dumps(dict(REF, jaxfne_version="0.5.8")), encoding="utf-8")
+    assert envbind.reference_row(tmp_path, current())[1] == "warn"
+
+
+# --- write_decision: the refusal table (RB2) -------------------------------------------------------------
+
+@pytest.mark.parametrize("bound, changed, rebind, accept, live, allowed", [
+    (str(REPO.resolve()), False, False, False, [4242], True),  # unchanged: a no-op, even with a live process
+    (str(REPO.resolve()), True, False, False, [], False),      # this checkout drifted, no --accept-drift
+    (str(REPO.resolve()), True, False, True, [], True),       # with --accept-drift, nothing running
+    (str(REPO.resolve()), True, False, True, [4242], False),  # drifted, a live process runs from the venv
+    (str(REPO.resolve()), True, False, True, None, False),   # cannot list processes
+    ("/elsewhere", True, False, False, [], False),           # another checkout needs --rebind, exists or not
+    ("/elsewhere", True, True, False, [], True),             # --rebind, nothing running
+    ("/elsewhere", True, True, False, [7], False),           # --rebind, live process
+    ("/elsewhere", True, True, False, None, False),          # --rebind, cannot list processes
 ])
-def test_rebind_decision_table(bound, rebind, other_exists, live, allowed):
-    ok, _ = envbind.rebind_decision(bound, REPO, rebind=rebind, other_exists=other_exists, live_pids=live)
+def test_write_decision_table(bound, changed, rebind, accept, live, allowed):
+    ok, _ = envbind.write_decision(bound, REPO, changed=changed, rebind=rebind, accept_drift=accept,
+                                   live_pids=live)
     assert ok is allowed
+
+
+def test_write_decision_unknown_process_list_carries_the_manual_steps():
+    ok, why = envbind.write_decision("/elsewhere", REPO, changed=True, rebind=True, accept_drift=False,
+                                     live_pids=None, manual="MANUAL STEPS")
+    assert not ok and "cannot list running processes" in why and "MANUAL STEPS" in why
 
 
 # --- live processes ------------------------------------------------------------------------------------
@@ -226,6 +307,23 @@ def test_live_pids_finds_a_process_that_runs_from_the_venv(tmp_path, mode):
 
 
 @pytest.mark.skipif(not Path("/proc").is_dir(), reason="needs /proc")
+def test_a_relative_start_with_a_compiled_import_is_found_by_its_maps(tmp_path):
+    module = dynload_module()
+    if module is None:
+        pytest.skip("no non-builtin compiled module under lib-dynload")
+    so, name = module
+    venv = (tmp_path / "venv").resolve()
+    (venv / "bin").mkdir(parents=True)
+    (venv / "bin" / "python").symlink_to(sys.executable)
+    shutil.copy2(so, venv / so.name)  # under -c the cwd is sys.path[0], so the import maps the venv's copy
+    argv = ["bin/python", "-c", f"import {name}, time; time.sleep(30)"]
+    with running(argv, cwd=venv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as pid:
+        assert wait_for(lambda: pid in (envbind.live_pids_in(venv) or [])), "relative start not listed"
+        evidence = envbind._evidence(Path("/proc") / str(pid), str(venv))
+        assert "mapped file" in evidence and "argv" not in evidence, evidence
+
+
+@pytest.mark.skipif(not Path("/proc").is_dir(), reason="needs /proc")
 def test_unrelated_process_is_not_listed(tmp_path):
     venv = (tmp_path / "venv").resolve()
     venv.mkdir()
@@ -238,7 +336,7 @@ def test_unrelated_process_is_not_listed(tmp_path):
 def test_bind_accepts_a_venv_that_imports_this_checkout(tmp_path):
     ck = checkout_at(tmp_path)
     venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
-    rc, msgs = envbind.bind(ck, venv, adopt=True, binding_dir=tmp_path / "bind", pointer_dir=ck)
+    rc, msgs = envbind.bind(ck, venv, adopt=True, binding_dir=tmp_path / "bind", pointer_dir=ck, host="alpha")
     assert rc == 0, msgs
     assert json.loads((tmp_path / "bind" / envbind.BINDING).read_text())["checkout"] == str(ck.resolve())
 
@@ -283,7 +381,7 @@ def test_bind_is_idempotent_on_bytes_and_keeps_recorded_created_and_adopted(tmp_
     assert rec["created"] == "2000-01-01T00:00:00Z" and rec["adopted"] is False
     first = (bind_dir / envbind.BINDING).read_bytes(), (ck / envbind.POINTER).read_bytes()
     rc2, msgs2 = envbind.bind(ck, venv, binding_dir=bind_dir, pointer_dir=ck)
-    assert rc2 == 0 and all(m.endswith("unchanged") for m in msgs2[1:]), msgs2
+    assert rc2 == 0 and msgs2 and all(m.endswith("unchanged") for m in msgs2), msgs2
     assert ((bind_dir / envbind.BINDING).read_bytes(), (ck / envbind.POINTER).read_bytes()) == first
 
 
@@ -291,7 +389,7 @@ def test_bind_dry_run_names_the_writes_and_writes_nothing(tmp_path):
     ck = checkout_at(tmp_path)
     venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
     rc, msgs = envbind.bind(ck, venv, dry_run=True, binding_dir=tmp_path / "bind", pointer_dir=ck)
-    assert rc == 0 and all(m.endswith("would write") for m in msgs[1:]), msgs
+    assert rc == 0 and msgs and all(m.endswith("would write") for m in msgs), msgs
     assert not (tmp_path / "bind").exists() and not (ck / envbind.POINTER).exists()
 
 
@@ -311,8 +409,148 @@ def test_live_process_blocks_rebind_through_bind_until_it_stops(tmp_path):
     assert json.loads((bind_dir / envbind.BINDING).read_text())["checkout"] == str(ck.resolve())
 
 
-def test_bootstrap_cli_refuses_a_missing_venv_and_writes_nothing(tmp_path):
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "bootstrap_env.py"),
+def test_another_checkout_needs_rebind_even_when_it_no_longer_exists(tmp_path):
+    ck = checkout_at(tmp_path)
+    bind_dir = tmp_path / "bind"
+    write_binding(bind_dir, bound_record(tmp_path / "gone"))
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
+    before = (bind_dir / envbind.BINDING).read_bytes()
+    rc, msgs = envbind.bind(ck, venv, binding_dir=bind_dir, pointer_dir=ck)
+    assert rc == 2 and "--rebind" in msgs[0]
+    assert (bind_dir / envbind.BINDING).read_bytes() == before
+
+
+def test_same_checkout_drift_is_refused_and_lists_the_differences(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py",
+                     versions=dict(VERS, numpy="2.6.0"))
+    bind_dir = tmp_path / "bind"
+    write_binding(bind_dir, bound_record(ck.resolve(), adopted=False, created="2000-01-01T00:00:00Z"))
+    before = (bind_dir / envbind.BINDING).read_bytes()
+    rc, msgs = envbind.bind(ck, venv, binding_dir=bind_dir, pointer_dir=ck)
+    assert rc == 2 and "--accept-drift" in msgs[0], msgs
+    assert "versions.numpy: 2.5.5 -> 2.6.0" in msgs
+    assert (bind_dir / envbind.BINDING).read_bytes() == before and not (ck / envbind.POINTER).exists()
+
+
+def test_accept_drift_rewrites_this_checkout_and_prints_old_to_new(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py",
+                     versions=dict(VERS, numpy="2.6.0"))
+    bind_dir = tmp_path / "bind"
+    write_binding(bind_dir, bound_record(ck.resolve(), adopted=False, created="2000-01-01T00:00:00Z"))
+    rc, msgs = envbind.bind(ck, venv, accept_drift=True, binding_dir=bind_dir, pointer_dir=ck)
+    assert rc == 0, msgs
+    assert "versions.numpy: 2.5.5 -> 2.6.0" in msgs
+    rec = json.loads((bind_dir / envbind.BINDING).read_text(encoding="utf-8"))
+    assert rec["versions"]["numpy"] == "2.6.0" and rec["created"] == "2000-01-01T00:00:00Z"
+    assert rec["adopted"] is False and rec["fingerprint"] == envbind.fingerprint(rec["versions"])
+
+
+def test_drift_is_refused_while_a_live_process_runs_from_the_venv(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py",
+                     versions=dict(VERS, numpy="2.6.0"))
+    bind_dir = tmp_path / "bind"
+    write_binding(bind_dir, bound_record(ck.resolve()))
+    with open(venv / "held.log", "w", encoding="utf-8") as out, running(["sleep", "30"], stdout=out):
+        rc, msgs = envbind.bind(ck, venv, accept_drift=True, binding_dir=bind_dir, pointer_dir=ck)
+        assert rc == 2 and "live processes" in msgs[0], msgs
+    rc2, msgs2 = envbind.bind(ck, venv, accept_drift=True, binding_dir=bind_dir, pointer_dir=ck)
+    assert rc2 == 0, msgs2
+
+
+@pytest.mark.parametrize("rebind", [False, True])
+def test_drift_is_refused_where_processes_cannot_be_listed_with_the_manual_steps(tmp_path, monkeypatch, rebind):
+    monkeypatch.setattr(envbind, "live_pids_in", lambda venv: None)
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py",
+                     versions=dict(VERS, numpy="2.6.0"))
+    bind_dir = tmp_path / "bind"
+    write_binding(bind_dir, bound_record(ck.resolve() if not rebind else tmp_path / "gone"))
+    before = (bind_dir / envbind.BINDING).read_bytes()
+    rc, msgs = envbind.bind(ck, venv, accept_drift=True, rebind=rebind, binding_dir=bind_dir, pointer_dir=ck)
+    assert rc == 2 and "cannot list running processes" in msgs[0], msgs
+    assert str(bind_dir / envbind.BINDING) in msgs[0] and "delete" in msgs[0] and "bind again" in msgs[0]
+    assert (bind_dir / envbind.BINDING).read_bytes() == before
+
+
+def test_an_unchanged_binding_is_a_no_op_without_consulting_the_process_table(tmp_path, monkeypatch):
+    def refuse(venv):
+        raise AssertionError("an unchanged binding must not consult the process table")
+
+    monkeypatch.setattr(envbind, "live_pids_in", refuse)
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
+    bind_dir = tmp_path / "bind"
+    bind_dir.mkdir()
+    (bind_dir / envbind.BINDING).write_text(envbind.dumps(bound_record(ck.resolve())), encoding="utf-8")
+    rc, msgs = envbind.bind(ck, venv, binding_dir=bind_dir, pointer_dir=ck)
+    assert rc == 0 and msgs[0].endswith("unchanged"), msgs
+
+
+def test_pointer_is_keyed_by_host_and_names_the_interpreter_found(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
+    rc, msgs = envbind.bind(ck, venv, adopt=True, binding_dir=tmp_path / "bind", pointer_dir=ck, host="alpha")
+    assert rc == 0, msgs
+    doc = json.loads((ck / envbind.POINTER).read_text(encoding="utf-8"))
+    assert doc["schema"] == envbind.POINTER_SCHEMA and set(doc["hosts"]) == {"alpha"}
+    assert doc["hosts"]["alpha"] == {"venv": str(venv.resolve()), "python": str(venv.resolve() / "bin" / "python")}
+
+
+def test_a_scripts_interpreter_is_recorded_as_found(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py", rel="Scripts/python.exe")
+    rc, msgs = envbind.bind(ck, venv, adopt=True, binding_dir=tmp_path / "bind", pointer_dir=ck, host="alpha")
+    assert rc == 0, msgs
+    doc = json.loads((ck / envbind.POINTER).read_text(encoding="utf-8"))
+    assert doc["hosts"]["alpha"]["python"] == str(venv.resolve() / "Scripts" / "python.exe")
+
+
+def test_a_run_rewrites_only_its_own_hosts_entry(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
+    beta = {"venv": "/x/beta", "python": "/x/beta/bin/python"}
+    (ck / envbind.POINTER).write_text(json.dumps({"schema": envbind.POINTER_SCHEMA, "hosts": {"beta": beta}}),
+                                      encoding="utf-8")
+    rc, msgs = envbind.bind(ck, venv, adopt=True, binding_dir=tmp_path / "bind", pointer_dir=ck, host="alpha")
+    assert rc == 0, msgs
+    hosts = json.loads((ck / envbind.POINTER).read_text(encoding="utf-8"))["hosts"]
+    assert hosts["beta"] == beta and set(hosts) == {"alpha", "beta"}
+
+
+def test_a_legacy_flat_pointer_is_replaced_and_noted(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
+    (ck / envbind.POINTER).write_text(json.dumps({"python": "/old/bin/python", "schema": envbind.LEGACY_POINTER_SCHEMA,
+                                                  "venv": "/old"}), encoding="utf-8")
+    rc, msgs = envbind.bind(ck, venv, adopt=True, binding_dir=tmp_path / "bind", pointer_dir=ck, host="alpha")
+    assert rc == 0 and any("legacy flat pointer" in m for m in msgs), msgs
+    doc = json.loads((ck / envbind.POINTER).read_text(encoding="utf-8"))
+    assert doc["schema"] == envbind.POINTER_SCHEMA and set(doc["hosts"]) == {"alpha"}
+
+
+def test_an_unparseable_pointer_refuses_before_anything_is_written(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
+    (ck / envbind.POINTER).write_text("{not json", encoding="utf-8")
+    rc, msgs = envbind.bind(ck, venv, binding_dir=tmp_path / "bind", pointer_dir=ck)
+    assert rc == 2 and "does not parse" in msgs[0], msgs
+    assert not (tmp_path / "bind" / envbind.BINDING).exists()
+    assert (ck / envbind.POINTER).read_text(encoding="utf-8") == "{not json"
+
+
+def test_a_venv_that_does_not_import_this_checkout_gets_the_two_install_commands(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file="/elsewhere/jomission/__init__.py")
+    rc, msgs = envbind.bind(ck, venv, binding_dir=tmp_path / "bind", pointer_dir=ck)
+    assert rc == 2 and any(m.startswith("python -m venv ") for m in msgs), msgs
+    assert any('pip install -e ".[dev]"' in m for m in msgs), msgs
+
+
+def test_bind_cli_refuses_a_missing_venv_and_writes_nothing(tmp_path):
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "bind_env.py"),
                         "--venv", str(tmp_path / "nope"), "--dry-run"], capture_output=True, text=True, timeout=120)
     assert r.returncode == 2 and "no interpreter" in r.stdout
 
@@ -339,5 +577,5 @@ def test_bind_writes_once_then_leaves_identical_bytes(tmp_path):
     assert rec["checkout"] == str(REPO.resolve()) and rec["adopted"] is True
     assert rec["fingerprint"] == envbind.fingerprint(rec["versions"])
     rc2, msgs2 = envbind.bind(REPO, Path(sys.prefix), adopt=False, binding_dir=bind_dir, pointer_dir=ptr)
-    assert rc2 == 0 and all(m.endswith("unchanged") for m in msgs2[1:]), msgs2
+    assert rc2 == 0 and msgs2 and all(m.endswith("unchanged") for m in msgs2), msgs2
     assert ((bind_dir / envbind.BINDING).read_bytes(), (ptr / envbind.POINTER).read_bytes()) == first

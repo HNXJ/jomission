@@ -9,6 +9,7 @@ import contextlib
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -234,11 +235,15 @@ def test_jomission_checkout_env_must_equal_this_checkout(tmp_path):
 
 def test_reference_manifest_names_the_pinned_version_with_full_digests():
     state = json.loads((REPO / "manifests" / "current_state.json").read_text(encoding="utf-8"))
-    assert REF["jaxfne_version"] == state["jaxfne_version"]
+    assert REF["jaxfne_version"] == state["jaxfne_version"], (
+        f"no reference digest for the pinned jaxfne {state['jaxfne_version']} in {envbind.REFERENCE} (it names "
+        f"{REF['jaxfne_version']}); repair: python scripts/bind_env.py --reference-from <wheel> > {envbind.REFERENCE}")
     fields = {"schema", "jaxfne_version", "source", "wheel_sha256", "py_files", "digest", "digest_algorithm",
               "computed"}
     assert fields <= set(REF)
     assert REF["jaxfne_version"] and len(REF["digest"]) == 64 and len(REF["wheel_sha256"]) == 64 and REF["py_files"] > 0
+    assert re.fullmatch(r"[0-9a-f]{64}", REF["digest"]), REF["digest"]
+    assert re.fullmatch(r"[0-9a-f]{64}", REF["wheel_sha256"]), REF["wheel_sha256"]
 
 
 def test_equal_reference_prints_an_ok_row_with_the_digest_prefix(tmp_path):
@@ -277,6 +282,19 @@ def test_a_list_top_level_current_state_warns_instead_of_raising(tmp_path):
     (tmp_path / "manifests" / "current_state.json").write_text("[]", encoding="utf-8")
     row = envbind.reference_row(tmp_path, current())
     assert row[0] == "jaxfne reference" and row[1] == "warn", row
+
+
+def test_a_missing_running_digest_is_unreadable_not_a_mismatch(tmp_path):
+    ck = checkout_at(tmp_path)
+    (ck / "manifests").mkdir()
+    (ck / "manifests" / "current_state.json").write_text(json.dumps({"jaxfne_version": REF["jaxfne_version"]}),
+                                                         encoding="utf-8")
+    (ck / envbind.REFERENCE).parent.mkdir(parents=True)
+    shutil.copyfile(REPO / envbind.REFERENCE, ck / envbind.REFERENCE)
+    row = envbind.reference_row(ck, current(jaxfne_sha=None))
+    assert row == ("jaxfne reference", "warn",
+                   "jaxfne sources unreadable in the running environment (jaxfne did not import); not compared with "
+                   f"the reference {REF_SHA[:12]} in {envbind.REFERENCE}"), row
 
 
 def probe_tree(tree, cwd):
@@ -463,6 +481,19 @@ def test_bind_is_idempotent_on_bytes_and_keeps_recorded_created_and_adopted(tmp_
     assert ((bind_dir / envbind.BINDING).read_bytes(), (ck / envbind.POINTER).read_bytes()) == first
 
 
+def test_adopt_on_a_binding_recorded_as_not_adopted_prints_one_line_and_keeps_its_record(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
+    bind_dir = tmp_path / "bind"
+    write_binding(bind_dir, bound_record(ck.resolve(), adopted=False, created="2000-01-01T00:00:00Z"))
+    rc, msgs = envbind.bind(ck, venv, adopt=True, binding_dir=bind_dir, pointer_dir=ck)
+    notes = [m for m in msgs if m.startswith("--adopt")]
+    assert rc == 0 and notes == ["--adopt ignored: this binding records adopted false since 2000-01-01T00:00:00Z; "
+                                 "rc unchanged"], msgs
+    rec = json.loads((bind_dir / envbind.BINDING).read_text(encoding="utf-8"))
+    assert rec["adopted"] is False and rec["created"] == "2000-01-01T00:00:00Z"
+
+
 def test_bind_dry_run_names_the_writes_and_writes_nothing(tmp_path):
     ck = checkout_at(tmp_path)
     venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
@@ -487,7 +518,8 @@ def test_live_process_blocks_rebind_through_bind_until_it_stops(tmp_path):
     assert json.loads((bind_dir / envbind.BINDING).read_text())["checkout"] == str(ck.resolve())
 
 
-def test_rebind_to_another_checkout_takes_the_time_of_the_rebind(tmp_path):
+def test_rebind_to_another_checkout_takes_the_time_of_the_rebind(tmp_path, monkeypatch):
+    monkeypatch.setattr(envbind, "now", lambda: "2026-12-05T12:00:00Z")
     ck = checkout_at(tmp_path)
     other = tmp_path / "other"
     other.mkdir()
@@ -497,7 +529,7 @@ def test_rebind_to_another_checkout_takes_the_time_of_the_rebind(tmp_path):
     rc, msgs = envbind.bind(ck, venv, rebind=True, binding_dir=bind_dir, pointer_dir=ck)
     assert rc == 0, msgs
     rec = json.loads((bind_dir / envbind.BINDING).read_text(encoding="utf-8"))
-    assert rec["checkout"] == str(ck.resolve()) and rec["created"] > "2000-01-01T00:00:00Z", rec
+    assert rec["checkout"] == str(ck.resolve()) and rec["created"] == "2026-12-05T12:00:00Z", rec
 
 
 def test_another_checkout_needs_rebind_even_when_it_no_longer_exists(tmp_path):

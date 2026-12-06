@@ -30,8 +30,9 @@ POINTER = ".jomission_env.json"
 REFERENCE = "manifests/harness/jaxfne_reference.json"
 REQUIRED = ("schema", "checkout", "python", "versions", "jaxfne_sha256", "fingerprint", "adopted", "created")
 REFERENCE_SCHEMA = "jomission-jaxfne-reference/1"
-REFERENCE_ALGORITHM = ("jomission/harness/envbind.py PROBE: sha256 over the sorted jaxfne/**/*.py members, "
-                       "one line each: posix relpath, NUL, sha256 of the file bytes, LF")
+REFERENCE_ALGORITHM = ("jomission/harness/envbind.py PROBE: sha256 over the jaxfne/**/*.py members "
+                       "sorted by posix relpath (string order), one line each: posix relpath, NUL, sha256 of the file "
+                       "bytes, LF")
 
 # Run by the target interpreter from an empty directory with PYTHONPATH cleared, so `import jomission` means what a
 # standalone script would see. Prints one JSON line.
@@ -174,7 +175,9 @@ def micro_only(bound_py: str, current_py: str) -> bool:
 
 def reference_row(checkout: Path, current: dict) -> tuple[str, str, str]:
     """The running jaxfne sources against the reference digest for the version manifests/current_state.json names.
-    ok when they agree. A mismatch or a missing reference is a warning, not a failure."""
+    ok when they agree. A mismatch or a missing reference is a warning, not a failure. A pinned version with no
+    reference digest is a repository-state defect that tier 0 owns; this row stays warn because it reports host
+    state."""
     try:
         want = json.loads((checkout / "manifests" / "current_state.json").read_text(encoding="utf-8"))["jaxfne_version"]
     except (OSError, ValueError, KeyError, TypeError) as e:
@@ -188,7 +191,11 @@ def reference_row(checkout: Path, current: dict) -> tuple[str, str, str]:
                 f"no reference digest for jaxfne {want} in {REFERENCE}; the installed sources are unverified; "
                 "make it with: python scripts/bind_env.py --reference-from <wheel>")
     running, expected = current.get("jaxfne_sha256"), ref.get("digest")
-    if not running or running != expected:
+    if not running:
+        return ("jaxfne reference", "warn",
+                "jaxfne sources unreadable in the running environment (jaxfne did not import); not compared with "
+                f"the reference {str(expected)[:12]} in {REFERENCE}")
+    if running != expected:
         return ("jaxfne reference", "warn",
                 f"running jaxfne sources {str(running)[:12]} differ from the reference {str(expected)[:12]} in "
                 f"{REFERENCE} (an edited tree, another build, or another version)")
@@ -335,7 +342,8 @@ def bind(checkout: Path, venv: Path, *, adopt: bool = False, rebind: bool = Fals
     """Verify that `venv` imports this checkout's jomission, then write its binding and this host's pointer entry.
     Installs nothing. Returns (exit code, messages): 0 bound or unchanged, 2 refused. A write that changes the content
     of an existing binding is refused unless its flag is given and no process runs from the venv; an unchanged
-    binding is a no-op."""
+    binding is a no-op. Two atomic writes, binding then pointer: a failure between them leaves no pointer entry, and
+    a rerun writes it."""
     checkout = checkout.resolve()
     venv = venv.resolve()
     py = interpreter(venv)
@@ -367,8 +375,11 @@ def bind(checkout: Path, venv: Path, *, adopt: bool = False, rebind: bool = Fals
     rebound = existing is not None and existing["checkout"] != str(checkout)
     rec = record(checkout, probed, adopted=existing["adopted"] if existing else adopt,
                  created=existing["created"] if existing and not rebound else now())
+    msgs = []
+    if adopt and existing is not None and not existing["adopted"]:
+        msgs.append(f"--adopt ignored: this binding records adopted false since {existing['created']}; rc unchanged")
     changes = field_changes(existing, rec) if existing else []
-    msgs = [f"{f}: {old} -> {new}" for f, old, new in changes]
+    msgs += [f"{f}: {old} -> {new}" for f, old, new in changes]
     if changes:
         live = live_pids_in(venv)
         ok, why = write_decision(existing["checkout"], checkout, changed=True, rebind=rebind,

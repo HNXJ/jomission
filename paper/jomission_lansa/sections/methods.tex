@@ -64,15 +64,15 @@ on these checks; equality was not shown for them.
 
 \subsection{Linear-response framework}
 
-This framework is a mechanistic hypothesis, not a fit to the simulations. The CAMINOS network is spiking, with AdEx cells and conductance synapses as set out under Model, so the linearization below applies to a rate-level reduction of its population dynamics, with state $\mathbf x$ holding population rates and synaptic gating variables. No such reduction is implemented or fitted here, and no eigenvalue of the CAMINOS network is computed. Around an operating point,
+This framework is a mechanistic hypothesis, not a fit to the simulations. The CAMINOS network is spiking, with AdEx cells and conductance synapses as set out under Model, so the linearization below applies to a rate-level reduction of its population dynamics, with state $\mathbf x$ holding population rates and synaptic gating variables. No such reduction is implemented or fitted here, and no eigenvalue of the CAMINOS network is computed. Around an operating point with synaptic conduction delay $d$ (2.0 ms in the simulated network),
 \begin{equation}
-\delta\dot{\mathbf x}(t)=J\,\delta\mathbf x(t)+G\,\xi(t), \qquad \mathbf y(t)=C\,\delta\mathbf x(t),
+\delta\dot{\mathbf x}(t)=J_0\,\delta\mathbf x(t)+J_d\,\delta\mathbf x(t-d)+G\,\xi(t), \qquad \mathbf y(t)=C\,\delta\mathbf x(t),
 \end{equation}
-where $J$ is the Jacobian of the reduction, $G\xi$ the stochastic drive, and $C$ the observation operator that maps population fluctuations into the measured signal. For stationary fluctuations with input cross-spectral density $S_\xi(\omega)$,
+where $J_0$ and $J_d$ are the instantaneous and delayed Jacobians of the reduction, $G\xi$ the stochastic drive, and $C$ the observation operator that maps population fluctuations into the measured signal. For stationary fluctuations with input cross-spectral density $S_\xi(\omega)$,
 \begin{equation}
-S_x(\omega)=H(\omega)\,G\,S_\xi(\omega)\,G^{\ast}H(\omega)^{\ast}, \qquad S_y(\omega)=C\,S_x(\omega)\,C^{\ast}, \qquad H(\omega)=(i\omega I-J)^{-1}.
+S_x(\omega)=H(\omega)\,G\,S_\xi(\omega)\,G^{\ast}H(\omega)^{\ast}, \qquad S_y(\omega)=C\,S_x(\omega)\,C^{\ast}, \qquad H(\omega)=(i\omega I-J_0-J_d e^{-i\omega d})^{-1},
 \end{equation}
-The observed spectrum therefore depends jointly on the circuit modes, on how the input excites them, and on the observation operator. Each eigenvalue $\lambda_k=-\alpha_k+i\omega_k$ of $J$ gives a mode with decay rate $\alpha_k$ and frequency $\omega_k/2\pi$. Here $S_x$ is the state spectral density, $H$ the transfer matrix and $S_y$ the observed spectrum; $^{\ast}$ denotes the conjugate transpose. For a stable $J$, with all $\mathrm{Re}\,\lambda_k<0$, a weakly damped mode produces a spectral peak near $\omega_k$ under stochastic drive without being a self-sustained oscillation. For non-normal $J$ the peak can shift away from $\omega_k$. The depth-frequency map is
+reducing to $(i\omega I - J_0)^{-1}$ in the delay-free limit $d = 0$. The observed spectrum therefore depends jointly on the circuit modes, on how the input excites them, and on the observation operator. Each characteristic root $\lambda_k=-\alpha_k+i\omega_k$ gives a mode with decay rate $\alpha_k$ and frequency $\omega_k/2\pi$. Here $S_x$ is the state spectral density, $H$ the transfer matrix and $S_y$ the observed spectrum; $^{\ast}$ denotes the conjugate transpose. For a stable system, with all $\mathrm{Re}\,\lambda_k<0$, a weakly damped mode produces a spectral peak near $\omega_k$ under stochastic drive without being a self-sustained oscillation. For non-normal Jacobians the peak can shift away from $\omega_k$. The depth-frequency map is
 \begin{equation}
 S(z,\omega)=\mathbf w(z)\,S_x(\omega)\,\mathbf w(z)^{\ast},
 \end{equation}

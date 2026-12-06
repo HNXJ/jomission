@@ -1,6 +1,6 @@
-# `PVE-KIN-2` Design Draft (r2): Layer-Specific `PV->E` Kinetic Gradient in the Coupled 3-Unit Column (2026-12-05)
+# `PVE-KIN-2` Design Draft (r3): Layer-Specific `PV->E` Kinetic Gradient in the Coupled 3-Unit Column (2026-12-05)
 
-> **Status:** `DRAFT (r2) — NOT SEALED — NO SIMULATION AUTHORIZED`. Simulation hold remains active. Incorporates all findings from the `2026-12-05` independent design review. Every `OWNER` parameter below is a proposal to be fixed at sealing; no run starts until sealed and pushed.
+> **Status:** `DRAFT (r3) — NOT SEALED — NO SIMULATION AUTHORIZED`. Simulation hold remains active. Incorporates all findings from the `2026-12-05` independent design review plus explicit factorial-interaction power, alpha-beta non-inferiority power, physiological justification, and pilot/confirmatory separation. Every `OWNER` parameter below is a proposal to be fixed at sealing; no run starts until sealed and pushed.
 
 ---
 
@@ -28,7 +28,10 @@ Base column: `PVE-KIN-1b` Stage 2 `Ref` (`N = 14,251`, `S=6,870`, `M=4,356`, `D=
 
 *Note on `wpe` vs. `Q` vs. rate:* In `caminos_stack.py:385-390`, `wpe` scales `Q = 40 * wpe` (`w_peak = Q / tau`). Because `Ref` already holds `tau = 8.0/8.0/8.0 ms` at `Ref` firing rates, replacing the earlier `W_rate_ctrl` proposal with `G1_Sonly_4p5` avoids over-inhibiting `S/M` at `tau = 8.0 ms` while completing a clean `2x2` (`S in {8.0, 4.5} x M in {8.0, 4.5}`) factorial design.
 
-**Pilot calibration rule (2-D coordinate/secant):** `n_pilot = 4` seeds (`s901–904`), `wpe` bracket `[0.25, 3.0]`, `Q <= 90.0 nS·ms`, `w_peak <= 35.0 nS` (allowing `A2_tau3p0_rm`-scale `w_peak = 29.93 nS` at `tau = 3.0 ms`), matching `S_E` and `M_E` within `±10%` of `Ref` (`s901–904` mean).
+**Pilot calibration rule (2-D coordinate/secant) & physiological justification:**
+- *Pilot/confirmatory separation:* `n_pilot = 4` dedicated calibration seeds (`s901–904`) fix `(wpe_S, wpe_M)` before any confirmatory test seed (`s21+`) runs; zero post-pilot retuning is permitted.
+- *Bounds:* `wpe in [0.25, 3.0]`, `Q <= 90.0 nS·ms`, `w_peak <= 35.0 nS` (`<= 3.5x` AdEx `g_L = 10.0 nS`, accommodating Stage 2 `A2_tau3p0_rm`'s realized `w_peak = 29.93 nS` at `tau = 3.0 ms`), matching `S_E` and `M_E` within `±10%` of `Ref` (`s901–904` mean).
+- *Biological anchor & extrapolation boundaries:* `M = 4.5 ms` is anchored to **Herrera et al. (2026)** mouse V1 L4 `Pvalb->E` `tau_slow = 4.54 ms` vs. L6 `6.16 ms` (`D = 8.0 ms` CAMINOS baseline). `S = 4.5 ms` (extrapolating L4 kinetics to superficial L2/3, where Herrera's isolated mouse L2/3 oscillated mainly at `15–50 Hz`) and `G2 M = 3.0 ms` (faster than `4.54 ms`) are explicitly flagged as model extrapolations.
 
 ---
 
@@ -46,14 +49,25 @@ Every run reports all three tiers explicitly without conflating absolute power a
 
 ---
 
-## 4. Tight Pre-Registered Inferential Family & Power (`n = 12` seeds)
+## 4. Tight Pre-Registered Inferential Family, Factorial Power & Non-Inferiority Qualification
 
-Primary confirmatory inference uses **`m = 4` Holm-Bonferroni tests** (FWER `0.05`) on `n = 12` fresh paired test seeds (`s21..s32`, two-sided exact sign-flip `p_min = 2/4096 = 0.00048828`, Holm-1 `alpha_1 = 0.0125`, `d_MDE80 = 1.132`; Holm-4 `alpha_4 = 0.05`, `d_MDE80 = 0.889`):
+Primary confirmatory inference uses **`m = 4` Holm-Bonferroni tests** (FWER `0.05`) on paired fresh test seeds (`s21+`):
 
-1. `G1_grad_MS4p5_D8` vs `Ref`: `r_gm_150` (`L_-, sigma=0.15`; Stage 2 `sd_diff ≈ 0.054–0.103` $\to$ `MDE_80 ≈ 0.061–0.116`).
-2. `G1_grad_MS4p5_D8` vs `C_M_only_4p5`: `r_ab_150` (`L_-, sigma=0.15`; `MDE_80 ≈ 0.078–0.143` if unimodal, or `~0.44` if `W1`-like bimodal `SD = 0.411` occurs).
-3. `G1_grad_MS4p5_D8` vs `Ref`: `r_ab_150` one-sided non-inferiority test (`r_ab(G1) - r_ab(Ref) > -Delta_NI`, `Delta_NI = 0.15` fixed at sealing; confirming `G1` preserves deep alpha-beta relative to `Ref`, alongside joint `r_ab >= 0.6, r_gm >= 0.6` criterion).
-4. `G1_grad_MS4p5_D8` vs `C_M_only_4p5`: `ln(P_{S,10-30})` (`L_-` `rws_ab.Lminus.S`; Stage 2 `sd_diff ≈ 0.179–0.641` $\to$ `MDE_80 ≈ 0.203–0.725`, `1.22x–2.07x`).
+1. `G1_grad_MS4p5_D8` vs `Ref`: `r_gm_150` (`L_-, sigma=0.15`; Stage 2 `sd_diff ≈ 0.054–0.103`).
+2. `G1_grad_MS4p5_D8` vs `C_M_only_4p5`: `r_ab_150` (`L_-, sigma=0.15`; tests whether fast `S` prevents `M`-only `r_ab` collapse).
+3. `G1_grad_MS4p5_D8` vs `Ref`: `r_ab_150` one-sided non-inferiority (`r_ab(G1) - r_ab(Ref) > -Delta_NI`, `Delta_NI = 0.15` fixed at sealing; alongside joint `r_ab >= 0.6, r_gm >= 0.6` criterion).
+4. `G1_grad_MS4p5_D8` vs `C_M_only_4p5`: `ln(P_{S,10-30})` (`L_-` `rws_ab.Lminus.S`; Stage 2 `sd_diff ≈ 0.179–0.641`).
+
+### 4a. Seed-Budget Power Table (`n = 12` vs `16` vs `20`, Holm-1 `alpha_1 = 0.0125`, Holm-4 `alpha_4 = 0.05`)
+
+| Seed budget `n` | `p_min = 2/2^n` | Pairwise `d_MDE80` (Holm-1 / Holm-4) | `2x2` Factorial interaction `I_SM` MDE (`~sqrt(2)*d_MDE80*sd`) | Non-inferiority `Delta_NI=0.15` power (`sd=0.089`, `Delta=0` / `-0.05`) |
+|---|---|---|---|---|
+| `n = 12` (`s21..s32`) | `0.000488` | `1.132 / 0.889` | `1.60 * sd` (`0.086–0.165` on `r_gm_150`) | `> 98%` / `~87%` (drops to `< 15%` if bimodal `sd=0.411`) |
+| `n = 16` (`s21..s36`, **recommended if `I_SM` primary**) | `0.000031` | `0.946 / 0.752` | `1.34 * sd` (`0.072–0.138` on `r_gm_150`) | `> 99%` / `~96%` (still `< 20%` if bimodal `sd=0.411`) |
+| `n = 20` (`s21..s40`) | `0.000002` | `0.831 / 0.663` | `1.18 * sd` (`0.064–0.122` on `r_gm_150`) | `> 99%` / `> 99%` |
+
+- **Factorial interaction `I_SM = (G1_grad_MS4p5_D8 - C_M_only_4p5) - (G1_Sonly_4p5 - Ref)`:** Explicitly computed and reported with 95% bootstrap CIs (exploratory at `n = 12`, or promoted to primary if `OWNER` selects `n = 16`).
+- **Non-overclaim rule for nonsignificant outcomes:** With `n = 12`, the design is powered primarily for large standardized effects (`d >= 1.132` at Holm-1). Any nonsignificant primary contrast or failed non-inferiority test (especially under `W1`-like bimodal variance `sd ~ 0.41`) **must be reported as `INCONCLUSIVE / UNDERPOWERED`**, never as evidence of mechanistic absence.
 
 All `G2`, `G1_Sonly_4p5`, and remaining decomposition metrics (`L_+`, `sigma=0.20`, `50–80 Hz`, `p_e_raw`, coherence) are explicitly **exploratory** with paired effect sizes and 95% bootstrap CIs.
 

@@ -9,6 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_series_dashboard as bsd  # noqa: E402
+from jomission.harness import todo_store  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -98,7 +99,7 @@ def test_five_pages_present(built):
 
 def test_counts_match_sources(built):
     _, d = built
-    todo = json.loads((ROOT / "manifests/todo.json").read_text(encoding="utf-8"))["items"]
+    todo = json.loads((ROOT / "manifests/todo.json").read_text(encoding="utf-8"))["items"] + todo_store.items(ROOT)
     lin = json.loads((ROOT / "manifests/lineage_registry.json").read_text(encoding="utf-8"))["lineages"]
     n_open = len(re.findall(r"^\| OPEN-\d+ \|", (ROOT / "docs/OPEN.md").read_text(encoding="utf-8"), re.M))
     assert len(d["todo"]["items"]) == len(todo) > 0

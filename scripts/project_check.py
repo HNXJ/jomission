@@ -21,6 +21,16 @@ sys.path.insert(0, str(ROOT))
 SSH_REMOTE = os.environ.get("JOMISSION_REMOTE", "git@github.com:HNXJ/jomission.git")  # CI sets an https URL
 
 
+def archive_warn(root: Path) -> str | None:
+    """Warn line when a dry run of archive_todo would move finished items. A warning, never a FAIL."""
+    import archive_todo  # scripts/ is on sys.path when this file runs as a script
+
+    code, n = archive_todo.pending(root)
+    if code != 1:
+        return None
+    return f"[warn] todo archive: {n} finished items in manifests/todo.json; python scripts/archive_todo.py --apply"
+
+
 def git(*a):
     r = subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
     return r.returncode, r.stdout.strip(), r.stderr.strip()
@@ -90,6 +100,9 @@ def main():
                                              for e in v.validate_lineage(rec)]),
                        ("skills", v.validate_skills())):
         check(name, not errs, "; ".join(errs[:3]) + (f" (+{len(errs) - 3})" if len(errs) > 3 else ""))
+    warn = archive_warn(ROOT)
+    if warn:
+        print(warn)
 
     # sealed-write guard: cheap, no mutation. A bare full-suite pytest must not be able to
     # overwrite registered sealed evidence, so check the guard denies a sealed path and that

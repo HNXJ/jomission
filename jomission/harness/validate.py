@@ -13,6 +13,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from jomission.harness import todo_store
+
 ROOT = Path(__file__).resolve().parents[2]
 
 ESTIMATOR_FIELDS = ("bin_width_ms", "aggregation", "baseline", "sign")
@@ -99,7 +101,8 @@ def is_ancestor(a: str, b: str) -> bool:
     return _git("merge-base", "--is-ancestor", a, b).returncode == 0
 
 
-def validate_current_state(state: dict, todo: dict) -> list[str]:
+def validate_current_state(state: dict, todo: dict, root: Path | None = None) -> list[str]:
+    """root selects the todo archive (default ROOT); artifact paths always resolve against ROOT."""
     err = [f"current_state missing {k}" for k in CURRENT_STATE_KEYS if k not in state]
     if err:
         return err
@@ -132,6 +135,7 @@ def validate_current_state(state: dict, todo: dict) -> list[str]:
     if not artifact_exists(state["handoff_path"]):
         err.append("handoff_path missing")
     items = {i["id"]: i for i in todo["items"]}
+    known = set(items) | {i["id"] for i in todo_store.items(ROOT if root is None else root)}
     live = [i for i in todo["items"] if i["status"] in ("OPEN", "OPEN_AFTER_HARNESS")]
     if live:
         nxt = items.get(state["next_authorized_task"])
@@ -154,7 +158,7 @@ def validate_current_state(state: dict, todo: dict) -> list[str]:
             err.append(f"locked gate {g} has no LOCKED TODO item")
     for u in state.get("open_uncertainties", []):
         r = u["route"]
-        if not (r in items or r == "record only" or r.split(" ")[0] in state["retired_axes"]):
+        if not (r in known or r == "record only" or r.split(" ")[0] in state["retired_axes"]):
             err.append(f"open uncertainty routed to unknown {r}")
     src = ROOT / "docs" / "project-sources" / "SUBSTRATE_PROGRAM.md"
     text = src.read_text(encoding="utf-8") if src.exists() else ""
@@ -217,13 +221,16 @@ def _verdict_semantics(entry: dict, all_entries: dict) -> list[str]:
     )
 
 
-def validate_todo(todo: dict) -> list[str]:
+def validate_todo(todo: dict, root: Path | None = None) -> list[str]:
+    """Live items plus the archive: ids resolve against both files. root selects the archive only."""
+    root = ROOT if root is None else root
     err = []
     statuses = set(todo["statuses"])
-    ids = [i.get("id") for i in todo["items"]]
-    if len(ids) != len(set(ids)):
+    archived = todo_store.items(root)
+    every = [i.get("id") for i in todo["items"]] + [i.get("id") for i in archived]
+    if len(every) != len(set(every)):
         err.append("duplicate TODO ids")
-    known = set(ids)
+    known = set(every)
     for it in todo["items"]:
         for k in TODO_KEYS:
             if k not in it:
@@ -237,6 +244,11 @@ def validate_todo(todo: dict) -> list[str]:
             for ref in it.get("required_inputs", []):
                 if "/" in ref and not artifact_exists(ref.split(" ")[0]):
                     err.append(f"{it['id']}: required input missing {ref}")
+    for it in archived:
+        for d in it.get("downstream_unlock", []):
+            if d not in known:
+                err.append(f"{it.get('id')}: downstream {d} unknown")
+    err += todo_store.validate_archive(root, todo["items"], TODO_KEYS)
     return err
 
 

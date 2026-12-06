@@ -17,7 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))  # this checkout's jomission, not an installed copy
 from build_dashboard import check_checklist_summary, checklist_rows, open_stack, results_inventory  # noqa: E402
+from jomission.harness import todo_store  # noqa: E402
 
 OUT = ROOT / "dashboards/jomission/index.html"
 FIREWALL = re.compile(r"(?<!j)omission|oxm|blind", re.I)  # (?<!j): the project name jomission is not a hit
@@ -69,7 +71,7 @@ def state() -> dict:
 
 def todo() -> list[dict]:
     out = []
-    for it in jload("manifests/todo.json")["items"]:
+    for it in jload("manifests/todo.json")["items"] + todo_store.items(ROOT):
         goal = it.get("goal") or ""
         out.append({"id": it["id"], "status": it["status"], "goal": goal if isinstance(goal, str) else json.dumps(goal),
                      "blocked_by": ", ".join(it.get("blocked_by") or []) if isinstance(it.get("blocked_by"), list)

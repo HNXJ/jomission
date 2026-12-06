@@ -18,13 +18,21 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))  # this checkout's jomission, not an installed copy
+from jomission.harness import todo_store  # noqa: E402
 
 
 def _json(rel: str):
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def todo_items() -> list[dict]:
+    """Every todo item, live and archived: the todo page, its status counts and the HDP rows show the whole list."""
+    return _json("manifests/todo.json")["items"] + todo_store.items(ROOT)
 
 
 def _cells(line: str) -> list[str]:
@@ -68,14 +76,14 @@ def head() -> str:
 
 def collect() -> dict:
     cs = _json("manifests/current_state.json")
-    td = _json("manifests/todo.json")
+    td_items = todo_items()
     lr = _json("manifests/lineage_registry.json")
     sm = _json("site-src/manifest.json")
     par = _json("manifests/milestone_01_short_trajectory.json")["paradigm_exact"]
     plan = plan_rows()
     opens = open_rows()
     statuses: dict[str, int] = {}
-    for it in td["items"]:
+    for it in td_items:
         statuses[it["status"]] = statuses.get(it["status"], 0) + 1
     seal = (ROOT / "docs/laminar_motif/ITEM03_SEAL_PROPOSAL.md").read_text(encoding="utf-8")
     return {
@@ -115,7 +123,7 @@ def collect() -> dict:
                           "delta": x.get("principal_delta", "")} for x in lr["lineages"]],
         },
         "todo": {
-            "items": [{"id": i["id"], "status": i["status"], "goal": i.get("goal", "")} for i in td["items"]],
+            "items": [{"id": i["id"], "status": i["status"], "goal": i.get("goal", "")} for i in td_items],
             "open": opens,
         },
         "figures": figures(),
@@ -290,7 +298,7 @@ def hdp() -> dict:
         elif secs:
             kind = "eq" if ln.startswith("  ") and not ln.startswith("- ") else ("li" if ln.startswith("- ") else "p")
             secs[-1]["blocks"].append({"kind": kind, "text": _plain(ln[2:] if kind == "li" else ln)})
-    td = _json("manifests/todo.json")["items"]
+    td = todo_items()
     stem = Path(HDP_PROPOSAL).stem
     rel = [{"id": i["id"], "status": i["status"], "goal": i.get("goal", "")} for i in td if stem in json.dumps(i)]
     opens = [r for r in open_rows() if stem in r["text"]]

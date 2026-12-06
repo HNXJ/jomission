@@ -2,6 +2,7 @@
 
 import copy
 
+from jomission.harness import todo_store
 from jomission.harness import validate as v
 
 
@@ -33,7 +34,7 @@ def test_validators_reject_defects():
 
 def test_preserved_science_todo():
     # Durable invariants only; current statuses live in the manifests, not in this test.
-    items = {i["id"]: i for i in v.load("manifests/todo.json")["items"]}
+    items = {i["id"]: i for i in v.load("manifests/todo.json")["items"] + todo_store.items(v.ROOT)}
     live = {"OPEN", "OPEN_AFTER_HARNESS", "BLOCKED", "DONE"}
     for k in ("SCI-V21C-BOUNDARY", "SCI-V21-GATE-REPAIR", "SCI-V21-BACKGROUND"):
         assert items[k]["status"] in live, k

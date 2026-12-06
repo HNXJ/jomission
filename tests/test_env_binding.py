@@ -152,16 +152,21 @@ def test_micro_release_is_micro_only_and_a_minor_change_is_not():
 
 # --- binding_rows: the truth table for project_check -----------------------------------------------------
 
+def binding_only(rows):
+    """The venv-binding rows. The reference row reads the repository's own pin, so these tests skip it."""
+    return [r for r in rows if r[0] == "venv binding"]
+
+
 def test_no_binding_is_a_warning_with_the_adopt_command_not_a_failure(tmp_path):
-    rows = envbind.binding_rows(REPO, tmp_path, current(), None)
-    assert [(r[0], r[1]) for r in rows] == [("venv binding", "warn"), ("jaxfne reference", "ok")]
+    rows = binding_only(envbind.binding_rows(REPO, tmp_path, current(), None))
+    assert [(r[0], r[1]) for r in rows] == [("venv binding", "warn")]
     assert "--adopt" in rows[0][2] and "scripts/bind_env.py" in rows[0][2]
 
 
 def test_binding_to_this_checkout_with_matching_versions_is_ok(tmp_path):
     write_binding(tmp_path, bound_record(REPO.resolve()))
-    rows = envbind.binding_rows(REPO, tmp_path, current(), None)
-    assert [(r[0], r[1]) for r in rows] == [("venv binding", "ok"), ("jaxfne reference", "ok")]
+    rows = binding_only(envbind.binding_rows(REPO, tmp_path, current(), None))
+    assert [(r[0], r[1]) for r in rows] == [("venv binding", "ok")]
 
 
 def test_binding_to_another_checkout_fails_and_names_both_paths(tmp_path):
@@ -186,8 +191,8 @@ def test_python_drift_fails_even_when_every_package_matches(tmp_path):
 
 def test_micro_python_change_is_a_warning_and_a_minor_change_fails(tmp_path):
     write_binding(tmp_path, bound_record(REPO.resolve()))
-    micro = envbind.binding_rows(REPO, tmp_path, current(python="3.14.5"), None)
-    assert [(r[0], r[1]) for r in micro] == [("venv binding", "warn"), ("jaxfne reference", "ok")]
+    micro = binding_only(envbind.binding_rows(REPO, tmp_path, current(python="3.14.5"), None))
+    assert [(r[0], r[1]) for r in micro] == [("venv binding", "warn")]
     assert "micro release" in micro[0][2]
     assert envbind.binding_rows(REPO, tmp_path, current(python="3.15.0"), None)[0][1] == "FAIL"
 
@@ -236,8 +241,14 @@ def test_reference_manifest_names_the_pinned_version_with_full_digests():
     assert REF["jaxfne_version"] and len(REF["digest"]) == 64 and len(REF["wheel_sha256"]) == 64 and REF["py_files"] > 0
 
 
-def test_equal_reference_prints_an_ok_row_with_the_digest_prefix():
-    row = envbind.reference_row(REPO, current(jaxfne_sha=REF_SHA))
+def test_equal_reference_prints_an_ok_row_with_the_digest_prefix(tmp_path):
+    ck = checkout_at(tmp_path)
+    state = {"jaxfne_version": REF["jaxfne_version"]}
+    (ck / "manifests").mkdir()
+    (ck / "manifests" / "current_state.json").write_text(json.dumps(state), encoding="utf-8")
+    (ck / envbind.REFERENCE).parent.mkdir(parents=True)
+    shutil.copyfile(REPO / envbind.REFERENCE, ck / envbind.REFERENCE)
+    row = envbind.reference_row(ck, current(jaxfne_sha=REF_SHA))
     expected = ("jaxfne reference", "ok", f"running sources match {REF_SHA[:12]} (jaxfne {REF['jaxfne_version']})")
     assert row == expected, row
 

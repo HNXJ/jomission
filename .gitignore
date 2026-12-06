@@ -14,6 +14,7 @@ venv/
 # results/ tracked (small JSON manifests only) — binary dumps stay out:
 # see *.npz / *.npy / *.h5 rules below.
 outputs/
+.jomission_env.json
 engine.log
 engine-status.md
 # binary/larger scientific artifacts (incl. under results/) are not tracked

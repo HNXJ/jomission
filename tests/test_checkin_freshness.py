@@ -329,7 +329,8 @@ def test_published_branch_deleted_unmerged_warns_not_fails(world):
     found = rows(world)
     assert no_fail(found)
     state, detail = status_of(found, "branch standing")
-    assert state == "warn" and "origin deleted this branch; its commits are on no remote" in detail
+    assert state == "warn" and ("origin deleted _temp_lost; HEAD is in neither origin dev nor origin main "
+                                "(unmerged, or squash-merged)") in detail
 
 
 def test_squash_merged_and_deleted_branch_warns_not_fails(world):
@@ -344,7 +345,8 @@ def test_squash_merged_and_deleted_branch_warns_not_fails(world):
     found = rows(world)
     assert no_fail(found)
     state, detail = status_of(found, "branch standing")
-    assert state == "warn" and "its commits are on no remote" in detail
+    assert state == "warn" and ("origin deleted _temp_sq; HEAD is in neither origin dev nor origin main "
+                                "(unmerged, or squash-merged)") in detail
 
 
 def test_unpublished_temp_branch_with_local_commits_passes(world):

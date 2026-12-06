@@ -130,7 +130,8 @@ def freshness_findings(root: Path, head: str, branch: str | None, remote: dict[s
                          f"{RETIRED_HINT}"))
         else:
             rows.append(("branch standing", "warn",
-                         f"origin deleted this branch; its commits are on no remote: {branch}"))
+                         f"origin deleted {branch}; HEAD is in neither origin dev nor origin main "
+                         "(unmerged, or squash-merged)"))
 
     if not have:
         rows.append(("integration freshness", "unknown", "needs origin dev, which is not a local commit"))

@@ -12,6 +12,7 @@ import pytest
 from jomission.harness import freshness
 
 OLD, NEW = "SCI-OLD", "SCI-NEW"
+PRUNE_HINT = "; a new branch reusing a deleted name: git fetch --prune origin"
 
 
 def git(cwd, *args):
@@ -121,6 +122,7 @@ def test_merged_and_deleted_branch_with_moved_upstream_authority_fails(world):
     state, detail = status_of(found, "branch standing")
     assert state == "FAIL" and "retired branch" in detail
     assert "git switch dev, git merge --ff-only origin/dev, then git branch -d _temp_feature" in detail
+    assert detail.endswith(PRUNE_HINT)
     state, detail = status_of(found, "task authority")
     assert state == "FAIL" and OLD in detail and NEW in detail
 
@@ -234,6 +236,53 @@ def test_ci_run_on_stale_main_reports_information_not_failure(world):
     assert status_of(found, "task authority")[0] == "info"
 
 
+def test_new_branch_reusing_deleted_name_reads_retired_until_prune(world):
+    git(world.other, "switch", "-q", "-c", "_temp_reuse")
+    commit(world.other, "old work")
+    git(world.other, "push", "-q", "origin", "_temp_reuse")
+    git(world.repo, "fetch", "-q", "origin")  # the stale remote-tracking ref is made here
+    git(world.other, "switch", "-q", "dev")
+    git(world.other, "merge", "-q", "--ff-only", "_temp_reuse")
+    git(world.other, "push", "-q", "origin", "dev")
+    git(world.other, "push", "-q", "origin", "--delete", "_temp_reuse")
+    git(world.repo, "fetch", "-q", "origin")
+    git(world.repo, "switch", "-q", "-c", "_temp_reuse", "origin/dev")  # the deleted name, reused
+    assert ref_exists(world.repo, "refs/remotes/origin/_temp_reuse")
+    state, detail = status_of(rows(world), "branch standing")
+    assert state == "FAIL" and "retired branch _temp_reuse" in detail and detail.endswith(PRUNE_HINT)
+    git(world.repo, "fetch", "--prune", "origin")
+    assert not ref_exists(world.repo, "refs/remotes/origin/_temp_reuse")
+    state, detail = status_of(rows(world), "branch standing")
+    assert state == "ok" and "unpublished" in detail
+
+
+def test_retired_branch_integrated_only_in_main_fails_with_report_text(world):
+    git(world.repo, "switch", "-q", "-c", "_temp_mo")
+    commit(world.repo, "mo work")
+    git(world.repo, "push", "-q", "-u", "origin", "_temp_mo")
+    git(world.other, "fetch", "-q", "origin")
+    git(world.other, "push", "-q", "origin", "origin/_temp_mo:refs/heads/main")  # main takes it; dev does not
+    git(world.other, "push", "-q", "origin", "--delete", "_temp_mo")
+    state, detail = status_of(rows(world), "branch standing")
+    assert state == "FAIL"
+    assert detail == ("retired branch _temp_mo: published, deleted on origin, HEAD in origin main only "
+                      "(origin dev does not contain it): report this; switch to dev before further work"
+                      + PRUNE_HINT)
+
+
+def test_authority_differing_only_in_blocked_by_fails_and_shows_both_sides(world):
+    git(world.other, "pull", "-q", "--ff-only", "origin", "dev")
+    todo = {"items": [{"id": OLD, "status": "OPEN", "blocked_by": ["DATA-1"]}, {"id": NEW, "status": "OPEN"}]}
+    (world.other / "manifests" / "todo.json").write_text(json.dumps(todo), encoding="utf-8")
+    git(world.other, "add", "--", "manifests/todo.json")
+    git(world.other, "commit", "-q", "-m", "block the task")
+    git(world.other, "push", "-q", "origin", "dev")
+    state, detail = status_of(rows(world), "task authority")
+    assert state == "FAIL"
+    assert (f"this checkout authorizes {OLD} OPEN (gate GATE_X FAIL, jaxfne 0.5.8); origin dev authorizes "
+            f"{OLD} OPEN (gate GATE_X FAIL, jaxfne 0.5.8, blocked_by ['DATA-1']);") in detail
+
+
 # --- must pass (no FAIL row) -----------------------------------------------------------------------
 
 @pytest.mark.parametrize("flags", [[], ["--no-track"]], ids=["track", "no-track"])
@@ -336,7 +385,7 @@ def test_uncommitted_pointer_edit_is_read_from_disk(world):
     found = rows(world)
     assert no_fail(found)
     state, detail = status_of(found, "task authority")
-    assert state == "ok" and NEW in detail and "changed on this branch, unmerged" in detail
+    assert state == "ok" and NEW in detail and detail.endswith("; changed in the working tree, uncommitted")
 
 
 def test_detached_head_at_remote_dev_passes(world):
@@ -358,5 +407,7 @@ def test_dev_at_remote_head_passes(world):
 def test_offline_reports_every_check_unknown_and_states_the_limit(world):
     found = rows(world, offline=True)
     assert no_fail(found)
+    assert [c for c, _, _ in found] == list(freshness.CHECKS)  # four rows; no separate authority row
     assert all(s == "unknown" for _, s, _ in found)
-    assert any("cannot authorize scientific work" in d for _, _, d in found)
+    assert status_of(found, "task authority")[1] == (
+        "offline: task authority freshness is UNKNOWN; this run cannot authorize scientific work")

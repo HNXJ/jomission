@@ -18,6 +18,7 @@ from pathlib import Path
 PROTECTED = ("dev", "main")
 STATE, TODO = "manifests/current_state.json", "manifests/todo.json"
 CHECKS = ("integration object", "branch standing", "integration freshness", "task authority")
+RETIRED_HINT = "; a new branch reusing a deleted name: git fetch --prune origin"
 
 
 def _git(root: Path, *args: str) -> tuple[int, str]:
@@ -40,7 +41,8 @@ def _count(root: Path, rng: str) -> int | None:
 
 
 def _published(root: Path, branch: str) -> bool:
-    """Published: the upstream config names origin's branch of the same name, or a remote-tracking ref exists."""
+    """Published: the upstream config names origin's branch of the same name, or a remote-tracking ref exists.
+    Limit: pushed without -u and deleted in the same clone reads unpublished; with -u, FAIL if integrated, else warn."""
     if _git(root, "config", "--get", f"branch.{branch}.merge")[1] == f"refs/heads/{branch}":
         return True
     return _git(root, "show-ref", "--verify", "--quiet", f"refs/remotes/origin/{branch}")[0] == 0
@@ -81,17 +83,17 @@ def _head_rev(root: Path, head: str) -> str | None:
 
 
 def _show(a: dict) -> str:
-    return f"{a['task']} {a['task_status']} (gate {a['gate']} {a['gate_status']}, jaxfne {a['jaxfne']})"
+    blocked = f", blocked_by {a['blocked_by']}" if a["blocked_by"] else ""
+    return (f"{a['task']} {a['task_status']} (gate {a['gate']} {a['gate_status']}, "
+            f"jaxfne {a['jaxfne']}{blocked})")
 
 
 def freshness_findings(root: Path, head: str, branch: str | None, remote: dict[str, str] | None,
                        *, offline: bool = False, ci: bool = False) -> list[tuple[str, str, str]]:
     """Rows for one checkout. `remote` maps each origin branch to its SHA; None means origin is unreachable."""
     if offline:
-        rows = [(c, "unknown", "offline: origin is not read") for c in CHECKS]
-        rows.append(("authority freshness", "unknown",
-                     "offline: task authority freshness is UNKNOWN; this run cannot authorize scientific work"))
-        return rows
+        limit = "offline: task authority freshness is UNKNOWN; this run cannot authorize scientific work"
+        return [(c, "unknown", limit if c == "task authority" else "offline: origin is not read") for c in CHECKS]
     if remote is None:
         return [("integration object", "FAIL", "origin unreachable: ls-remote failed; no remote SHA")] + [
             (c, "unknown", "origin unreachable") for c in CHECKS[1:]]
@@ -114,12 +116,18 @@ def freshness_findings(root: Path, head: str, branch: str | None, remote: dict[s
     elif branch in PROTECTED or not _published(root, branch):
         rows.append(("branch standing", "ok", f"unpublished: {branch} is not on origin"))
     else:
-        integrated = (have and _is_ancestor(root, head, rd)) or (
-            "main" in remote and _is_ancestor(root, head, remote["main"]))
-        if integrated:
+        in_dev = have and _is_ancestor(root, head, rd)
+        in_main = "main" in remote and _is_ancestor(root, head, remote["main"])
+        if in_dev or (in_main and not have):  # origin dev unread: no main-only claim
             rows.append(("branch standing", "FAIL",
                          f"retired branch {branch}: published, deleted on origin, HEAD in origin dev or main; "
-                         f"git switch dev, git merge --ff-only origin/dev, then git branch -d {branch}"))
+                         f"git switch dev, git merge --ff-only origin/dev, then git branch -d {branch}"
+                         f"{RETIRED_HINT}"))
+        elif in_main:
+            rows.append(("branch standing", "FAIL",
+                         f"retired branch {branch}: published, deleted on origin, HEAD in origin main only "
+                         f"(origin dev does not contain it): report this; switch to dev before further work"
+                         f"{RETIRED_HINT}"))
         else:
             rows.append(("branch standing", "warn",
                          f"origin deleted this branch; its commits are on no remote: {branch}"))
@@ -150,13 +158,18 @@ def freshness_findings(root: Path, head: str, branch: str | None, remote: dict[s
                      f"cannot establish authority freshness: no merge-base between HEAD and origin dev; "
                      f"git fetch origin dev{soft}"))
         return rows
-    aM, aR, aH = authority(root, mb[1]), authority(root, rd), authority(root, _head_rev(root, head))
+    hrev = _head_rev(root, head)
+    aM, aR, aH = authority(root, mb[1]), authority(root, rd), authority(root, hrev)
     if aM is None or aR is None or aH is None:
         bad = [n for n, a in (("merge-base", aM), ("origin dev", aR), ("HEAD", aH)) if a is None]
         rows.append(("task authority", "info" if ci else "FAIL",
                      f"cannot read {STATE} or {TODO} at {', '.join(bad)}{soft}"))
     elif aR == aM:
-        note = "" if aH == aM else "; changed on this branch, unmerged"
+        note = ""
+        if aH != aM:  # HEAD checked out: aH is the working tree; the committed HEAD tells the two cases apart
+            uncommitted = hrev is None and authority(root, head) == aM
+            note = ("; changed in the working tree, uncommitted" if uncommitted
+                    else "; changed on this branch, unmerged")
         rows.append(("task authority", "ok", f"{_show(aH)}{note}"))
     elif aH == aR:
         rows.append(("task authority", "ok", f"origin dev moved the authority to {aR['task']}; HEAD has it"))

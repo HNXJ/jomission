@@ -8,6 +8,7 @@ Usage: python scripts/build_dash.py
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import subprocess
@@ -17,9 +18,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT))  # this checkout's jomission, not an installed copy
 from build_dashboard import check_checklist_summary, checklist_rows, open_stack, results_inventory  # noqa: E402
-from jomission.harness import todo_store  # noqa: E402
+# todo_store by path, not `from jomission.harness import`: the package imports jaxfne, which pages.yml does not install
+_TODO_STORE = importlib.util.spec_from_file_location("todo_store", ROOT / "jomission/harness/todo_store.py")
+todo_store = importlib.util.module_from_spec(_TODO_STORE)
+_TODO_STORE.loader.exec_module(todo_store)
 
 OUT = ROOT / "dashboards/jomission/index.html"
 FIREWALL = re.compile(r"(?<!j)omission|oxm|blind", re.I)  # (?<!j): the project name jomission is not a hit

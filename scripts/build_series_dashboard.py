@@ -15,6 +15,7 @@ Usage: python scripts/build_series_dashboard.py --out <dir>      (writes <dir>/i
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import subprocess
@@ -22,8 +23,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))  # this checkout's jomission, not an installed copy
-from jomission.harness import todo_store  # noqa: E402
+# todo_store by path, not `from jomission.harness import`: the package imports jaxfne, which pages.yml does not install
+_TODO_STORE = importlib.util.spec_from_file_location("todo_store", ROOT / "jomission/harness/todo_store.py")
+todo_store = importlib.util.module_from_spec(_TODO_STORE)
+_TODO_STORE.loader.exec_module(todo_store)
 
 
 def _json(rel: str):

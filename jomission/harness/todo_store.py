@@ -2,6 +2,7 @@
 
 scripts/archive_todo.py writes the archive. validate.py, scripts/build_dash.py and
 scripts/build_series_dashboard.py read it through this module. An absent file reads as an empty archive.
+Standard library only: the dashboard builders load this file by path, without the jomission package (D2-F1).
 """
 
 from __future__ import annotations

@@ -4,11 +4,13 @@ The real manifests are never written. Imports of the new modules sit inside the 
 """
 from __future__ import annotations
 
+import ast
 import copy
 import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -278,3 +280,68 @@ def test_warn_never_changes_exit_status(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert rc_warn == rc_quiet
     assert "[warn] todo archive:" in out
+
+
+# D2-F1: the dashboard builders load todo_store by path. Importing the jomission package imports jaxfne,
+# which the Pages build (pages.yml: bare setup-python, no install) does not have.
+BUILDERS = [("build_dash.py", "todo"), ("build_series_dashboard.py", "todo_items")]
+NO_JAX_PROBE = '''\
+import importlib.util
+import json
+import sys
+
+BLOCKED = {"jax", "jaxlib", "jaxfne"}
+
+
+class _Block:
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] in BLOCKED:
+            raise ImportError("blocked for the builder check: " + name)
+        return None
+
+
+sys.meta_path.insert(0, _Block())
+spec = importlib.util.spec_from_file_location("builder_under_test", sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+print(json.dumps(len(getattr(mod, sys.argv[2])())))
+'''
+
+
+@pytest.mark.parametrize("script, fn", BUILDERS)
+def test_builder_todo_loader_runs_without_jax(tmp_path, script, fn):
+    from jomission.harness import todo_store
+
+    probe = tmp_path / "no_jax_probe.py"
+    probe.write_text(NO_JAX_PROBE, encoding="utf-8")
+    run = subprocess.run([sys.executable, str(probe), str(ROOT / "scripts" / script), fn],
+                         cwd=tmp_path, capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0, run.stderr[-400:]
+    live = json.loads((ROOT / at.TODO).read_text(encoding="utf-8"))["items"]
+    expected = len(live) + len(todo_store.items(ROOT))
+    assert expected > 0 and json.loads(run.stdout.strip().splitlines()[-1]) == expected
+
+
+def test_todo_store_imports_only_the_standard_library():
+    # Guard: the module the builders load by path needs no jomission package and no third-party module.
+    tree = ast.parse((ROOT / "jomission/harness/todo_store.py").read_text(encoding="utf-8"))
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            assert node.level == 0, "relative import in todo_store.py"
+            names.add(node.module.split(".")[0])
+    assert names <= set(sys.stdlib_module_names), sorted(names - set(sys.stdlib_module_names))
+
+
+@pytest.mark.parametrize("script", ["build_dash.py", "build_series_dashboard.py"])
+def test_dashboard_builders_do_not_import_the_jomission_package(script):
+    tree = ast.parse((ROOT / "scripts" / script).read_text(encoding="utf-8"))
+    hits = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            hits += [a.name for a in node.names if a.name.split(".")[0] == "jomission"]
+        elif isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "jomission":
+            hits.append(node.module)
+    assert hits == [], f"{script} imports the jomission package: {hits}"

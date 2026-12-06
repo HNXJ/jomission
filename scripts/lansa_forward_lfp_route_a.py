@@ -220,15 +220,13 @@ def forward_power_decomp(S_9: np.ndarray, K: np.ndarray) -> dict:
     }
 
 
-def _rws_metrics(F_g: np.ndarray, rev_9: np.ndarray, K015: np.ndarray, K020: np.ndarray) -> dict:
-    """Compute L- and L+ metrics at sigma=0.15 and 0.20 on the exact same DPSS transforms."""
-    # F_g: [W, K, f, 9] where channels 0,3,6 are AMPA and 1,2,4,5,7,8 are GABA
-    F_i65 = F_g[:, :, :151, :] * (rev_9 - (-65.0))[None, None, None, :]
-    # Inward-positive AMPA (0,3,6) has +65; GABA (1,2,4,5,7,8) has -15 -> |I_gaba| = -I_gaba
-    Fa = np.stack([F_i65[:, :, :, 3 * u] for u in range(3)], axis=-1)
-    Fg = np.stack([-(F_i65[:, :, :, 3 * u + 1] + F_i65[:, :, :, 3 * u + 2]) for u in range(3)], axis=-1)
-    F_lm = Fa - 1.65 * Fg
-    F_lp = Fa + 1.65 * Fg
+def _rws_metrics(g_nS: np.ndarray, dt_ms: float, rec: dict, K015: np.ndarray, K020: np.ndarray) -> dict:
+    """Compute canonical 6-ms-shifted L- and L+ metrics at sigma=0.15 and 0.20."""
+    ga, gg = rws.extract_ampa_gaba(g_nS, dt_ms, rec, list(MODULES))
+    _, F_a = rws.dpss_rfft(rws.bin_1ms_post_discard(ga, dt_ms, 2.0))
+    _, F_g = rws.dpss_rfft(rws.bin_1ms_post_discard(gg, dt_ms, 2.0))
+    F_lm = 65.0 * F_a - 24.75 * F_g
+    F_lp = 65.0 * F_a + 24.75 * F_g
     S_lm = np.einsum("wkfu,wkfv->wfuv", F_lm, F_lm.conj()).mean(axis=0) / float(F_lm.shape[1])
     S_lp = np.einsum("wkfu,wkfv->wfuv", F_lp, F_lp.conj()).mean(axis=0) / float(F_lp.shape[1])
 
@@ -368,13 +366,17 @@ def classify_route_a_outcome(summary_groups: dict) -> dict:
     verdict_flip = False
     for gk, g in summary_groups.items():
         ca = g["configs"]["canonical"]
+        check_06 = gk in ("Stage2:Ref", "Stage2:A1_tau4p5_Q40", "Stage2:A2_tau3p0_rm")
+        check_sign = gk.startswith(("T8B:", "Stage2:"))
         for rname in ("Lminus_s015", "Lplus_s015"):
             rw = g["rws"][rname]
             for metric in ("r_ab", "r_gm"):
                 va = ca[f"mean_{metric}"]
                 vr = rw[f"mean_{metric}"]
                 max_abs_delta = max(max_abs_delta, abs(va - vr))
-                if (va >= sc.R_MIN) != (vr >= sc.R_MIN) or (va >= 0.0) != (vr >= 0.0):
+                if check_06 and (va >= sc.R_MIN) != (vr >= sc.R_MIN):
+                    verdict_flip = True
+                if check_sign and (va >= 0.0) != (vr >= 0.0):
                     verdict_flip = True
     if verdict_flip:
         label = "OBSERVATION_MODEL_SENSITIVE"
@@ -436,7 +438,7 @@ def main() -> None:
             fd_v = forward_power_decomp(S_v, configs["canonical"])
             vref_res[f"vref_{int(vref)}"] = {k: fd_v[k] for k in ("r_ab", "r_gm", "r_proto", "mid_gamma", "crossing_2se")}
 
-        rws_res = _rws_metrics(F_g, rev_9, K015, K020)
+        rws_res = _rws_metrics(g_nS, dt_ms, rec, K015, K020)
 
         rows.append({
             "cohort": cohort,

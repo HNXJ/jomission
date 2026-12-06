@@ -63,3 +63,36 @@ def test_dynamic_12col_grouping() -> None:
     assert g9.shape == (10, 9)
     np.testing.assert_allclose(g9[:, 4], 5.0)
     np.testing.assert_allclose(rev9, [0.0, -80.0, -80.0] * 3)
+
+
+def test_rws_metrics_6ms_shift_parity() -> None:
+    """Verify _rws_metrics applies the canonical 6 ms AMPA-to-GABA shift."""
+    import e2_motif_figure as mf
+    import e2_scorer as sc
+    dt_ms = 0.1
+    n_steps = 80000
+    t_s = np.arange(n_steps, dtype=np.float64) * (dt_ms / 1000.0)
+    # 83.33 Hz oscillation (period 12 ms -> 6 ms shift flips sign!)
+    g_nS = np.zeros((n_steps, 9), dtype=np.float64)
+    for u in range(3):
+        g_nS[:, 3 * u] = 1.0 + 0.3 * np.sin(2.0 * np.pi * (1000.0 / 12.0) * t_s + 0.4 * u)
+        g_nS[:, 3 * u + 1] = 2.0 + 0.5 * np.sin(2.0 * np.pi * (1000.0 / 12.0) * t_s + 0.4 * u)
+        g_nS[:, 3 * u + 2] = 0.5
+    rec = {
+        "g_columns": [[u, r] for u in ("S", "M", "D") for r in ("ampa", "gaba", "gaba_sst")],
+        "g_reversal_mV": [0.0, -80.0, -80.0] * 3,
+    }
+    zu = np.array([-0.4, 0.0, 0.3])
+    K015 = np.exp(-((mf.CHANNELS[:, None] - zu[None, :]) ** 2) / (2.0 * 0.15 ** 2))
+    K020 = np.exp(-((mf.CHANNELS[:, None] - zu[None, :]) ** 2) / (2.0 * 0.20 ** 2))
+    res = fa._rws_metrics(g_nS, dt_ms, rec, K015, K020)
+
+    # Compare directly against e2_motif_figure.rws + cross_spectra
+    x_ref = mf.rws(g_nS[20000:], dt_ms, rec, ["S", "M", "D"])
+    # Downsample to 1 ms matching lansa_nulls_rws_scan.bin_1ms_post_discard
+    n1 = x_ref.shape[0] // 10
+    x_1ms = x_ref[: n1 * 10].reshape(n1, 10, 3).mean(axis=1)
+    _, S_ref = mf.cross_spectra(x_1ms, 1000.0, 1000)
+    rab_ref, rgm_ref = sc.band_r(sc.rp_map(S_ref.mean(axis=0), K015), ((10.0, 30.0), (50.0, 150.0)))
+    assert abs(res["Lminus_s015"]["r_ab"] - rab_ref) < 1e-12
+    assert abs(res["Lminus_s015"]["r_gm"] - rgm_ref) < 1e-12

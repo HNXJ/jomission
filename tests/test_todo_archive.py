@@ -345,3 +345,51 @@ def test_dashboard_builders_do_not_import_the_jomission_package(script):
         elif isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "jomission":
             hits.append(node.module)
     assert hits == [], f"{script} imports the jomission package: {hits}"
+
+
+# Fixture manifests: five items, small enough that the tests hold before and after the real apply (T3).
+STATUSES = ["DONE", "OPEN", "OPEN_AFTER_HARNESS", "BLOCKED", "LOCKED", "RETIRED", "SUPERSEDED", "VOID"]
+LIST_KEYS = {"required_inputs", "frozen", "artifacts_expected", "downstream_unlock"}
+
+
+def _item(item_id, status, **extra):
+    """A todo item with every TODO_KEYS field, so the validators see a complete record."""
+    from jomission.harness import validate as v
+
+    item = {k: ([] if k in LIST_KEYS else f"{k} of {item_id}") for k in v.TODO_KEYS}
+    item.update(id=item_id, status=status, **extra)
+    return item
+
+
+def _fixture(base: Path, archive: str | None = None, next_task: str = "T-OPEN") -> Path:
+    """manifests/ under base: five todo items, the real current_state with three overrides, an optional archive text."""
+    items = [
+        _item("T-OPEN", "OPEN", downstream_unlock=["T-DONE-NAMED"]),
+        _item("T-BLOCKED", "BLOCKED", blocked_by=["T-DONE-NAMED"]),
+        _item("T-DONE-NAMED", "DONE"),  # named only in T-BLOCKED's blocked_by
+        _item("T-DONE-B", "DONE"),
+        _item("T-RETIRED", "RETIRED"),
+    ]
+    state = json.loads((ROOT / "manifests/current_state.json").read_text(encoding="utf-8"))
+    state.update(next_authorized_task=next_task, locked_gates=[],
+                 open_uncertainties=[{"item": "fixture route to a finished id", "route": "T-DONE-NAMED"}])
+    man = base / "manifests"
+    man.mkdir(parents=True, exist_ok=True)
+    (man / "todo.json").write_text(json.dumps({"statuses": STATUSES, "items": items}, indent=1) + "\n",
+                                   encoding="utf-8")
+    (man / "current_state.json").write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
+    if archive is not None:
+        (man / "todo_done.json").write_text(archive, encoding="utf-8")
+    return base
+
+
+def test_append_keeps_extra_top_level_keys_byte_for_byte(tmp_path):
+    # D2-F2: an existing archive's head and tail (its extra top-level keys) survive an append, byte for byte.
+    head = '{\n "schema": "jomission.todo_done.v1",\n "note": "keep this line",\n "items": [\n  '
+    tail = '\n ],\n "trailer": "keep this too"\n}\n'
+    root = _fixture(tmp_path, archive=head + json.dumps({"id": "T-OLD-DONE", "status": "RETIRED"}) + tail)
+    assert at.run(root, apply=True, out=_quiet) == 0
+    after = (root / at.DONE_FILE).read_text(encoding="utf-8")
+    assert after.startswith(head), after[:300]
+    assert after.endswith(tail), after[-300:]
+    assert [i["id"] for i in json.loads(after)["items"]] == ["T-OLD-DONE", "T-DONE-NAMED", "T-DONE-B", "T-RETIRED"]

@@ -3,6 +3,7 @@
 Finished (todo_store.FINISHED): DONE, RETIRED, SUPERSEDED, VOID. Live: OPEN, OPEN_AFTER_HARNESS, BLOCKED, LOCKED.
 Every finished item moves; no reference pins an item, because validate.py resolves ids against both files.
 Item text moves as raw bytes, using the spans that sort_todo.py reads. Re-running changes nothing.
+An existing archive keeps its other top-level keys as raw bytes.
 Interrupted apply: the archive is written first. A finished live item whose raw bytes equal its archived copy is
 removed from live and not appended again; the same id with other bytes is refused.
 Usage: python scripts/archive_todo.py [--check | --apply]   (default --check writes nothing)
@@ -40,6 +41,16 @@ def raw_items(text: str) -> list[tuple[int, int, dict]]:
 def separator(text: str) -> str:
     spans = raw_items(text)
     return text[spans[0][1] : spans[1][0]] if len(spans) > 1 else ",\n  "
+
+
+def _archive_frame(text: str, nl: str) -> tuple[str, str]:
+    """Raw text before the first archived item and after the last; an append keeps both (D2-F2)."""
+    spans = raw_items(text)
+    if spans:
+        return text[: spans[0][0]], text[spans[-1][1] :]
+    open_at = text.index("[", text.index('"items"')) + 1
+    close_at = text.index("]", open_at)
+    return text[:open_at] + nl + "  ", nl + " " + text[close_at:]
 
 
 def _result(code: int, msgs: list[str], **kw) -> dict:
@@ -98,10 +109,12 @@ def plan(root: Path) -> dict:
     sep = separator(live_text)
     archive_text = None
     if appended:
-        archive_text = (
-            "{" + nl + ' "schema": "' + SCHEMA + '",' + nl + ' "items": [' + nl + "  "
-            + sep.join(old_raw + [live_text[s:e] for s, e, _ in appended]) + nl + " ]" + nl + "}" + nl
-        )
+        if old_text is None:
+            head = "{" + nl + ' "schema": "' + SCHEMA + '",' + nl + ' "items": [' + nl + "  "
+            tail = nl + " ]" + nl + "}" + nl
+        else:
+            head, tail = _archive_frame(old_text, nl)  # an existing archive keeps its other top-level keys
+        archive_text = head + sep.join(old_raw + [live_text[s:e] for s, e, _ in appended]) + tail
     head, tail = live_text[: spans[0][0]], live_text[spans[-1][1] :]
     live_new = head + sep.join(live_text[s:e] for s, e, _ in keep) + tail
     planned_archive = old_ids + [it["id"] for _, _, it in appended]

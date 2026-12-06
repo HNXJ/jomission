@@ -45,3 +45,9 @@ Static inspection of all sections of `docs/laminar_motif/GEOMETRY_R2_SPEC_2026-1
   1. Build a clean `git archive cc33b37` tree and run `P0` (`e2_3unit_n4000_dens_k1`, seed `7`, `T = 1 s`, `jaxfne 0.5.8` CPU, `JAXFNE_EDGE_DELIVERY` unset, `OMP/OPENBLAS/MKL_NUM_THREADS=1`).
   2. Run the identical `1 s` `P0` command at the seal-candidate `HEAD` and compare via `scripts/r2_compare_runs.py` (must report `EQUAL` across all `22` arrays, `10` fields, and `48,491` spikes).
   3. Update `GEOMETRY_R2_SPEC_2026-11-25.md` (`runtime_kw` line ref `:89-96`, draft $\to$ seal header), run a fresh `project_check.py` seal gate on the clean seal SHA, and obtain independent non-writer `ACCEPT` before launching `r2_smoke_p0_n4000_s7_T1` or `s7–s9` (`12 s`).
+
+---
+
+## 5. Auth A Parity Re-Verification Update (`2026-12-06`, `EQUAL`)
+
+Under owner **Auth A**, steps 1–2 above were executed at `093ebe4` (`docs/receipts/lansa_r2_parity_reverify_2026-12-06.md`): `cc33b37` vs. `093ebe4` returned **`EQUAL`** across all `22/22` `.npz` arrays, `10/10` JSON `FIELDS`, and `48,491` spikes (`exit 0`; 1-bit negative control returned `DIFFERENT`, `exit 1`). `GEOM-R2` sealing and `12 s` runs (`s7–s9`) remain **ON HOLD** under Auth C.

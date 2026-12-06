@@ -13,17 +13,9 @@
     },
     {
       "id": "task-checkin-A",
-      "status": "OPEN",
+      "status": "OPEN; committed acef06a; reviewer pending (agent a7d24d7cc457d172c blocked on a Bash permission prompt)",
       "what": "freshness and task-authority rows in scripts/project_check.py, from jomission/harness/freshness.py (finding 1)",
       "closes_when": "python -m pytest tests/test_checkin_freshness.py passes; project_check.py PASS on dev; incident replay at 228936e prints FAIL task authority; reviewer ACCEPT",
-      "blocked_by": []
-    },
-    {
-      "id": "task-checkin-B",
-      "status": "CHECKS PASS; reviewer pending",
-      "evidence": "tests/test_env_binding.py 23 passed; scratch mutants (live-process refusal, checkout mismatch) fail 3 targeted tests; bootstrap run 1 written, run 2 unchanged, sha256 151cea65 and 595ee950 identical; project_check --allow-dirty PASS, binding row ok, tier-0 306 passed",
-      "what": "venv binding: scripts/bootstrap_env.py and a binding row in project_check (finding 2)",
-      "closes_when": "tests/test_env_binding.py passes; second bootstrap run changes nothing; project_check PASS; reviewer ACCEPT",
       "blocked_by": []
     }
   ]

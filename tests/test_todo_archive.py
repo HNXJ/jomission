@@ -401,3 +401,23 @@ def test_append_keeps_extra_top_level_keys_byte_for_byte(tmp_path):
     assert after.startswith(head), after[:300]
     assert after.endswith(tail), after[-300:]
     assert [i["id"] for i in json.loads(after)["items"]] == ["T-OLD-DONE", "T-DONE-NAMED", "T-DONE-B", "T-RETIRED"]
+
+
+@pytest.mark.parametrize("archive, key, value", [
+    ('{\n "schema": "jomission.todo_done.v1",\n "note": "keep this line",\n "items": []\n}\n', "note", "keep this line"),
+    ('{\n "schema": "jomission.todo_done.v1",\n "items": [],\n "trailer": "keep this too"\n}\n', "trailer", "keep this too"),
+    ('{\n "schema": "jomission.todo_done.v1",\n "note": "items",\n "items": []\n}\n', "note", "items"),
+], ids=["key-before-items", "key-after-items", "value-is-items"])
+def test_empty_archive_keeps_extra_top_level_keys(tmp_path, archive, key, value):
+    # D2-F2, empty-archive branch: the moved items go in, the extra top-level key survives, validators are clean.
+    from jomission.harness import todo_store
+    from jomission.harness import validate as v
+
+    root = _fixture(tmp_path, archive=archive)
+    assert at.run(root, apply=True, out=_quiet) == 0
+    doc = json.loads((root / at.DONE_FILE).read_text(encoding="utf-8"))
+    assert doc[key] == value and doc["schema"] == at.SCHEMA
+    assert [i["id"] for i in doc["items"]] == ["T-DONE-NAMED", "T-DONE-B", "T-RETIRED"]
+    live = json.loads((root / at.TODO).read_text(encoding="utf-8"))
+    assert todo_store.validate_archive(root, live["items"], v.TODO_KEYS) == []
+    assert v.validate_todo(live, root=root) == []

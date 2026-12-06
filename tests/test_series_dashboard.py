@@ -48,7 +48,7 @@ def test_minimal_model_status_matches_repo(built):
     mm = d["laminar"]["minimal"]
     ids = [e["id"] for e in mm["experiments"]]
     assert ids[0] == "E0" and len(ids) == len(set(ids)) == 8
-    todo = json.loads((ROOT / "manifests/todo.json").read_text(encoding="utf-8"))["items"]
+    todo = bsd.todo_items()  # live + archived, as the builder reads it
     delta = next(i for i in todo if i["id"] == "SCI-LAMINAR-MOTIF-1")["principal_delta"]
     for e in mm["experiments"]:
         assert e["authorized"] == (f"docs/laminar_motif/{e['id']}_SEAL.md" in delta), f"{e['id']}: authorization must match todo principal_delta"
@@ -72,6 +72,12 @@ def test_minimal_model_status_matches_repo(built):
             assert f"def {fn}(" in text, f"gate {g['id']} cites a missing test"
         else:
             assert g["evidence"] == "", "a gate without a pass carries no evidence"
+
+
+def test_delta_item_found_live_or_archived():
+    # the union loader finds SCI-LAMINAR-MOTIF-1 exactly once, live in todo.json or archived in todo_done.json
+    found = [i for i in bsd.todo_items() if i["id"] == "SCI-LAMINAR-MOTIF-1"]
+    assert len(found) == 1 and isinstance(found[0]["principal_delta"], str) and found[0]["principal_delta"]
 
 
 def test_conventions_present_and_lowercase_panels(built):

@@ -32,6 +32,10 @@ def ref_exists(repo, ref):
     return subprocess.run(["git", "-C", str(repo), "show-ref", "--verify", "--quiet", ref]).returncode == 0
 
 
+def local_commit(repo, sha):
+    return subprocess.run(["git", "-C", str(repo), "cat-file", "-e", f"{sha}^{{commit}}"]).returncode == 0
+
+
 def write_authority(path, task):
     (path / "manifests").mkdir(exist_ok=True)
     state = {"next_authorized_task": task, "current_gate": {"id": "GATE_X", "status": "FAIL"},
@@ -402,6 +406,58 @@ def test_dev_at_remote_head_passes(world):
     assert no_fail(found)
     assert status_of(found, "integration freshness")[0] == "ok"
     assert status_of(found, "task authority")[0] == "ok"
+
+
+# --- branch standing when origin dev or main is unread (k), and the CI pin (e) ----------------------
+
+def test_k1_origin_dev_unread_head_in_origin_main_reads_unknown(world):
+    git(world.repo, "switch", "-q", "-c", "_temp_k1")
+    commit(world.repo, "k1 work")
+    git(world.repo, "push", "-q", "-u", "origin", "_temp_k1")
+    git(world.other, "fetch", "-q", "origin")
+    git(world.other, "push", "-q", "origin", "origin/_temp_k1:refs/heads/main")  # main takes it; dev does not
+    git(world.other, "push", "-q", "origin", "--delete", "_temp_k1")
+    upstream(world, "dev moves on, not fetched here")
+    head = git(world.repo, "rev-parse", "HEAD")
+    assert not local_commit(world.repo, remote_heads(world)["dev"])  # precondition: origin dev is unread
+    assert subprocess.run(["git", "-C", str(world.origin), "merge-base", "--is-ancestor", head, "main"]).returncode == 0
+    found = rows(world, fetch=False)
+    assert status_of(found, "branch standing") == (
+        "unknown", "origin deleted _temp_k1; origin dev or main is not a local commit, so integration is unknown: "
+                   "git fetch origin")
+    assert status_of(found, "integration freshness")[0] == "unknown"
+    assert status_of(found, "task authority")[0] == "unknown"
+
+
+def test_k2_origin_main_unread_origin_dev_local_reads_unknown_not_warn(world):
+    git(world.repo, "switch", "-q", "-c", "_temp_k2")
+    commit(world.repo, "k2 work")
+    git(world.repo, "push", "-q", "-u", "origin", "_temp_k2")
+    commit(world.other, "main takes a commit not fetched here")
+    git(world.other, "push", "-q", "origin", "dev:main")
+    git(world.other, "push", "-q", "origin", "--delete", "_temp_k2")
+    head = git(world.repo, "rev-parse", "HEAD")
+    heads = remote_heads(world)
+    assert "main" in heads and not local_commit(world.repo, heads["main"])  # precondition: origin main unread
+    assert local_commit(world.repo, heads["dev"])  # precondition: origin dev is a local commit
+    assert subprocess.run(["git", "-C", str(world.repo), "merge-base", "--is-ancestor", head, heads["dev"]]
+                          ).returncode == 1  # precondition: HEAD is not in origin dev
+    found = rows(world, fetch=False)
+    state, detail = status_of(found, "branch standing")
+    assert state == "unknown" and "not a local commit" in detail
+    assert state not in ("ok", "warn")
+    state, detail = status_of(found, "integration freshness")
+    assert state != "unknown" and "behind origin dev 0, ahead 1" in detail
+    assert status_of(found, "task authority")[0] == "ok"
+
+
+def test_ci_retired_branch_with_head_in_origin_dev_still_fails(world):
+    git(world.repo, "switch", "-q", "-c", "_temp_e1")
+    commit(world.repo, "e1 work")
+    git(world.repo, "push", "-q", "-u", "origin", "_temp_e1")
+    merge_and_delete_elsewhere(world, "_temp_e1")
+    state, detail = status_of(rows(world, ci=True), "branch standing")
+    assert state == "FAIL" and "retired branch _temp_e1" in detail
 
 
 # --- null: offline is unknown, never ok -------------------------------------------------------------

@@ -5,8 +5,10 @@ present locally; is the branch still live; is `dev` behind its remote; is the ta
 the one origin dev authorizes. `scripts/project_check.py` supplies the remote refs from `git ls-remote`.
 
 Rows are (check, status, detail). Status is ok, FAIL, warn, info or unknown; only FAIL is a failure. warn marks a
-deleted branch whose commits are on no remote. Under CI (`ci=True`) the rows that depend on the checkout's history
-print info, never FAIL: the CI checkout is detached, so its history is not the working branch's.
+deleted branch whose commits are on no remote. Under CI (`ci=True`) the rows that need origin dev as a local
+commit print info or unknown, never FAIL, except three rows that FAIL under CI too: origin unreachable (lines 99-101),
+an uncountable commit range (line 151), and a named retired branch (branch standing, lines 125-138); a CI checkout
+is detached, so its branch standing reads "detached HEAD: not applicable" because project_check passes branch=None.
 """
 
 from __future__ import annotations
@@ -117,12 +119,18 @@ def freshness_findings(root: Path, head: str, branch: str | None, remote: dict[s
         rows.append(("branch standing", "ok", f"unpublished: {branch} is not on origin"))
     else:
         in_dev = have and _is_ancestor(root, head, rd)
-        in_main = "main" in remote and _is_ancestor(root, head, remote["main"])
-        if in_dev or (in_main and not have):  # origin dev unread: no main-only claim
+        main_listed = "main" in remote
+        main_local = main_listed and _has_commit(root, remote["main"])
+        in_main = main_local and _is_ancestor(root, head, remote["main"])
+        if in_dev:
             rows.append(("branch standing", "FAIL",
                          f"retired branch {branch}: published, deleted on origin, HEAD in origin dev or main; "
                          f"git switch dev, git merge --ff-only origin/dev, then git branch -d {branch}"
                          f"{RETIRED_HINT}"))
+        elif not have or (main_listed and not main_local):  # the integration object is unread: no claim
+            rows.append(("branch standing", "unknown",
+                         f"origin deleted {branch}; origin dev or main is not a local commit, so integration is "
+                         "unknown: git fetch origin"))
         elif in_main:
             rows.append(("branch standing", "FAIL",
                          f"retired branch {branch}: published, deleted on origin, HEAD in origin main only "

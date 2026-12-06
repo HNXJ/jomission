@@ -377,7 +377,7 @@ def bind(checkout: Path, venv: Path, *, adopt: bool = False, rebind: bool = Fals
                  created=existing["created"] if existing and not rebound else now())
     msgs = []
     if adopt and existing is not None and not existing["adopted"]:
-        msgs.append(f"--adopt ignored: this binding records adopted false since {existing['created']}; rc unchanged")
+        msgs.append(f"--adopt ignored: this binding records adopted false since {existing['created']}")
     changes = field_changes(existing, rec) if existing else []
     msgs += [f"{f}: {old} -> {new}" for f, old, new in changes]
     if changes:

@@ -259,10 +259,17 @@ def test_equal_reference_prints_an_ok_row_with_the_digest_prefix(tmp_path):
 
 
 def test_changed_source_warns_and_names_the_reference(tmp_path):
-    write_binding(tmp_path, bound_record(REPO.resolve(), jaxfne_sha="b" * 64))
-    rows = envbind.binding_rows(REPO, tmp_path, current(jaxfne_sha="b" * 64), None)
-    assert [(r[0], r[1]) for r in rows] == [("venv binding", "ok"), ("jaxfne reference", "warn")]
-    assert envbind.REFERENCE in rows[1][2]
+    ck = checkout_at(tmp_path)
+    (ck / "manifests").mkdir()
+    (ck / "manifests" / "current_state.json").write_text(json.dumps({"jaxfne_version": REF["jaxfne_version"]}),
+                                                         encoding="utf-8")
+    (ck / envbind.REFERENCE).parent.mkdir(parents=True)
+    shutil.copyfile(REPO / envbind.REFERENCE, ck / envbind.REFERENCE)
+    write_binding(tmp_path, bound_record(ck.resolve(), jaxfne_sha="b" * 64))
+    now = current(jaxfne_sha="b" * 64, jomission_file=ck / "jomission" / "__init__.py")
+    rows = envbind.binding_rows(ck, tmp_path, now, None)
+    assert [(r[0], r[1]) for r in rows] == [("venv binding", "ok"), ("jaxfne reference", "warn")], rows
+    assert "differ from the reference" in rows[1][2] and envbind.REFERENCE in rows[1][2], rows[1]
 
 
 def test_missing_reference_for_the_named_version_warns(tmp_path):
@@ -488,8 +495,7 @@ def test_adopt_on_a_binding_recorded_as_not_adopted_prints_one_line_and_keeps_it
     write_binding(bind_dir, bound_record(ck.resolve(), adopted=False, created="2000-01-01T00:00:00Z"))
     rc, msgs = envbind.bind(ck, venv, adopt=True, binding_dir=bind_dir, pointer_dir=ck)
     notes = [m for m in msgs if m.startswith("--adopt")]
-    assert rc == 0 and notes == ["--adopt ignored: this binding records adopted false since 2000-01-01T00:00:00Z; "
-                                 "rc unchanged"], msgs
+    assert rc == 0 and notes == ["--adopt ignored: this binding records adopted false since 2000-01-01T00:00:00Z"], msgs
     rec = json.loads((bind_dir / envbind.BINDING).read_text(encoding="utf-8"))
     assert rec["adopted"] is False and rec["created"] == "2000-01-01T00:00:00Z"
 

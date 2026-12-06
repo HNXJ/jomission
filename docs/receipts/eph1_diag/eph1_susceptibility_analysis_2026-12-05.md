@@ -36,6 +36,11 @@
 
 ---
 
-## 3. Prerequisites Before Any Future `EPH-2` Could Be Un-Deprioritized
+## 3. Five Distinctions & Prerequisites Before Any Future `EPH-2`
 
-`EPH-2` remains **deprioritized / held**. Reopening ephaptic testing would require: (i) switching `positive_control` to E-spike/E-current/PLV observables (separating **generation**, **segregation**, and **stability**), (ii) testing the already-specified interneuron sensitivity arms (`K_eph,PV/SOM` `+0.14 / -0.29` mm) on a qualified $N_\star$ circuit with higher `E` rates or longer/more-seed windows, and (iii) saving `V(t)` summaries to measure realized subthreshold `Delta V_E`.
+`EPH-1` remains **`UNRESOLVED` (`EPH1_POSITIVE_CONTROL_STOP`, `H06 NOT TESTED`)**, and `EPH-2` remains **deprioritized / held**. Any eventual `EPH-2` design must explicitly separate five analytical levels:
+1. **Physical field strength** (slab geometry, cancellation `D3`, `mV/mm` magnitude).
+2. **Cellular susceptibility & membrane filtering** (`K_eph` across `E`, `PV`, and `SOM`; conductance shunt `g_L / g_tot`; low-pass `tau_eff`).
+3. **Population-level synchronization** (spike-field phase locking / PLV beyond mean firing rates).
+4. **Network amplification or cancellation** (coupled-column gain vs. twin decorrelation).
+5. **Sensitivity of the measurement operator** (E-spike / E-current / PLV readouts vs. GABA-dominated RWS `log a_u`, plus separating **generation**, **segregation**, and **stability**, and saving `V(t)` summaries).

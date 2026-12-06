@@ -36,8 +36,12 @@
 
 ---
 
-## 4. Required Pre-Seal Checklist (When Owner Lifts Hold / Authorizes Seal)
+## 4. Static Pre-Seal Qualification & Pending Parity Protocol (`PENDING — Simulation Hold Active`)
 
-1. Re-run the 1 s `P0` bitwise parity check (`cc33b37` vs. seal candidate, `jaxfne 0.5.8` CPU, `JAXFNE_EDGE_DELIVERY` unset) with `scripts/r2_compare_runs.py` and record the new receipt.
-2. Update `GEOMETRY_R2_SPEC_2026-11-25.md` (`runtime_kw` line ref `:89-96`, draft -> seal header) and run a fresh `project_check.py` seal gate on the clean seal SHA.
-3. Obtain independent non-writer `ACCEPT` on the updated spec/receipts before launching `r2_smoke_p0_n4000_s7_T1` or `s7–s9` (`12 s`).
+Static inspection of all sections of `docs/laminar_motif/GEOMETRY_R2_SPEC_2026-11-25.md` (draft 7) and `docs/laminar_motif/GEOMETRY_PHASE1_PROTOCOL_2026-11-25.md` confirms:
+- **Owner items (`§9`):** All decided (`P0 = e2_3unit_n4000_dens_k1`, `sigma_alt = 0.25`, `D1` CPU, `jaxfne 0.5.8`, `§7` support/falsification rule `r_gm >= 0.6` and `r_ab >= 0.6` and `G1 > K1`, `next_authorized_task = SCI-LANSA-GEOM-R2`).
+- **Stale parity carry-over prohibited:** Prior parity receipts (`a4b9a89`, `46899e2`) **cannot** be carried forward because `scripts/run_e2_stack.py` and `jomission/laminar/caminos_stack.py` were subsequently modified.
+- **Exact pending parity re-verification (`PENDING`, simulation hold active):**
+  1. Build a clean `git archive cc33b37` tree and run `P0` (`e2_3unit_n4000_dens_k1`, seed `7`, `T = 1 s`, `jaxfne 0.5.8` CPU, `JAXFNE_EDGE_DELIVERY` unset, `OMP/OPENBLAS/MKL_NUM_THREADS=1`).
+  2. Run the identical `1 s` `P0` command at the seal-candidate `HEAD` and compare via `scripts/r2_compare_runs.py` (must report `EQUAL` across all `22` arrays, `10` fields, and `48,491` spikes).
+  3. Update `GEOMETRY_R2_SPEC_2026-11-25.md` (`runtime_kw` line ref `:89-96`, draft $\to$ seal header), run a fresh `project_check.py` seal gate on the clean seal SHA, and obtain independent non-writer `ACCEPT` before launching `r2_smoke_p0_n4000_s7_T1` or `s7–s9` (`12 s`).

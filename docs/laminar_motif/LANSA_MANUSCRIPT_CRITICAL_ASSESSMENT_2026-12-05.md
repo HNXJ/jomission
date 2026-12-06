@@ -1,6 +1,6 @@
 # Critical Scientific Assessment of the LANSA Manuscript (`764831e`) vs. Published Literature (2026-12-05)
 
-> **Scope & Baseline:** Read-only scientific assessment of the frozen `764831e` manuscript (`paper/jomission_lansa/sections/{abstract,introduction,methods,results,discussion,supplement}.tex`, `refs.bib`) against primary full-text sources: **Mendoza-Halliday et al. (2024)** (*Nat Neurosci*, `PMC10917659`), **Mejias et al. (2016)** (*Sci Adv*, `PMC5262462`), **Hagen et al. (2016)** (*Cereb Cortex*, `PMC6193674`), **Rimehaug et al. (2023)** (*eLife*, `PMC10393295`), **Herrera et al. (2026)** (bioRxiv PDF), and **Sanchez-Todo et al. (2023)** (*NeuroImage*). Engineering checklist scores (`98.0/100`, `355/355` M3 trace) are explicitly **not** substituted for scientific quality. Zero `.tex`/`.bib`/`tables/`/`CHECKLIST.md` files were modified.
+> **Scope & Baseline:** Sections 1–4 record the read-only scientific assessment of the frozen `764831e` manuscript against primary full-text sources: **Mendoza-Halliday et al. (2024)** (*Nat Neurosci*, `PMC10917659`), **Mejias et al. (2016)** (*Sci Adv*, `PMC5262462`), **Hagen et al. (2016)** (*Cereb Cortex*, `PMC6193674`), **Rimehaug et al. (2023)** (*eLife*, `PMC10393295`), **Herrera et al. (2026)** (bioRxiv PDF), and **Sanchez-Todo et al. (2023)** (*NeuroImage*). Engineering checklist scores (`98.0/100`, `355/355` M3 trace) are explicitly **not** substituted for scientific quality. Section 5 records post-`D8` standing after integrating Tier A additions into `paper/jomission_lansa/refs.bib` and `sections/*.tex` (with `tables/`, `data/`, and `CHECKLIST.md` untouched and `764831e` preserved in git history).
 
 ---
 
@@ -52,3 +52,20 @@
 - **Tier B — Minimum Prospective Additions That Materially Upgrade Competitiveness (Requires Hold Lift & Seals):**
   1. **`PVE-KIN-2`:** Tests whether a layer-specific `PV->E` gradient jointly achieves `r_gm >= 0.6` and `r_ab >= 0.6` (resolving the Stage 2 trade-off).
   2. **`hybridLFPy`-style forward LFP replay on saved spikes:** Tests whether the mid-depth gamma deficit and `L_-`/`L_+` sensitivity persist under realistic multicompartment dendritic dipoles.
+
+---
+
+## 5. Post-`D8` Standing & Minimum Remaining Experimental Program (2026-12-05)
+
+`D8` integration (`paper/jomission_lansa/refs.bib` + `sections/*.tex`, preserving `764831e` in git history and `355/355` M3 traceability) **closes the Tier A zero-simulation gaps**:
+- Incorporates `O38S`, `P0`, `PVE-KIN-1b` (Stage 1, Stage 2, and the 40-run alpha-beta decomposition with `A–D` qualifications), and `EPH-1` Results + 6-stage attenuation diagnostics directly into `results.tex` and `discussion.tex`.
+- Adds full-text citations and comparative synthesis for `Mejias2016`, `Hagen2016`, `Rimehaug2023`, `SanchezTodo2023`, and `Herrera2026`.
+- Fixes the delay-free Jacobian (`methods.tex`, `OPEN-80`) and reconciles the `0.643 -> 0.411` `L_+` collapse and half-`AMPA` `-0.10` CSD offset.
+- Frames `abstract.tex`, `introduction.tex`, and `discussion.tex` around **spectral generation**, **laminar segregation**, and **dynamical stability**.
+
+**No numerical scientific-quality score is assigned** pending direct owner inspection of the integrated `D8` manuscript. **Minimum remaining experimental program** (all held under simulation hold) needed for a competitive multi-area LANSA manuscript:
+1. **Forward LFP replay (`Route A` population-kernel replay first):** Establish whether the `N_0` / `PVE-KIN-1b` motif conclusions survive a biophysical forward observation model (`FORWARD_LFP_REPLAY_FEASIBILITY_2026-12-05.md`).
+2. **`GEOM-R2` parity re-verification & execution:** Clear the active `next_authorized_task` blocker.
+3. **`PVE-KIN-2`:** Test whether a layer-specific `PV->E` gradient (`DESIGN_PVE_KIN_2_2026-12-05.md` r2) jointly resolves `r_gm >= 0.6` and `r_ab >= 0.6`.
+4. **Targeted mechanistic completions (`H03/H05a`, `E/I ratio`, `E/I balance`):** Disentangle `dens x rho`, `SST->PV`, `N_I/N_E`, and `T2` `giX`.
+5. **Multi-area FF/FB extension (`T7` / SLN–FLN):** Required for the Reconstruction Track ($N_\star$) multi-area objective; `EPH-2` remains deprioritized.

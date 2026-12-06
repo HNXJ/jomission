@@ -6,12 +6,14 @@ the checkout: bindings and pointers go to tmp_path.
 """
 
 import contextlib
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -152,13 +154,14 @@ def test_micro_release_is_micro_only_and_a_minor_change_is_not():
 
 def test_no_binding_is_a_warning_with_the_adopt_command_not_a_failure(tmp_path):
     rows = envbind.binding_rows(REPO, tmp_path, current(), None)
-    assert [r[1] for r in rows] == ["warn"]
+    assert [(r[0], r[1]) for r in rows] == [("venv binding", "warn"), ("jaxfne reference", "ok")]
     assert "--adopt" in rows[0][2] and "scripts/bind_env.py" in rows[0][2]
 
 
 def test_binding_to_this_checkout_with_matching_versions_is_ok(tmp_path):
     write_binding(tmp_path, bound_record(REPO.resolve()))
-    assert [r[1] for r in envbind.binding_rows(REPO, tmp_path, current(), None)] == ["ok"]
+    rows = envbind.binding_rows(REPO, tmp_path, current(), None)
+    assert [(r[0], r[1]) for r in rows] == [("venv binding", "ok"), ("jaxfne reference", "ok")]
 
 
 def test_binding_to_another_checkout_fails_and_names_both_paths(tmp_path):
@@ -184,7 +187,8 @@ def test_python_drift_fails_even_when_every_package_matches(tmp_path):
 def test_micro_python_change_is_a_warning_and_a_minor_change_fails(tmp_path):
     write_binding(tmp_path, bound_record(REPO.resolve()))
     micro = envbind.binding_rows(REPO, tmp_path, current(python="3.14.5"), None)
-    assert [(r[0], r[1]) for r in micro] == [("venv binding", "warn")] and "micro release" in micro[0][2]
+    assert [(r[0], r[1]) for r in micro] == [("venv binding", "warn"), ("jaxfne reference", "ok")]
+    assert "micro release" in micro[0][2]
     assert envbind.binding_rows(REPO, tmp_path, current(python="3.15.0"), None)[0][1] == "FAIL"
 
 
@@ -201,10 +205,10 @@ def test_running_jomission_from_elsewhere_fails_even_with_a_matching_binding(tmp
     assert rows[0][1] == "FAIL" and "imports from /elsewhere" in rows[0][2]
 
 
-def test_a_venv_that_does_not_import_this_checkout_is_told_the_two_install_commands(tmp_path):
+def test_a_venv_that_does_not_import_this_checkout_is_told_the_pip_install_command(tmp_path):
     write_binding(tmp_path, bound_record(REPO.resolve()))
     rows = envbind.binding_rows(REPO, tmp_path, current(jomission_file="/elsewhere/jomission/__init__.py"), None)
-    assert "python -m venv " in rows[0][2] and 'pip install -e ".[dev]"' in rows[0][2]
+    assert 'pip install -e ".[dev]"' in rows[0][2] and "-m venv" not in rows[0][2], rows[0][2]
 
 
 def test_running_copy_inside_the_checkout_venv_fails(tmp_path):
@@ -224,13 +228,16 @@ def test_jomission_checkout_env_must_equal_this_checkout(tmp_path):
 # --- jaxfne reference digest (RB3) -----------------------------------------------------------------------
 
 def test_reference_manifest_names_the_pinned_version_with_full_digests():
-    state = json.loads((REPO / "manifests" / "current_state.json").read_text(encoding="utf-8"))
-    assert REF["jaxfne_version"] == state["jaxfne_version"]
-    assert len(REF["digest"]) == 64 and len(REF["wheel_sha256"]) == 64 and REF["py_files"] > 0
+    fields = {"schema", "jaxfne_version", "source", "wheel_sha256", "py_files", "digest", "digest_algorithm",
+              "computed"}
+    assert fields <= set(REF)
+    assert REF["jaxfne_version"] and len(REF["digest"]) == 64 and len(REF["wheel_sha256"]) == 64 and REF["py_files"] > 0
 
 
-def test_equal_reference_passes_silently():
-    assert envbind.reference_row(REPO, current(jaxfne_sha=REF_SHA)) is None
+def test_equal_reference_prints_an_ok_row_with_the_digest_prefix():
+    row = envbind.reference_row(REPO, current(jaxfne_sha=REF_SHA))
+    expected = ("jaxfne reference", "ok", f"running sources match {REF_SHA[:12]} (jaxfne {REF['jaxfne_version']})")
+    assert row == expected, row
 
 
 def test_changed_source_warns_and_names_the_reference(tmp_path):
@@ -246,9 +253,65 @@ def test_missing_reference_for_the_named_version_warns(tmp_path):
                                                                encoding="utf-8")
     row = envbind.reference_row(tmp_path, current())
     assert row[1] == "warn" and "9.9.9" in row[2]
+    assert "no reference digest" in row[2] and "scripts/bind_env.py --reference-from" in row[2], row[2]
     (tmp_path / "manifests" / "harness").mkdir()
     (tmp_path / envbind.REFERENCE).write_text(json.dumps(dict(REF, jaxfne_version="0.5.8")), encoding="utf-8")
     assert envbind.reference_row(tmp_path, current())[1] == "warn"
+
+
+def test_a_list_top_level_current_state_warns_instead_of_raising(tmp_path):
+    (tmp_path / "manifests").mkdir()
+    (tmp_path / "manifests" / "current_state.json").write_text("[]", encoding="utf-8")
+    row = envbind.reference_row(tmp_path, current())
+    assert row[0] == "jaxfne reference" and row[1] == "warn", row
+
+
+def probe_tree(tree, cwd):
+    """PROBE run by this interpreter with `tree` as the only jaxfne source on the path."""
+    cwd.mkdir(exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    env["PYTHONPATH"] = str(tree)
+    r = subprocess.run([sys.executable, "-c", envbind.PROBE], cwd=cwd, env=env, capture_output=True, text=True,
+                       timeout=120)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+def test_probe_digest_orders_files_by_posix_string(tmp_path):
+    tree, pkg = tmp_path / "tree", tmp_path / "tree" / "jaxfne"
+    (pkg / "x").mkdir(parents=True)
+    files = {"__init__.py": b"", "x.py": b"X = 1\n", "x/a.py": b"A = 2\n"}
+    for rel, data in files.items():
+        (pkg / rel).write_bytes(data)
+    by_path = [p.relative_to(pkg).as_posix() for p in sorted(pkg.rglob("*.py"))]
+    assert by_path != sorted(files), by_path  # precondition: the two orders differ on this tree
+    h = hashlib.sha256()
+    for rel in sorted(files):
+        h.update(f"{rel}\0{hashlib.sha256(files[rel]).hexdigest()}\n".encode())
+    assert probe_tree(tree, tmp_path / "cwd")["jaxfne_sha256"] == h.hexdigest()
+
+
+WHEEL_FILES = {"jaxfne/__init__.py": b"", "jaxfne/x.py": b"X = 1\n", "jaxfne/x/a.py": b"A = 2\n",
+               "jaxfne/data.txt": b"not python\n"}
+
+
+def build_wheel(path):
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in WHEEL_FILES.items():
+            z.writestr(name, data)
+        z.writestr("jaxfne-9.9.9.dist-info/METADATA", "Metadata-Version: 2.1\nName: jaxfne\nVersion: 9.9.9\n")
+    return path
+
+
+def test_wheel_reference_matches_the_probe_over_the_unpacked_tree(tmp_path):
+    wheel = build_wheel(tmp_path / "jaxfne-9.9.9-py3-none-any.whl")
+    tree = tmp_path / "tree"
+    for name, data in WHEEL_FILES.items():
+        (tree / name).parent.mkdir(parents=True, exist_ok=True)
+        (tree / name).write_bytes(data)
+    ref = envbind.wheel_reference(wheel)
+    assert ref["jaxfne_version"] == "9.9.9" and ref["py_files"] == 3, ref
+    assert ref["digest"] == probe_tree(tree, tmp_path / "cwd")["jaxfne_sha256"]
 
 
 # --- write_decision: the refusal table (RB2) -------------------------------------------------------------
@@ -366,7 +429,9 @@ def test_bind_refuses_an_unparseable_or_partial_existing_binding(tmp_path, conte
     bind_dir.mkdir()
     (bind_dir / envbind.BINDING).write_text(content, encoding="utf-8")
     rc, msgs = envbind.bind(ck, venv, binding_dir=bind_dir, pointer_dir=ck)
-    assert rc == 2 and "does not parse" in msgs[0]
+    assert rc == 2 and msgs[0].startswith(f"{bind_dir / envbind.BINDING} does not parse: "), msgs
+    manual = f"confirm no run uses {venv.resolve()}, delete {bind_dir / envbind.BINDING}, then bind again"
+    assert msgs[0].endswith(manual), msgs
     assert (bind_dir / envbind.BINDING).read_text(encoding="utf-8") == content
 
 
@@ -407,6 +472,19 @@ def test_live_process_blocks_rebind_through_bind_until_it_stops(tmp_path):
     rc2, msgs2 = envbind.bind(ck, venv, rebind=True, binding_dir=bind_dir, pointer_dir=ck)
     assert rc2 == 0, msgs2
     assert json.loads((bind_dir / envbind.BINDING).read_text())["checkout"] == str(ck.resolve())
+
+
+def test_rebind_to_another_checkout_takes_the_time_of_the_rebind(tmp_path):
+    ck = checkout_at(tmp_path)
+    other = tmp_path / "other"
+    other.mkdir()
+    bind_dir = tmp_path / "bind"
+    write_binding(bind_dir, bound_record(other.resolve(), created="2000-01-01T00:00:00Z"))
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
+    rc, msgs = envbind.bind(ck, venv, rebind=True, binding_dir=bind_dir, pointer_dir=ck)
+    assert rc == 0, msgs
+    rec = json.loads((bind_dir / envbind.BINDING).read_text(encoding="utf-8"))
+    assert rec["checkout"] == str(ck.resolve()) and rec["created"] > "2000-01-01T00:00:00Z", rec
 
 
 def test_another_checkout_needs_rebind_even_when_it_no_longer_exists(tmp_path):
@@ -536,23 +614,54 @@ def test_an_unparseable_pointer_refuses_before_anything_is_written(tmp_path):
     venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
     (ck / envbind.POINTER).write_text("{not json", encoding="utf-8")
     rc, msgs = envbind.bind(ck, venv, binding_dir=tmp_path / "bind", pointer_dir=ck)
-    assert rc == 2 and "does not parse" in msgs[0], msgs
+    assert rc == 2 and msgs[0].startswith(f"{ck / envbind.POINTER} does not parse: "), msgs
+    assert msgs[0].endswith(f"delete {ck / envbind.POINTER}, then bind again"), msgs
     assert not (tmp_path / "bind" / envbind.BINDING).exists()
     assert (ck / envbind.POINTER).read_text(encoding="utf-8") == "{not json"
 
 
-def test_a_venv_that_does_not_import_this_checkout_gets_the_two_install_commands(tmp_path):
+def test_a_venv_that_does_not_import_this_checkout_gets_the_pip_install_command_only(tmp_path):
     ck = checkout_at(tmp_path)
     venv = fake_venv(tmp_path, jomission_file="/elsewhere/jomission/__init__.py")
     rc, msgs = envbind.bind(ck, venv, binding_dir=tmp_path / "bind", pointer_dir=ck)
-    assert rc == 2 and any(m.startswith("python -m venv ") for m in msgs), msgs
-    assert any('pip install -e ".[dev]"' in m for m in msgs), msgs
+    pip = f'cd {ck.resolve()} && {venv.resolve() / "bin" / "python"} -m pip install -e ".[dev]"'
+    assert rc == 2 and msgs[-1] == pip and not any(" -m venv " in m for m in msgs), msgs
+
+
+def test_install_commands_print_only_the_pip_line_when_the_venv_has_an_interpreter(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
+    assert envbind.install_commands(venv, ck) == [f'cd {ck} && {venv / "bin" / "python"} -m pip install -e ".[dev]"']
+
+
+def test_no_interpreter_refusal_gives_the_venv_creation_line_with_this_python(tmp_path):
+    ck = checkout_at(tmp_path)
+    venv = tmp_path / "venv"
+    venv.mkdir()
+    rc, msgs = envbind.bind(ck, venv, binding_dir=tmp_path / "bind", pointer_dir=ck)
+    assert rc == 2 and msgs == [f"no interpreter under {venv.resolve()}",
+                                f"{sys.executable} -m venv {venv.resolve()}"], msgs
 
 
 def test_bind_cli_refuses_a_missing_venv_and_writes_nothing(tmp_path):
     r = subprocess.run([sys.executable, str(REPO / "scripts" / "bind_env.py"),
                         "--venv", str(tmp_path / "nope"), "--dry-run"], capture_output=True, text=True, timeout=120)
     assert r.returncode == 2 and "no interpreter" in r.stdout
+
+
+def test_reference_from_prints_the_manifest_shape_and_writes_nothing(tmp_path):
+    wheel = build_wheel(tmp_path / "jaxfne-9.9.9-py3-none-any.whl")
+    before = (REPO / envbind.REFERENCE).read_bytes()
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "bind_env.py"), "--reference-from", str(wheel)],
+                       capture_output=True, text=True, timeout=120, cwd=tmp_path)
+    assert r.returncode == 0, r.stderr
+    doc = json.loads(r.stdout)
+    assert set(doc) == set(REF) and doc["schema"] == REF["schema"], doc
+    assert doc["jaxfne_version"] == "9.9.9" and doc["digest_algorithm"] == REF["digest_algorithm"], doc
+    assert doc["digest"] == envbind.wheel_reference(wheel)["digest"]
+    assert doc["wheel_sha256"] == hashlib.sha256(wheel.read_bytes()).hexdigest()
+    assert sorted(p.name for p in tmp_path.iterdir()) == [wheel.name]
+    assert (REPO / envbind.REFERENCE).read_bytes() == before
 
 
 # --- bind() on the interpreter running the tests ---------------------------------------------------------

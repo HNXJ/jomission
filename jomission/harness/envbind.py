@@ -4,7 +4,8 @@ A binding is `<venv>/jomission_binding.json`: the checkout (realpath), the Pytho
 execution packages, a digest of the installed jaxfne sources, and a fingerprint over the versions. A pointer,
 `<checkout>/.jomission_env.json` (gitignored), names the venv for each host, keyed by hostname. `project_check.py`
 compares the running environment with its binding and with the jaxfne reference digest (REFERENCE).
-`scripts/bind_env.py` writes the binding and the pointer and installs nothing.
+`scripts/bind_env.py` writes the binding and the pointer and installs nothing; `--reference-from` prints the reference
+manifest for a jaxfne wheel.
 """
 
 from __future__ import annotations
@@ -14,8 +15,10 @@ import json
 import os
 import socket
 import subprocess
+import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 PACKAGES = ("jax", "jaxlib", "numpy", "scipy", "jaxfne")
@@ -26,6 +29,9 @@ BINDING = "jomission_binding.json"
 POINTER = ".jomission_env.json"
 REFERENCE = "manifests/harness/jaxfne_reference.json"
 REQUIRED = ("schema", "checkout", "python", "versions", "jaxfne_sha256", "fingerprint", "adopted", "created")
+REFERENCE_SCHEMA = "jomission-jaxfne-reference/1"
+REFERENCE_ALGORITHM = ("jomission/harness/envbind.py PROBE: sha256 over the sorted jaxfne/**/*.py members, "
+                       "one line each: posix relpath, NUL, sha256 of the file bytes, LF")
 
 # Run by the target interpreter from an empty directory with PYTHONPATH cleared, so `import jomission` means what a
 # standalone script would see. Prints one JSON line.
@@ -41,8 +47,9 @@ try:
     import jaxfne
     root = pathlib.Path(jaxfne.__file__).parent
     h = hashlib.sha256()
-    for p in sorted(root.rglob("*.py")):
-        h.update(f"{p.relative_to(root).as_posix()}\0{hashlib.sha256(p.read_bytes()).hexdigest()}\n".encode())
+    files = sorted((p.relative_to(root).as_posix(), p) for p in root.rglob("*.py"))
+    for rel, p in files:
+        h.update(f"{rel}\0{hashlib.sha256(p.read_bytes()).hexdigest()}\n".encode())
     out["jaxfne_sha256"] = h.hexdigest()
 except Exception:
     out["jaxfne_sha256"] = None
@@ -79,9 +86,10 @@ def interpreter(venv: Path) -> Path | None:
 
 
 def install_commands(venv: Path, checkout: Path) -> list[str]:
-    """The two commands that make `venv` import this checkout's jomission. The tool installs nothing itself."""
+    """The command that installs this checkout into `venv`, run with the venv's interpreter. The tool installs nothing;
+    venv creation is named only by bind()'s no-interpreter refusal."""
     py = interpreter(venv) or venv / "bin" / "python"
-    return [f"python -m venv {venv}", f'cd {checkout} && {py} -m pip install -e ".[dev]"']
+    return [f'cd {checkout} && {py} -m pip install -e ".[dev]"']
 
 
 def fingerprint(versions: dict) -> str:
@@ -164,12 +172,12 @@ def micro_only(bound_py: str, current_py: str) -> bool:
     return bound_py != current_py and bound_py.split(".")[:2] == current_py.split(".")[:2]
 
 
-def reference_row(checkout: Path, current: dict) -> tuple[str, str, str] | None:
+def reference_row(checkout: Path, current: dict) -> tuple[str, str, str]:
     """The running jaxfne sources against the reference digest for the version manifests/current_state.json names.
-    None when they agree (silent). A mismatch or a missing reference is a warning, not a failure."""
+    ok when they agree. A mismatch or a missing reference is a warning, not a failure."""
     try:
         want = json.loads((checkout / "manifests" / "current_state.json").read_text(encoding="utf-8"))["jaxfne_version"]
-    except (OSError, ValueError, KeyError) as e:
+    except (OSError, ValueError, KeyError, TypeError) as e:
         return ("jaxfne reference", "warn", f"cannot read the named jaxfne version from manifests/current_state.json: {e}")
     try:
         ref = json.loads((checkout / REFERENCE).read_text(encoding="utf-8"))
@@ -177,21 +185,43 @@ def reference_row(checkout: Path, current: dict) -> tuple[str, str, str] | None:
         ref = None
     if not isinstance(ref, dict) or ref.get("jaxfne_version") != want:
         return ("jaxfne reference", "warn",
-                f"no reference digest for jaxfne {want} in {REFERENCE}; the installed sources are unverified")
+                f"no reference digest for jaxfne {want} in {REFERENCE}; the installed sources are unverified; "
+                "make it with: python scripts/bind_env.py --reference-from <wheel>")
     running, expected = current.get("jaxfne_sha256"), ref.get("digest")
-    if running != expected:
+    if not running or running != expected:
         return ("jaxfne reference", "warn",
                 f"running jaxfne sources {str(running)[:12]} differ from the reference {str(expected)[:12]} in "
                 f"{REFERENCE} (an edited tree, another build, or another version)")
-    return None
+    return ("jaxfne reference", "ok", f"running sources match {running[:12]} (jaxfne {want})")
+
+
+def wheel_reference(wheel: Path) -> dict:
+    """The reference manifest for a jaxfne wheel: the PROBE digest over its jaxfne/**/*.py members, read with zipfile.
+    Nothing is installed or imported. Raises ValueError when the wheel has no such members or no Version."""
+    prefix = "jaxfne/"
+    with zipfile.ZipFile(wheel) as z:
+        names = z.namelist()
+        files = sorted((n[len(prefix):], n) for n in names if n.startswith(prefix) and n.endswith(".py"))
+        meta = [n for n in names if n.startswith("jaxfne-") and n.endswith(".dist-info/METADATA")]
+        text = z.read(meta[0]).decode("utf-8") if len(meta) == 1 else ""
+        h = hashlib.sha256()
+        for rel, name in files:
+            h.update(f"{rel}\0{hashlib.sha256(z.read(name)).hexdigest()}\n".encode())
+    versions = [line[len("Version: "):].strip() for line in text.splitlines() if line.startswith("Version: ")]
+    version = versions[0] if versions else None
+    if not files or version is None:
+        raise ValueError(f"{wheel}: needs jaxfne/**/*.py members and a Version in its METADATA")
+    return {"schema": REFERENCE_SCHEMA, "jaxfne_version": version,
+            "source": f"{wheel.name}, read with zipfile (never installed or imported)",
+            "wheel_sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(), "py_files": len(files),
+            "digest": h.hexdigest(), "digest_algorithm": REFERENCE_ALGORITHM,
+            "computed": time.strftime("%Y-%m-%d", time.gmtime())}
 
 
 def binding_rows(checkout: Path, prefix: Path, current: dict,
                  env_checkout: str | None) -> list[tuple[str, str, str]]:
     """(check, status, detail) rows for the environment that runs project_check. status: ok, FAIL or warn."""
-    rows = _binding_rows(checkout, prefix, current, env_checkout)
-    ref = reference_row(checkout, current)
-    return rows + ([ref] if ref else [])
+    return _binding_rows(checkout, prefix, current, env_checkout) + [reference_row(checkout, current)]
 
 
 def _binding_rows(checkout: Path, prefix: Path, current: dict,
@@ -310,7 +340,7 @@ def bind(checkout: Path, venv: Path, *, adopt: bool = False, rebind: bool = Fals
     venv = venv.resolve()
     py = interpreter(venv)
     if py is None:
-        return 2, [f"no interpreter under {venv}"]
+        return 2, [f"no interpreter under {venv}", f"{sys.executable} -m venv {venv}"]
     try:
         probed = probe(py)
     except RuntimeError as e:
@@ -325,23 +355,25 @@ def bind(checkout: Path, venv: Path, *, adopt: bool = False, rebind: bool = Fals
         return 2, [f"missing {', '.join(missing) or 'jaxfne sources'}; this tool installs nothing"]
     binding_dir = binding_dir or venv
     pointer_dir = pointer_dir or checkout
+    manual = f"confirm no run uses {venv}, delete {binding_dir / BINDING}, then bind again"
     try:
         existing = read_binding(binding_dir)
     except ValueError as e:
-        return 2, [f"{binding_dir / BINDING} does not parse: {e}"]
+        return 2, [f"{binding_dir / BINDING} does not parse: {e}; {manual}"]
     try:
         hosts, note = read_hosts(pointer_dir / POINTER)
     except ValueError as e:
-        return 2, [f"{pointer_dir / POINTER} does not parse: {e}"]
+        return 2, [f"{pointer_dir / POINTER} does not parse: {e}; delete {pointer_dir / POINTER}, then bind again"]
+    rebound = existing is not None and existing["checkout"] != str(checkout)
     rec = record(checkout, probed, adopted=existing["adopted"] if existing else adopt,
-                 created=existing["created"] if existing else now())
+                 created=existing["created"] if existing and not rebound else now())
     changes = field_changes(existing, rec) if existing else []
     msgs = [f"{f}: {old} -> {new}" for f, old, new in changes]
     if changes:
         live = live_pids_in(venv)
         ok, why = write_decision(existing["checkout"], checkout, changed=True, rebind=rebind,
                                  accept_drift=accept_drift, live_pids=live,
-                                 manual=f"confirm no run uses {venv}, delete {binding_dir / BINDING}, then bind again")
+                                 manual=manual)
         if not ok:
             return 2, [why, *msgs]
     if note:

@@ -22,6 +22,15 @@ Authority: Project-level harness policy. Scientific claims remain governed by pr
 - CI (Hamm 2026-11-19): the CI prohibition for the PyPI package repositories (jnwb, jaxfne) does not apply to jomission, which is an explicit exception. `project-check` (GitHub Actions) keeps its current state and is not disabled or edited to enforce that prohibition. No other workflow is enabled and no CI coverage is added without a separate ruling. On 2026-11-19 GitHub reported `pages` as `disabled_manually`. Separate ruling (Hamm 2026-12-03, "Restore GitHub Pages"): `pages` is re-enabled, building on `main` and `dev` and deploying from `main` only; it publishes the atlas and the tabbed dashboard (`scripts/build_dash.py`, omission firewall).
 - Visualization contract (`manifests/visualization_contract.json`): every non-grandfathered model lineage runs construct → V0 schematic → V1 initial 1 s raster → scientific work → V2 final raster → V3 atlas. V0 and V1 come before any interpretation or tuning; V2 and V3 before the lineage is declared complete. The record's `visualization` block names all four paths and the acceptance report repeats them. A lineage that builds no model declares the manifest's exemption with a reason. Reason: a scalar gate can be blind to structure the trajectories plainly show — WS-PROP-1's rate-count observable read exactly 0.000000 at the directly stimulated area while 12 of its groups differed at g=0 (11 at g=0.5).
 
+<!-- stack-roles -->
+| role | file |
+|---|---|
+| todo_stack | manifests/todo.json |
+| open_stack | docs/OPEN.md |
+| state | manifests/current_state.json |
+| memory | manifests/harness/lessons.json |
+<!-- /stack-roles -->
+
 ## Agent Operating Contract (owner, 2026-09-19)
 
 ## 0. AIM

@@ -1,4 +1,4 @@
-"""scripts/archive_todo.py, jomission/harness/todo_store.py and the readers of the archive, run on copies of manifests/ under tmp_path.
+"""scripts/archive_todo.py, jomission/harness/todo_store.py and the readers of the archive, run on copies of manifests/ or small fixture manifests under tmp_path.
 
 The real manifests are never written. Imports of the new modules sit inside the tests so each test fails on its own.
 """
@@ -50,7 +50,7 @@ def _applied(tmp_path: Path) -> Path:
 
 
 def test_archive_items_are_byte_identical_and_complete(tmp_path):
-    root = _copy(tmp_path)
+    root = _fixture(tmp_path)
     before = (root / at.TODO).read_bytes().decode("utf-8")
     lines: list[str] = []
     assert at.run(root, apply=True, out=lines.append) == 0
@@ -81,7 +81,7 @@ def test_second_run_changes_nothing(tmp_path):
 
 
 def test_check_mode_writes_nothing(tmp_path):
-    root = _copy(tmp_path)
+    root = _fixture(tmp_path)
     before = _snapshot(root)
     lines: list[str] = []
     assert at.run(root, apply=False, out=lines.append) == 1
@@ -90,7 +90,7 @@ def test_check_mode_writes_nothing(tmp_path):
 
 
 def test_refuses_when_next_task_is_finished(tmp_path):
-    root = _copy(tmp_path)
+    root = _fixture(tmp_path)
     todo = json.loads((root / at.TODO).read_text(encoding="utf-8"))
     finished = next(i["id"] for i in todo["items"] if i["status"] in FINISHED)
     state_path = root / at.STATE
@@ -106,7 +106,7 @@ def test_refuses_when_next_task_is_finished(tmp_path):
 
 def test_reference_in_another_manifest_does_not_pin(tmp_path):
     # Pins are gone: a finished item named by another manifest still moves to the archive.
-    root = _copy(tmp_path)
+    root = _fixture(tmp_path)
     todo = json.loads((root / at.TODO).read_text(encoding="utf-8"))
     finished = next(i["id"] for i in todo["items"] if i["status"] in FINISHED)
     (root / "manifests" / "scratch_reference.md").write_text(f"names {finished}.\n", encoding="utf-8")
@@ -130,8 +130,8 @@ def test_unknown_status_is_refused(tmp_path):
 def test_interrupted_move_recovers_without_duplicates(tmp_path, monkeypatch):
     # D-1: the archive is written, the live write fails. The rerun removes the already-archived items
     # from live, appends nothing again, and ends byte-equal to a one-shot apply.
-    fresh = _applied(tmp_path / "fresh")
-    root = _copy(tmp_path / "interrupted")
+    fresh = _applied_fixture(tmp_path / "fresh")
+    root = _fixture(tmp_path / "interrupted")
     live_before = (root / at.TODO).read_bytes()
     real_replace = os.replace
 
@@ -164,16 +164,15 @@ def test_error_returns_3_and_changes_nothing(tmp_path, monkeypatch):
 
 
 def test_after_apply_validators_return_no_errors(tmp_path):
-    # R4: on the applied copy, validate_todo, validate_current_state and the archive validation are clean.
+    # R4: on the applied fixture, validate_todo, validate_current_state and the archive validation are clean.
     from jomission.harness import todo_store
     from jomission.harness import validate as v
 
-    root = _applied(tmp_path)
+    root = _applied_fixture(tmp_path)
     todo = json.loads((root / at.TODO).read_text(encoding="utf-8"))
     state = json.loads((root / at.STATE).read_text(encoding="utf-8"))
     archived = todo_store.items(root)
-    original = _raw((ROOT / at.TODO).read_bytes().decode("utf-8"))
-    assert archived and len(todo["items"]) + len(archived) == len(original)
+    assert archived and sorted(i["id"] for i in todo["items"] + archived) == sorted(FIXTURE_IDS)
     assert v.validate_todo(todo, root=root) == []
     assert v.validate_current_state(state, todo, root=root) == []
     assert todo_store.validate_archive(root, todo["items"], v.TODO_KEYS) == []
@@ -255,7 +254,7 @@ def test_warn_line_when_archive_would_move(tmp_path):
     sys.path.insert(0, str(ROOT / "scripts"))
     import project_check as pc
 
-    root = _copy(tmp_path)
+    root = _fixture(tmp_path)
     todo = json.loads((root / at.TODO).read_text(encoding="utf-8"))
     n = sum(1 for i in todo["items"] if i["status"] in FINISHED)
     assert n > 0
@@ -381,6 +380,15 @@ def _fixture(base: Path, archive: str | None = None, next_task: str = "T-OPEN") 
     if archive is not None:
         (man / "todo_done.json").write_text(archive, encoding="utf-8")
     return base
+
+
+FIXTURE_IDS = ["T-OPEN", "T-BLOCKED", "T-DONE-NAMED", "T-DONE-B", "T-RETIRED"]
+
+
+def _applied_fixture(base: Path) -> Path:
+    root = _fixture(base)
+    assert at.run(root, apply=True, out=_quiet) == 0
+    return root
 
 
 def test_append_keeps_extra_top_level_keys_byte_for_byte(tmp_path):

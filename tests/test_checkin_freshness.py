@@ -20,6 +20,17 @@ def git(cwd, *args):
     return r.stdout.strip()
 
 
+def upstream_config(repo, branch):
+    """branch.<name>.merge as git stores it; '' when unset."""
+    r = subprocess.run(["git", "-C", str(repo), "config", "--get", f"branch.{branch}.merge"],
+                       capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+def ref_exists(repo, ref):
+    return subprocess.run(["git", "-C", str(repo), "show-ref", "--verify", "--quiet", ref]).returncode == 0
+
+
 def write_authority(path, task):
     (path / "manifests").mkdir(exist_ok=True)
     state = {"next_authorized_task": task, "current_gate": {"id": "GATE_X", "status": "FAIL"},
@@ -61,6 +72,14 @@ def upstream(world, msg, task=None):
     git(world.other, "push", "-q", "origin", "dev")
 
 
+def merge_and_delete_elsewhere(world, branch):
+    """Another clone merges `branch` into dev, pushes dev and deletes `branch` on origin (the real incident)."""
+    git(world.other, "fetch", "-q", "origin")
+    git(world.other, "merge", "-q", "--ff-only", f"origin/{branch}")
+    git(world.other, "push", "-q", "origin", "dev")
+    git(world.other, "push", "-q", "origin", "--delete", branch)
+
+
 def remote_heads(world):
     out = git(world.repo, "ls-remote", "--heads", "origin")
     return {line.split("\t")[1].removeprefix("refs/heads/"): line.split("\t")[0] for line in out.splitlines()}
@@ -91,16 +110,17 @@ def no_fail(found):
 def test_merged_and_deleted_branch_with_moved_upstream_authority_fails(world):
     git(world.repo, "switch", "-q", "-c", "_temp_feature")
     commit(world.repo, "feature")
-    git(world.repo, "push", "-q", "origin", "_temp_feature")
+    git(world.repo, "push", "-q", "-u", "origin", "_temp_feature")
     git(world.repo, "switch", "-q", "dev")
     git(world.repo, "merge", "-q", "--ff-only", "_temp_feature")
     git(world.repo, "push", "-q", "origin", "dev")
     upstream(world, "moves authority", task=NEW)
     git(world.repo, "switch", "-q", "_temp_feature")
-    git(world.repo, "push", "-q", "origin", "--delete", "_temp_feature")
+    git(world.other, "push", "-q", "origin", "--delete", "_temp_feature")  # ANOTHER clone, as in the incident
     found = rows(world)
-    assert status_of(found, "branch standing")[0] == "FAIL"
-    assert "retired branch" in status_of(found, "branch standing")[1]
+    state, detail = status_of(found, "branch standing")
+    assert state == "FAIL" and "retired branch" in detail
+    assert "git switch dev, git merge --ff-only origin/dev, then git branch -d _temp_feature" in detail
     state, detail = status_of(found, "task authority")
     assert state == "FAIL" and OLD in detail and NEW in detail
 
@@ -109,7 +129,7 @@ def test_dev_behind_remote_dev_fails_and_unchanged_authority_passes(world):
     upstream(world, "unrelated upstream")
     found = rows(world)
     state, detail = status_of(found, "integration freshness")
-    assert state == "FAIL" and "behind origin dev 1" in detail
+    assert state == "FAIL" and "behind origin dev 1" in detail and "git merge --ff-only origin/dev" in detail
     assert status_of(found, "task authority")[0] == "ok"
 
 
@@ -125,10 +145,16 @@ def test_temp_branch_whose_base_authority_was_superseded_fails(world):
     assert state == "FAIL" and OLD in detail and NEW in detail
 
 
-def test_remote_dev_object_missing_fails_with_or_without_ci(world):
-    for ci in (False, True):
-        found = rows(world, ci=ci, remote={"dev": "0" * 40, "main": git(world.repo, "rev-parse", "HEAD")})
-        assert status_of(found, "integration object")[0] == "FAIL"
+def test_remote_dev_object_missing_fails_outside_ci_and_informs_under_ci(world):
+    remote = {"dev": "0" * 40, "main": git(world.repo, "rev-parse", "HEAD")}
+    found = rows(world, remote=remote)
+    state, detail = status_of(found, "integration object")
+    assert state == "FAIL" and "git fetch origin dev" in detail
+    found = rows(world, ci=True, remote=remote)
+    assert status_of(found, "integration object")[0] == "info"
+    assert status_of(found, "integration freshness")[0] == "unknown"
+    assert status_of(found, "task authority")[0] == "unknown"
+    assert no_fail(found)
 
 
 def test_upstream_not_fetched_fails_with_the_fetch_command(world):
@@ -138,8 +164,9 @@ def test_upstream_not_fetched_fails_with_the_fetch_command(world):
     assert state == "FAIL" and "git fetch origin dev" in detail
 
 
-def test_unreachable_origin_fails_integration_object(world):
-    found = rows(world, remote=None)
+@pytest.mark.parametrize("ci", [False, True], ids=["outside-ci", "ci"])
+def test_unreachable_origin_fails_integration_object(world, ci):
+    found = rows(world, ci=ci, remote=None)
     assert status_of(found, "integration object")[0] == "FAIL"
     assert status_of(found, "task authority")[0] == "unknown"
 
@@ -153,13 +180,122 @@ def test_unreadable_upstream_authority_fails(world):
     assert state == "FAIL" and "cannot read" in detail
 
 
+def test_published_branch_deleted_elsewhere_fails_on_upstream_config_after_prune(world):
+    git(world.repo, "switch", "-q", "-c", "_temp_pub")
+    commit(world.repo, "work")
+    git(world.repo, "push", "-q", "-u", "origin", "_temp_pub")
+    merge_and_delete_elsewhere(world, "_temp_pub")
+    git(world.repo, "remote", "prune", "origin")
+    assert not ref_exists(world.repo, "refs/remotes/origin/_temp_pub")  # only the config is left
+    assert upstream_config(world.repo, "_temp_pub") == "refs/heads/_temp_pub"
+    state, detail = status_of(rows(world), "branch standing")
+    assert state == "FAIL" and "retired branch" in detail
+
+
+def test_published_ref_alone_still_fails_after_elsewhere_delete(world):
+    git(world.repo, "switch", "-q", "-c", "_temp_ref")
+    commit(world.repo, "work")
+    git(world.repo, "push", "-q", "origin", "_temp_ref")  # no -u: no upstream config
+    merge_and_delete_elsewhere(world, "_temp_ref")
+    assert upstream_config(world.repo, "_temp_ref") == ""  # only the remote-tracking ref is left
+    assert ref_exists(world.repo, "refs/remotes/origin/_temp_ref")
+    state, detail = status_of(rows(world), "branch standing")
+    assert state == "FAIL" and "retired branch" in detail
+
+
+def test_dev_diverged_from_origin_dev_names_rebase_never_ff_only(world):
+    commit(world.repo, "local unpushed on dev")
+    upstream(world, "upstream on dev")
+    found = rows(world)
+    state, detail = status_of(found, "integration freshness")
+    assert state == "FAIL" and "behind origin dev 1, ahead 1" in detail
+    assert "diverged: rebase on origin/dev" in detail and "--ff-only" not in detail
+
+
+def test_no_merge_base_fails_outside_ci_and_informs_under_ci(world):
+    git(world.repo, "checkout", "-q", "--orphan", "_temp_orphan")
+    commit(world.repo, "orphan root")
+    state, detail = status_of(rows(world), "task authority")
+    assert state == "FAIL" and "cannot establish authority freshness" in detail
+    assert "git fetch origin dev" in detail
+    found = rows(world, ci=True)
+    state, detail = status_of(found, "task authority")
+    assert state == "info" and "(CI: information)" in detail
+    assert no_fail(found)
+
+
+def test_ci_run_on_stale_main_reports_information_not_failure(world):
+    git(world.repo, "branch", "main", "dev")
+    git(world.repo, "switch", "-q", "main")
+    upstream(world, "pointer moves", task=NEW)
+    assert status_of(rows(world), "task authority")[0] == "FAIL"
+    found = rows(world, ci=True)
+    assert no_fail(found)
+    assert status_of(found, "task authority")[0] == "info"
+
+
 # --- must pass (no FAIL row) -----------------------------------------------------------------------
 
-def test_dev_at_remote_head_passes(world):
+@pytest.mark.parametrize("flags", [[], ["--no-track"]], ids=["track", "no-track"])
+def test_fresh_branch_cut_from_origin_dev_reads_unpublished(world, flags):
+    git(world.repo, "switch", "-q", *flags, "-c", "_temp_fresh", "origin/dev")
+    assert upstream_config(world.repo, "_temp_fresh") == ("" if flags else "refs/heads/dev")
     found = rows(world)
     assert no_fail(found)
-    assert status_of(found, "integration freshness")[0] == "ok"
+    state, detail = status_of(found, "branch standing")
+    assert state == "ok" and "unpublished" in detail
+
+
+@pytest.mark.parametrize("flags", [[], ["--no-track"]], ids=["track", "no-track"])
+def test_fresh_branch_after_origin_dev_advances_reads_unpublished(world, flags):
+    git(world.repo, "switch", "-q", *flags, "-c", "_temp_fresh", "origin/dev")
+    upstream(world, "dev advances by one")
+    found = rows(world)
+    assert no_fail(found)
+    state, detail = status_of(found, "branch standing")
+    assert state == "ok" and "unpublished" in detail
     assert status_of(found, "task authority")[0] == "ok"
+
+
+def test_neither_signal_present_reads_unpublished_even_when_merged(world):
+    git(world.repo, "switch", "-q", "-c", "_temp_local")
+    commit(world.repo, "local work")
+    git(world.repo, "switch", "-q", "dev")
+    git(world.repo, "merge", "-q", "--ff-only", "_temp_local")
+    git(world.repo, "push", "-q", "origin", "dev")
+    git(world.repo, "switch", "-q", "_temp_local")
+    assert upstream_config(world.repo, "_temp_local") == ""
+    assert not ref_exists(world.repo, "refs/remotes/origin/_temp_local")
+    found = rows(world)
+    assert no_fail(found)
+    state, detail = status_of(found, "branch standing")
+    assert state == "ok" and "unpublished" in detail
+
+
+def test_published_branch_deleted_unmerged_warns_not_fails(world):
+    git(world.repo, "switch", "-q", "-c", "_temp_lost")
+    commit(world.repo, "work on no remote after delete")
+    git(world.repo, "push", "-q", "-u", "origin", "_temp_lost")
+    git(world.other, "push", "-q", "origin", "--delete", "_temp_lost")
+    found = rows(world)
+    assert no_fail(found)
+    state, detail = status_of(found, "branch standing")
+    assert state == "warn" and "origin deleted this branch; its commits are on no remote" in detail
+
+
+def test_squash_merged_and_deleted_branch_warns_not_fails(world):
+    git(world.repo, "switch", "-q", "-c", "_temp_sq")
+    commit(world.repo, "sq work")
+    git(world.repo, "push", "-q", "-u", "origin", "_temp_sq")
+    git(world.other, "fetch", "-q", "origin")
+    git(world.other, "merge", "-q", "--squash", "origin/_temp_sq")
+    git(world.other, "commit", "-q", "-m", "squash sq work")
+    git(world.other, "push", "-q", "origin", "dev")
+    git(world.other, "push", "-q", "origin", "--delete", "_temp_sq")
+    found = rows(world)
+    assert no_fail(found)
+    state, detail = status_of(found, "branch standing")
+    assert state == "warn" and "its commits are on no remote" in detail
 
 
 def test_unpublished_temp_branch_with_local_commits_passes(world):
@@ -192,6 +328,17 @@ def test_temp_branch_changing_pointer_passes_with_note(world):
     assert state == "ok" and "changed on this branch, unmerged" in detail
 
 
+def test_uncommitted_pointer_edit_is_read_from_disk(world):
+    path = world.repo / "manifests" / "current_state.json"
+    state = json.loads(path.read_text(encoding="utf-8"))
+    state["next_authorized_task"] = NEW
+    path.write_text(json.dumps(state), encoding="utf-8")  # uncommitted; HEAD == origin dev
+    found = rows(world)
+    assert no_fail(found)
+    state, detail = status_of(found, "task authority")
+    assert state == "ok" and NEW in detail and "changed on this branch, unmerged" in detail
+
+
 def test_detached_head_at_remote_dev_passes(world):
     git(world.repo, "checkout", "-q", "--detach", "dev")
     found = rows(world)
@@ -199,14 +346,11 @@ def test_detached_head_at_remote_dev_passes(world):
     assert "detached" in status_of(found, "branch standing")[1]
 
 
-def test_ci_run_on_stale_main_reports_information_not_failure(world):
-    git(world.repo, "branch", "main", "dev")
-    git(world.repo, "switch", "-q", "main")
-    upstream(world, "pointer moves", task=NEW)
-    assert status_of(rows(world), "task authority")[0] == "FAIL"
-    found = rows(world, ci=True)
+def test_dev_at_remote_head_passes(world):
+    found = rows(world)
     assert no_fail(found)
-    assert status_of(found, "task authority")[0] == "info"
+    assert status_of(found, "integration freshness")[0] == "ok"
+    assert status_of(found, "task authority")[0] == "ok"
 
 
 # --- null: offline is unknown, never ok -------------------------------------------------------------

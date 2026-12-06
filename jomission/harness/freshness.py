@@ -4,9 +4,9 @@
 present locally; is the branch still live; is `dev` behind its remote; is the task this checkout would execute still
 the one origin dev authorizes. `scripts/project_check.py` supplies the remote refs from `git ls-remote`.
 
-Rows are (check, status, detail). Status is ok, FAIL, info or unknown. Under CI (`ci=True`) the two checks that
-depend on the checkout's history print info, never FAIL: the CI checkout is detached, so its history is not the
-working branch's.
+Rows are (check, status, detail). Status is ok, FAIL, warn, info or unknown; only FAIL is a failure. warn marks a
+deleted branch whose commits are on no remote. Under CI (`ci=True`) the rows that depend on the checkout's history
+print info, never FAIL: the CI checkout is detached, so its history is not the working branch's.
 """
 
 from __future__ import annotations
@@ -39,11 +39,28 @@ def _count(root: Path, rng: str) -> int | None:
     return int(out) if rc == 0 and out.isdigit() else None
 
 
-def authority(root: Path, rev: str) -> dict | None:
-    """The task authority at `rev`; None when a manifest is missing or does not parse there."""
-    rc1, state_text = _git(root, "show", f"{rev}:{STATE}")
-    rc2, todo_text = _git(root, "show", f"{rev}:{TODO}")
-    if rc1 or rc2:
+def _published(root: Path, branch: str) -> bool:
+    """Published: the upstream config names origin's branch of the same name, or a remote-tracking ref exists."""
+    if _git(root, "config", "--get", f"branch.{branch}.merge")[1] == f"refs/heads/{branch}":
+        return True
+    return _git(root, "show-ref", "--verify", "--quiet", f"refs/remotes/origin/{branch}")[0] == 0
+
+
+def _manifest(root: Path, rev: str | None, path: str) -> str | None:
+    """A manifest at `rev`, or the working-tree file when `rev` is None; None when unreadable."""
+    if rev is None:
+        try:
+            return (root / path).read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            return None
+    rc, out = _git(root, "show", f"{rev}:{path}")
+    return out if rc == 0 else None
+
+
+def authority(root: Path, rev: str | None) -> dict | None:
+    """The task authority at `rev` (None: the working tree); None when a manifest is missing or does not parse."""
+    state_text, todo_text = _manifest(root, rev, STATE), _manifest(root, rev, TODO)
+    if state_text is None or todo_text is None:
         return None
     try:
         state, todo = json.loads(state_text), json.loads(todo_text)
@@ -56,6 +73,11 @@ def authority(root: Path, rev: str) -> dict | None:
     gate = state.get("current_gate") or {}
     return {"task": task, "task_status": item.get("status"), "blocked_by": item.get("blocked_by"),
             "gate": gate.get("id"), "gate_status": gate.get("status"), "jaxfne": state.get("jaxfne_version")}
+
+
+def _head_rev(root: Path, head: str) -> str | None:
+    """The HEAD side reads the working tree (what a session reads) when `head` is checked out; else git."""
+    return None if _git(root, "rev-parse", "HEAD")[1] == head else head
 
 
 def _show(a: dict) -> str:
@@ -82,22 +104,25 @@ def freshness_findings(root: Path, head: str, branch: str | None, remote: dict[s
         rows.append(("integration object", "ok", f"origin dev {rd[:7]} is a local commit"))
     else:
         where = rd[:7] if rd else "absent"
-        rows.append(("integration object", "FAIL",
-                     f"origin dev {where} is not a local commit: git fetch origin dev"))
+        rows.append(("integration object", "info" if ci else "FAIL",
+                     f"origin dev {where} is not a local commit: git fetch origin dev{soft}"))
 
     if branch is None:
         rows.append(("branch standing", "ok", "detached HEAD: not applicable"))
     elif branch in remote:
         rows.append(("branch standing", "ok", f"published: origin {branch} {remote[branch][:7]}"))
+    elif branch in PROTECTED or not _published(root, branch):
+        rows.append(("branch standing", "ok", f"unpublished: {branch} is not on origin"))
     else:
         integrated = (have and _is_ancestor(root, head, rd)) or (
             "main" in remote and _is_ancestor(root, head, remote["main"]))
-        if integrated and branch not in PROTECTED:
+        if integrated:
             rows.append(("branch standing", "FAIL",
-                         f"retired branch {branch}: its HEAD is in origin dev or main and origin lacks it; "
-                         f"git branch -d {branch}"))
+                         f"retired branch {branch}: published, deleted on origin, HEAD in origin dev or main; "
+                         f"git switch dev, git merge --ff-only origin/dev, then git branch -d {branch}"))
         else:
-            rows.append(("branch standing", "ok", f"unpublished: {branch} is not on origin"))
+            rows.append(("branch standing", "warn",
+                         f"origin deleted this branch; its commits are on no remote: {branch}"))
 
     if not have:
         rows.append(("integration freshness", "unknown", "needs origin dev, which is not a local commit"))
@@ -109,8 +134,9 @@ def freshness_findings(root: Path, head: str, branch: str | None, remote: dict[s
         rows.append(("integration freshness", "FAIL", "cannot count commits against origin dev"))
     elif branch == "dev":
         if behind > 0:
+            fix = "diverged: rebase on origin/dev" if ahead else "git merge --ff-only origin/dev"
             rows.append(("integration freshness", "info" if ci else "FAIL",
-                         f"behind origin dev {behind}, ahead {ahead}: git merge --ff-only origin/dev{soft}"))
+                         f"behind origin dev {behind}, ahead {ahead}: {fix}{soft}"))
         else:
             rows.append(("integration freshness", "ok", f"behind origin dev 0, ahead {ahead}"))
     else:
@@ -121,9 +147,10 @@ def freshness_findings(root: Path, head: str, branch: str | None, remote: dict[s
     mb = _git(root, "merge-base", head, rd)
     if mb[0] != 0 or not mb[1]:
         rows.append(("task authority", "info" if ci else "FAIL",
-                     f"no merge-base between HEAD and origin dev{soft}"))
+                     f"cannot establish authority freshness: no merge-base between HEAD and origin dev; "
+                     f"git fetch origin dev{soft}"))
         return rows
-    aM, aR, aH = authority(root, mb[1]), authority(root, rd), authority(root, head)
+    aM, aR, aH = authority(root, mb[1]), authority(root, rd), authority(root, _head_rev(root, head))
     if aM is None or aR is None or aH is None:
         bad = [n for n, a in (("merge-base", aM), ("origin dev", aR), ("HEAD", aH)) if a is None]
         rows.append(("task authority", "info" if ci else "FAIL",

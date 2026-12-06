@@ -13,7 +13,7 @@
     },
     {
       "id": "task-checkin-A",
-      "status": "OPEN; committed acef06a; reviewer pending (agent a7d24d7cc457d172c blocked on a Bash permission prompt)",
+      "status": "OPEN; rulings R1 to R4 and minors a to c implemented, tests/test_checkin_freshness.py green; peer ACCEPT of the pushed SHA pending",
       "what": "freshness and task-authority rows in scripts/project_check.py, from jomission/harness/freshness.py (finding 1)",
       "closes_when": "python -m pytest tests/test_checkin_freshness.py passes; project_check.py PASS on dev; incident replay at 228936e prints FAIL task authority; reviewer ACCEPT",
       "blocked_by": []

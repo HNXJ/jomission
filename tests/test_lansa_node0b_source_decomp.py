@@ -66,3 +66,31 @@ def test_c4_synthetic_factor_isolation_positive_controls():
 def test_proc_vmhwm_reader():
     vmhwm_mb = n0b.read_proc_vmhwm_mb()
     assert 0.0 < vmhwm_mb < 1000.0
+
+
+def test_node0b_summary_receipts():
+    import json
+
+    summary_path = ROOT / "results" / "lansa_nulls" / "node0b_source_decomp" / "summary.json"
+    assert summary_path.is_file()
+    data = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert data["all_ok"] is True
+    ctrl = data["controls_and_provenance"]
+    assert ctrl["n_primary_archives"] == 68
+    assert ctrl["n_primary_distinct_sha256"] == 65
+    assert ctrl["n_o38s_distinct_archives"] == 45
+    assert ctrl["c1_max_6block_err"] < 1e-12
+    assert ctrl["c2_max_kirchhoff_err"] < 1e-12
+    assert ctrl["c2_max_syn_ret_split_rel_err"] < 1e-12
+    assert ctrl["c3_pia0_contact0_max_abs"] < 1e-15
+    assert all(v < 1e-12 for v in ctrl["c3_common_mode_errs"].values())
+    assert ctrl["c5_max_node0_parity_err"] < 1e-12
+    assert 0.0 < ctrl["peak_rss_vmhwm_mb"] < 1000.0
+
+    fig_dir = ROOT / "results" / "lansa_nulls" / "node0b_source_decomp" / "figures"
+    for fname in (
+        "fig1_node0b_source_power_budget.png",
+        "fig2_node0b_five_factor_isolation.png",
+        "fig3_node0b_empirical_reference_verification.png",
+    ):
+        assert (fig_dir / fname).is_file()

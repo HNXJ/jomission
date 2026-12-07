@@ -44,11 +44,12 @@ plt.rcParams.update({
 
 def _save_and_check(fig: plt.Figure, out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=300, bbox_inches="tight")
+    fig.canvas.draw()
     if text_overlaps is not None:
-        hits = text_overlaps(fig)
+        hits = text_overlaps(fig, pad_pct=0.5)
         if hits:
             raise RuntimeError(f"Text overlap detected in {out_path.name}: {hits}")
+    fig.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -69,9 +70,9 @@ def make_fig1(data: dict) -> Path:
     ]
     for ax, item in zip(axes, panels):
         title = item[0]
-        if item[2] is None:
+        if item[3] is None:
             ax.plot(item[1], z, color="#1f77b4", lw=2.2, label="Alpha-Beta (10-30 Hz)")
-            ax.plot(emp_gm, z, color="#d62728", lw=2.2, label="Gamma (50-150 Hz)")
+            ax.plot(item[2], z, color="#d62728", lw=2.2, label="Gamma (50-150 Hz)")
         else:
             grp = data["primary_groups"][item[1]]
             pk = grp["kernels"]["primary"]
@@ -92,8 +93,7 @@ def make_fig1(data: dict) -> Path:
 
     axes[0].set_ylabel("Depth rel. L4 (0 = L4, -0.6 = pia)")
     axes[0].invert_yaxis()
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside lower center", ncol=2, frameon=False)
+    axes[0].legend(loc="lower right", frameon=True, framealpha=0.9)
     out = FIG_DIR / "fig1_node0_spectrolaminar_profiles.png"
     _save_and_check(fig, out)
     return out
@@ -101,7 +101,8 @@ def make_fig1(data: dict) -> Path:
 
 def make_fig2(data: dict) -> Path:
     """Fig 2: Primary reconstruction across arms & 11 anatomical/biophysical brackets."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.0, 4.8), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 5.2))
+    fig.subplots_adjust(left=0.06, right=0.95, top=0.90, bottom=0.18, wspace=0.56)
 
     arms = ["Stage2:Ref", "Stage2:W1_tau8_matchA1", "Stage2:A1_tau4p5_Q40", "Stage2:A2_tau3p0_rm", "T8B:ref", "T8B:drev", "T8B:rrev"]
     labels = ["S2:Ref", "S2:W1", "S2:A1", "S2:A2", "T8B:ref", "T8B:drev", "T8B:rrev"]
@@ -123,10 +124,11 @@ def make_fig2(data: dict) -> Path:
     ax1.axhline(0.0, color="#444444", lw=0.7)
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, rotation=20, ha="right")
-    ax1.set_ylabel("Motif Pearson r")
+    ax1.set_yticks([-1.0, -0.5, 0.0, 0.5, 1.0])
+    ax1.set_ylabel("Motif Pearson r", labelpad=14)
     ax1.set_ylim(-1.05, 1.05)
     ax1.set_title("A. Primary vs Route A & L- s015")
-    ax1.legend(loc="lower left", ncol=2, frameon=True, framealpha=0.9)
+    ax1.legend(loc="upper right", ncol=2, fontsize=6.8, frameon=True, framealpha=0.92)
 
     brackets = [
         "primary", "morph_l4_pyr", "morph_l4_stellate", "morph_deep_l5l6",
@@ -144,10 +146,10 @@ def make_fig2(data: dict) -> Path:
     ax2.set_yticks(y)
     ax2.set_yticklabels(brackets)
     ax2.invert_yaxis()
-    ax2.set_xlim(-0.5, 1.0)
-    ax2.set_xlabel("Stage2:Ref Pearson r")
+    ax2.set_xlim(-0.90, 0.90)
+    ax2.set_xlabel("Stage2:Ref Pearson r", labelpad=8)
     ax2.set_title("B. Stage2:Ref Across 11 Biophysical Brackets")
-    ax2.legend(loc="lower right", frameon=True, framealpha=0.9)
+    ax2.legend(loc="lower right", fontsize=7.2, frameon=True, framealpha=0.92)
 
     out = FIG_DIR / "fig2_node0_mechanism_ordering_and_brackets.png"
     _save_and_check(fig, out)
@@ -225,7 +227,7 @@ def make_fig4(data: dict) -> Path:
     ax.set_ylim(-1.05, 1.05)
     ax.set_ylabel("Motif Pearson r")
     ax.set_title("Secondary O38S Cohort (45 Distinct Trajectories, n=5/arm): Node 0 Primary vs L- s015")
-    ax.legend(loc="lower right", ncol=2, frameon=True, framealpha=0.9)
+    ax.legend(loc="upper right", ncol=2, frameon=True, framealpha=0.92)
 
     out = FIG_DIR / "fig4_node0_o38s_secondary_cohort.png"
     _save_and_check(fig, out)

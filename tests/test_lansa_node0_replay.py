@@ -102,3 +102,28 @@ def test_fail_closed_bad_kernel_mode():
         n0r.build_9ch_hagen_kernel(l4_mode="bad")
     with pytest.raises(ValueError):
         n0r.build_9ch_hagen_kernel(deep_mode="bad")
+
+
+def test_node0_replay_summary_receipt():
+    import json
+
+    p = ROOT / "results" / "lansa_nulls" / "node0_replay" / "summary.json"
+    assert p.is_file(), f"Missing {p}"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    assert d["all_ok"] is True
+    prov = d["provenance_and_stop_states"]
+    assert prov["n_primary_archives"] == 68
+    assert prov["n_primary_distinct_sha256"] == 65
+    assert prov["n_o38s_distinct_archives"] == 45
+    assert prov["max_kirchhoff_err"] < 1e-12
+    assert prov["max_decomp_err"] < 1e-12
+    assert prov["max_route_a_rws_parity_err"] < 1e-12
+    assert prov["max_burst_parseval_err"] < 1e-12
+    assert prov["max_burst_power_err"] < 1e-12
+    for fn in (
+        "fig1_node0_spectrolaminar_profiles.png",
+        "fig2_node0_mechanism_ordering_and_brackets.png",
+        "fig3_node0_burst_and_reference.png",
+        "fig4_node0_o38s_secondary_cohort.png",
+    ):
+        assert (ROOT / "results" / "lansa_nulls" / "node0_replay" / "figures" / fn).is_file()

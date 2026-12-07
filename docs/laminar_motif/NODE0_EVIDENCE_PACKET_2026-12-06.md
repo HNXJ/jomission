@@ -7,7 +7,9 @@
 
 ## 1. Provenance, Stop-State Receipts & Sampling-Unit Independence
 
-All outputs in [summary.json](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0_replay/summary.json) (`all_ok = true`, `wall_s = 41.49 s`, `peak_rss_mb = 7179.1 MB`) passed every pre-registered fail-closed gate:
+All outputs in [summary.json](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0_replay/summary.json) (`all_ok = true`, `wall_s = 41.49 s`, `peak_rss_mb = 7179.1 MB`) passed every pre-registered fail-closed gate.
+
+> **Memory Reconciliation (`7179.1 MB` vs. `< 500 MB` Protocol Projection):** The `< 500 MB` projection in `PROTOCOL_NODE0_FORWARD_LFP_2026-12-06.md` extrapolated from single-run `qual_summary.json` (`272.2 MB`), whereas `lansa_node0_replay.py` retained raw `_counts` and `_g_9` arrays across all `113` processed archives simultaneously alongside the JAX CPU runtime, 14-kernel batch, and `96,023`-line JSON serialization. Subsequent `Node 0b` analysis uses per-archive streaming with a `< 1000 MB` RSS budget.
 
 | Gate / Provenance Check | Observed Receipt | Threshold / Requirement | Status |
 |---|---|---|---|
@@ -52,9 +54,11 @@ Every `O38S` arm fails `r_ab >= 0.6` and `r_gm >= 0.6` (`0/45` pass; [fig4_node0
 
 ## 3. Relative Ordering & Mechanism Survival (Seed-Paired + Holm-Bonferroni)
 
-### 3A. Primary Cohort Mechanism Family (`7` Holm-adjusted tests)
+### 3A. Primary Cohort Mechanism Family (`7` Parametric Holm-Bonferroni Adjusted Contrasts)
 
-| Contrast | Mean Diff (`95% t-CI`) | Cohen's $d_z$ | `p_t` | Exact `p_perm` | `p_holm` | Survival Status |
+> **Statistical Test Definitions:** `p_t` is the two-sided paired `t`-test `p`-value; `p_holm` is the **Holm-Bonferroni adjusted parametric paired-`t` `p`-value** across the 7 contrasts; `p_perm` is the **exact discrete two-sided sign-flip permutation `p`-value**, whose minimum achievable floor is $2/2^n$ (`0.2500` at $n=3$, `0.0625` at $n=5$, `0.001953` at $n=10$). For `A1 <= W1`, the signed contrast is `mean(W1) - mean(A1) = -0.0347` (i.e., `W1 < A1`, so `A1 <= W1` fails).
+
+| Contrast | Mean Diff (`95% t-CI`) | Cohen's $d_z$ | `p_t` | Exact `p_perm` | `p_holm` (parametric) | Survival Status |
 |---|---|---|---|---|---|---|
 | `Inv1: Ref > A1 (r_ab)` (`n=10`) | `+0.0873` `[+0.0682, +0.1065]` | `+3.26` | `2.74e-6` | `0.0020` | `1.64e-5` | **SURVIVES (relative only; both < 0)** |
 | `Inv2: ref vs dflat (r_gm)` (`n=3`) | `+0.0452` `[+0.0175, +0.0728]` | `+4.06` | `0.0196` | `0.2500` | `0.0499` | **PARTIAL (`p_perm=0.25` at `n=3`)** |
@@ -64,15 +68,15 @@ Every `O38S` arm fails `r_ab >= 0.6` and `r_gm >= 0.6` (`0/45` pass; [fig4_node0
 | `A1 <= W1 (W1 - A1 r_ab)` (`n=10`) | `-0.0347` `[-0.0443, -0.0251]` | `-2.59` | `1.83e-5` | `0.0020` | `9.13e-5` | **FAILS (`W1 < A1` under Node 0)** |
 | `A2 > Ref (mid_gamma)` (`n=10`) | `+0.0435` `[+0.0349, +0.0521]` | `+3.61` | `1.17e-6` | `0.0020` | `8.16e-6` | **SURVIVES** |
 
-### 3B. Secondary `O38S` Relative Ordering (`pc_ref` minus `8` non-ramp arms, `n=5`, Holm-adjusted)
+### 3B. Secondary `O38S` Relative Ordering (`pc_ref` minus `8` non-ramp arms, `n=5`, Parametric Holm-Adjusted)
 
-`pc_ref` retains a statistically significant relative advantage over all `8` non-ramp arms on both `r_ab` (`+0.0804` to `+0.0887`, `p_holm = 1.28e-3` across all `8`, exact sign-flip `p_perm = 0.0625` at `n = 5`) and `r_gm` (`+0.0977` to `+0.1191`, `p_holm = 2.94e-6` to `8.33e-6`, exact `p_perm = 0.0625`), even though all `9` arms remain negative in `r_ab`.
+`pc_ref` retains a statistically significant relative advantage over all `8` non-ramp arms on both `r_ab` (`+0.0804` to `+0.0887`, parametric `p_holm = 1.28e-3` across all `8`; exact discrete sign-flip `p_perm = 0.0625` at $n=5$) and `r_gm` (`+0.0977` to `+0.1191`, parametric `p_holm = 2.94e-6` to `8.33e-6`; exact `p_perm = 0.0625`), even though all `9` arms remain negative in `r_ab`.
 
 ---
 
 ## 4. Burst-Conditioned & `500 ms` Window Stratification (`Stage 2`, `n = 40`)
 
-`Stage2:Ref` smoothed total-E rate: `mean = 0.7223 Hz`, `sd = 0.5108 Hz`. Primary `k = 6 SD` threshold = `3.7873 Hz` (`k=4`: `2.7657 Hz`; `k=8`: `4.8090 Hz`; [fig3_node0_burst_and_reference.png](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0_replay/figures/fig3_node0_burst_and_reference.png) Panel A):
+`Stage2:Ref` smoothed total-E rate: `mean = 0.7223 Hz`, `sd = 0.5108 Hz`. Primary `k = 6 SD` threshold = `3.7873 Hz` (`k=4`: `2.7657 Hz`; `k=8`: `4.8090 Hz`; [fig3_node0_burst_and_reference.png](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0_replay/figures/fig3_node0_burst_and_reference.png) Panel A). `Paired IB - Full` reports **unadjusted** per-arm paired-`t` `p_t` and exact `p_perm`:
 
 | Arm (`k=6 SD`) | `n_with_bursts` / Duty | Burst Share `AB / GM` | Full `r_ab` | Interburst `r_ab` | Burst-Only `r_ab` | `500 ms` IB `r_ab` | Paired `IB - Full` (`p_t` / `p_perm`) |
 |---|---|---|---|---|---|---|---|
@@ -88,7 +92,7 @@ Every `O38S` arm fails `r_ab >= 0.6` and `r_gm >= 0.6` (`0/45` pass; [fig4_node0
 ## 5. Reference, Boundary, Anatomical Bracket & Cross-Spectral Sensitivity
 
 - **12 Anatomical/Biophysical Brackets on `Stage2:Ref` (`fig2` Panel B + `V_ref`):** `r_ab` remains negative across every bracket (`-0.8250` in `morph_deep_l5l6` to `-0.2920` in `morph_l4_stellate`; `morph_l4_pyr = -0.6830`; `bounds_eph1 = -0.6855`; `pia_csf_wm_images = -0.3935`; `rm_shunted_3400 = -0.7324`; `ampa_70_30 = -0.6820`; `ampa_30_70 = -0.6562`; `disk_r400 = -0.7597`; `soma_scatter_75 = -0.7560`; `vref_-70 = -0.6593`; `vref_-55 = -0.6715`). Only `morph_l4_stellate` exceeds `0.60` on `r_gm` (`+0.6348`), while failing `r_ab` (`-0.2920`).
-- **Recording-Reference Sensitivity (`fig3` Panel B):** Moving from `primary` Unipolar (`-0.6661 / +0.3768`) to `CAR` (`-0.6941 / +0.3027`), `bipolar` (`-0.3855 / +0.3367`), and `1D CSD` (`-0.0797 / +0.3695`) attenuates the negative `r_ab` bias on `Stage2:Ref` (and shifts `A2` to `+0.0393 / +0.3439` under `1D CSD`), **without achieving `r_ab >= 0.6` or `r_gm >= 0.6` in any mode**.
+- **Recording-Reference Sensitivity (`fig3` Panel B):** Relative to `primary` Unipolar (`-0.6661 / +0.3768` on `Stage2:Ref`), **`CAR` worsens both metrics** (`-0.6941 / +0.3027`, $\Delta r_{\text{ab}} = -0.0280$, $\Delta r_{\text{gm}} = -0.0741$; and on `Stage2:A2`, `-0.3811 -> -0.4329`, $\Delta r_{\text{ab}} = -0.0518$). Only local spatial-derivative montages attenuate negative `r_ab` (`bipolar` `-0.3855 / +0.3367`, `1D CSD` `-0.0797 / +0.3695` on `Stage2:Ref`; `A2` `+0.0393 / +0.3439` under `1D CSD`), **without achieving `r_ab >= 0.6` or `r_gm >= 0.6` in any mode**.
 - **3-Term Cross-Spectral Contributions:** Off-diagonal terms carry **`37.7%`** of `Stage2:Ref` `10–30 Hz` power (`diag 0.623`, `cross_within 0.095`, `cross_inter 0.282`) and **`49.9%`** of `W1` `10–30 Hz` power (`cross_inter 0.498`); removing cross-spectra (`r_ab_diag = -0.692` on `Stage2:Ref`) leaves the negative `r_ab` intact.
 
 ---

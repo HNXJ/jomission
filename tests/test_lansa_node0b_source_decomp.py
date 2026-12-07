@@ -61,3 +61,8 @@ def test_c4_synthetic_factor_isolation_positive_controls():
 
     S_ni = n0b.transform_S_counterfactual(S, "F5_no_inter")
     assert np.max(np.abs(S_ni[:, :, 0:3, 3:9])) == 0.0
+
+
+def test_proc_vmhwm_reader():
+    vmhwm_mb = n0b.read_proc_vmhwm_mb()
+    assert 0.0 < vmhwm_mb < 1000.0

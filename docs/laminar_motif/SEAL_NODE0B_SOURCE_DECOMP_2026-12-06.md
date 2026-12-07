@@ -9,7 +9,7 @@
 
 - **Primary Cohort (`68` archives = `65` distinct SHA-256s):** `15 T8B + 40 Stage2 + 10 EPH1_off + 3 e2x` (`t8b_ref_s1..3 == eph1_off_s1..3`, never pooled; `e2x` reported as `n=1` each).
 - **Secondary `O38S` Cohort (`45` distinct trajectories, reported strictly separately):** `9` arms $\times$ `5` seeds in `/mnt/d/repos/jomission/results/laminar_e2/` (`o38s_ref_s1` and `o38s_nc_s1` verified bitwise equal to `o38s_pc_ref_s1` and excluded).
-- **Streaming Budget:** Process one archive at a time, freeing raw `counts`/`g_nS` arrays per iteration (`peak_rss_mb < 1000 MB`).
+- **Streaming Budget:** Process one archive at a time, freeing raw `counts`/`g_nS` arrays per iteration (`peak_rss_vmhwm_mb < 1000 MB` measured via `/proc/self/status` `VmHWM`, recording inherited `ru_maxrss` separately for auditability).
 
 ---
 
@@ -47,4 +47,4 @@
 - **`C2`:** $K = K^{\text{syn}} + K^{\text{ret}}$ linearity `< 1e-12` and `F4_dc_return` Kirchhoff `< 1e-12`.
 - **`C3`:** Common-mode annihilation `< 1e-12` for all referenced operators (`ref_pia_0um`, `ref_guide_tube_200um`, `ref_car`, `ref_bipolar`, `ref_csd_1d`) and exact zero at $z=0$ for `ref_pia_0um` (`< 1e-15`).
 - **`C4`:** Synthetic factor-isolation positive controls (`F1_equal_broadband_amp`, `F2_flat_spectral_shape`, `F5_no_inter`).
-- **`C5`:** Exact parity (`< 1e-12`) vs. sealed `results/lansa_nulls/node0_replay/summary.json` on `primary`, `ref_car`, `ref_bipolar`, `ref_csd_1d` across all `68` primary + `45` distinct `O38S` runs, `K2` SHA-256 `68/68` + `45/45` + `2` excluded duplicates, and streaming `peak_rss_mb < 1000 MB`.
+- **`C5`:** Exact parity (`< 1e-12`) vs. sealed `results/lansa_nulls/node0_replay/summary.json` on `primary`, `ref_car`, `ref_bipolar`, `ref_csd_1d` across all `68` primary + `45` distinct `O38S` runs, `K2` SHA-256 `68/68` + `45/45` + `2` excluded duplicates, and streaming `peak_rss_vmhwm_mb < 1000 MB` (`/proc/self/status` `VmHWM`; inherited `ru_maxrss` recorded separately).

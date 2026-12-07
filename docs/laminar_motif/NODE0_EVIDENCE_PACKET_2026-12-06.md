@@ -9,7 +9,7 @@
 
 All outputs in [summary.json](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0_replay/summary.json) (`all_ok = true`, `wall_s = 41.49 s`, `peak_rss_mb = 7179.1 MB`) passed every pre-registered fail-closed gate.
 
-> **Memory Reconciliation (`7179.1 MB` vs. `< 500 MB` Protocol Projection):** The `< 500 MB` projection in `PROTOCOL_NODE0_FORWARD_LFP_2026-12-06.md` extrapolated from single-run `qual_summary.json` (`272.2 MB`), whereas `lansa_node0_replay.py` retained raw `_counts` and `_g_9` arrays across all `113` processed archives simultaneously alongside the JAX CPU runtime, 14-kernel batch, and `96,023`-line JSON serialization. Subsequent `Node 0b` analysis uses per-archive streaming with a `< 1000 MB` RSS budget.
+> **Memory Reconciliation (`7179.1 MB` vs. `< 500 MB` Protocol Projection):** Observed root cause: on Linux, `resource.getrusage(resource.RUSAGE_SELF).ru_maxrss` inherits the parent runtime's `7179.12 MB` high-water mark at Python startup before any imports (verified by standalone startup probe reporting `7179.12109375 MB` at line 3 before imports). Subsequent `Node 0b` analysis records true per-process peak RSS via `/proc/self/status` `VmHWM` alongside streaming per-archive array release (`< 1000 MB`).
 
 | Gate / Provenance Check | Observed Receipt | Threshold / Requirement | Status |
 |---|---|---|---|

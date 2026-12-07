@@ -60,6 +60,16 @@ B_AB = (FREQS >= 10.0) & (FREQS <= 30.0)
 B_GM = (FREQS >= 50.0) & (FREQS <= 150.0)
 
 
+def read_proc_vmhwm_mb() -> float:
+    """Return process high-water mark RSS (VmHWM) in MB from /proc/self/status."""
+    with Path("/proc/self/status").open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("VmHWM:"):
+                parts = line.split()
+                return float(parts[1]) / 1024.0
+    raise RuntimeError("VmHWM not found in /proc/self/status")
+
+
 def shift_cell_to_soma(cell: klfp.CableCell, target_soma_z: float) -> klfp.CableCell:
     """Return a copy of CableCell rigidly shifted so its soma sits at target_soma_z."""
     dz = float(target_soma_z) - float(cell.mid[0])
@@ -669,14 +679,15 @@ def main() -> None:
     }
 
     wall_s = float(time.perf_counter() - t0)
-    rss_mb = float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024.0
+    vmhwm_mb = read_proc_vmhwm_mb()
+    ru_maxrss_mb = float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024.0
     all_ok = bool(
         kernel_meta["max_kirchhoff_err"] < 1e-12
         and kernel_meta["max_syn_ret_split_rel_err"] < 1e-12
         and kernel_meta["pia0_contact0_max_abs"] < 1e-15
         and max_6block_err < 1e-12
         and max_n0_parity_err < 1e-12
-        and rss_mb < 1000.0
+        and vmhwm_mb < 1000.0
     )
 
     payload = {
@@ -695,7 +706,8 @@ def main() -> None:
             "c3_pia0_contact0_max_abs": kernel_meta["pia0_contact0_max_abs"],
             "c5_max_node0_parity_err": max_n0_parity_err,
             "wall_s": wall_s,
-            "peak_rss_mb": rss_mb,
+            "peak_rss_vmhwm_mb": vmhwm_mb,
+            "inherited_ru_maxrss_mb": ru_maxrss_mb,
         },
         "kernel_geometry_norms": {
             "module_frob_norms": kernel_meta["module_frob_norms"],
@@ -709,10 +721,10 @@ def main() -> None:
     OUT_JSON.write_text(json.dumps(payload, indent=1, allow_nan=False) + "\n", encoding="utf-8")
     print(
         f"NODE0B_OK={all_ok} c1={max_6block_err:.2e} c2={kernel_meta['max_kirchhoff_err']:.2e} "
-        f"c5={max_n0_parity_err:.2e} wall={wall_s:.2f}s rss={rss_mb:.1f}MB"
+        f"c5={max_n0_parity_err:.2e} wall={wall_s:.2f}s vmhwm={vmhwm_mb:.1f}MB ru_maxrss={ru_maxrss_mb:.1f}MB"
     )
     if not all_ok:
-        raise RuntimeError(f"Node 0b closing criteria failed (rss={rss_mb:.1f}MB)")
+        raise RuntimeError(f"Node 0b closing criteria failed (vmhwm={vmhwm_mb:.1f}MB ru_maxrss={ru_maxrss_mb:.1f}MB)")
 
 
 if __name__ == "__main__":

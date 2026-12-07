@@ -1,6 +1,7 @@
 # Node 0c Evidence Packet: Orthogonal Operator-Factorization Factorial & Passive-Model Closure (`Auth N0c`, 2026-12-06)
 
 > **Authorization & Seal:** `Auth N0c` approved at `8948a18b238d6cdb03889f048da2dc2a86ba6a92`; pre-execution seal at `702fd2df263746fc080c8e6d14c9a3f1e0001585` ([SEAL_NODE0C_FACTORIAL_2026-12-06.md](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/SEAL_NODE0C_FACTORIAL_2026-12-06.md)); executed at `75c1daefcf5c11a3d2c11ebbe77b4af6388742cf`.
+> **Post-Seal Implementation Corrections:** Commits `80da92f` (matching `node0_replay` primary/`O38S` inventory loader keys in `main()`) and `75c1dae` (matching Node 0b's `bin_1ms_post_discard` + `dpss_rfft` pipeline in `_evaluate_one_archive()`) are classified strictly as **implementation corrections**, not scientific protocol changes; all factorial levels, controls, and outcome criteria remained locked at `702fd2d` under `Auth N0c`.
 > **Hard Boundaries:** Zero new spiking simulations. Zero operator fitting against motif `r`. Frozen `D8` ([main.pdf](file:///mnt/d/repos/_jomission_clone_2/paper/jomission_lansa/main.pdf)), **Auth C**, `PVE-KIN-2` execution, **`EPH-2`**, sealed [node0_replay/summary.json](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0_replay/summary.json), sealed [node0b_source_decomp/summary.json](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0b_source_decomp/summary.json), and the omission firewall remain unchanged.
 
 ---
@@ -78,7 +79,7 @@ Exact orthogonal $\eta^2 = \text{SS} / \text{SS}_{\text{total}}$ across all `432
 
 ## 5. Closure of Passive Forward-Model Investigation & Closed-Loop Priorities (**PROPOSAL ONLY — NOT AUTHORIZED**)
 
-Per `Auth N0c` (§4–§5), **the passive forward-model investigation (`Node 0 -> Node 0b -> KTM -> Node 0c`) is now CLOSED.** No further passive factorial sweeps are warranted.
+Per `Auth N0c` (§4–§5), **the passive forward-model investigation (`Node 0 -> Node 0b -> KTM -> Node 0c`) is now CLOSED within the tested passive-model space.** No further passive factorial sweeps are warranted, though this closure does not constitute a general impossibility theorem for passive reconstruction outside the tested design.
 
 > **Hold Status:** `Auth C`, `PVE-KIN-2` execution, `EPH-2`, new spiking simulations, frozen `D8`, and the omission firewall remain **ON HOLD / UNCHANGED**.
 

@@ -55,3 +55,21 @@ def test_phase_a_netqual_summary_receipts():
     assert doc["isopotential_parity_gc1e6"]["ok"] is True
     assert doc["finite_coupling_baselines"]["ok"] is True
     assert doc["finite_coupling_baselines"]["selected_gc_nS"] == 20.0
+
+
+def test_cl1_tier2_summary_receipts():
+    p = ROOT / "results" / "lansa_nulls" / "cl1_tier2_2comp" / "summary.json"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    assert doc["schema"] == "jomission.cl1_tier2_2comp.v1"
+    assert len(doc["run_receipts"]) == 64
+    assert doc["gates"]["all_ok"] is True
+    assert doc["outcome"]["classification"] == "CL1_T2_NULL_OR_UNREPLICATED"
+    assert doc["outcome"]["recovery_cells"] == []
+    assert doc["outcome"]["replicated_primary"] == []
+    for k in ("V0", "V1", "V2", "V3"):
+        vp = ROOT / doc["visualization"][k]
+        assert vp.exists(), f"Missing {k}: {vp}"
+    pkt = ROOT / "docs" / "laminar_motif" / "CL1_TIER2_EVIDENCE_PACKET_2026-12-07.md"
+    txt = pkt.read_text(encoding="utf-8")
+    for k in ("V0", "V1", "V2", "V3"):
+        assert doc["visualization"][k] in txt

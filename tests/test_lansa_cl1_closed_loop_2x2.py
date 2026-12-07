@@ -124,3 +124,26 @@ def test_cl1_kernels_kirchhoff_and_structure():
                 assert K.shape == (21, 150, 9)
                 assert np.isfinite(K).all()
 
+
+def test_cl1_summary_receipts():
+    import json
+
+    summary_p = ROOT / "results" / "lansa_nulls" / "cl1_closed_loop_2x2" / "summary.json"
+    doc = json.loads(summary_p.read_text(encoding="utf-8"))
+    assert doc["schema"] == "jomission.cl1_tier1_closed_loop_2x2.v1"
+    assert doc["discovery_seeds"] == [1, 2, 3, 4, 5]
+    assert doc["confirmation_seeds"] == [6, 7, 8, 9, 10]
+    assert len(doc["run_receipts"]) == 20
+    g = doc["gates"]
+    assert g["all_ok"] is True
+    assert g["max_kirchhoff_err"] < 1e-12
+    assert g["max_decomp_rel_err"] < 1e-12
+    assert g["max_block6_rel_err"] < 1e-12
+    assert g["max_burst_parseval_err"] < 1e-12
+    assert g["max_abs_I_spike"] == 0.0
+    assert g["max_abs_I_burst"] == 0.0
+    for v_path in doc["visualization"].values():
+        assert (ROOT / v_path).is_file(), f"Missing visualization {v_path}"
+    recomputed = cl1.classify_cl1_tier1_outcome(doc["splits"])
+    assert recomputed["classification"] == doc["outcome"]["classification"]
+

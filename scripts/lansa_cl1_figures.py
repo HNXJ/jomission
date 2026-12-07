@@ -35,8 +35,8 @@ VIZ_DIR = cl1r.VIZ_DIR
 SUMMARY_PATH = cl1r.SUMMARY_OUT
 
 
-def check_text_overlaps(fig: plt.Figure) -> int:
-    """Count pairwise bounding-box overlaps among visible text artists."""
+def check_text_overlaps(fig: plt.Figure) -> list[tuple[str, str]]:
+    """Return pairwise bounding-box overlaps among visible text artists."""
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     boxes = []
@@ -45,12 +45,12 @@ def check_text_overlaps(fig: plt.Figure) -> int:
             continue
         bb = txt.get_window_extent(renderer=renderer)
         if bb.width > 0 and bb.height > 0:
-            boxes.append(bb)
-    overlaps = 0
+            boxes.append((txt.get_text(), bb))
+    overlaps = []
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
-            if boxes[i].overlaps(boxes[j]):
-                overlaps += 1
+            if boxes[i][1].overlaps(boxes[j][1]):
+                overlaps.append((boxes[i][0], boxes[j][0]))
     return overlaps
 
 
@@ -73,13 +73,16 @@ def make_v2_raster() -> tuple[Path, int]:
         axes[1, col].axhline(cl1r.V_REF_MV, color="#444444", ls="--", lw=0.8, label="V_ref=-65")
         axes[1, col].set_ylabel("Mean V_E (mV)", fontsize=8.5)
         axes[1, col].set_xlabel("Time (ms)", fontsize=8.5)
-        axes[1, col].set_ylim(-74.0, -54.0)
+        axes[1, col].set_ylim(-73.5, -54.0)
+        axes[1, col].set_yticks([-70, -65, -60, -55])
         axes[1, col].grid(alpha=0.25)
 
     for p in cl1r.POPS:
         axes[0, 0].scatter([], [], marker="|", color=cl1r.TYPE_COLOR[p], label=p)
     axes[0, 0].legend(fontsize=7.5, frameon=True, loc="upper right")
     axes[1, 0].legend(fontsize=7.0, frameon=True, ncol=4, loc="lower right")
+    for col in (0, 1):
+        axes[1, col].tick_params(axis="x", labelsize=8.0)
     fig.suptitle("CL1 Tier 1 V2 Post-Discard 1000 ms Raster & Mean E Voltage (D0 vs D1, seed 1)", fontsize=10.5, fontweight="bold")
     out = VIZ_DIR / "raster_final.png"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -97,14 +100,14 @@ def make_v3_figures(doc: dict) -> dict[str, tuple[Path, int]]:
     out_info = {}
 
     # Figure 1: Firing rates, E-cell V_m, and Realized vs Reference Synaptic Charge (Confirmation split)
-    fig1, axes1 = plt.subplots(1, 3, figsize=(14.4, 4.8), constrained_layout=True)
+    fig1, axes1 = plt.subplots(1, 3, figsize=(15.0, 4.9), constrained_layout=True)
     pops = [f"{m}_{p}" for m in cl1r.MODULES for p in cl1r.POPS]
     x = np.arange(len(pops))
     r_d0 = [conf["spike_contrasts"][p]["rate_hz_D0"]["mean"] for p in pops]
     r_d1 = [conf["spike_contrasts"][p]["rate_hz_D1"]["mean"] for p in pops]
     axes1[0].bar(x - 0.18, r_d0, width=0.35, color="#455a64", label="D0")
     axes1[0].bar(x + 0.18, r_d1, width=0.35, color="#d84315", label="D1 (SOM -20/+20 pA)")
-    axes1[0].set_xticks(x, pops, rotation=35, ha="right", fontsize=7.5)
+    axes1[0].set_xticks(x, pops, rotation=45, ha="right", fontsize=7.0)
     axes1[0].set_ylabel("Firing rate (Hz)", fontsize=8.5)
     axes1[0].set_title("A. Population Rates (Confirmation s6..10)", fontsize=9.2, fontweight="bold")
     axes1[0].legend(fontsize=7.5, frameon=True)
@@ -112,25 +115,29 @@ def make_v3_figures(doc: dict) -> dict[str, tuple[Path, int]]:
 
     xm = np.arange(3)
     vm0 = [conf["v_e_mean_summary"][u]["D0_mV"]["mean"] for u in cl1r.MODULES]
+    vm0_sd = [conf["v_e_mean_summary"][u]["D0_mV"]["sd"] for u in cl1r.MODULES]
     vm1 = [conf["v_e_mean_summary"][u]["D1_mV"]["mean"] for u in cl1r.MODULES]
-    axes1[1].bar(xm - 0.18, vm0, width=0.35, color="#455a64", label="D0")
-    axes1[1].bar(xm + 0.18, vm1, width=0.35, color="#d84315", label="D1")
+    vm1_sd = [conf["v_e_mean_summary"][u]["D1_mV"]["sd"] for u in cl1r.MODULES]
+    axes1[1].errorbar(xm - 0.12, vm0, yerr=vm0_sd, fmt="o", capsize=4, color="#455a64", label="D0 (mean +/- SD)")
+    axes1[1].errorbar(xm + 0.12, vm1, yerr=vm1_sd, fmt="s", capsize=4, color="#d84315", label="D1 (mean +/- SD)")
     axes1[1].axhline(cl1r.V_REF_MV, color="#111111", ls="--", lw=1.0, label="V_ref=-65 mV")
     axes1[1].set_xticks(xm, [f"{u}_E" for u in cl1r.MODULES], fontsize=8.5)
+    axes1[1].set_xlim(-0.5, 2.5)
     axes1[1].set_ylabel("Mean V_E (mV)", fontsize=8.5)
-    axes1[1].set_ylim(-70.0, -58.0)
+    axes1[1].set_ylim(-66.5, -58.0)
     axes1[1].set_title("B. Realized E-Cell Voltage (C4)", fontsize=9.2, fontweight="bold")
-    axes1[1].legend(fontsize=7.5, frameon=True)
+    axes1[1].legend(fontsize=7.5, frameon=True, loc="lower left")
     axes1[1].grid(axis="y", alpha=0.25)
 
     chs = list(conf["realized_charge_summary"].keys())
+    ch_short = [c.replace("_GABA_", "_") for c in chs]
     xc = np.arange(len(chs))
     rd0 = [100.0 * conf["realized_charge_summary"][c]["D0_rel_discrepancy"]["mean"] for c in chs]
     rd1 = [100.0 * conf["realized_charge_summary"][c]["D1_rel_discrepancy"]["mean"] for c in chs]
     axes1[2].bar(xc - 0.18, rd0, width=0.35, color="#455a64", label="D0")
     axes1[2].bar(xc + 0.18, rd1, width=0.35, color="#d84315", label="D1")
     axes1[2].axhline(0.0, color="#222222", lw=0.8)
-    axes1[2].set_xticks(xc, chs, rotation=40, ha="right", fontsize=7.0)
+    axes1[2].set_xticks(xc, ch_short, rotation=45, ha="right", fontsize=7.2)
     axes1[2].set_ylabel("(Q_real - Q_ref) / Q_ref (%)", fontsize=8.5)
     axes1[2].set_title("C. Realized vs Fixed-V_ref Charge", fontsize=9.2, fontweight="bold")
     axes1[2].legend(fontsize=7.5, frameon=True)
@@ -144,7 +151,8 @@ def make_v3_figures(doc: dict) -> dict[str, tuple[Path, int]]:
     out_info["fig1"] = (p1, ov1)
 
     # Figure 2: 2x2 Cell Means & Laminar Profiles (I_real, unipolar_inf & guide_tube_200um)
-    fig2, axes2 = plt.subplots(2, 2, figsize=(12.2, 8.2), constrained_layout=True)
+    fig2, axes2 = plt.subplots(2, 2, figsize=(12.6, 8.6), constrained_layout=True)
+    fig2.get_layout_engine().set(w_pad=0.06, h_pad=0.06, wspace=0.06, hspace=0.06)
     cells_lbl = ("Q00 (D0,T0)", "Q10 (D1,T0)", "Q01 (D0,T1)", "Q11 (D1,T1)")
     cell_keys = ("Q00", "Q10", "Q01", "Q11")
     xc2 = np.arange(4)
@@ -156,7 +164,7 @@ def make_v3_figures(doc: dict) -> dict[str, tuple[Path, int]]:
         axes2[0, col].bar(xc2 + 0.18, rgm_vals, width=0.35, color="#e53935", label="r_gm (50-150 Hz)")
         axes2[0, col].axhline(0.60, color="#111111", ls="--", lw=0.9, label="Criterion 0.60")
         axes2[0, col].axhline(0.0, color="#666666", lw=0.7)
-        axes2[0, col].set_xticks(xc2, cells_lbl, rotation=15, ha="right", fontsize=7.5)
+        axes2[0, col].set_xticks(xc2, cells_lbl, rotation=30, ha="right", fontsize=7.5)
         axes2[0, col].set_ylim(-0.9, 0.9)
         axes2[0, col].set_ylabel("Motif correlation r", fontsize=8.5)
         axes2[0, col].set_title(f"{ref_name}: 2x2 Cell Means (I_real, Conf)", fontsize=9.2, fontweight="bold")
@@ -177,7 +185,7 @@ def make_v3_figures(doc: dict) -> dict[str, tuple[Path, int]]:
         axes2[1, col].set_xlabel("Relative laminar depth (mm)", fontsize=8.5)
         axes2[1, col].set_ylabel("Normalized AB power", fontsize=8.5)
         axes2[1, col].set_title(f"{ref_name}: Alpha-Beta Profiles", fontsize=9.2, fontweight="bold")
-        axes2[1, col].legend(fontsize=7.0, frameon=True, loc="lower left")
+        axes2[1, col].legend(fontsize=7.0, frameon=True, loc="upper right")
         axes2[1, col].grid(alpha=0.25)
 
     fig2.suptitle("CL1 Tier 1 2x2 Laminar Field Outcomes (Primary D_GABA_SST, I_real)", fontsize=10.5, fontweight="bold")
@@ -214,6 +222,7 @@ def make_v3_figures(doc: dict) -> dict[str, tuple[Path, int]]:
     axes3[1].bar(xb - 0.18, b_d0, width=0.35, color="#455a64", label="D0")
     axes3[1].bar(xb + 0.18, b_d1, width=0.35, color="#d84315", label="D1")
     axes3[1].set_xticks(xb, ("Burst duty", "Burst AB share"), fontsize=8.5)
+    axes3[1].set_ylim(0.0, 0.0115)
     axes3[1].set_ylabel("Fraction", fontsize=8.5)
     axes3[1].set_title("B. OCMA k=6 SD Burst Occupancy", fontsize=9.2, fontweight="bold")
     axes3[1].legend(fontsize=7.5, frameon=True)
@@ -231,7 +240,7 @@ def make_v3_figures(doc: dict) -> dict[str, tuple[Path, int]]:
     axes3[2].bar(xo - 0.18, id_vals, width=0.35, color="#3949ab", label="Discovery (s1..5)")
     axes3[2].bar(xo + 0.18, ic_vals, width=0.35, color="#00897b", label="Confirmation (s6..10)")
     axes3[2].axhline(0.0, color="#222222", lw=0.8)
-    axes3[2].set_xticks(xo, [x[0] for x in obs_list], rotation=20, ha="right", fontsize=7.5)
+    axes3[2].set_xticks(xo, [x[0] for x in obs_list], rotation=35, ha="right", fontsize=7.5)
     axes3[2].set_ylabel("Interaction contrast I_Q", fontsize=8.5)
     axes3[2].set_title("C. Discovery vs Confirmation I_Q", fontsize=9.2, fontweight="bold")
     axes3[2].legend(fontsize=7.2, frameon=True)
@@ -290,9 +299,10 @@ def main() -> None:
     v2_path, ov2 = make_v2_raster()
     figs = make_v3_figures(doc)
     atlas_path = make_v3_atlas(doc)
-    overlaps = {"V2": ov2, **{k: v[1] for k, v in figs.items()}}
+    overlaps = {"V2": len(ov2), **{k: len(v[1]) for k, v in figs.items()}}
     if any(v > 0 for v in overlaps.values()):
-        raise RuntimeError(f"Non-zero text overlaps detected: {overlaps}")
+        details = {"V2": ov2, **{k: v[1] for k, v in figs.items() if v[1]}}
+        raise RuntimeError(f"Non-zero text overlaps detected: {overlaps} -> {details}")
     print(json.dumps({"v2": str(v2_path.relative_to(ROOT)), "atlas": str(atlas_path.relative_to(ROOT)), "text_overlaps": overlaps}))
 
 

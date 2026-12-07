@@ -9,7 +9,7 @@
 - **LANSA (`jomission`, owner of scientific question & acceptance):** Tests whether the `OBSERVATION_MODEL_SENSITIVE` discrepancy between RWS (`L-`/`L+`) and Route A (`3`-comp `50 um` point-line) reflects a **circuit-dynamical deficiency**, an **observation-model deficiency**, or **intermittent burst-driven dynamics** (`PVE-KIN-1b` + `T8B`), using converged multicompartment biophysics and matched empirical referencing.
 - **JaxFNE coordination (`HNXJ/jaxfne` `origin/dev` `v0.5.13`):**
   - Evaluated [kernel_lfp.py](file:///mnt/d/repos/jaxfne/jaxfne/fields/kernel_lfp.py) (`blob a10fdd9cee...`) and [hagen2016_cells.py](file:///mnt/d/repos/jaxfne/jaxfne/fields/hagen2016_cells.py) (`blob c82da2d64b...`) — byte-identical on `/mnt/d/repos/jaxfne` to `origin/dev`.
-  - **Test receipt:** `48/48` tests (`test_kernel_lfp.py`, `test_hagen2016_cells.py`, `test_kernel_lfp_band_power.py`) **PASS** on `JAX_PLATFORMS=cpu` (`8.21 s`). On GPU (`RTX A4000` float32 TF32), `test_coherence_radius_of_one_cell_sums_per_cell_powers` fails (`max_rel_diff = 4.11e-4` vs `rtol = 1e-5`), so Node 0 pins **`JAX_PLATFORMS=cpu`** with `PYTHONPATH=/mnt/d/repos/jaxfne` and `/home/hamm/.venvs/jomission058/bin/python`.
+  - **Test receipt:** `48/48` tests (`test_kernel_lfp.py`, `test_hagen2016_cells.py`, `test_kernel_lfp_band_power.py`) **PASS** on `JAX_PLATFORMS=cpu` (`8.21 s`). On GPU (`RTX A4000` float32 TF32), `test_coherence_radius_of_one_cell_sums_per_cell_powers` fails (`max_rel_diff = 4.11e-4` vs `rtol = 1e-5`), so Node 0 pins **`JAX_PLATFORMS=cpu` and `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1`** with `PYTHONPATH=/mnt/d/repos/jaxfne` and `/home/hamm/.venvs/jomission058/bin/python`.
   - **Reuse boundary:** Node 0 reuses `hagen2016_cell`, `CableCell`, `synapse_weights_in_depth_range`, `line_source_matrix`, and the exact `passive_membrane_currents` Laplacian in [lansa_node0_qual.py](file:///mnt/d/repos/_jomission_clone_2/scripts/lansa_node0_qual.py), without re-implementing cable physics or line-source volume conduction.
   - **Validation oracle (`LFPy` absent on `vlix`):** Neither `LFPy` nor `NEURON` is installed in any `~/.venvs/*` on `vlix`. Node 0 mitigates this via a 3-tier mathematical oracle (`Q1` Rall 1959 continuous-cable PDE + `Q2` `kernel_lfp.synapse_kernel` `expm` time-domain equivalence + `Q3` Hagen `merge = 1..8` convergence & Kirchhoff conservation).
 - **OCMA coordination (`HNXJ/jynx` `knowledge/collaborations/jomission_lansa_2026-12-06/`):**
@@ -37,19 +37,29 @@ All parameters are fixed from external anatomy/electrophysiology and `eph1.py` b
 
 ## 3. Pre-Execution Qualification Receipts (`Q1–Q5`, Observed)
 
-All five checks passed in [qual_summary.json](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0_qual/qual_summary.json) (`all_ok = true`; `5/5` tests pass in [test_lansa_node0_qual.py](file:///mnt/d/repos/_jomission_clone_2/tests/test_lansa_node0_qual.py)):
+All five checks passed in [qual_summary.json](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0_qual/qual_summary.json) (`all_ok = true`; `6/6` tests pass in [test_lansa_node0_qual.py](file:///mnt/d/repos/_jomission_clone_2/tests/test_lansa_node0_qual.py), `15/15` across `node0_qual + route_a + route_a_packet` in `2.72–3.38 s` with `BLAS=1`):
 
 | Check | Scope & Oracle | Observed Receipt | Status |
 |---|---|---|---|
-| **`Q1`** | Rall (1959) sealed-cable PDE (`600 um`, `20 & 80 Hz`, `N in {3,15,31,63,127}`) | Monotone convergence: `1.120e-2` (`N=3`) $\to$ `3.716e-4` (`15`) $\to$ `8.516e-5` (`31`) $\to$ `2.041e-5` (`63`) $\to$ **`5.000e-6`** (`127`); `max_kirchhoff_err = 2.42e-13` | **PASS** |
+| **`Q1`** | Rall (1959) sealed-cable PDE (`600 um`, `20 & 80 Hz`, `N in {3,15,31,63,127}`) | Monotone convergence: `1.120e-2` (`N=3`) $\to$ `3.716e-4` (`15`) $\to$ `8.516e-5` (`31`) $\to$ `2.041e-5` (`63`) $\to$ **`5.000e-6`** (`127`); `max_kirchhoff_err = 1.63e-13` | **PASS** |
 | **`Q2`** | `jaxfne.fields.kernel_lfp.synapse_kernel` (`expm`, `L5E` `66` comp) FFT vs freq-domain | `rel_frobenius_err (1–150 Hz) = 5.374e-5` (`< 1e-4`); `max_kirchhoff_err = 7.58e-14` | **PASS** |
-| **`Q3`** | Hagen `L23E/L4E/L5E/L6E` (`merge in {1,2,4,8}` x `3` receptors) | `max_kirchhoff_err = 3.36e-13`; monotone `m=2 < m=4,8` (`12/12`); `L4E m=2` delta `7.10%` motivates **`merge = 1`** in Node 0 | **PASS** |
+| **`Q3`** | Hagen `L23E/L4E/L5E/L6E` (`merge in {1,2,4,8}` x `3` receptors) | `max_kirchhoff_err = 3.36e-13`; `merge2_below_merge4_and_8 = true` (`12/12`; `L5E SST m=4 0.0846 > m=8 0.0630`); `L4E m=2` delta `7.10%` motivates **`merge = 1`** | **PASS** |
 | **`Q4`** | Cross-spectral `P_full` identity, common-mode nulls, OCMA burst Parseval | `P_full` err `<= 4.24e-21`; `CAR/bipolar/CSD` common-mode err `<= 2.02e-13` (vs `unipolar 4.68`); OCMA burst Parseval `rel_err = 3.85e-16` | **PASS** |
-| **`Q5`** | Archive SHA-256 inventory & CPU cost benchmark | **`68/68`** self-contained `.npz` verified (`65` distinct SHA-256s; `47` `o38s` on main); `kernel_build = 2.33 s` (`m=2`), `0.247 s/run`, **`~35–80 s`** total CPU at `m=1`, **`284.8 MB`** peak RSS | **PASS** |
+| **`Q5`** | Archive SHA-256 inventory & CPU cost benchmark | **`68/68`** self-contained `.npz` verified (`65` distinct SHA-256s; `47` `o38s` on main); `kernel_build = 0.087 s` (`m=2`, `BLAS=1`), `0.125 s/run`, **`9.23 s`** projected (`m=2`) / `~20–40 s` (`m=1`), **`272.2 MB`** peak RSS | **PASS** |
 
 ---
 
-## 4. Replay Scope, Mechanism Survival, Falsifiers & Decision Matrix
+## 4. Epistemic Qualifications & Secondary `O38S` Cohort
+
+1. **Archive independence:** `68` on-disk archives, `65` distinct trajectories (`t8b_ref_s1..3 == eph1_off_s1..3`), and `40` `Stage 2` runs are distinct quantities; inferential statistics must use independent simulation units only.
+2. **Burst decomposition:** Parseval identity (`Q4`, `3.85e-16`) verifies mathematical linearity of the raised-cosine partition, not biological identification of bursting regimes.
+3. **Morphological validity & native discretization:** `Q1`/`Q3` establish numerical convergence on a uniform cylinder and native `10 um` Hagen binning (`merge = 1`, distinct from continuum convergence), not that Hagen 2016 reduced morphologies, synaptic zones, and passive constants adequately represent macaque cortex.
+4. **Oracle independence:** `Q2` (`expm` vs frequency-domain `5.374e-5`) can share modeling assumptions; `Q1` (Rall PDE) mitigates this on a uniform cable but does not replace an independent 3D multicompartment simulator (`LFPy`/`NEURON`, absent on `vlix`).
+5. **Secondary `O38S` cohort (prospectively fixed):** The `47` read-only `O38S` archives in `/mnt/d/repos/jomission/results/laminar_e2/` (`6` empirical U-shaped `SST/PV` macaque profiles + controls) are reported separately as a secondary cohort to test whether `r_ab < 0` survives converged Hagen 2016 unipolar projection (scientifically motivated, not justified by low compute cost).
+
+---
+
+## 5. Replay Scope, Mechanism Survival, Falsifiers & Decision Matrix
 
 1. **Archives:** `68` self-contained `.npz`/`.json` runs (`15 T8B + 40 Stage 2 + 10 EPH1_off + 3 e2x`); optional read-only toggle on `+47 O38S` archives in `/mnt/d/repos/jomission/results/laminar_e2/`.
 2. **Preserved Cross-Spectra & Burst Stratification:**
@@ -64,7 +74,7 @@ All five checks passed in [qual_summary.json](file:///mnt/d/repos/_jomission_clo
 
 ---
 
-## 5. Minimum Necessary Execution Authorization (`Auth N0`)
+## 6. Minimum Necessary Execution Authorization (`Auth N0`)
 
 | Authorization | Exact Scope & Resource Cost | Pre-Execution Gate |
 |---|---|---|

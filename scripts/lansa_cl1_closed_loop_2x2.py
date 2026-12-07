@@ -197,3 +197,78 @@ def inspect_cl1_tier1_config(arm: str, seed: int = 1) -> dict:
         "n_rules": len(cfg.connections_list) if hasattr(cfg, "connections_list") else None,
         "cfg": cfg,
     }
+
+
+def classify_cl1_tier1_outcome(
+    split_results: dict[str, dict],
+    *,
+    stop_triggered: bool = False,
+    r_thresh: float = 0.60,
+    p_thresh: float = 0.0625,
+) -> dict:
+    """Deterministic classification per SEAL_CL1_CLOSED_LOOP_2X2_2026-12-07.md Section 3."""
+    if stop_triggered:
+        return {"classification": "CL1_STOP_STATE_TRIGGERED", "recovery_cells": [], "replicated_interactions": []}
+
+    disc = split_results["discovery"]
+    conf = split_results["confirmation"]
+
+    recovery_cells = []
+    replicated_interactions = []
+    for cur_mode in ("I_real", "I_ref"):
+        for ref_name in CL1_FIXED_REFERENCES:
+            dc = disc["field_primary_D_SST"][cur_mode][ref_name]
+            cc = conf["field_primary_D_SST"][cur_mode][ref_name]
+            for cell_key in ("Q00", "Q10", "Q01", "Q11"):
+                d_rab = dc["r_ab"]["cell_means"][cell_key]
+                d_rgm = dc["r_gm"]["cell_means"][cell_key]
+                c_rab = cc["r_ab"]["cell_means"][cell_key]
+                c_rgm = cc["r_gm"]["cell_means"][cell_key]
+                if d_rab >= r_thresh and d_rgm >= r_thresh and c_rab >= r_thresh and c_rgm >= r_thresh:
+                    recovery_cells.append(f"{cur_mode}:{ref_name}:{cell_key}")
+
+            for obs in ("r_ab", "r_gm", "mid_gamma"):
+                di = dc[obs]["interaction_I"]
+                ci = cc[obs]["interaction_I"]
+                same_sign = (di["mean"] * ci["mean"]) > 0.0
+                if same_sign and di["p_perm_exact"] <= p_thresh and ci["p_perm_exact"] <= p_thresh:
+                    replicated_interactions.append(
+                        {
+                            "current_mode": cur_mode,
+                            "reference": ref_name,
+                            "observable": obs,
+                            "discovery_I": di["mean"],
+                            "confirmation_I": ci["mean"],
+                            "discovery_p_perm": di["p_perm_exact"],
+                            "confirmation_p_perm": ci["p_perm_exact"],
+                        }
+                    )
+
+            d_pdps = disc["currents_primary_D_SST"][cur_mode][ref_name]["P_D_over_P_S"]["interaction_I"]
+            c_pdps = conf["currents_primary_D_SST"][cur_mode][ref_name]["P_D_over_P_S"]["interaction_I"]
+            if (d_pdps["mean"] * c_pdps["mean"]) > 0.0 and d_pdps["p_perm_exact"] <= p_thresh and c_pdps["p_perm_exact"] <= p_thresh:
+                replicated_interactions.append(
+                    {
+                        "current_mode": cur_mode,
+                        "reference": ref_name,
+                        "observable": "P_D_over_P_S",
+                        "discovery_I": d_pdps["mean"],
+                        "confirmation_I": c_pdps["mean"],
+                        "discovery_p_perm": d_pdps["p_perm_exact"],
+                        "confirmation_p_perm": c_pdps["p_perm_exact"],
+                    }
+                )
+
+    has_field_rep = any(x["observable"] in ("r_ab", "r_gm") for x in replicated_interactions)
+    if recovery_cells and has_field_rep:
+        label = "CL1_TIER1_RECOVERY_AND_INTERACTION"
+    elif replicated_interactions:
+        label = "CL1_TIER1_NONZERO_INTERACTION_NO_RECOVERY"
+    else:
+        label = "CL1_TIER1_NULL_OR_UNREPLICATED"
+
+    return {
+        "classification": label,
+        "recovery_cells": recovery_cells,
+        "replicated_interactions": replicated_interactions,
+    }

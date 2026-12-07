@@ -79,3 +79,48 @@ def test_cl1_tier1_caminos_layout_preserves_integrated_conductance():
     d0 = {k: v for k, v in vars(c0["cfg"]).items() if "metadata" not in k}
     d1 = {k: v for k, v in vars(c1["cfg"]).items() if "metadata" not in k}
     assert d0 == d1
+
+
+def test_cl1_outcome_classifier_branches():
+    def _make_split(rab_00, rgm_00, inter_rab, p_rab, inter_pdps=0.0, p_pdps=1.0):
+        cell = {"Q00": rab_00, "Q10": rab_00, "Q01": rab_00, "Q11": rab_00 + inter_rab}
+        cell_gm = {"Q00": rgm_00, "Q10": rgm_00, "Q01": rgm_00, "Q11": rgm_00}
+        null_i = {"mean": 0.0, "p_perm_exact": 1.0}
+        f_block = {
+            "r_ab": {"cell_means": cell, "interaction_I": {"mean": inter_rab, "p_perm_exact": p_rab}},
+            "r_gm": {"cell_means": cell_gm, "interaction_I": null_i},
+            "mid_gamma": {"cell_means": cell_gm, "interaction_I": null_i},
+        }
+        c_block = {"P_D_over_P_S": {"interaction_I": {"mean": inter_pdps, "p_perm_exact": p_pdps}}}
+        return {
+            "field_primary_D_SST": {
+                cm: {rn: f_block for rn in cl1.CL1_FIXED_REFERENCES}
+                for cm in ("I_real", "I_ref")
+            },
+            "currents_primary_D_SST": {
+                cm: {rn: c_block for rn in cl1.CL1_FIXED_REFERENCES}
+                for cm in ("I_real", "I_ref")
+            },
+        }
+
+    assert cl1.classify_cl1_tier1_outcome({}, stop_triggered=True)["classification"] == "CL1_STOP_STATE_TRIGGERED"
+    rec = cl1.classify_cl1_tier1_outcome({"discovery": _make_split(0.65, 0.70, 0.15, 0.0625), "confirmation": _make_split(0.62, 0.68, 0.12, 0.0625)})
+    assert rec["classification"] == "CL1_TIER1_RECOVERY_AND_INTERACTION"
+    nz = cl1.classify_cl1_tier1_outcome({"discovery": _make_split(0.10, 0.20, 0.15, 0.0625), "confirmation": _make_split(0.12, 0.22, 0.12, 0.0625)})
+    assert nz["classification"] == "CL1_TIER1_NONZERO_INTERACTION_NO_RECOVERY"
+    unrep = cl1.classify_cl1_tier1_outcome({"discovery": _make_split(0.10, 0.20, 0.15, 0.0625), "confirmation": _make_split(0.12, 0.22, -0.12, 0.0625)})
+    assert unrep["classification"] == "CL1_TIER1_NULL_OR_UNREPLICATED"
+
+
+def test_cl1_kernels_kirchhoff_and_structure():
+    import lansa_cl1_run as cl1r
+
+    kernels, max_kirch = cl1r.build_cl1_kernels()
+    assert max_kirch < 1e-12
+    for design in ("primary_D_SST", "companion_all_SST"):
+        for t_mode in cl1.CL1_TARGETING_ARMS:
+            for ref_name in cl1.CL1_FIXED_REFERENCES:
+                K = kernels[design][t_mode][ref_name]
+                assert K.shape == (21, 150, 9)
+                assert np.isfinite(K).all()
+

@@ -210,8 +210,9 @@ def build_node0c_kernels() -> tuple[dict[str, np.ndarray], dict]:
     for ra_val in G_LEVELS:
         rad = n0r.RADII_EPH1["D"]
         for m_name, cell in deep_cells.items():
+            pop_lbl = "L6E" if m_name.startswith("L6") else "L5E"
             for rec in ("AMPA", "GABA_PV"):
-                w = n0q._hagen_synapse_weights(cell, "L5E", rec)
+                w = n0q._hagen_synapse_weights(cell, pop_lbl, rec)
                 Ku, Kgt, Kp0, ke = _solve_cell_transfer(cell, w, ra_val, rad)
                 max_kirch = max(max_kirch, ke)
                 deep_fixed[(ra_val, m_name, rec)] = (Ku, Kgt, Kp0)
@@ -372,6 +373,52 @@ def compute_balanced_anova_5way(grid_5d: np.ndarray, factor_names: tuple[str, ..
     }
 
 
+def compute_balanced_anova_3way(grid_3d: np.ndarray, factor_names: tuple[str, ...] = COMPANION_FACTORS) -> dict:
+    """Exact orthogonal ANOVA variance partition (3 main + 3 2-way + 3-way remainder) on balanced 3D grid."""
+    y = np.asarray(grid_3d, dtype=np.float64)
+    if y.ndim != 3:
+        raise ValueError(f"Expected 3D grid, got {y.shape}")
+    mu = float(y.mean())
+    ss_total = float(np.sum((y - mu) ** 2))
+    denom = max(ss_total, 1e-30)
+
+    n_dims = y.ndim
+    main_ss: dict[str, float] = {}
+    main_eff: list[np.ndarray] = []
+    for i, name in enumerate(factor_names):
+        other = tuple(ax for ax in range(n_dims) if ax != i)
+        eff = y.mean(axis=other, keepdims=True) - mu
+        main_eff.append(eff)
+        main_ss[name] = float(np.sum(np.broadcast_to(eff, y.shape) ** 2))
+
+    two_way_ss: dict[str, float] = {}
+    sum_two = 0.0
+    for i in range(n_dims):
+        for j in range(i + 1, n_dims):
+            other = tuple(ax for ax in range(n_dims) if ax not in (i, j))
+            eff_ij = y.mean(axis=other, keepdims=True) - mu - main_eff[i] - main_eff[j]
+            ss_ij = float(np.sum(np.broadcast_to(eff_ij, y.shape) ** 2))
+            two_way_ss[f"{factor_names[i]}x{factor_names[j]}"] = ss_ij
+            sum_two += ss_ij
+
+    sum_main = sum(main_ss.values())
+    ss_3way = max(0.0, ss_total - sum_main - sum_two)
+    if ss_total > 1e-24 and abs((sum_main + sum_two + ss_3way) - ss_total) / ss_total >= 1e-12:
+        raise RuntimeError("3-way ANOVA sum of squares reconciliation failed")
+
+    return {
+        "grand_mean": mu,
+        "ss_total": ss_total,
+        "main_eta2": {k: v / denom for k, v in main_ss.items()},
+        "two_way_eta2": {k: v / denom for k, v in two_way_ss.items()},
+        "three_way_eta2": ss_3way / denom,
+        "marginal_means": {
+            name: y.mean(axis=tuple(ax for ax in range(n_dims) if ax != i)).tolist()
+            for i, name in enumerate(factor_names)
+        },
+    }
+
+
 def _evaluate_one_archive(
     npz_p: Path,
     json_p: Path,
@@ -386,6 +433,9 @@ def _evaluate_one_archive(
         raise RuntimeError(f"SHA-256 mismatch on {npz_p.name}: {sha_got} != {sha_exp}")
 
     rec = json.loads(json_p.read_text(encoding="utf-8"))
+    tau_dict = rec.get("tau_sst_e_ms") or {}
+    if not all(abs(float(tau_dict[u]) - TAU_SST_BASE_MS) < 1e-12 for u in ("S", "M", "D")):
+        raise RuntimeError(f"Baseline tau_sst_e_ms != {TAU_SST_BASE_MS} on {npz_p.name}: {tau_dict}")
     with np.load(npz_p) as zf:
         g_nS = np.asarray(zf["g_nS"], dtype=np.float64)
     g_9, _ = ra.extract_grouped_conductances(g_nS, rec)
@@ -446,49 +496,133 @@ def _aggregate_group_5d(runs: list[dict]) -> dict:
         "anova_r_gm": compute_balanced_anova_5way(mean_gm, PRIMARY_FACTORS),
         "companion_r_ab_mean_3d": r_ab_c.mean(axis=0).tolist(),
         "companion_r_gm_mean_3d": r_gm_c.mean(axis=0).tolist(),
+        "companion_mid_mean_3d": np.stack([r["mid_comp"] for r in runs], axis=0).mean(axis=0).tolist(),
+        "companion_anova_r_ab": compute_balanced_anova_3way(r_ab_c.mean(axis=0), COMPANION_FACTORS),
+        "companion_anova_r_gm": compute_balanced_anova_3way(r_gm_c.mean(axis=0), COMPANION_FACTORS),
+    }
+
+
+def _summarize_5d_subset(
+    mask: np.ndarray,
+    s2_ref: np.ndarray,
+    s2_ref_gm: np.ndarray,
+    pass_ab_060: np.ndarray,
+    pass_gm_030: np.ndarray,
+    pass_gm_060: np.ndarray,
+    pass_ord: np.ndarray,
+) -> dict:
+    """Summarize falsifier counts and best cell inside a boolean subset mask."""
+    sub_ab = np.where(mask, s2_ref, -np.inf)
+    best_idx = np.unravel_index(int(np.argmax(sub_ab)), s2_ref.shape)
+    return {
+        "n_cells": int(np.sum(mask)),
+        "n_pass_ab_060": int(np.sum(mask & pass_ab_060)),
+        "n_pass_ab_gamma_disrupted": int(np.sum(mask & pass_ab_060 & (~pass_gm_030))),
+        "n_pass_ab_gm030_ord": int(np.sum(mask & pass_ab_060 & pass_gm_030 & pass_ord)),
+        "n_pass_ab_gm060_ord": int(np.sum(mask & pass_ab_060 & pass_gm_060 & pass_ord)),
+        "best_cell": {
+            "levels": [
+                T_LEVELS[best_idx[0]],
+                K_LEVELS[best_idx[1]],
+                G_LEVELS[best_idx[2]],
+                M_LEVELS[best_idx[3]],
+                R_LEVELS[best_idx[4]],
+            ],
+            "r_ab": float(s2_ref[best_idx]),
+            "r_gm": float(s2_ref_gm[best_idx]),
+        },
+        "max_r_ab_by_reference": {
+            R_LEVELS[ri]: float(np.max(np.where(mask[:, :, :, :, ri], s2_ref[:, :, :, :, ri], -np.inf)))
+            for ri in range(len(R_LEVELS))
+        },
     }
 
 
 def _evaluate_central_falsifier(prim_groups: dict[str, dict], o38s_groups: dict[str, dict]) -> dict:
-    """Evaluate prospective central falsifier across all 432 primary factorial cells."""
+    """Evaluate prospective central falsifier separating admissible dendritic (324) vs somatic control (108)."""
     s2_ref = np.asarray(prim_groups["Stage2:Ref"]["r_ab_mean_5d"])
     s2_ref_gm = np.asarray(prim_groups["Stage2:Ref"]["r_gm_mean_5d"])
     s2_ref_mid = np.asarray(prim_groups["Stage2:Ref"]["mid_mean_5d"])
     s2_a1 = np.asarray(prim_groups["Stage2:A1_tau4p5_Q40"]["r_ab_mean_5d"])
     s2_a2_mid = np.asarray(prim_groups["Stage2:A2_tau3p0_rm"]["mid_mean_5d"])
 
-    t_ref = np.asarray(prim_groups["T8B:ref"]["r_gm_mean_5d"])
-    t_drev = np.asarray(prim_groups["T8B:drev"]["r_gm_mean_5d"])
+    t_ref_gm = np.asarray(prim_groups["T8B:ref"]["r_gm_mean_5d"])
+    t_dflat_gm = np.asarray(prim_groups["T8B:dflat"]["r_gm_mean_5d"])
+    t_drev_gm = np.asarray(prim_groups["T8B:drev"]["r_gm_mean_5d"])
     t_ref_ab = np.asarray(prim_groups["T8B:ref"]["r_ab_mean_5d"])
+    t_rflat_ab = np.asarray(prim_groups["T8B:rflat"]["r_ab_mean_5d"])
     t_rrev_ab = np.asarray(prim_groups["T8B:rrev"]["r_ab_mean_5d"])
 
-    o_pc = np.asarray(o38s_groups["pc_ref"]["r_ab_mean_5d"])
-    o_others = np.stack([np.asarray(o38s_groups[a]["r_ab_mean_5d"]) for a in n0r.O38S_ARMS if a != "pc_ref"], axis=0)
+    o_pc_ab = np.asarray(o38s_groups["pc_ref"]["r_ab_mean_5d"])
+    o_pc_gm = np.asarray(o38s_groups["pc_ref"]["r_gm_mean_5d"])
+    o_others_ab = np.stack([np.asarray(o38s_groups[a]["r_ab_mean_5d"]) for a in n0r.O38S_ARMS if a != "pc_ref"], axis=0)
+    o_others_gm = np.stack([np.asarray(o38s_groups[a]["r_gm_mean_5d"]) for a in n0r.O38S_ARMS if a != "pc_ref"], axis=0)
 
     pass_ab_060 = s2_ref >= 0.60
     pass_gm_030 = s2_ref_gm >= 0.30
     pass_gm_060 = s2_ref_gm >= 0.60
     pass_inv1 = s2_ref > s2_a1
-    pass_inv2 = t_ref > t_drev
-    pass_inv3 = t_ref_ab > t_rrev_ab
+    pass_inv2 = (t_ref_gm > t_dflat_gm) & (t_ref_gm > t_drev_gm)
+    pass_inv3 = (t_ref_ab > t_rflat_ab) & (t_ref_ab > t_rrev_ab)
     pass_a2 = s2_a2_mid > s2_ref_mid
-    pass_o38s = np.all(o_pc[None, ...] > o_others, axis=0)
+    pass_o38s_ab = np.all(o_pc_ab[None, ...] > o_others_ab, axis=0)
+    pass_o38s_gm = np.all(o_pc_gm[None, ...] > o_others_gm, axis=0)
+    pass_ord = pass_inv1 & pass_inv2 & pass_inv3 & pass_a2 & pass_o38s_ab & pass_o38s_gm
 
-    joint_030 = pass_ab_060 & pass_gm_030 & pass_inv1 & pass_inv2 & pass_inv3 & pass_a2 & pass_o38s
-    joint_060 = pass_ab_060 & pass_gm_060 & pass_inv1 & pass_inv2 & pass_inv3 & pass_a2 & pass_o38s
+    somatic_ti = T_LEVELS.index("somatic")
+    adm_mask = np.ones(s2_ref.shape, dtype=bool)
+    adm_mask[somatic_ti, :, :, :, :] = False
+    som_mask = ~adm_mask
+    all_mask = np.ones(s2_ref.shape, dtype=bool)
 
-    best_idx = np.unravel_index(int(np.argmax(s2_ref)), s2_ref.shape)
+    adm_sum = _summarize_5d_subset(adm_mask, s2_ref, s2_ref_gm, pass_ab_060, pass_gm_030, pass_gm_060, pass_ord)
+    som_sum = _summarize_5d_subset(som_mask, s2_ref, s2_ref_gm, pass_ab_060, pass_gm_030, pass_gm_060, pass_ord)
+    all_sum = _summarize_5d_subset(all_mask, s2_ref, s2_ref_gm, pass_ab_060, pass_gm_030, pass_gm_060, pass_ord)
+
+    if adm_sum["n_pass_ab_gm060_ord"] >= 1:
+        disposition = "CANDIDATE_JOINT_RECONSTRUCTION"
+    elif adm_sum["n_pass_ab_gm030_ord"] >= 1:
+        disposition = "PARTIAL_AB_GAMMA_PRESERVED_030"
+    elif adm_sum["n_pass_ab_gamma_disrupted"] >= 1:
+        disposition = "AB_RECOVERED_GAMMA_DISRUPTED"
+    elif adm_sum["best_cell"]["r_ab"] >= 0.0:
+        disposition = "SENSITIVE_NO_ADMISSIBLE_RECOVERY"
+    else:
+        disposition = "NEGATIVE_NULL_FACTORIAL"
+
+    # Companion 36-cell summary (admissible 27 vs somatic 9)
+    c_ab = np.asarray(prim_groups["Stage2:Ref"]["companion_r_ab_mean_3d"])
+    c_gm = np.asarray(prim_groups["Stage2:Ref"]["companion_r_gm_mean_3d"])
+    c_adm_mask = np.ones(c_ab.shape, dtype=bool)
+    c_adm_mask[somatic_ti, :, :] = False
+    c_adm_ab = np.where(c_adm_mask, c_ab, -np.inf)
+    c_best_idx = np.unravel_index(int(np.argmax(c_adm_ab)), c_ab.shape)
+    c_som_ab = np.where(~c_adm_mask, c_ab, -np.inf)
+    c_som_idx = np.unravel_index(int(np.argmax(c_som_ab)), c_ab.shape)
+
     return {
-        "n_cells_pass_ab_060": int(np.sum(pass_ab_060)),
-        "n_cells_pass_joint_gm030": int(np.sum(joint_030)),
-        "n_cells_pass_joint_gm060": int(np.sum(joint_060)),
-        "best_stage2_ref_cell": {
-            "levels": [T_LEVELS[best_idx[0]], K_LEVELS[best_idx[1]], G_LEVELS[best_idx[2]], M_LEVELS[best_idx[3]], R_LEVELS[best_idx[4]]],
-            "r_ab": float(s2_ref[best_idx]),
-            "r_gm": float(s2_ref_gm[best_idx]),
-        },
-        "max_r_ab_by_reference": {
-            R_LEVELS[ri]: float(np.max(s2_ref[:, :, :, :, ri])) for ri in range(len(R_LEVELS))
+        "outcome_disposition": disposition,
+        "admissible_dendritic_324": adm_sum,
+        "somatic_control_108": som_sum,
+        "all_432": all_sum,
+        "o38s_pc_ref_max_r_ab_admissible": float(np.max(np.where(adm_mask, o_pc_ab, -np.inf))),
+        "companion_36": {
+            "admissible_27": {
+                "n_pass_ab_060": int(np.sum(c_adm_mask & (c_ab >= 0.60))),
+                "best_cell": {
+                    "levels": [T_LEVELS[c_best_idx[0]], K_LEVELS[c_best_idx[1]], R_LEVELS[c_best_idx[2]]],
+                    "r_ab": float(c_ab[c_best_idx]),
+                    "r_gm": float(c_gm[c_best_idx]),
+                },
+            },
+            "somatic_control_9": {
+                "n_pass_ab_060": int(np.sum((~c_adm_mask) & (c_ab >= 0.60))),
+                "best_cell": {
+                    "levels": [T_LEVELS[c_som_idx[0]], K_LEVELS[c_som_idx[1]], R_LEVELS[c_som_idx[2]]],
+                    "r_ab": float(c_ab[c_som_idx]),
+                    "r_gm": float(c_gm[c_som_idx]),
+                },
+            },
         },
     }
 

@@ -93,14 +93,18 @@ Under the locked **Primary Unipolar Hagen 2016** (`merge = 1`) operator ([fig1_n
    - *Observed bottleneck:* `L5E` (`P_D = 43.3%`) generates a superficial `10–30 Hz` apical return lobe (`z = -0.60` to `-0.50`) that stacks with `P_S` and `P_inter`, driving `r_ab = -0.6661` under `unipolar_inf`, while `ref_pia_0um` lifts `r_ab` by `+0.9921` (`r_gm = +0.500`).
    - *Falsifiable prediction:* In a 3D macaque-scaled morphology with realistic `L5E` apical-tuft/basal synapse partitioning (`GEOM-R2`) evaluated under a verified top-of-cortex/guide-tube reference, reducing superficial `L5E` apical `SST`/`PV` return projection or shifting `L5E` alpha-beta drive toward somatic/basal compartments will lower superficial `10–30 Hz` relative power without collapsing `r_gm`.
    - *Minimal discriminating test:* Zero-sim kernel sensitivity / `GEOM-R2` compartment-placement check comparing `L5E` basal-only vs. apical-tuft `10–30 Hz` input under `ref_pia_0um` / `ref_guide_tube_200um`.
-2. **`H2` — Superficial vs. Deep Alpha-Beta Drive Balance (`P_S` & `P_inter` Suppression):**
+2. **`H2` — Superficial vs. Deep Alpha-Beta Drive Balance (Conditional):**
    - *Observed bottleneck:* Even with `P_D = 43.3%`, `S` (`P_S = 17.3%`) + `M` (`11.2%`) + `P_inter` (`28.2%`) provide `56.7%` of `10–30 Hz` power (`F5_no_inter` lifts `r_ab` by `+0.0939`; `F1_per_cell_norm` by `+0.1825`).
-   - *Falsifiable prediction:* Increasing deep `L5E` `10–30 Hz` drive relative to `L23E` (e.g., `Auth C` deep-feedback / `GEOM-R2` deep-dominant regime) will raise `P_D / P_S > 4` and lift `r_ab` monotonically only if `L5E` superficial apical return does not grow proportionally.
+   - *Falsifiable prediction:* Deep/superficial gain balance is conditional and insufficient as an isolated gain change: raising deep `L5E` `10–30 Hz` drive relative to `L23E` (e.g., to a candidate intervention level such as `P_D / P_S > 4`, which is not an independently derived physiological boundary) lifts `r_ab` only if `L5E` superficial apical return does not grow proportionally.
    - *Minimal discriminating test:* Compare `P_D / P_S` and `z`-profile slope (`r_ab`) across existing `GEOM-R2` / `Auth C` parameterizations before any new spiking campaign.
-3. **`H3` — `L4` & `L23E` Morphological Dipole Orientation (`r_gm` Bottleneck):**
-   - *Observed bottleneck:* `F4_dc_return` drops `r_gm` by `-0.2991` (`+0.3768 -> +0.0777`), while `F3_uniform_l23e_morph` (`+0.4724`) and Node 0's `morph_l4_stellate` (`+0.6348`) lift `r_gm`.
-   - *Falsifiable prediction:* `50–150 Hz` `r_gm` depends primarily on frequency-dependent capacitive return attenuation and `L4E` stellate vs. pyramidal dipole asymmetry rather than `10–30 Hz` inter-areal feedback.
+3. **`H3` — `L4` & `L23E` Morphological Dipole Orientation (`r_gm` Sensitivity):**
+   - *Observed bottleneck:* `F4_dc_return` drops `r_gm` by `-0.2991` (`+0.3768 -> +0.0777`), while `F3_uniform_l23e_morph` (`+0.4724`) and Node 0's `morph_l4_stellate` (`+0.6348`) lift `r_gm`. **Qualification:** `F4_dc_return` demonstrates forward-model sensitivity to the return-current approximation, not that capacitive return currents dominate biological gamma organization.
+   - *Falsifiable prediction:* Within the forward model, `50–150 Hz` `r_gm` depends on frequency-dependent capacitive return attenuation and `L4E` stellate vs. pyramidal dipole asymmetry rather than `10–30 Hz` inter-areal feedback.
    - *Minimal discriminating test:* Separate `L4E` stellate/pyramidal mixture under `ref_guide_tube_200um` (zero spiking simulations).
+
+> **Epistemic & Test-Coverage Qualifications:**
+> - *Mechanistic causality:* Frozen-trajectory replay establishes forward-model sensitivity, not closed-loop dynamical dependence (`oscillation generation != spatial current organization != extracellular spectral expression`).
+> - *Herrera test independence:* [test_lansa_herrera_spike_compare.py](file:///mnt/d/repos/_jomission_clone_2/tests/test_lansa_herrera_spike_compare.py) passes (`2 passed in 0.29s`) under `python -m pytest` (which adds the repository root to `sys.path`); its earlier collection error occurred only under standalone `pytest` without repo root on `PYTHONPATH` because `scripts/` has no `__init__.py` — completely independent of Node 0b.
 
 ---
 

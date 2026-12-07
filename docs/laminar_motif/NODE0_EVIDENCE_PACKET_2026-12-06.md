@@ -9,7 +9,7 @@
 
 All outputs in [summary.json](file:///mnt/d/repos/_jomission_clone_2/results/lansa_nulls/node0_replay/summary.json) (`all_ok = true`, `wall_s = 41.49 s`, `peak_rss_mb = 7179.1 MB`) passed every pre-registered fail-closed gate.
 
-> **Memory Reconciliation (`7179.1 MB` vs. `< 500 MB` Protocol Projection):** Observed root cause: on Linux, `resource.getrusage(resource.RUSAGE_SELF).ru_maxrss` inherits the parent runtime's `7179.12 MB` high-water mark at Python startup before any imports (verified by standalone startup probe reporting `7179.12109375 MB` at line 3 before imports). Subsequent `Node 0b` analysis records true per-process peak RSS via `/proc/self/status` `VmHWM` alongside streaming per-archive array release (`< 1000 MB`).
+> **Memory Reconciliation (`7179.1 MB` vs. `< 500 MB` Protocol Projection):** Observed root cause: on Linux, `resource.getrusage(resource.RUSAGE_SELF).ru_maxrss` inherits the parent runtime's `7179.12 MB` high-water mark at Python startup before any imports (verified by standalone startup probe reporting `7179.12109375 MB` at line 3 before imports). Subsequent `Node 0b` analysis records true per-process peak RSS via `/proc/self/status` `VmHWM` (`287.04 MB < 1000 MB`) alongside streaming per-archive array release. **Retrospective qualification:** `287.04 MB` `VmHWM` qualifies Node 0b streaming execution, whereas original Node 0 did not record `VmHWM` retrospectively (original Node 0's true process peak RSS remains `UNKNOWN`, while parent `ru_maxrss` inheritance explains the identical `7179.12109375 MB` readout).
 
 | Gate / Provenance Check | Observed Receipt | Threshold / Requirement | Status |
 |---|---|---|---|

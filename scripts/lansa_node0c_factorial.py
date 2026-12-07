@@ -438,11 +438,13 @@ def _evaluate_one_archive(
         raise RuntimeError(f"Baseline tau_sst_e_ms != {TAU_SST_BASE_MS} on {npz_p.name}: {tau_dict}")
     with np.load(npz_p) as zf:
         g_nS = np.asarray(zf["g_nS"], dtype=np.float64)
-    g_9, _ = ra.extract_grouped_conductances(g_nS, rec)
-    g_1ms = ra.downsample_1ms_boxcar(g_9)
-    F_g = n0r.extract_1s_welch_fourier(g_1ms)
-    I_65 = ra.compute_linearized_currents_65(F_g, v_ref_mV=-65.0)
-    S_mean = np.einsum("wfui,wfvi->fuv", I_65, I_65.conj()) / float(I_65.shape[0])
+    dt_ms = float(rec["dt_ms"])
+    g_9, rev_9 = ra.extract_grouped_conductances(g_nS, rec)
+    g_1ms = rws.bin_1ms_post_discard(g_9, dt_ms, 2.0)
+    _, F_g = rws.dpss_rfft(g_1ms)
+    I_65 = F_g[:, :, 1:151, :] * (rev_9 - (-65.0))[None, None, None, :]
+    S_65 = np.einsum("wkfi,wkfj->wfij", I_65, I_65.conj()) / float(I_65.shape[1])
+    S_mean = S_65.mean(axis=0)
 
     r_ab_p, r_gm_p, mid_p = score_power_grid_vectorized(S_mean, K_prim_flat)
     r_ab_c, r_gm_c, mid_c = score_power_grid_vectorized(S_mean, K_comp_flat)
@@ -460,7 +462,7 @@ def _evaluate_one_archive(
         if max_parity >= 1e-12:
             raise RuntimeError(f"Node 0 baseline parity mismatch on {npz_p.stem}: {max_parity:.3e}")
 
-    del g_nS, g_9, g_1ms, F_g, I_65, S_mean
+    del g_nS, g_9, g_1ms, F_g, I_65, S_65, S_mean
     gc.collect()
     return (
         {

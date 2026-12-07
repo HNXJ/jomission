@@ -85,7 +85,7 @@ def make_fig1(data: dict) -> Path:
                 vals_ab.append(a_ab["higher_order_eta2"])
                 vals_gm.append(a_gm["higher_order_eta2"])
             else:
-                p1, p2 = k.split("x")
+                p1, p2 = next((a, b) for a in SHORT_NAME for b in SHORT_NAME if f"{a}x{b}" == k)
                 labels.append(f"{SHORT_NAME[p1].split()[0]}x{SHORT_NAME[p2].split()[0]}")
                 vals_ab.append(a_ab["two_way_eta2"][k])
                 vals_gm.append(a_gm["two_way_eta2"][k])

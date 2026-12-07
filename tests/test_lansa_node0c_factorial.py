@@ -169,3 +169,32 @@ def test_c6_anova_3way_and_admissible_control_separation():
     assert fal["somatic_control_108"]["n_pass_ab_gm030_ord"] == 108
     assert fal["admissible_dendritic_324"]["n_pass_ab_060"] == 0
     assert fal["outcome_disposition"] == "SENSITIVE_NO_ADMISSIBLE_RECOVERY"
+
+
+def test_node0c_summary_receipts():
+    import json
+
+    summary_path = ROOT / "results" / "lansa_nulls" / "node0c_factorial" / "summary.json"
+    assert summary_path.is_file()
+    data = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert data["all_ok"] is True
+    ctrl = data["controls_and_provenance"]
+    assert ctrl["n_primary_archives"] == 68
+    assert ctrl["n_primary_distinct_sha256"] == 65
+    assert ctrl["n_o38s_distinct_archives"] == 45
+    assert ctrl["n_primary_cells"] == 432
+    assert ctrl["n_companion_cells"] == 36
+    assert ctrl["max_kirchhoff_err"] < 1e-12
+    assert ctrl["pia0_contact0_max_abs"] < 1e-15
+    assert ctrl["gt200_common_mode_err"] < 1e-12
+    assert ctrl["pia0_common_mode_err"] < 1e-12
+    assert ctrl["c5_max_node0_baseline_parity_err"] < 1e-12
+    assert 0.0 < ctrl["peak_rss_vmhwm_mb"] < 1000.0
+
+    fig_dir = ROOT / "results" / "lansa_nulls" / "node0c_factorial" / "figures"
+    for fname in (
+        "fig1_node0c_anova_variance_decomposition.png",
+        "fig2_node0c_targeting_axial_morphology_heatmaps.png",
+        "fig3_node0c_falsifier_and_companion_summary.png",
+    ):
+        assert (fig_dir / fname).is_file()

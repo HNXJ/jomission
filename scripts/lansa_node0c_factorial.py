@@ -630,24 +630,27 @@ def _evaluate_central_falsifier(prim_groups: dict[str, dict], o38s_groups: dict[
 def main() -> None:
     t0 = time.perf_counter()
     n0_summary = json.loads(n0b.NODE0_SUMMARY.read_text(encoding="utf-8"))
-    n0_prim_by_tag = {r["tag"]: r for r in n0_summary["primary_cohort"]["runs"]}
-    n0_o38s_by_tag = {r["tag"]: r for r in n0_summary["secondary_o38s"]["runs"]}
+    n0_prim_by_tag = {r["tag"]: r for r in n0_summary["primary_runs"]}
+    n0_o38s_by_tag = {r["tag"]: r for r in n0_summary["secondary_o38s_runs"]}
 
     k_dict, k_meta = build_node0c_kernels()
     K_prim_flat = k_dict["primary_grid"].reshape(-1, 21, FREQS.size, 9)
     K_comp_flat = k_dict["companion_grid"].reshape(-1, 21, FREQS.size, 9)
 
-    prim_inv = n0r.build_primary_inventory()
-    o38s_inv, o38s_dups = n0r.build_o38s_inventory()
+    prim_inv, pinned_shas = n0r.load_primary_archive_inventory()
+    o38s_inv, o38s_dups = n0r.load_o38s_inventory()
 
     max_parity = 0.0
     distinct_prim = set()
     prim_groups_raw: dict[str, list[dict]] = {}
-    for gk, seed, npz_p, json_p, sha_exp in prim_inv:
-        distinct_prim.add(sha_exp)
-        res, perr = _evaluate_one_archive(npz_p, json_p, sha_exp, K_prim_flat, K_comp_flat, n0_prim_by_tag[npz_p.stem])
+    for cohort, arm, seed, npz_p, json_p in prim_inv:
+        tag = npz_p.stem
+        sha_exp = pinned_shas[tag]
+        distinct_prim.add(n0_prim_by_tag[tag]["npz_sha256"])
+        res, perr = _evaluate_one_archive(npz_p, json_p, sha_exp, K_prim_flat, K_comp_flat, n0_prim_by_tag[tag])
         res["seed"] = seed
         max_parity = max(max_parity, perr)
+        gk = f"{cohort}:{arm}"
         prim_groups_raw.setdefault(gk, []).append(res)
 
     o38s_groups_raw: dict[str, list[dict]] = {}

@@ -1,0 +1,99 @@
+{
+ "schema": "jomission.cl1_tier2_parity.v1",
+ "tier2_runtime_sha": "c572d5b757e073af628f590f73fae6a4616697fc",
+ "phase_a_canonical_sha": "db690e40ed9d711db8f0458b5a89bb02d0b42cba",
+ "zero_new_biological_simulations": true,
+ "tier2_regime_parity": {
+  "total_spikes_exercised": 20,
+  "max_abs_diff_all_fields": 0.0,
+  "per_condition": {
+   "float32_T0_dend": {
+    "spikes": 0.0,
+    "V_s_mV": 0.0,
+    "V_d_mV": 0.0,
+    "v_s_mean_mV": 0.0,
+    "v_d_mean_mV": 0.0,
+    "g_mean_nS": 0.0,
+    "gv_mean": 0.0,
+    "i_syn_sum_pA": 0.0,
+    "i_ax_raw_sum_pA": 0.0,
+    "i_ax_active_sum_pA": 0.0
+   },
+   "float32_T1_soma": {
+    "spikes": 0.0,
+    "V_s_mV": 0.0,
+    "V_d_mV": 0.0,
+    "v_s_mean_mV": 0.0,
+    "v_d_mean_mV": 0.0,
+    "g_mean_nS": 0.0,
+    "gv_mean": 0.0,
+    "i_syn_sum_pA": 0.0,
+    "i_ax_raw_sum_pA": 0.0,
+    "i_ax_active_sum_pA": 0.0
+   },
+   "float64_T0_dend": {
+    "spikes": 0.0,
+    "V_s_mV": 0.0,
+    "V_d_mV": 0.0,
+    "v_s_mean_mV": 0.0,
+    "v_d_mean_mV": 0.0,
+    "g_mean_nS": 0.0,
+    "gv_mean": 0.0,
+    "i_syn_sum_pA": 0.0,
+    "i_ax_raw_sum_pA": 0.0,
+    "i_ax_active_sum_pA": 0.0
+   },
+   "float64_T1_soma": {
+    "spikes": 0.0,
+    "V_s_mV": 0.0,
+    "V_d_mV": 0.0,
+    "v_s_mean_mV": 0.0,
+    "v_d_mean_mV": 0.0,
+    "g_mean_nS": 0.0,
+    "gv_mean": 0.0,
+    "i_syn_sum_pA": 0.0,
+    "i_ax_raw_sum_pA": 0.0,
+    "i_ax_active_sum_pA": 0.0
+   }
+  },
+  "exact_bitwise_parity": true
+ },
+ "tier2_production_immunity": {
+  "n_production_receipts_checked": 64,
+  "caminos_delay_ms": 2.0,
+  "tier2_ext_delay_steps": 20,
+  "all_64_runs_immune_to_d0_bug": true
+ },
+ "consequential_differences": {
+  "ext_delay_steps_0_bug_in_c572d5b7": {
+   "step0_max_abs_dVs_from_EL_c572d5b7_mV": 0.00081634521484375,
+   "step0_max_abs_dVs_from_EL_db690e40_mV": 1.1221961975097656,
+   "max_abs_Vs_diff_mV": 3.445392608642578,
+   "impact_on_tier2": "NONE (Tier 2 used ext_delay_steps=20)"
+  },
+  "I_ax_solved_vs_I_ax_raw_on_spikes": {
+   "probe_spikes": 5,
+   "max_abs_diff_pA": 574.275146484375,
+   "impact_on_tier2": "NONE for forward LFP (used i_syn_sum_pA); Phase B Signals.sources must use I_ax_solved"
+  },
+  "per_edge_compartment_routing": {
+   "supported_in_c572d5b7": false,
+   "supported_in_db690e40": true,
+   "impact_on_next_hypothesis": "Enables FF vs FB AMPA compartmental separation without duplicate receptor types"
+  },
+  "spec_vs_code_gL_exp_nS": {
+   "db690e40_matched_gL_exp_equals_gLs_plus_gLd": true,
+   "note": "Both c572d5b7 and db690e40 use gL_tot = gLs + gLd for I_exp, whereas adex2comp_design_spec.md:43 prose writes g_{L,s,i}; reconcile before JaxFNE Phase B."
+  },
+  "fail_closed_validation": {
+   "refuses_silent_compartment_defaults": true,
+   "refuses_brian2_ext_delay_0": true
+  }
+ },
+ "rerun_recommendation": "NO_RERUN_NEEDED: Tier 2 regime (ext_delay_steps=20, matched_partition, receptor_comp, i_syn forward LFP) achieves exact 0.0 difference between c572d5b7 and db690e40.",
+ "gates": {
+  "exact_tier2_parity": true,
+  "all_64_runs_immune": true,
+  "all_ok": true
+ }
+}

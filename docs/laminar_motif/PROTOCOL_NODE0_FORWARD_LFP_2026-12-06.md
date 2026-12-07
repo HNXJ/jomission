@@ -1,6 +1,6 @@
 # Protocol: Bounded Zero-Simulation `Node 0` Forward-LFP & Burst-Conditioned Replay (2026-12-06)
 
-> **Status:** `PRE-EXECUTION QUALIFICATION COMPLETE — PENDING OWNER SEAL & AUTH N0` (zero new spiking simulations; zero scientific scoring of saved `.npz` trajectories has been run). Preserves frozen `D8` ([main.pdf](file:///mnt/d/repos/_jomission_clone_2/paper/jomission_lansa/main.pdf)), all sealed artifacts, **Auth C**, **`EPH-2`**, and the omission firewall.
+> **Status:** `SEALED & AUTHORIZED (Auth N0 at 4aed7e60)` — see [SEAL_NODE0_FORWARD_LFP_2026-12-06.md](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/SEAL_NODE0_FORWARD_LFP_2026-12-06.md). Preserves frozen `D8` ([main.pdf](file:///mnt/d/repos/_jomission_clone_2/paper/jomission_lansa/main.pdf)), all sealed artifacts, **Auth C**, **`EPH-2`**, and the omission firewall.
 
 ---
 

@@ -879,10 +879,11 @@ def generate_viz(summary: dict | None = None) -> dict:
     ax2[2].bar(xc + 0.18, gt_gm, width=0.36, color="#6a1b9a", label="gt200 r_gm")
     ax2[2].axhline(0.0, color="#444444", lw=0.7)
     ax2[2].axhline(0.6, color="#c62828", ls="--", lw=0.8)
+    ax2[2].set_ylim(-0.68, 0.80)
     ax2[2].set_xticks(xc, ["A0_C0", "A1_C0", "A0_C1", "A1_C1"], fontsize=8.0)
     ax2[2].set_ylabel("12-ch Forward LFP r")
     ax2[2].set_title("C: 12-ch Forward LFP (gt200)", fontsize=8.5, fontweight="bold")
-    ax2[2].legend(fontsize=7.3, frameon=True)
+    ax2[2].legend(fontsize=7.3, frameon=True, loc="upper right")
     ax2[2].grid(alpha=0.25, axis="y")
     if cl1f.check_text_overlaps(fig2):
         raise RuntimeError("Stage 2A fig2 text overlap")

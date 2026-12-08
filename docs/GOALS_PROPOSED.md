@@ -1,6 +1,6 @@
-# Proposed project goals (for owner decision)
+# Proposed project goals (ratified 2026-12-07 -> `artifacts/goal_stack.md`)
 
-Not written into the goal stack. Under the jarness rules (artifacts/agents.md Laws), the goal stack belongs to the owner: propose, do not edit. Each proposal cites its source line.
+Ratified 2026-12-07 by Hamm (`proceed nonstop with recommendations`) and promoted to `artifacts/goal_stack.md` (`G-1..G-6`). Preserved here as source-line provenance.
 
 | id | proposed goal | source |
 |---|---|---|

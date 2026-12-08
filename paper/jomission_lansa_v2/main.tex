@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[mathlines]{lineno}
+\setlength{\emergencystretch}{3em}
+
+\title{Forward-Field Closure Falsifies Point-Neuron Spectrolaminar Motifs and Isolates Compartment-Specific Routing}
+\author{HN, \#001, \#002, \#003, AB\\
+\small [OWNER\_METADATA\_PENDING: affiliations, ORCIDs, and corresponding author]}
+\date{Candidate manuscript v2 (pre-submission), 2026-12-08}
+
+\begin{document}
+\maketitle
+\linenumbers
+
+\begin{abstract}
+Primate cortex exhibits a ubiquitous spectrolaminar motif in local field potentials (LFPs): superficial-peaking gamma ($40$--$100$~Hz) and deep-peaking alpha--beta ($10$--$30$~Hz) power. Whether cell-type density gradients alone generate this motif under physically closed volume conduction remains unresolved. We evaluate a five-layer causal hierarchy in a laminar cortical circuit model: (1) point-neuron synaptic kinetics, (2) passive multicompartment LFP forward closure, (3) interactive two-compartment AdEx2Comp dynamics, (4) compartment-specific feedforward (FF) and feedback (FB) routing, and (5) exact LFP-closure residual dissection. In point neurons using a reference-weighted synaptic (RWS) proxy, slow $\mathrm{GABA_A}$ kinetics reproduce strong alpha--beta ($r_{\alpha\beta} = 0.8595$) and moderate gamma ($r_{\gamma} = 0.3651$) laminar correlations. Replacing the proxy with physically closed extracellular potentials ($\max \text{rel.\ err.} = 5.448\times 10^{-16}$) falsifies the point-neuron motif: across $324$ admissible dendritic configurations, $0$ pass joint alpha--beta and gamma criteria ($r_{\alpha\beta}, r_{\gamma} \ge 0.60$), with variance dominated by reference electrode placement ($\eta^2 = 0.6485$) rather than kinetics ($\eta^2 = 0.0990$). Introducing interactive two-compartment dynamics leaves the motif null ($0/64$ recovery cells; \texttt{CL1\_T2\_NULL\_OR\_UNREPLICATED}). Testing compartment-specific routing reveals that somatic FF drive ($M \to S$ and $M \to D$) amplifies gamma transfer $4.98\times$ ($\Delta G_{\mathrm{FF},\gamma} = +0.2436$, $p_{\mathrm{Holm}} = 0.0156$), whereas dendritic SST inhibition produces no frequency-selective shielding interaction ($p_{\mathrm{Holm}} = 1.0$; $\Delta g_{\mathrm{SST}} = +12.822\text{ nS} \ll \omega C_d = 50.27\text{ nS}$ at $80$~Hz), and dendritic FB drive ($S \to M$ and $D \to M$) attenuates alpha--beta dominance ($\Delta G_{\mathrm{FB},\alpha\beta} = -0.2159$, $p_{\mathrm{Holm}} = 0.0234$) without reversing dipole polarity ($\cos = +0.3034 > 0$). Exact residual dissection shows that dendritic AMPA axial projections ($+792254.22$~pA/Hz vs.\ somatic $-77351.15$~pA/Hz) prevent dipole inversion in $M$, while superficial excitation dominates $200~\mu$m LFP variance ($S$ share $53.0\%$--$86.0\%$) and places the deep alpha--beta peak at $z_{\mathrm{pk}} = +0.10$~mm rather than $+0.30$~mm, isolating deep-layer apical dipole geometry as a separate Paper-2 target.
+\end{abstract}
+
+\section{Introduction}
+Across primate neocortical areas, local field potential (LFP) power follows a conserved laminar organization: gamma-band ($40$--$100$~Hz) power peaks in superficial layers~2/3, whereas alpha--beta ($10$--$30$~Hz) power peaks in deep layers~5/6 \citep{MendozaHalliday2024,Maier2010,vanKerkoerle2014,Bastos2015}. Recent debate over recording scope and universality \citep{Mackey2026,Major2026} and structural correlates \citep{Mulvey2024} leaves open the causal circuit and biophysical mechanism \citep{Herrera2026}.
+
+Point-neuron network models of parvalbumin (PV) and somatostatin (SST) interneurons generate frequency-band separation via synaptic time constants \citep{Tahvili2025,Tahvili2026} and are commonly projected to LFP via reference-weighted synaptic (RWS) current proxies \citep{Mazzoni2015}. However, extracellular potentials obey quasi-static volume conduction and current conservation across cellular membranes \citep{Buzsaki2012,Einevoll2013,Hagen2016,Rimehaug2023,SanchezTodo2023}. A proxy that omits transmembrane return currents and reference geometry can assign power to layers that violate dipole physics.
+
+We test cell-type density gradients as a mechanism of the spectrolaminar motif across five causal layers implemented in \texttt{jomission} and \texttt{JaxFNE} \citep{Jomission,JaxFNE}. We show that forward-field closure falsifies the RWS point-neuron motif, interactive two-compartment dynamics do not rescue it, and compartment-specific routing isolates selective feedforward gamma enhancement alongside a structural limit in deep-layer dipole geometry.
+
+\section{Results}
+
+\subsection{Layer 1: Point-Neuron Kinetics Reproduce the Proxy Motif}
+In single-compartment adaptive exponential integrate-and-fire (AdEx) networks \citep{Brette2005} evaluated with an RWS proxy (\texttt{PVE-KIN-1b}), tuning inhibitory kinetics reproduces laminar band correlations. Under the canonical reference arm (\texttt{Ref}, \texttt{tier3\_Lminus\_s015}), the point-neuron network achieves $r_{\alpha\beta} = 0.8595$ and $r_{\gamma} = 0.3651$. Under paired kinetic perturbation (\texttt{A1\_tau4p5\_Q40}), the $\mathrm{L}_{-}$ configuration yields $r_{\gamma} = 0.576$, whereas $\mathrm{L}_{+}$ drops to $r_{\gamma} = 0.267$ (below the baseline \texttt{W1} at $0.394$). Thus, in point-neuron RWS coordinates, cell-type density and slow $\mathrm{GABA_A}$ kinetics appear sufficient to organize laminar alpha--beta power.
+
+\subsection{Layer 2: Forward LFP Volume-Conduction Closure Falsifies the Proxy}
+Replacing the RWS proxy with a physically closed two-compartment forward LFP operator (summing somatic and dendritic transmembrane currents via line/point-source kernels \citep{Einevoll2013,Hagen2016}) falsifies the point-neuron motif (Figure~\ref{fig:closure}A--B). Under \texttt{Route A}, the canonical configuration collapses to $r_{\alpha\beta} = 0.1434$ and $r_{\gamma} = 0.1672$. Under \texttt{Node 0} replay with primary kernels, alpha--beta correlation inverts to $r_{\alpha\beta} = -0.6661$ ($r_{\gamma} = 0.3768$).
+
+A five-factor factorial sweep (\texttt{Node 0c}, $324$ admissible dendritic configurations across reference $R$, kinetics $K$, targeting $T$, axial conductance $G$, and morphology $M$) yields only $4/324$ cells passing $r_{\alpha\beta} \ge 0.60$ and $0/324$ passing joint alpha--beta and gamma ordering ($r_{\alpha\beta}, r_{\gamma} \ge 0.60$; Figure~\ref{fig:closure}A). Maximum $r_{\alpha\beta}$ depends strongly on the reference electrode: $0.1673$ for unipolar infinity, $0.3584$ for a $200~\mu$m guide-tube reference, and $0.6850$ for a $0~\mu$m pia reference. Variance decomposition confirms that reference placement explains $\eta^2 = 0.6485$ of $r_{\alpha\beta}$ variance, exceeding kinetics ($\eta^2 = 0.0990$), targeting ($\eta^2 = 0.0608$), axial coupling ($\eta^2 = 0.0153$), and morphology ($\eta^2 = 0.0061$; Figure~\ref{fig:closure}B).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_v2_forward_lfp_closure.png}
+  \caption{\textbf{Forward LFP volume-conduction closure falsifies the point-neuron spectrolaminar motif.} \textbf{A}, Alpha--beta ($r_{\alpha\beta}$) and gamma ($r_{\gamma}$) laminar correlations across the RWS proxy (\texttt{PVE-KIN-1b}), \texttt{Route A}, \texttt{Node 0} primary-kernel replay, and \texttt{Node 0c} $324$-cell admissible factorial ($0/324$ pass joint criteria $r_{\alpha\beta}, r_{\gamma} \ge 0.60$; peak $r_{\alpha\beta}$ is gated by reference placement). \textbf{B}, Main-effect $\eta^2$ decomposition of $r_{\alpha\beta}$ showing reference dominance ($\eta^2 = 0.6485$).}
+  \label{fig:closure}
+\end{figure}
+
+\subsection{Layer 3: Interactive Two-Compartment Dynamics (\texttt{CL1 Tier 2})}
+To test whether interactive dendrosomatic coupling rescues the motif, we qualified an AdEx2Comp neuron model against eight single-neuron controls (\texttt{Q1}--\texttt{Q8}: exact somatic invariance at decoupling, $O(g_c^{-1})$ isopotential convergence, first-order passive impedance convergence, current conservation residual $7.56\times 10^{-11}$~pA, monotonic RMSE reduction, AdEx $f$--$I$ equivalence, nonzero targeting sensitivity, and zero-coupling negative control).
+
+In a $64$-run network sweep (\texttt{CL1 Tier 2}), interactive two-compartment dynamics fail to rescue the motif: $0/64$ recovery cells pass (\texttt{CL1\_T2\_NULL\_OR\_UNREPLICATED}). Shifting SST targeting from dendrite (\texttt{T0\_dend}) to soma (\texttt{T1\_soma}) lifts $200~\mu$m guide-tube $r_{\alpha\beta}$ by $+0.552$ (from $-0.605$ to $-0.046$). Although descriptive Shapley attribution splits this shift consistently into spatial expression versus endogenous dynamics ($55.7\%/44.3\%$ discovery; $58.8\%/41.2\%$ confirmation), conductance-based coupling $I_r(t) = g_r(t)[E_r - V(t)]$ renders source and expression pathways physically non-separable.
+
+\subsection{Layer 4: Compartment-Specific FF/FB Routing (\texttt{H\_CL1\_T3})}
+We next tested whether compartment-specific inter-laminar routing organizes band-limited communication across superficial ($S$), middle ($M$), and deep ($D$) populations (Figure~\ref{fig:t3}A--C).
+
+\paragraph{Stage 1 (Somatic FF routing).} Routing middle-to-superficial ($M \to S$, \texttt{x\_M\_S\_e\_*}) and middle-to-deep ($M \to D$, \texttt{x\_M\_D\_e\_*}) feedforward excitation to the soma amplifies gamma transfer $|G_{M\to S}|_{\gamma}$ by $4.98\times$ (\texttt{STAGE1\_FF\_ENHANCEMENT\_SUPPORTED}): $\Delta G_{\mathrm{FF},\gamma} = +0.2436$ ($0.0612 \to 0.3048$) and $\Delta \mathrm{DAI}_{\mathrm{MS},\gamma} = +0.9923$ ($p_{\mathrm{Holm}} = 0.015625$; Figure~\ref{fig:t3}A).
+
+\paragraph{Stage 2A (Dendritic SST shielding null).} Contrary to a dendritic shunting-shielding hypothesis, activating dendritic SST inhibition at $i_{\mathrm{som},S} = 700.0$~pA yields a null interaction (\texttt{STAGE2A\_NO\_SHIELDING\_INTERACTION\_NULL}): $I_{\log G_{\mathrm{FF}}} = -0.0381$ and $I_{\mathrm{DAI}_{\mathrm{MS}}} = +0.0761$ ($p_{\mathrm{Holm}} = 1.0$). Measured dendritic SST conductance increase ($\Delta g_{\mathrm{SST}} = +12.822$~nS) is fourfold smaller than the $80$~Hz capacitive susceptance $\omega C_d = 50.27$~nS (Figure~\ref{fig:t3}B), explaining why dendritic shunting cannot selectively gate gamma transfer.
+
+\paragraph{Stage 2B (Dendritic FB attenuation).} Routing superficial-to-middle ($S \to M$, \texttt{x\_S\_M\_e\_*}) and deep-to-middle ($D \to M$, \texttt{x\_D\_M\_e\_*}) feedback to apical dendrites (\texttt{B\_dend}, \texttt{fb\_comp=1}) relative to somatic feedback (\texttt{B\_soma}, \texttt{fb\_comp=0}) attenuates alpha--beta directional dominance $|G_{S\to M}|_{\alpha\beta}$ (\texttt{STAGE2B\_FB\_ATTENUATION\_NO\_DIPOLE\_FLIP}): $\Delta G_{\mathrm{FB},\alpha\beta} = -0.2159$ and $\Delta \mathrm{DAI}_{\mathrm{SM},\alpha\beta} = -0.6364$ ($p_{\mathrm{Holm}} = 0.0234375$), without reversing dipole polarity on $T_{I_{\mathrm{ax}},M \leftarrow r_S}(f)$ ($\cos_{\mathrm{flip},\alpha\beta} = +0.3034 > 0$; Figure~\ref{fig:t3}C).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_v2_cl1_t3_communication_and_residuals.png}
+  \caption{\textbf{Compartment-specific routing (\texttt{H\_CL1\_T3}) and exact LFP-closure residual dissection.} \textbf{A}, Stage~1 somatic FF routing ($M \to S, M \to D$) increases gamma transfer $4.98\times$ ($p_{\mathrm{Holm}} = 0.0156$). \textbf{B}, Stage~2A dendritic SST conductance ($\Delta g_{\mathrm{SST}} = +12.822$~nS) is dominated by $80$~Hz capacitive susceptance ($\omega C_d = 50.27$~nS), yielding no shielding interaction ($p_{\mathrm{Holm}} = 1.0$). \textbf{C}, Stage~2B dendritic FB ($S \to M, D \to M$) attenuates alpha--beta dominance ($p_{\mathrm{Holm}} = 0.0234$) without dipole inversion ($\cos = +0.3034$). \textbf{D}, Stage~2B exact closure ($\max \text{rel.\ err.} = 5.448\times 10^{-16}$) reveals superficial LFP dominance ($S$ share $53.0\%$--$86.0\%$) and a deep-layer peak at $z_{\mathrm{pk}} = +0.10$~mm vs.\ the $+0.30$~mm target.}
+  \label{fig:t3}
+\end{figure}
+
+\subsection{Layer 5: Exact Closure Dissection and Paper-2 Boundary}
+Two-part dissection of \texttt{Stage 2B} isolates why neither $180^\circ$ dipole inversion nor the deep alpha--beta motif is recovered (Figure~\ref{fig:t3}D). In Part~A ($M$-layer axial-current transfer projections \texttt{proj\_pA\_per\_Hz} in \texttt{A0\_Bsoma\_C0}), dendritic AMPA projection ($+792254.22$~pA/Hz) outweighs somatic AMPA ($-77351.15$~pA/Hz) by an order of magnitude, preventing a $180^\circ$ axial dipole flip. In Part~B (exact laminar LFP closure, \texttt{max\_lfp\_closure\_rel\_err} $= 5.448\times 10^{-16}$), superficial population $S$ accounts for $53.0\%$--$86.0\%$ of the $200~\mu$m guide-tube LFP variance, and the best laminar alpha--beta correlation reaches $r_{\alpha\beta} = +0.2186$, with deep population $D$ peaking at $z_{\mathrm{pk}} = +0.10$~mm rather than the empirical target $z = +0.30$~mm. Recovering deep-peaking alpha--beta motifs requires multi-compartment apical dipole geometry and inverted soma--dendrite return pathways (\texttt{H\_CL1\_T4}), which constitute a distinct structural hypothesis reserved for a follow-on study.
+
+\section{Discussion}
+Five layers of causal testing establish three conclusions. First, RWS LFP proxies overstate spectrolaminar correspondence by omitting transmembrane return currents and reference geometry; enforcing physical current conservation collapses point-neuron $r_{\alpha\beta}$ from $0.8595$ to $-0.6661$ and places $64.85\%$ of variance in the reference electrode. Second, interactive two-compartment coupling alone does not rescue the motif ($0/64$ recovery cells), and conductance-based dynamics prevent separating source generation from extracellular expression. Third, compartment-specific routing is functionally asymmetric: somatic FF drive selectively boosts gamma transfer ($4.98\times$), whereas dendritic SST shunting is capacitively bypassed at $80$~Hz and dendritic FB weakens alpha--beta dominance.
+
+Two scope boundaries apply. First, consistent with \texttt{OPEN-80}, all analytical transfer expressions and synaptic models treat inter-laminar conduction as an effective synaptic delay approximation ($2.0$~ms in point-neuron E0; AdEx2Comp does not model physical axonal conduction delays, vs.\ $1$--$3$~ms empirical laminar axonal delays). Second, endogenous ephaptic coupling \citep{Anastassiou2011} (\texttt{EPH-1}) remains unresolved and deprioritized pending susceptibility calibration, and \texttt{H\_CL1\_T4} deep-layer dipole geometry is deferred to Paper~2.
+
+\section{Methods}
+All network models are implemented in \texttt{jomission} \citep{Jomission} and \texttt{JaxFNE} \citep{JaxFNE} using two-compartment AdEx2Comp neurons ($C_s, C_d, g_c$) with exponential/bi-exponential AMPA and $\mathrm{GABA_A}$ synapses and an effective uniform synaptic delay approximation (\texttt{OPEN-80}; $2.0$~ms in E0, no physical axonal conduction delay in AdEx2Comp). Forward LFP is computed from conservation-closed somatic and dendritic transmembrane currents via line/point-source kernels \citep{Einevoll2013,Hagen2016} under three references (\texttt{unipolar\_inf}, \texttt{ref\_guide\_tube\_200um}, \texttt{ref\_pia\_0um}). Statistical inference uses paired non-parametric tests with Holm--Bonferroni correction ($\alpha = 0.05$) across independent seeds.
+
+\section*{Data and Code Availability}
+\texttt{[OWNER\_METADATA\_PENDING: repository archive DOIs, funding, acknowledgments, and author contributions]}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

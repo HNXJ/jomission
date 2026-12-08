@@ -1,0 +1,42 @@
+{
+ "schema": "jomission.fixation_boat_receipt_audit.v1",
+ "zero_new_simulations": true,
+ "held_out_seed_2026_touched": false,
+ "live_sha256": {
+  "criteria_v1_frozen.md": "d57fd9810732945e8f592e88e65fccf1b65b894e737ac1ed0f745e46a44037ee",
+  "criteria_v2.md": "2b610a9bfceda99f783f5256219338a26b7efb752bb7e0297c26d7bd86fbd401",
+  "dev100_model.py": "233a263f09d7c6fa02430451ef7266ded5f1cb034597ddf6938ecbfa33d84a80",
+  "dev100_closed_loop.py": "0b84388b23527d1fd23e7f54ba9876361648abbc64e5ec6c930a685d565715e3",
+  "dev100_v2.py": "fe29aecb4ddacac21b13c02d883fc2079471ef7b85c31ae574b4d9aa547b36ea"
+ },
+ "dev100_v1_checks": {
+  "P1_pass_count": 20,
+  "N1_pass_count": 0,
+  "T05_pass_count": 20,
+  "R1_pass": true,
+  "R2_pass": false,
+  "R3_pass": true,
+  "R4_pass": false,
+  "R2_E_mean_hz": 250.0,
+  "R4_max_hz": 325.0
+ },
+ "dev100_v2_resting_audit": {
+  "n_files": 15,
+  "git_head_counts": {
+   "MISSING": 15
+  },
+  "r2_pass_count": 0,
+  "r4_pass_count": 0
+ },
+ "v0_regression": {
+  "v0_exact_reported": true,
+  "start00_bitwise_equal_v1_vs_v2": true,
+  "v0_log_records_jaxfne_sha": false
+ },
+ "provenance_defects_flagged": {
+  "mixed_resting_git_heads": false,
+  "v0_log_missing_engine_sha": true,
+  "dev100_closed_loop_sha_drifted_from_v1_receipt": true,
+  "ex28_10neuron_raw_receipts_absent_from_repo": true
+ }
+}

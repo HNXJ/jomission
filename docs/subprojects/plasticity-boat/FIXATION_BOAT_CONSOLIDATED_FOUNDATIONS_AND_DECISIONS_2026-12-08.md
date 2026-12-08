@@ -1,0 +1,59 @@
+# Fixation / Plasticity Boat: Consolidated Mathematical Foundations, Receipt Audit & Owner Decision Packet (2026-12-08)
+
+**Status:** `ZERO_SIMULATION_FOUNDATION_COMPLETE / AWAITING_OWNER_DECISIONS`  
+**Code & Tests:** [env.py](file:///mnt/d/repos/_jomission_clone_2/jomission/fixation_boat/env.py), [stats.py](file:///mnt/d/repos/_jomission_clone_2/jomission/fixation_boat/stats.py), [test_fixation_boat_env.py](file:///mnt/d/repos/_jomission_clone_2/tests/test_fixation_boat_env.py) (`6 passed`, dev `seed 2025` only, held-out `seed 2026` untouched).  
+**Receipt Audit:** [audit_fixation_boat_receipts.py](file:///mnt/d/repos/_jomission_clone_2/scripts/audit_fixation_boat_receipts.py), [receipt_integrity_audit.json](file:///mnt/d/repos/_jomission_clone_2/results/fixation_boat/receipt_integrity_audit.json).
+
+---
+
+## 1. Exact Mathematical Foundations (`DERIVED` & Numerically Verified)
+
+### 1.1 Restoring-Force Confound Theorem (`B03 / B09 / B10`)
+For the 2D boat plant $\ddot{p} + \beta\dot{p} + K p = a(t)$ with passive restoring stiffness $K > 0$, damping $\beta > 0$, zero neural control $a(t) \equiv 0$, initial radius $r(0) = r_0$, and $\dot{p}(0) = 0$:
+- The Lyapunov energy $V(p, v) = \frac{1}{2}\|v\|^2 + \frac{K}{2}\|p\|^2$ satisfies $\dot{V} = -\beta\|v\|^2 \le 0$, proving global asymptotic convergence to $(0, 0)$ with zero neural control.
+- At the reported browser-artifact parameter $(K=1.0,\ \beta=2.0,\ r_0=5.0)$, the system is critically damped ($\lambda = -1$), giving the closed-form trajectory:
+  $$r(t) = 5(1 + t)e^{-t} \implies r(20\text{ s}) = 105\,e^{-20} = 2.164 \times 10^{-7}.$$
+- **Consequence:** Any nonzero $K > 0$ invalidates fixation acquisition or occupancy as evidence of learned control unless paired against matched zero-drive and $K = 0$ ablation controls (`test_passive_restoring_force_confound_matches_analytic`).
+
+### 1.2 Case 1 / Case 3 Observability-Symmetry Theorem (`B05`)
+Let $g_{\mathrm{Case1}}(x,y) = (|x|, |y|)$ and $g_{\mathrm{Case3}}(x,y) = \sqrt{x^2+y^2}$. Both encoders are strictly invariant under antipodal reflection $(x, y) \mapsto (-x, -y)$. Consequently, for **any** memoryless static policy $a = \pi(g(p))$ and any antipodal pair $\{p, -p\}$:
+$$\langle a(p), \hat{p} \rangle + \langle a(-p), -\hat{p} \rangle = \langle \pi(g(p)) - \pi(g(p)), \hat{p} \rangle = 0.$$
+Thus any memoryless controller has identically zero mean radial restoring force across isotropic starts (`test_case1_case3_observability_symmetry_null`), proving that `Case 1` and `Case 3` strictly require history/recurrence/exploration to acquire fixation, motivating the `Case 2 -> Case 1 -> Case 3` ablation ladder.
+
+---
+
+## 2. Read-Only Receipt Integrity Audit (`OBSERVED`)
+
+From [receipt_integrity_audit.json](file:///mnt/d/repos/_jomission_clone_2/results/fixation_boat/receipt_integrity_audit.json):
+- **Verified Frozen Specs & `dev100` v1:** `criteria_v1_frozen.md` (`d57fd981...`), `criteria_v2.md` (`2b610a9b...`), `dev100_model.py` (`233a263f...`). `P1 = 20/20`, `N1 = 0/20`, `T05 = 20/20`; `R1` PASS (`0.0 Hz`), `R2` FAIL (`E = 250.0 Hz`), `R3` PASS (`297.5 Hz`), `R4` FAIL (`325.0 Hz`).
+- **V0 Regression:** `start_00` in `v1` and `v2` is bitwise-identical (`600` errors, `601` positions), **but** `V0_source_0.5.9.log` records no `jaxfne` git SHA (`G6`), `dev100_closed_loop.py` SHA (`0b84388b...`) drifted from the `v1` receipt post-migration, and 10-neuron `EX-28` raw receipts live outside tracked paths.
+
+---
+
+## 3. Concrete Transfer Map from `JaxFNE v0.5.13` & `LANSA`
+
+1. **`JaxFNE` `dev@36164e0d` (`v0.5.13`, pending `D1` pin ruling):**
+   - `jaxfne/paradigm.py:954-1196` already merges `SailorConfig`, `sailor_step`, `sailor_decode`, `sailor_neural_rollout`.
+   - `jaxfne/hdp_rule.py` provides native JIT/CUDA-verified `eligibility_trace_gain` (`:497-533`, scaffold for `S4–S7`), `trace_stdp`/`trace_ltp`/`trace_ltd` (`:536-656`, scaffold for `S8`), and `superpose_hdp_rules` (`:659-833`).
+2. **LANSA `H_CL1_T3` Discipline:** Adopt pre-execution seal + synthetic positive/negative oracles + `V0–V3` visualization contract + paired Holm inference before any confirmatory `seed 2026` run.
+
+---
+
+## 4. Prospective 100-Point Quality Rubric (`PROPOSED`, Freeze Before Confirmatory Runs)
+
+- **Scientific validity (40):** positive, zero-drive, and `K=0` restoring-force controls pass (`15`); pre-registered estimand & falsifiers (`15`); competing explanations & limitations (`10`).
+- **Evidence & reproducibility (35):** hashed receipts + pinned `jaxfne` SHA (`15`); held-out `seed 2026` single-use purity (`10`); negative/null results preserved (`10`).
+- **Manuscript quality (25):** bioRxiv narrative & Methods (`10`); `V0–V3` + main/supplement figures (`10`); clean build & metadata (`5`). Hard-gate caps (`DEFECT <= 49`, `UNKNOWN <= 89`, `UNKNOWN = 0` points).
+
+---
+
+## 5. Consolidated Single-Turn Owner Decision Table (`OPEN-82`)
+
+| ID | Decision Needed from Hamm | Ranked Options (Recommended First) | Blocks |
+|---|---|---|---|
+| **`B01 / B02`** | Reconcile `Plasticity Boat` (`B01_decision.md` 8-strategy competition) vs `Solmind Fixation Boat` (2000 ms ITI + `[-10,10]^2` + `Case 2/1/3` + `V1->V4->FEF`) vs `FXS` vs `DMS` | **(1) Unified 2-stage paper:** Stage A = Fixation Boat `Case 2/1/3` + ITI with `V1->V4->FEF`; Stage B = `S1–S8` competition on the qualified sensor; **(2)** Keep `Plasticity Boat` `100`-neuron only; **(3)** Two separate papers | Confirmatory runs & manuscript skeleton |
+| **`B03`** | Passive restoring force `K` | **(1) `K = 0.0` baseline** (pure neural control; optional `K > 0` sensitivity control only) | `B09/B10` |
+| **`B04`** | Active-trial completion duration & timeout | **(1) `active_duration_s = 1.0 s` (`50` steps), acquisition timeout `10.0 s`** | State machine freeze |
+| **`O-8 / O-9`** | `dev-100` `g_d` saturation & sum-vs-mean decoder | **(1) Retire `dev-100` v1/v2 (`g_d=24`) and calibrate `g_d` (`~4`) + mean decoder (`kappa`)** under `criteria_v3` before `S1–S8` | `PB-DEV100-V2-VALIDATION` |
+| **`U4–U7 / E5`** | `O-6` statistical details (`distinct_mode`, `stream_mode`, `tie_order`) & `S4–S8` params (`contract §13`, `S8` STDP) | **(1) `exact_counts`, `fresh_per_contrast`, `stable` tie order; use `JaxFNE v0.5.13` `trace_stdp` defaults for `S8`** | `O-6` freeze |
+| **`D1`** | Engine pin for Boat | **(1) Pin `JaxFNE >= 0.5.13` (`36164e0d`) for Boat lineage** (keeping LANSA `0.5.8` / `3153d973` separate) | `SailorConfig` & HDP rules |

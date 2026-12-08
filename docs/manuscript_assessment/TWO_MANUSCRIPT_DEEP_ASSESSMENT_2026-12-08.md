@@ -1,0 +1,74 @@
+# Jomission Two-Manuscript Deep Scientific Assessment (2026-12-08)
+
+**Scope:** Independent scientific and programme-maturity assessment of Jomission's two manuscript objectives — **LANSA** (frozen `paper/jomission_lansa/main.pdf` vs. candidate `paper/jomission_lansa_v2/main.pdf`) and **Fixation / Plasticity Boat** — covering Phases 1–4, with explicit preserved holds.
+
+---
+
+## 1. Phase 1 — Independent 100-Point Scientific Rubric & Programme Maturity
+
+### 1.1 LANSA Manuscript Comparison (Frozen `b34caa5` vs. Candidate `v2`)
+
+| Dimension | Max | Frozen `b34caa5` | Candidate `v2` | Basis / Key Findings |
+|---|---:|---:|---:|---|
+| 1. Scientific question, motivation and significance | 10 | 7.5 | 9.0 | `v2` frames the RWS-vs-closure falsification and compartment-specific routing hypothesis cleanly without overselling. |
+| 2. Novelty and scientific contribution | 10 | 6.0 | 8.5 | `v2` integrates all 5 causal layers (`E0 -> Route A -> Node 0 -> 0b -> 0c -> CL1 T2 -> H_CL1_T3 -> Stage 2B dissection`), whereas `b34caa5` had 0/10 of the `2026-12-06..08` results. |
+| 3. Mathematical and biophysical rigor | 15 | 7.0 | 13.0 | `v2` enforces closed forward LFP (`max_lfp_closure_rel_err = 5.448e-16`), physical non-separability $I_r(t) = g_r(t)[E_r - V(t)]$, capacitive susceptance $\omega C_d = 50.27$ nS vs $\Delta g_{\mathrm{SST}} = +12.822$ nS, and `OPEN-80` delay approximation label; `b34caa5` mislabeled $\phi$ colorbars (`source/sink`) and omitted `L_+` `0.267`. |
+| 4. Experimental design and mechanistic identification | 15 | 6.5 | 12.5 | `v2` reports `324`-cell `Node 0c` factorial, `Q1–Q8` + `CL1 T2` (`64` runs), `Stage 1` ($M\to S/D$), `Stage 2A` ($700$ pA), and `Stage 2B` ($S/D\to M$) with exact anatomical polarity and residual dissection. |
+| 5. Results, empirical correspondence and evidential strength | 15 | 6.0 | 12.0 | `v2` honestly reports `0/324` joint `Node 0c` pass, `0/64` `CL1 T2` recovery, and `Stage 2B` `S` share `53.0%–86.0%` (`D` `z_pk = +0.10 mm` vs `+0.30 mm`); `b34caa5` framed falsified RWS `r_ab = 0.83–0.86` as primary evidence. |
+| 6. Robustness, controls, statistics and uncertainty | 10 | 5.0 | 8.0 | `v2` reports Holm-Bonferroni corrected `p_holm` (`0.015625`, `1.0`, `0.0234375`) and non-parametric paired tests; `b34caa5` relied on hardcoded prose checks (`verify_lansa_m3.py`) and had missing `tab:records` hashes. |
+| 7. Figures, architecture diagrams and visual explanation | 10 | 4.5 | 8.5 | `v2` uses two clean, overlap-free (`check_text_overlaps == 0`) summary figures verified on rendered PDF pages; `b34caa5` had Fig 2 right-margin clipping (Panels C & F), Fig S1 `(kd: agent choice)` / `..._details.md`, and Fig 8 unlettered panels. |
+| 8. Clarity, prose quality and scientific precision | 10 | 4.5 | 8.5 | `v2` removes all `SOM` (`PV/SOM` at `results.tex:559`) and `agent choice` (24x in Table S4) leaks and resolves `1:1` citations; `b34caa5` had 15/46 uncited `refs.bib` entries. |
+| 9. Reproducibility, provenance and artifact integrity | 5 | 2.5 | 3.5 | `v2` adds `verify_lansa_v2_m3.py` (with planted-mutant tests) directly parsing `.tex` tokens against hashed JSONs; retains `[OWNER_METADATA_PENDING]` stage-13 placeholders (affiliations, ORCIDs, DOIs). |
+| **Total** | **100** | **49.5** | **83.5** | Frozen `b34caa5` is additionally capped at **49/100** under repo `quality_rubric.md` due to M2/M3/M4/M5 DEFECTs (`98.0/100` on `a7d10c9` is superseded). |
+
+*LANSA Programme Maturity:* **85/100** (all 5 causal layers executed, hashed, and independently verified; remaining gap is Paper-2 `H_CL1_T4` multi-compartment apical dipole geometry and owner stage-13 metadata).
+
+### 1.2 Fixation / Plasticity Boat Assessment
+
+| Artifact / Stage | Score (/100) | Classification | Basis |
+|---|---:|---|---|
+| **BioRxiv Manuscript** | **4/100** | `UNKNOWN / NOT_SCORABLE` | No manuscript source, figures, or empirical results exist; four colliding design tracks (`Plasticity Boat` B01 `2026-11-25`, `Solmind` `Case 2/1/3` + `2000 ms` ITI, `FXS`, `DMS`). |
+| **Programme Maturity (Pre-Audit)** | **26/100** | Early scaffolding | `BOAT_K` absent from repo (`5(1+t)e^{-t} = 2.164e-7` at `t=20s, beta=2, K=1`), `dev100` `R2/R4` saturation (`250/325 Hz`), `S2–S8` unimplemented, `V0_pinned_0.5.8` missing `SailorConfig`. |
+| **Programme Maturity (Post Zero-Sim Foundation)** | **42/100** | Qualified zero-sim foundation | `jomission/fixation_boat/{env,stats}.py` (`6/6` tests passing, `seed 2025` only), `audit_fixation_boat_receipts.py` (`R1/R3` pass, `R2/R4` fail, `start00` bitwise equality), Restoring-Force & Case 1/3 Symmetry Theorems, `JaxFNE v0.5.13` (`36164e0d`) unblocking `SailorConfig` + `eligibility_trace_gain` + `trace_stdp` + `superpose_hdp_rules`. |
+
+---
+
+## 2. Phase 2 — LANSA 5-Layer Reconciliation & `H_CL1_T4` Disposition
+
+1. **Layer 1 (`E0` / `PVE-KIN-1b`):** Point-neuron RWS proxy achieves `r_ab = 0.8595`, `r_gm = 0.3651` (`Ref` `tier3_Lminus_s015`); `A1_tau4p5_Q40` `L_-` gives `r_gm = 0.576` vs `L_+` `0.267` (`< W1 0.394`).
+2. **Layer 2 (`Route A -> Node 0 -> 0b -> KTM -> 0c`):** Closed forward LFP collapses `Route A` (`r_ab = 0.1434`, `r_gm = 0.1672`) and inverts `Node 0` (`r_ab = -0.6661`, `r_gm = 0.3768`). Across `324` admissible `Node 0c` configurations, `4/324` pass `r_ab >= 0.60` and `0/324` pass joint criteria; `max r_ab` is gated by reference (`unipolar_inf = 0.1673`, `ref_guide_tube_200um = 0.3584`, `ref_pia_0um = 0.6850`), with ANOVA $\eta^2$: `R_reference = 0.6485`, `K_kinetics = 0.0990`, `T_targeting = 0.0608`, `G_axial = 0.0153`, `M_morphology = 0.0061`.
+3. **Layer 3 (`CL1 Tier 1 & Tier 2`):** Single-neuron AdEx2Comp passes `Q1–Q8` (conservation residual `7.56e-11` pA). In `64` network runs, `0` recovery cells pass (`CL1_T2_NULL_OR_UNREPLICATED`); `T0_dend -> T1_soma` lifts `gt200 r_ab` by `+0.552` (`-0.605 -> -0.046`), with descriptive Shapley attribution (`55.7%/44.3%` discovery, `58.8%/41.2%` confirmation) physically non-separable due to $I_r(t) = g_r(t)[E_r - V(t)]$.
+4. **Layer 4 (`H_CL1_T3` Stage 1 / 2A / 2B):**
+   - `Stage 1`: Somatic FF routing ($M\to S, M\to D$) yields `STAGE1_FF_ENHANCEMENT_SUPPORTED` ($\Delta G_{\mathrm{FF},\gamma} = +0.2436$, `4.98x`, `0.0612 -> 0.3048`; $\Delta \mathrm{DAI}_{\mathrm{MS},\gamma} = +0.9923$; `p_holm = 0.015625`).
+   - `Stage 2A`: Dendritic SST at `700.0` pA yields `STAGE2A_NO_SHIELDING_INTERACTION_NULL` ($I_{\log G_{\mathrm{FF}}} = -0.0381$, $I_{\mathrm{DAI}_{\mathrm{MS}}} = +0.0761$, `p_holm = 1.0`), explained by $\Delta g_{\mathrm{SST}} = +12.822$ nS $\ll \omega C_d = 50.27$ nS at `80` Hz.
+   - `Stage 2B`: Dendritic FB ($S\to M, D\to M$) vs somatic FB yields `STAGE2B_FB_ATTENUATION_NO_DIPOLE_FLIP` ($\Delta G_{\mathrm{FB},\alpha\beta} = -0.2159$, $\Delta \mathrm{DAI}_{\mathrm{SM},\alpha\beta} = -0.6364$, `p_holm = 0.0234375`, `Cos_Dipole_Flip_ab = +0.3034 > 0`).
+5. **Layer 5 (`Stage 2B` Residual Dissection & `H_CL1_T4` Paper-2 Disposition):**
+   - **Part A:** In `A0_Bsoma_C0`, `M`-layer `AMPA_dend` axial projection (`+792254.22` pA/Hz) outweighs `AMPA_soma` (`-77351.15` pA/Hz), preventing a $180^\circ$ dipole flip.
+   - **Part B:** Exact LFP closure (`max_lfp_closure_rel_err = 5.448e-16`) shows `S` accounts for `53.0%–86.0%` of `gt200` variance; `max r_ab = +0.2186`, with `D` peaking at `z_pk = +0.10 mm` rather than `PROTO_ab +0.30 mm`.
+   - **Disposition:** **`H_CL1_T4` belongs in Paper 2**, not Paper 1 (`v2`), because recovering deep-peaking alpha--beta motifs requires multi-compartment apical dipole geometry and inverted return pathways beyond the two-compartment `AdEx2Comp` scope of Paper 1.
+
+---
+
+## 3. Phase 3 — Fixation / Plasticity Boat Foundation Summary
+
+Consolidated in [FIXATION_BOAT_CONSOLIDATED_FOUNDATIONS_AND_DECISIONS_2026-12-08.md](file:///mnt/d/repos/_jomission_clone_2/docs/subprojects/plasticity-boat/FIXATION_BOAT_CONSOLIDATED_FOUNDATIONS_AND_DECISIONS_2026-12-08.md):
+- **Environment & Stats (`jomission/fixation_boat/{env,stats}.py`):** Bounded `[-10, 10]^2` state space, trapezoidal plant (`restoring_k = 0.0`), `2000 ms` ITI, `Case 2/1/3` encoders, analytic PD/zero/shuffled controllers, paired-bootstrap + Holm engine (`U4/U5/U7`), `6/6` tests passing (`seed 2025` only; held-out `seed 2026` untouched).
+- **Receipt Audit (`results/fixation_boat/receipt_integrity_audit.json`):** `P1 = 20/20`, `N1 = 0/20`, `T05 = 20/20`, `R1_pass = true`, `R2_pass = false`, `R3_pass = true`, `R4_pass = false`, `start00_bitwise_equal_v1_vs_v2 = true`; flags missing `V0` engine SHA, `dev100_closed_loop.py` drift, and missing `EX-28` 10-neuron raw receipts.
+- **Theorems & JaxFNE Unblock:** Proves Restoring-Force & Case 1/3 Symmetry Theorems; maps `JaxFNE v0.5.13` (`36164e0d`) primitives (`SailorConfig`, `eligibility_trace_gain`, `trace_stdp`, `superpose_hdp_rules`) for post-authorization runs.
+
+---
+
+## 4. Phase 4 — Ordered Completion Paths & Preserved Holds
+
+### 4.1 LANSA Completion Path
+1. Owner reviews `paper/jomission_lansa_v2/main.pdf` and authorizes superseding frozen `paper/jomission_lansa/main.pdf` (`OPEN-81`).
+2. Owner supplies stage-13 metadata (`[OWNER_METADATA_PENDING]`: affiliations, ORCIDs, corresponding author, archive DOIs, funding/acknowledgments).
+3. Reserve `H_CL1_T4` (multi-compartment deep apical dipole geometry) for Paper 2 (`OPEN-82`).
+
+### 4.2 Fixation / Plasticity Boat Completion Path
+1. Owner resolves the consolidated decision table (`B01–B05/O-6/O-8/O-9/U4–U7/E5/D1` in `OPEN-83`).
+2. Implement `S2–S8` on `JaxFNE v0.5.13` (`36164e0d`), generate `V0/V1` + `dev` runs (`seed 2025` family), and evaluate held-out `seed 2026` only under explicit sealed pre-execution authorization.
+3. Draft bioRxiv manuscript from sealed `S2–S8` receipts and visual contract `V0–V3`.
+
+### 4.3 Preserved Holds (Unchanged)
+- `H_CL1_T4` execution, `Auth C`, `GEOM-R2`, `PVE-KIN-2`, `EPH-2`, Fixation held-out `seed 2026`, frozen `paper/jomission_lansa/main.pdf` (`abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4`), and `main` branch push.

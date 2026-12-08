@@ -16,20 +16,24 @@
 | 4. Experimental design and mechanistic identification | 15 | 6.5 | 12.5 | `v2` reports `324`-cell `Node 0c` factorial, `Q1–Q8` + `CL1 T2` (`64` runs), `Stage 1` ($M\to S/D$), `Stage 2A` ($700$ pA), and `Stage 2B` ($S/D\to M$) with exact anatomical polarity and residual dissection. |
 | 5. Results, empirical correspondence and evidential strength | 15 | 6.0 | 12.0 | `v2` honestly reports `0/324` joint `Node 0c` pass, `0/64` `CL1 T2` recovery, and `Stage 2B` `S` share `53.0%–86.0%` (`D` `z_pk = +0.10 mm` vs `+0.30 mm`); `b34caa5` framed falsified RWS `r_ab = 0.83–0.86` as primary evidence. |
 | 6. Robustness, controls, statistics and uncertainty | 10 | 5.0 | 8.0 | `v2` reports Holm-Bonferroni corrected `p_holm` (`0.015625`, `1.0`, `0.0234375`) and non-parametric paired tests; `b34caa5` relied on hardcoded prose checks (`verify_lansa_m3.py`) and had missing `tab:records` hashes. |
-| 7. Figures, architecture diagrams and visual explanation | 10 | 4.5 | 8.5 | `v2` uses two clean, overlap-free (`check_text_overlaps == 0`) summary figures verified on rendered PDF pages; `b34caa5` had Fig 2 right-margin clipping (Panels C & F), Fig S1 `(kd: agent choice)` / `..._details.md`, and Fig 8 unlettered panels. |
+| 7. Figures, architecture diagrams and visual explanation | 10 | 4.5 | 8.5 | `v2` uses three clean, overlap-free (`check_text_overlaps == 0`) summary figures verified on rendered PDF pages; `b34caa5` had Fig 2 right-margin clipping (Panels C & F), Fig S1 `(kd: agent choice)` / `..._details.md`, and Fig 8 unlettered panels. |
 | 8. Clarity, prose quality and scientific precision | 10 | 4.5 | 8.5 | `v2` removes all `SOM` (`PV/SOM` at `results.tex:559`) and `agent choice` (24x in Table S4) leaks and resolves `1:1` citations; `b34caa5` had 15/46 uncited `refs.bib` entries. |
 | 9. Reproducibility, provenance and artifact integrity | 5 | 2.5 | 3.5 | `v2` adds `verify_lansa_v2_m3.py` (with planted-mutant tests) directly parsing `.tex` tokens against hashed JSONs; retains `[OWNER_METADATA_PENDING]` stage-13 placeholders (affiliations, ORCIDs, DOIs). |
-| **Total** | **100** | **49.5** | **83.5** | Frozen `b34caa5` is additionally capped at **49/100** under repo `quality_rubric.md` due to M2/M3/M4/M5 DEFECTs (`98.0/100` on `a7d10c9` is superseded). |
+| **Total (Raw 9-Dim Sum)** | **100** | **49.5** | **83.5** | Raw weighted rubric sum before hard-defect cap. |
+| **Canonical Final Score** | **100** | **49** | **83.5** | Frozen `b34caa5` is **capped at 49/100** under repo `quality_rubric.md` due to M2/M3/M4/M5 DEFECTs (`98.0/100` on `a7d10c9` is superseded). |
 
 *LANSA Programme Maturity:* **85/100** (all 5 causal layers executed, hashed, and independently verified; remaining gap is Paper-2 `H_CL1_T4` multi-compartment apical dipole geometry and owner stage-13 metadata).
 
 ### 1.2 Fixation / Plasticity Boat Assessment
 
-| Artifact / Stage | Score (/100) | Classification | Basis |
-|---|---:|---|---|
-| **BioRxiv Manuscript** | **4/100** | `UNKNOWN / NOT_SCORABLE` | No manuscript source, figures, or empirical results exist; four colliding design tracks (`Plasticity Boat` B01 `2026-11-25`, `Solmind` `Case 2/1/3` + `2000 ms` ITI, `FXS`, `DMS`). |
+*Rule:* An unbuilt manuscript is never assigned a numerical scientific quality score; **Manuscript Completion** and **Programme Maturity** are scored separately.
+
+| Artifact / Stage | Score | Classification | Basis |
+|---|---|---|---|
+| **BioRxiv Manuscript** | **NOT SCORABLE (`N/A`)** | `0% manuscript completion` | No manuscript source, figures, or empirical results exist; four colliding design tracks (`Plasticity Boat` B01 `2026-11-25`, `Solmind` `Case 2/1/3` + `2000 ms` ITI, `FXS`, `DMS`). |
 | **Programme Maturity (Pre-Audit)** | **26/100** | Early scaffolding | `BOAT_K` absent from repo (`5(1+t)e^{-t} = 2.164e-7` at `t=20s, beta=2, K=1`), `dev100` `R2/R4` saturation (`250/325 Hz`), `S2–S8` unimplemented, `V0_pinned_0.5.8` missing `SailorConfig`. |
-| **Programme Maturity (Post Zero-Sim Foundation)** | **42/100** | Qualified zero-sim foundation | `jomission/fixation_boat/{env,stats}.py` (`6/6` tests passing, `seed 2025` only), `audit_fixation_boat_receipts.py` (`R1/R3` pass, `R2/R4` fail, `start00` bitwise equality), Restoring-Force & Case 1/3 Symmetry Theorems, `JaxFNE v0.5.13` (`36164e0d`) unblocking `SailorConfig` + `eligibility_trace_gain` + `trace_stdp` + `superpose_hdp_rules`. |
+| **Programme Maturity (Post Zero-Sim Foundation)** | **42/100** | Qualified zero-sim foundation | `jomission/fixation_boat/{env,stats}.py` (`6/6` tests passing, `seed 2025` only), `audit_fixation_boat_receipts.py` (`R1/R3` pass, `R2/R4` fail, `start00` bitwise equality), Restoring-Force & Case 1/3 Symmetry Theorems, `JaxFNE v0.5.13` (`36164e0d`) unblocking `SailorConfig`. |
+| **Programme Maturity (Post Chen 2023 Anatomy + JaxFNE Transfer)** | **48/100** | Anatomically constrained foundation | Added Chen et al. (2023) `mmc5.xlsx` (`CC BY 4.0`) + `monkey_f001` (`n=1`) area/laminar compositions across `V1 -> V4 -> LIP -> 8Ad/8Av -> 46d/46v` ([CHEN2023_ANATOMICAL_AUDIT_AND_REFINEMENTS_2026-12-08.md](file:///mnt/d/repos/_jomission_clone_2/docs/anatomy/CHEN2023_ANATOMICAL_AUDIT_AND_REFINEMENTS_2026-12-08.md)) and transferred `jaxfne/anatomy_chen2023.py` (`3/3` tests passing); `seed 2026` locked. |
 
 ---
 

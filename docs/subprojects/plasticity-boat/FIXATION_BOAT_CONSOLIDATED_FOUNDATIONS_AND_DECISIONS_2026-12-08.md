@@ -47,7 +47,7 @@ From [receipt_integrity_audit.json](file:///mnt/d/repos/_jomission_clone_2/resul
 
 ---
 
-## 5. Consolidated Single-Turn Owner Decision Table (`OPEN-82`)
+## 5. Consolidated Single-Turn Owner Decision Table (`OPEN-83`)
 
 | ID | Decision Needed from Hamm | Ranked Options (Recommended First) | Blocks |
 |---|---|---|---|
@@ -57,3 +57,12 @@ From [receipt_integrity_audit.json](file:///mnt/d/repos/_jomission_clone_2/resul
 | **`O-8 / O-9`** | `dev-100` `g_d` saturation & sum-vs-mean decoder | **(1) Retire `dev-100` v1/v2 (`g_d=24`) and calibrate `g_d` (`~4`) + mean decoder (`kappa`)** under `criteria_v3` before `S1–S8` | `PB-DEV100-V2-VALIDATION` |
 | **`U4–U7 / E5`** | `O-6` statistical details (`distinct_mode`, `stream_mode`, `tie_order`) & `S4–S8` params (`contract §13`, `S8` STDP) | **(1) `exact_counts`, `fresh_per_contrast`, `stable` tie order; use `JaxFNE v0.5.13` `trace_stdp` defaults for `S8`** | `O-6` freeze |
 | **`D1`** | Engine pin for Boat | **(1) Pin `JaxFNE >= 0.5.13` (`36164e0d`) for Boat lineage** (keeping LANSA `0.5.8` / `3153d973` separate) | `SailorConfig` & HDP rules |
+
+---
+
+## 6. Chen et al. (2023) Anatomical Constraints & GDSS Audit (2026-12-08)
+
+- **Manuscript vs. Programme Separation:** Fixation bioRxiv manuscript quality is **`NOT SCORABLE (N/A; 0% manuscript completion)`**; Programme Maturity is **48/100** following the Chen et al. (2023) anatomical audit (`CHEN2023_ANATOMICAL_AUDIT_AND_REFINEMENTS_2026-12-08.md`).
+- **GDSS Audit of JaxFNE Scaffolds:** `jaxfne/builders.py` (`L1 50% E`, `L6 0% PV`) and `jaxfne/_construct_population.py` (`L1 75% E`, `L4 25% E`, `L6 10% E / 50% VIP`) are contradicted by Chen et al. (2023) `mmc5.xlsx` (`E = 80.19%–87.90%` across 143 regions; `VIP_total = 1.76%–2.95%` of neurons; substantial `PV` in `L5/L6`).
+- **Transferred Area Constraints (`jaxfne/anatomy_chen2023.py`):** Provides normalized `CC BY 4.0` `mmc5.xlsx` compositions for the Fixation hierarchy `V1` (`87.90% E`, `4.07% PV`, `4.26% SST`, `1.76% VIP`) → `V4` (`85.84% E`, `4.05% PV`, `5.03% SST`, `2.35% VIP`) → `LIPd` (`84.67% E`, `4.24% PV`, `5.21% SST`, `2.57% VIP`) → FEF `8Ad/8Av` (`83.88%/83.63% E`, `4.97%/4.92% PV`, `5.02%/5.00% SST`, `0.322%/0.327% CHC`) → dlPFC `46d/46v` (`85.17%/85.29% E`, `4.19%/4.11% PV`, `4.91%/4.89% SST`, `0.312%/0.305% CHC`).
+- **Non-Inference Boundary:** Transcriptomic compositions constrain population fractions only; synaptic weights, compartment targeting, and `GRIN2B` (NMDA GluN2B) timescale lengthening remain separate modeling hypotheses.

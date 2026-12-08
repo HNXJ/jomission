@@ -58,6 +58,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "main.pdf",
         "figures/fig_v2_forward_lfp_closure.png",
         "figures/fig_v2_cl1_t3_communication_and_residuals.png",
+        "figures/fig_v2_chen2023_anatomy_audit.png",
     ]:
         if not (v2_dir / rel).exists():
             errors.append(f"Missing v2 artifact: {v2_dir / rel}")
@@ -98,6 +99,11 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     s2a = _load_json("results/lansa_nulls/cl1_tier3_stage2a/stage2a_summary.json")
     s2b = _load_json("results/lansa_nulls/cl1_tier3_stage2b/stage2b_summary.json")
     res = _load_json("results/lansa_nulls/cl1_tier3_stage2b_residuals/stage2b_residuals_summary.json")
+    chen = _load_json("results/anatomy/chen2023_summary.json")
+    e_stats = chen["global_143_region_stats"]["E_fraction_of_neurons_min_median_max"]
+    r_stats = chen["global_143_region_stats"]["SST_to_PV_min_median_max"]
+    c_mmc5 = chen["target_areas_mmc5"]
+    c_f001 = chen["target_areas_portal_f001"]["areas"]
 
     expected_tokens: list[tuple[str, str]] = [
         ("pve_r_ab", f"{ref['mean_r_ab_150']:.4f}"),
@@ -136,6 +142,17 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         ("res_ampa_dend", f"+{res['part_a_m_layer_dipole_decomposition']['by_arm']['A0_Bsoma_C0']['proj_pA_per_Hz']['AMPA_dend']['mean']:.2f}"),
         ("res_ampa_soma", f"{res['part_a_m_layer_dipole_decomposition']['by_arm']['A0_Bsoma_C0']['proj_pA_per_Hz']['AMPA_soma']['mean']:.2f}"),
         ("res_closure_err", f"{res['gates']['max_lfp_closure_rel_err']:.3e}".replace("e-16", r"\times 10^{-16}")),
+        ("chen_n_regions", str(chen["taxonomy_reconciliation"]["n_regions"])),
+        ("chen_e_min", f"{100.0 * e_stats[0]:.2f}%"),
+        ("chen_e_med", f"{100.0 * e_stats[1]:.2f}%"),
+        ("chen_e_max", f"{100.0 * e_stats[2]:.2f}%"),
+        ("chen_sst_pv_med", f"{r_stats[1]:.3f}"),
+        ("chen_v1_sst_pv", f"{c_mmc5['V1']['ratios']['SST_to_PV']:.3f}"),
+        ("chen_8ad_chc", f"{100.0 * c_mmc5['8Ad']['neuronal_composition']['CHC']:.3f}%"),
+        ("chen_crosscheck_r", f"{chen['monkey_f001_vs_mmc5_crosscheck']['pearson_r']:.4f}"),
+        ("chen_v1_s_r", f"{c_f001['V1']['modules']['S']['R_sst_pvalb']:.3f}"),
+        ("chen_v1_m_r", f"{c_f001['V1']['modules']['M']['R_sst_pvalb']:.3f}"),
+        ("chen_v1_d_r", f"{c_f001['V1']['modules']['D']['R_sst_pvalb']:.3f}"),
     ]
 
     for label, token in expected_tokens:

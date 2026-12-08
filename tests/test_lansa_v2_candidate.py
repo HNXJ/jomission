@@ -44,3 +44,13 @@ def test_lansa_v2_verifier_fails_on_forbidden_som_token(tmp_path: Path) -> None:
     res = _run_verifier(mutant_tex)
     assert res.returncode != 0
     assert "SOM" in res.stderr
+
+
+def test_lansa_v2_verifier_fails_on_chen2023_mutant(tmp_path: Path) -> None:
+    mutated = TEX.read_text(encoding="utf-8").replace("0.9634", "0.5634")
+    assert mutated != TEX.read_text(encoding="utf-8")
+    mutant_tex = tmp_path / "mutant_chen.tex"
+    mutant_tex.write_text(mutated, encoding="utf-8")
+    res = _run_verifier(mutant_tex)
+    assert res.returncode != 0
+    assert "chen_crosscheck_r" in res.stderr

@@ -125,3 +125,9 @@ contrast needs per-cell (or per-section × layer) records with region, layer, se
 processed Stereo-seq data on the portal or the raw data at CNGB CNP0002035. Animal coverage is unbalanced
 (#1 has 119 of 161 sections); areas sampled in one monkey only will be INCONCLUSIVE (n = 1), and if no area has
 ≥ 2 animals passing the floor the outcome is NOT TESTABLE (prereg A2/A4).
+
+## Provenance update (2026-12-08)
+
+- **Owner Drive copies verified byte-identical:** `Chen2023Laminar.pdf` (Drive `124dfNeZm8jijU-UG5CVGhHg9IZBwuXKy`) matches `chen2023_cell.pdf` (`sha256 5be473574c621d7a181fcac8a8524a769befb79cada0e0d3b98893160e09a261`), and `mmc5.xlsx` (Drive `1awgzynTjoHFt3cBMHLbltNch3WwWTr_E`) matches `mmc5.xlsx` (`sha256 7903754359423734665db961af564b747c103afb6bb75ffd6759a79cd4102fa3`).
+- **Article & supplement license confirmed:** *Cell* 186(17):3726–3743 (2023), p. 3726 explicitly states *"This is an open access article under the CC BY license (http://creativecommons.org/licenses/by/4.0/)."*
+- **Public archive check (`2026-12-08`):** `CNGBdb CNP0002035` (`ftp://ftp.cngb.org/pub/CNSA/data5/CNP0002035/`, 139 `CNS*` raw sequencing directories) and `STOmicsDB STDS0000140` (`ftp://ftp.cngb.org/pub/SciRAID/stomics/STDS0000140/stomics/MB_3_Region2.h5ad`, single 6.08 GB file) are publicly listed; the full 3-monkey whole-cortex processed TSV (`ST.CellID.CellType.3monkeys.all.tsv`, `DOI 10.12412/BSDC.1685411291.30001`) remains login-gated at BSDC (`OPEN-84`).

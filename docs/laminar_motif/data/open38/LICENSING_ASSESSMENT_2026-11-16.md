@@ -59,3 +59,11 @@ BSDC dataset DOI above, CC BY-NC-ND 4.0.
 Add one line to the unsent author request (`AUTHOR_REQUEST_DRAFT_2026-11-16.md`): permission to deposit the
 derived per-area, per-layer subclass count table (with attribution) in a non-commercial research repository.
 Sending stays the owner's action.
+
+## Update (2026-12-08): Cell article and mmc1–7.xlsx CC BY 4.0 confirmed
+
+Direct inspection of `Chen2023Laminar.pdf` (p. 3726, `sha256 5be47357...`) confirms that the *Cell* article and
+its supplementary workbooks (`mmc1–7.xlsx`) are published under **CC BY 4.0**. Accordingly, aggregate population
+compositions and normalized area densities derived from `mmc1–7.xlsx` are reusable with attribution in
+`jomission` and `jaxfne`, whereas the full `monkey_f001` portal count CSV (`composition_f001.csv`) remains outside
+the repository in `/mnt/d/_sources_open38/chen2023_portal/derived/` under the conservative BSDC CC BY-NC-ND 4.0 policy.

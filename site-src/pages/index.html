@@ -1,31 +1,34 @@
-<h1>Overview</h1>
-<p>Jomission is a JaxFNE-native computational neurophysiology programme investigating laminar cortical spectrolaminar organization (LANSA) and closed-loop sensorimotor fixation (Fixation Boat). This static scientific atlas distinguishes <strong>OBSERVED (empirical / simulated)</strong>, <strong>DERIVED</strong>, and <strong>PROSPECTIVE</strong> content, preserves uncertainty and missingness, and enforces the omission firewall.</p>
+<h1>Dashboard</h1>
+<p class="page-subtitle">Jomission project overview, scientific progress, and interactive companion atlas</p>
+<p>Jomission is a JaxFNE-native computational neurophysiology programme investigating laminar cortical spectrolaminar organization (LANSA) and closed-loop sensorimotor fixation (Fixation Boat). This canonical frontend unifies live project status, historical substrate verification, and six interactive scientific sections while preserving the omission firewall, explicit missingness, and held-out <code>seed 2026</code> lock.</p>
 
-<h2>Interactive Scientific Atlas</h2>
+<div class="panel-slot" data-panel="atlas-dashboard-overview"></div>
+
+<h2>Scientific Sections</h2>
 <div class="atlas-grid">
   <div class="atlas-card">
-    <h4>1. <a href="lansa-profiles.html">LANSA Spectrolaminar Profiles</a></h4>
-    <p class="muted">Empirical PROTO<sub>&alpha;&beta;/&gamma;</sub> vs. Route A, Node 0/0c (&eta;&sup2; = 0.6485), CL1-T2, and CL1-T3 Stage 1/2A/2B residuals.</p>
+    <h4><a href="lansa-profiles.html">LANSA</a></h4>
+    <p class="muted">Empirical PROTO<sub>&alpha;&beta;/&gamma;</sub> vs. Route A, Node 0/0c, CL1-T2, and CL1-T3 Stage 1/2A/2B spectrolaminar profiles.</p>
   </div>
   <div class="atlas-card">
-    <h4>2. <a href="chen2023-anatomy.html">Chen 2023 Macaque Architecture</a></h4>
-    <p class="muted">18 canonical + 4 quarantined <code>CONFLICT_7A</code> areas, 6-layer &amp; S/M/D compositions, L4=None, V4 coverage, n=1 vs n=3.</p>
+    <h4><a href="chen2023-anatomy.html">Anatomy</a></h4>
+    <p class="muted">Chen 2023 macaque cortical population architecture: 18 canonical + 4 quarantined <code>CONFLICT_7A</code> areas, <code>L4=None</code>, uncertainty.</p>
   </div>
   <div class="atlas-card">
-    <h4>3. <a href="network-equations.html">Network &amp; Field Equations</a></h4>
-    <p class="muted">Two-compartment <code>AdEx2Comp</code> schematic, targeting filter (FF/FB/SST), and Kirchhoff point-dipole equations.</p>
+    <h4><a href="network-equations.html">Circuitry</a></h4>
+    <p class="muted">Two-compartment <code>AdEx2Comp</code> S/M/D targeting schematic, experimental readouts, and field-source equations.</p>
   </div>
   <div class="atlas-card">
-    <h4>4. <a href="dipole-explorer.html">Dipole Geometry &amp; Admittance</a></h4>
-    <p class="muted">Live 1D dipole explorer (T4-A KKT ceiling 0.2283 vs. T4-B) and 20 Hz vs. 80 Hz capacitive shunting (5.36&times;).</p>
+    <h4><a href="dipole-explorer.html">Biophysics</a></h4>
+    <p class="muted">Interactive 1D dipole explorer (T4-A KKT ceiling vs. signed bound) and 20 Hz vs. 80 Hz capacitive shunting admittance.</p>
   </div>
   <div class="atlas-card">
-    <h4>5. <a href="fixation-dynamics.html">Fixation Closed-Loop Dynamics</a></h4>
-    <p class="muted">Live plant simulator, &tau;<sub>max</sub> = 0.8048 s stability margin, &tau;<sub>e</sub>* = 0.351 s lag-matching; seed 2026 LOCKED.</p>
+    <h4><a href="fixation-dynamics.html">Fixation</a></h4>
+    <p class="muted">Closed-loop plant trajectory simulator, &tau;<sub>max</sub> stability margin, &tau;<sub>e</sub>* lag-matching, and seed-2025 power.</p>
   </div>
   <div class="atlas-card">
-    <h4>6. <a href="manuscripts.html">Manuscripts &amp; References</a></h4>
-    <p class="muted">Allowlist-driven Drive links, SHA-256 checksums, source SHAs, restrictions, and scholarly DOIs.</p>
+    <h4><a href="manuscripts.html">Publications</a></h4>
+    <p class="muted">Allowlisted manuscripts, Drive-hosted companion figures, authorization status, SHA-256s, and scholarly DOIs.</p>
   </div>
 </div>
 

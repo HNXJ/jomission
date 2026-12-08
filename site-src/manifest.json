@@ -223,6 +223,17 @@
     "spectrolaminar"
   ],
   "panels": {
+    "atlas-dashboard-overview": {
+      "content_kind": "derived",
+      "evidence_class": "DERIVED",
+      "fig_id": "Overview",
+      "note": "Auto-derived from manifests/current_state.json, manifests/todo.json, and docs/OPEN.md under the omission firewall.",
+      "page": "index",
+      "source": "manifests/current_state.json + manifests/todo.json + docs/OPEN.md",
+      "title": "Project overview and scientific progress",
+      "type": "interactive",
+      "widget": "dashboard_overview"
+    },
     "atlas-lansa-profiles": {
       "content_kind": "empirical",
       "evidence_class": "OBSERVED",
@@ -2353,22 +2364,22 @@
   "site_title": "Jomission Scientific Atlas",
   "nav": [
     {
-      "group": "Overview",
+      "group": "Dashboard and Atlas",
       "pages": [
         "index",
-        "dashboard",
-        "lineage"
-      ]
-    },
-    {
-      "group": "Scientific Atlas",
-      "pages": [
         "lansa-profiles",
         "chen2023-anatomy",
         "network-equations",
         "dipole-explorer",
         "fixation-dynamics",
         "manuscripts"
+      ]
+    },
+    {
+      "group": "Visualizations and Lineage",
+      "pages": [
+        "dashboard",
+        "lineage"
       ]
     },
     {

@@ -12,6 +12,7 @@ Commit identity via git rev-parse (override JOMISSION_PAGES_COMMIT for tests).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -504,7 +505,7 @@ def build(out_dir, commit=None):
         with open(os.path.join(SRC, "pages", p + ".html"), encoding="utf-8") as f:
             frag = f.read()
         m = re.search(r"<h1>(.*?)</h1>", frag, re.S)
-        titles[p] = m.group(1).strip() if m else p
+        titles[p] = html.unescape(m.group(1).strip()) if m else p
     ctx = {"manifest": manifest, "commit": commit, "_out": out_dir}
     rendered_panels = set()
     for p in pages:
@@ -622,7 +623,7 @@ def render_panel(panel, ctx):
     if ptype == "allowlist_catalog":
         al = load_json(os.path.join(REPO, "manifests", "public_pages_allowlist.json"))
         gd = al["gdrive_root_folder"]
-        arts = al["artifacts"]
+        arts = [_resolve_allowlist_artifact(a) for a in al["artifacts"]]
         refs = al["references"]
         excl = "".join(f"<li>{esc(item)}</li>" for item in al.get("excluded_and_protected", []))
         rows = []
@@ -635,10 +636,11 @@ def render_panel(panel, ctx):
             sha_short = esc((a.get("sha256") or "")[:12])
             size_kb = f"{a['bytes'] / 1024:.0f} KB" if a.get("bytes") else "-"
             status_str = f' · <span class="gate-{esc(a["status"])}">{esc(a["status"])}</span>' if a.get("status") else ""
+            auth_st = esc(a.get("authorization_status", "UNSPECIFIED"))
             rows.append(
                 f'<tr data-track="{esc(a["track"])}">'
                 f'<td><code>{esc(a["figure_or_doc_id"])}</code></td>'
-                f'<td><strong>{esc(a["title"])}</strong><br><span class="muted">{esc(a["restrictions"])}</span></td>'
+                f'<td><strong>{esc(a["title"])}</strong><br><span class="muted">{esc(a["restrictions"])}</span><br><span class="muted">Auth: <code>{auth_st}</code></span></td>'
                 f'<td>{esc(a["track"])}</td>'
                 f'<td><span class="badge badge-{esc(a["evidence_class"])}">{esc(a["evidence_class"])}</span>'
                 f'<span class="kind-pill kind-{esc(a["content_kind"])}">{esc(a["content_kind"]).upper()}</span>{status_str}</td>'
@@ -685,6 +687,28 @@ def render_panel(panel, ctx):
 
 
 ABS_PATH_RE = re.compile(r"[A-Z]:[\\/]|/home/|/mnt/|/tmp/|\\\\")
+
+
+def _resolve_allowlist_artifact(art):
+    """Derive sha256, byte size, and last git commit directly from canonical files on disk."""
+    local_rel = art["local_path"]
+    p = Path(REPO) / local_rel
+    if not p.is_file():
+        raise FileNotFoundError(f"allowlist artifact missing on disk: {local_rel}")
+    raw = p.read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    expected = art.get("expected_sha256")
+    if expected and sha != expected:
+        raise ValueError(f"frozen artifact {art['id']} sha256 {sha} != expected {expected}")
+    r = subprocess.run(
+        ["git", "log", "-1", "--format=%H", "--", local_rel],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    src_commit = r.stdout.strip() or repo_commit()
+    return {**art, "sha256": sha, "bytes": len(raw), "source_commit": src_commit}
 
 
 def check_output(page, manifest, out_dir):

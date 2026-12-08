@@ -16,7 +16,7 @@ import build_pages as bp  # noqa: E402
 import export_atlas_data as ead  # noqa: E402
 
 
-def test_public_allowlist_schema_checksums_and_drive_urls():
+def test_public_allowlist_schema_auto_derivation_and_drive_urls():
     al_path = REPO / "manifests/public_pages_allowlist.json"
     vocab = json.loads((REPO / "manifests/vocabulary.json").read_text(encoding="utf-8"))
     al = json.loads(al_path.read_text(encoding="utf-8"))
@@ -26,21 +26,37 @@ def test_public_allowlist_schema_checksums_and_drive_urls():
 
     classes = set(vocab["evidence_classes"])
     statuses = set(vocab["status_labels"])
+    valid_auth = {"PENDING_OWNER_MANUSCRIPT_RELEASE", "AUTHORIZED_COMPANION_FIGURE", "HELD_FROZEN_BASELINE"}
     for art in al["artifacts"]:
         assert art["evidence_class"] in classes
         if art.get("status") is not None:
             assert art["status"] in statuses
+        assert art.get("authorization_status") in valid_auth
+        # Zero parallel manual duplication of sha256/bytes/source_commit in allowlist JSON
+        assert "sha256" not in art
+        assert "bytes" not in art
+        assert "source_commit" not in art
+
+        resolved = bp._resolve_allowlist_artifact(art)
         local_file = REPO / art["local_path"]
         assert local_file.is_file(), f"Missing allowlisted file: {art['local_path']}"
-        digest = hashlib.sha256(local_file.read_bytes()).hexdigest()
-        assert digest == art["sha256"], f"SHA-256 mismatch for {art['id']}"
+        assert resolved["sha256"] == hashlib.sha256(local_file.read_bytes()).hexdigest()
+        assert resolved["bytes"] == local_file.stat().st_size
+        assert len(resolved["source_commit"]) >= 7
+
         if art.get("public_url") is not None:
             assert art["public_url"].startswith("https://drive.google.com/file/d/")
             assert "uc?export" not in art["public_url"]
         if art["id"] == "lansa-v1-frozen-baseline":
             assert art["hosted"] is False
             assert art["public_safe"] is False
-            assert art["sha256"] == "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4"
+            assert resolved["sha256"] == "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4"
+
+
+def test_atlas_js_has_no_hardcoded_derived_constants():
+    js_txt = (REPO / "site-src/atlas.js").read_text(encoding="utf-8")
+    for literal in ("0.8936", "0.8048", "12.822"):
+        assert literal not in js_txt, f"Hardcoded derived constant {literal!r} in atlas.js"
 
 
 def test_atlas_bundle_deterministic_sanitized_and_faithful(tmp_path):
@@ -63,6 +79,8 @@ def test_atlas_bundle_deterministic_sanitized_and_faithful(tmp_path):
     assert (out1 / "atlas.js").read_bytes() == (out2 / "atlas.js").read_bytes()
 
     bundle = json.loads(b1.decode("utf-8"))
+    # Strict RFC 8259 compliance (no Infinity/NaN for browser JSON.parse)
+    json.dumps(bundle, allow_nan=False)
     assert bundle["schema"] == "jomission.scientific_atlas_bundle.v1"
     assert bundle["zero_new_simulations"] is True
     assert bundle["fixation_dynamics"]["held_out_seed_2026_touched"] is False
@@ -78,7 +96,6 @@ def test_atlas_bundle_deterministic_sanitized_and_faithful(tmp_path):
     assert abs(bundle["fixation_dynamics"]["stability"]["nominal_critical_delay_s"] - 0.80477941) < 1e-6
 
     # Firewall across ALL built assets; absolute path check on .html/.svg/.css/.js and atlas_bundle.json
-    # (legacy immutable data/results/jaxfne_0424_migration.json is excluded from ABS_PATH_RE)
     manifest = json.loads((REPO / "site-src/manifest.json").read_text(encoding="utf-8"))
     prohibited = [re.compile(rf"\b{re.escape(w)}\b", re.I) for w in manifest["prohibited_strings"]]
     for root, _, files in os.walk(out1):
@@ -104,6 +121,12 @@ def test_six_new_atlas_pages_present(tmp_path):
             os.environ.pop("JOMISSION_PAGES_COMMIT", None)
         else:
             os.environ["JOMISSION_PAGES_COMMIT"] = old
+
+    idx_html = (out / "index.html").read_text(encoding="utf-8")
+    assert "<h1>Dashboard</h1>" in idx_html
+    assert 'data-widget="dashboard_overview"' in idx_html
+    for nav_label in ("Dashboard", "LANSA", "Anatomy", "Circuitry", "Biophysics", "Fixation", "Publications"):
+        assert nav_label in idx_html, f"Unified nav label {nav_label!r} missing from index.html"
 
     for slug in ("lansa-profiles", "chen2023-anatomy", "network-equations", "dipole-explorer", "fixation-dynamics", "manuscripts"):
         p = out / f"{slug}.html"

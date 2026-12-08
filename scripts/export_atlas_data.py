@@ -7,12 +7,25 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 from pathlib import Path
 from typing import Any
 
 ABS_PATH_RE = re.compile(r"[A-Z]:[\\/]|/home/|/mnt/|/tmp/|\\\\")
+FIREWALL_RE = re.compile(r"(?<!j)omission|oxm|blind", re.I)
+
+
+def _rfc8259_sanitize(obj: Any) -> Any:
+    """Convert non-finite floats (Inf/-Inf/NaN) to None so JSON.parse() in browsers never fails."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: _rfc8259_sanitize(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_rfc8259_sanitize(v) for v in obj]
+    return obj
 
 
 def _load(path: Path) -> Any:
@@ -288,6 +301,55 @@ def _extract_fixation_dynamics(repo: Path, sources: dict[str, str]) -> dict[str,
     }
 
 
+def _extract_project_status(repo: Path, sources: dict[str, str]) -> dict[str, Any]:
+    state_path = repo / "manifests/current_state.json"
+    todo_path = repo / "manifests/todo.json"
+    open_path = repo / "docs/OPEN.md"
+    for p in (state_path, todo_path, open_path):
+        sources[str(p.relative_to(repo)).replace("\\", "/")] = _sha256_prefix(p)
+
+    state = _load(state_path)
+    todos = _load(todo_path)["items"]
+    open_lines = open_path.read_text(encoding="utf-8").splitlines()
+
+    withheld = 0
+    active_todos = 0
+    for it in todos:
+        if it.get("status") not in ("DONE", "RETIRED", "SUPERSEDED", "VOID"):
+            active_todos += 1
+        if FIREWALL_RE.search(json.dumps(it, ensure_ascii=False)):
+            withheld += 1
+
+    open_rows: list[dict[str, str]] = []
+    total_open = 0
+    for ln in open_lines:
+        if not ln.startswith("| OPEN-"):
+            continue
+        cols = [c.strip() for c in ln.strip("|").split("|")]
+        if len(cols) >= 6:
+            oid, st, summary = cols[0], cols[1], cols[2]
+            if not re.match(r"^(closed|resolved|ruled)", st, re.I):
+                total_open += 1
+            if FIREWALL_RE.search(ln):
+                withheld += 1
+                continue
+            if oid in ("OPEN-07", "OPEN-81", "OPEN-82", "OPEN-83", "OPEN-84", "OPEN-85"):
+                open_rows.append({"id": oid, "status": st, "summary": summary[:220]})
+
+    return {
+        "updated": state.get("updated", "-"),
+        "scientific_head": state.get("scientific_head", {}).get("main", "-"),
+        "current_gate": state.get("current_gate", {}).get("id", "-"),
+        "current_gate_status": state.get("current_gate", {}).get("status", "-"),
+        "next_authorized_task": state.get("next_authorized_task", "-"),
+        "jaxfne_version": state.get("jaxfne_version", "-"),
+        "active_todo_count": active_todos,
+        "open_items_count": total_open,
+        "firewall_withheld_count": withheld,
+        "key_open_rows": open_rows,
+    }
+
+
 def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     """Build the sanitized, deterministic atlas data bundle from verified repo JSONs."""
     sources: dict[str, str] = {}
@@ -299,11 +361,13 @@ def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     chen2023 = _extract_chen2023_anatomy(repo, sources)
     dipole_adm = _extract_dipole_and_admittance(repo, sources, lansa_profiles)
     fixation = _extract_fixation_dynamics(repo, sources)
+    project_status = _extract_project_status(repo, sources)
 
     bundle: dict[str, Any] = {
         "schema": "jomission.scientific_atlas_bundle.v1",
         "zero_new_simulations": True,
         "source_files": sources,
+        "project_status": project_status,
         "lansa_profiles": lansa_profiles,
         "chen2023_anatomy": chen2023,
         "dipole_and_admittance": dipole_adm,
@@ -315,7 +379,8 @@ def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
         },
     }
 
-    serialized = json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    bundle = _rfc8259_sanitize(bundle)
+    serialized = json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     if ABS_PATH_RE.search(serialized):
         raise ValueError("atlas bundle contains prohibited local filesystem path")
     for bad in manifest.get("prohibited_strings", []):
@@ -328,7 +393,7 @@ def write_bundle(repo: Path, manifest: dict[str, Any], out_path: Path) -> Path:
     bundle = build_bundle(repo, manifest)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(
-        json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=False),
+        json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False),
         encoding="utf-8",
     )
     return out_path

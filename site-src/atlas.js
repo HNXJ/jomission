@@ -101,7 +101,7 @@
     });
   }
 
-  function drawAxes(svg, w, h, pad, xMin, xMax, yMin, yMax, xlabel, ylabel, title) {
+  function drawAxes(svg, w, h, pad, xMin, xMax, yMin, yMax, xlabel, ylabel, title, opts) {
     const iw = w - pad.l - pad.r;
     const ih = h - pad.t - pad.b;
     const sx = (x) => pad.l + ((x - xMin) / (xMax - xMin || 1)) * iw;
@@ -115,13 +115,15 @@
       t.textContent = yVal.toFixed(2);
       svg.appendChild(t);
     }
-    for (let i = 0; i <= 4; i++) {
-      const gx = pad.l + (iw * i) / 4;
-      const xVal = xMin + ((xMax - xMin) * i) / 4;
-      svg.appendChild(svgEl("line", { x1: gx, y1: pad.t, x2: gx, y2: h - pad.b, stroke: COLORS.grid }));
-      const t = svgEl("text", { x: gx, y: h - pad.b + 15, fill: COLORS.muted, "font-size": 10, "text-anchor": "middle" });
-      t.textContent = xVal.toFixed(2).replace(/\.00$/, "");
-      svg.appendChild(t);
+    if (!opts || !opts.hideXTicks) {
+      for (let i = 0; i <= 4; i++) {
+        const gx = pad.l + (iw * i) / 4;
+        const xVal = xMin + ((xMax - xMin) * i) / 4;
+        svg.appendChild(svgEl("line", { x1: gx, y1: pad.t, x2: gx, y2: h - pad.b, stroke: COLORS.grid }));
+        const t = svgEl("text", { x: gx, y: h - pad.b + 15, fill: COLORS.muted, "font-size": 10, "text-anchor": "middle" });
+        t.textContent = xVal.toFixed(2).replace(/\.00$/, "");
+        svg.appendChild(t);
+      }
     }
     svg.appendChild(svgEl("rect", { x: pad.l, y: pad.t, width: iw, height: ih, fill: "none", stroke: COLORS.axis }));
     const tt = svgEl("text", { x: pad.l, y: 18, fill: COLORS.text, "font-size": 12, "font-weight": "bold" });
@@ -144,6 +146,47 @@
     const attrs = { fill: "none", stroke: color, "stroke-width": width || 2.2, points: pts };
     if (dash) attrs["stroke-dasharray"] = dash;
     svg.appendChild(svgEl("polyline", attrs));
+  }
+
+  function drawLegend(items) {
+    return el("div", { class: "svg-legend" }, items.map(([txt, c]) =>
+      el("span", { class: "svg-legend-item" }, [
+        el("span", { class: "svg-swatch", style: `background:${c}` }),
+        txt,
+      ])
+    ));
+  }
+
+  /* ---- Section 0: Dashboard Overview (auto-derived project status) ---- */
+  function mountDashboardOverview(host, bundle) {
+    const ps = bundle.project_status;
+    const al = bundle.allowlist_summary;
+    const kpis = el("div", { class: "kpi-strip" }, [
+      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Next authorized task"]), el("div", { class: "kpi-val" }, [ps.next_authorized_task])]),
+      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, [`Gate: ${ps.current_gate}`]), el("div", { class: "kpi-val" }, [ps.current_gate_status])]),
+      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Active TODOs / Open rows"]), el("div", { class: "kpi-val" }, [`${ps.active_todo_count} / ${ps.open_items_count}`])]),
+      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Firewall withheld / Seed 2026"]), el("div", { class: "kpi-val" }, [`${ps.firewall_withheld_count} / ${bundle.fixation_dynamics.held_out_seed_2026_touched ? "TOUCHED" : "LOCKED"}`])]),
+    ]);
+    const rows = (ps.key_open_rows || []).map((r) =>
+      el("tr", {}, [
+        el("td", {}, [el("code", { text: r.id })]),
+        el("td", {}, [r.status]),
+        el("td", {}, [r.summary]),
+      ])
+    );
+    const tbl = el("div", { class: "table-wrap" }, [
+      el("table", { class: "data" }, [
+        el("thead", {}, [el("tr", {}, [el("th", { text: "Open ID" }), el("th", { text: "Status" }), el("th", { text: "Summary (firewall-screened)" })])]),
+        el("tbody", {}, rows),
+      ]),
+    ]);
+    const meta = el("p", { class: "muted" }, [
+      `Updated ${ps.updated} · Scientific head `, el("code", { text: ps.scientific_head }),
+      ` · Execution authority JaxFNE ${ps.jaxfne_version} · `,
+      el("a", { href: "dashboard/index.html" }, ["Open full tabular project dashboard"]),
+      ` · ${al.n_artifacts} allowlisted publication entries.`,
+    ]);
+    host.replaceChildren(kpis, tbl, meta);
   }
 
   /* ---- Section 1: LANSA Spectrolaminar Profiles ---- */
@@ -198,7 +241,7 @@
         el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, [`Node 0c ${node0cKey} Ref eta^2`]), el("div", { class: "kpi-val" }, [node0cEta.toFixed(4)])])
       );
 
-      const w = 720, h = 340;
+      const w = 720, h = 320;
       const svg = makeSvg(w, h, "LANSA spectrolaminar depth profiles");
       const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 42 }, -0.6, 0.4, 0, 1.05, "Cortical depth z relative to L4 (mm; negative=superficial)", "Normalized power (a.u.)", `Fig. A1 — Empirical (${aKey}) vs CL1-T3 (${armKey}, ${rKey})`);
       drawPolyline(svg, z, empAb, sx, sy, COLORS.ab, null, 2.5);
@@ -207,22 +250,14 @@
       drawPolyline(svg, z, pS, sx, sy, COLORS.s, "3,3", 1.5);
       drawPolyline(svg, z, pD, sx, sy, COLORS.d, "3,3", 1.5);
 
-      const leg = [
+      const leg = drawLegend([
         ["Empirical alpha-beta (10-30 Hz)", COLORS.ab],
         ["Empirical gamma (50-150 Hz)", COLORS.gm],
         ["CL1-T3 full LFP (10-30 Hz)", COLORS.model],
         ["S-unit only", COLORS.s],
         ["D-unit only", COLORS.d],
-      ];
-      let lx = 58;
-      for (const [txt, c] of leg) {
-        svg.appendChild(svgEl("circle", { cx: lx, cy: 325, r: 4, fill: c }));
-        const lt = svgEl("text", { x: lx + 8, y: 329, fill: COLORS.text, "font-size": 10 });
-        lt.textContent = txt;
-        svg.appendChild(lt);
-        lx += txt.length * 5.6 + 22;
-      }
-      svgBox.replaceChildren(svg);
+      ]);
+      svgBox.replaceChildren(svg, leg);
     }
     areaSel.addEventListener("change", render);
     refSel.addEventListener("change", render);
@@ -283,9 +318,10 @@
 
       const keys = v === "layers_6" ? ["L1", "L2", "L3", "L4", "L5", "L6"] : ["L1", "S", "M", "D"];
       const mode = modeSel.value;
-      const w = 720, h = 345;
+      const w = 720, h = 320;
       const svg = makeSvg(w, h, `Chen 2023 composition for ${a}`);
-      const pad = { l: 54, r: 20, t: 38, b: 56 };
+      const pad = { l: 54, r: 20, t: 38, b: 44 };
+      let legEl = null;
       if (mode === "sst_pv_ci") {
         let maxY = 2.5;
         for (const k of keys) {
@@ -293,7 +329,7 @@
           if (rec && rec.sst_over_pv_ci95_counting[1] > maxY) maxY = rec.sst_over_pv_ci95_counting[1];
         }
         maxY = Math.ceil(maxY * 2) / 2 + 0.2;
-        const { sx, sy } = drawAxes(svg, w, h, pad, 0, keys.length, 0, maxY, "Cortical layer / module", "SST / PV ratio (95% Clopper-Pearson CI)", `Fig. A2 — ${a} (${v}) SST/PV ratio + 95% CI`);
+        const { sx, sy } = drawAxes(svg, w, h, pad, 0, keys.length, 0, maxY, "Cortical layer / module", "SST / PV ratio (95% Clopper-Pearson CI)", `Fig. A2 — ${a} (${v}) SST/PV ratio + 95% CI`, { hideXTicks: true });
         svg.appendChild(svgEl("line", { x1: sx(0), y1: sy(1.0), x2: sx(keys.length), y2: sy(1.0), stroke: COLORS.muted, "stroke-dasharray": "4,3" }));
         keys.forEach((k, idx) => {
           const rec = ad[v][k];
@@ -309,12 +345,13 @@
             svg.appendChild(svgEl("line", { x1: cx - 6, y1: sy(hi), x2: cx + 6, y2: sy(hi), stroke: COLORS.sst, "stroke-width": 2 }));
             svg.appendChild(svgEl("circle", { cx, cy: sy(rec.sst_over_pv_n1), r: 4.5, fill: COLORS.ab }));
           }
-          const kt = svgEl("text", { x: cx, y: h - pad.b + 26, fill: COLORS.text, "font-size": 11, "text-anchor": "middle", "font-weight": "bold" });
+          const kt = svgEl("text", { x: cx, y: h - pad.b + 16, fill: COLORS.text, "font-size": 11, "text-anchor": "middle", "font-weight": "bold" });
           kt.textContent = k;
           svg.appendChild(kt);
         });
+        legEl = drawLegend([["Point estimate (n=1)", COLORS.ab], ["95% Clopper-Pearson counting CI", COLORS.sst]]);
       } else {
-        const { sx, sy } = drawAxes(svg, w, h, pad, 0, keys.length, 0, 1.05, "Cortical layer / module", "Cell-class fraction (simplex)", `Fig. A2 — ${a} (${v}) cell-class composition + missingness`);
+        const { sx, sy } = drawAxes(svg, w, h, pad, 0, keys.length, 0, 1.05, "Cortical layer / module", "Cell-class fraction (simplex)", `Fig. A2 — ${a} (${v}) cell-class composition + missingness`, { hideXTicks: true });
         const classes = ["E", "PV", "SST", "VIP"];
         const cMap = { E: COLORS.e, PV: COLORS.pv, SST: COLORS.sst, VIP: COLORS.vip };
         const bw = ((w - pad.l - pad.r) / keys.length) * 0.56;
@@ -344,21 +381,13 @@
             st.textContent = `SST/PV ${rec.sst_over_pv_n1.toFixed(2)}`;
             svg.appendChild(st);
           }
-          const kt = svgEl("text", { x: x0 + bw / 2, y: h - pad.b + 26, fill: COLORS.text, "font-size": 11, "text-anchor": "middle", "font-weight": "bold" });
+          const kt = svgEl("text", { x: x0 + bw / 2, y: h - pad.b + 16, fill: COLORS.text, "font-size": 11, "text-anchor": "middle", "font-weight": "bold" });
           kt.textContent = k;
           svg.appendChild(kt);
         });
-        const leg = [["E", COLORS.e], ["PV", COLORS.pv], ["SST", COLORS.sst], ["VIP", COLORS.vip], ["CHC/LAMP5/RELN", COLORS.other]];
-        let lx = 58;
-        for (const [txt, c] of leg) {
-          svg.appendChild(svgEl("rect", { x: lx, y: h - 14, width: 10, height: 10, fill: c }));
-          const lt = svgEl("text", { x: lx + 14, y: h - 5, fill: COLORS.text, "font-size": 10 });
-          lt.textContent = txt;
-          svg.appendChild(lt);
-          lx += txt.length * 6.2 + 30;
-        }
+        legEl = drawLegend([["E", COLORS.e], ["PV", COLORS.pv], ["SST", COLORS.sst], ["VIP", COLORS.vip], ["CHC/LAMP5/RELN", COLORS.other]]);
       }
-      svgBox.replaceChildren(svg);
+      svgBox.replaceChildren(svg, legEl);
     }
     areaSel.addEventListener("change", render);
     viewSel.addEventListener("change", render);
@@ -369,11 +398,12 @@
   /* ---- Section 3: Network Architecture & Targeting Schematic ---- */
   function mountNetworkArchitecture(host, bundle) {
     const lp = bundle.lansa_profiles.cl1_tier3;
+    const sstDg = lp.stage2a.sst_dend_check.A0_C1_minus_C0.mean;
     const pathways = [
       { id: "ALL", label: "All pathways", readout: `AdEx2Comp (g_c = 20 nS, alpha_soma_E = 0.5). Charge conservation: I_m,s + I_m,d = 0.` },
       { id: "FF", label: "Somatic FF (M->S)", readout: `Stage 1 PASS: Delta G_FF,gm = +${lp.stage1.primary_holm.Delta_G_FF_gm.mean.toFixed(4)} (4.98x ratio), Delta DAI_MS = +${lp.stage1.primary_holm.Delta_DAI_MS_gm.mean.toFixed(4)}, Holm p = ${lp.stage1.primary_holm.Delta_G_FF_gm.p_holm}.` },
       { id: "FB", label: "Dendritic FB (D->M)", readout: `Stage 2B: Flipping FB from dendrite (B0) to soma (Bsoma) attenuates alpha-beta gain Delta G_FB,ab = ${lp.stage2b.primary_holm.Delta_G_FB_ab.mean.toFixed(4)} (p = ${lp.stage2b.primary_holm.Delta_G_FB_ab.p_holm}); dipole sign preserved.` },
-      { id: "SST", label: "Dendritic SST (C1)", readout: `Stage 2A NULL: +700 pA dendritic SST increases dendritic conductance (+12.8 nS) and reduces S/M/D rates, but shielding interaction I_log_G_FF = ${lp.stage2a.primary_holm.I_log_G_FF.mean.toFixed(4)} (p = 1.0).` },
+      { id: "SST", label: "Dendritic SST (C1)", readout: `Stage 2A NULL: +${lp.stage2a.chosen_i_som_s_pA.toFixed(0)} pA dendritic SST increases dendritic conductance (+${sstDg.toFixed(2)} nS) and reduces S/M/D rates, but shielding interaction I_log_G_FF = ${lp.stage2a.primary_holm.I_log_G_FF.mean.toFixed(4)} (p = 1.0).` },
     ];
     let active = "ALL";
     const bar = el("div", { class: "ctrl-bar" });
@@ -446,6 +476,14 @@
     const protoAb = bundle.lansa_profiles.empirical.proto_ab;
     const dc = bundle.dipole_and_admittance.dipole_model_constants;
     const t4a = bundle.dipole_and_admittance.h_cl1_t4_spatial_currents.theorem_t4_a_population_ratio_invariance;
+    let maxSignedBound = 0;
+    for (const refMap of Object.values(t4a.by_reference_and_arm || {})) {
+      for (const armRec of Object.values(refMap || {})) {
+        if (armRec.unconstrained_signed_subspace_r > maxSignedBound) {
+          maxSignedBound = armRec.unconstrained_signed_subspace_r;
+        }
+      }
+    }
 
     const sSrc = el("input", { type: "range", min: "-0.20", max: "0.35", step: "0.05", value: "0.05" });
     const sSnk = el("input", { type: "range", min: "0.10", max: "0.50", step: "0.05", value: "0.35" });
@@ -487,34 +525,27 @@
       kpis.replaceChildren(
         el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Live r_ab vs PROTO_ab"]), el("div", { class: "kpi-val" }, [rAb.toFixed(4)])]),
         el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Model peak z_pk"]), el("div", { class: "kpi-val" }, [`${z[pkIdx] >= 0 ? "+" : ""}${z[pkIdx].toFixed(2)} mm`])]),
-        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["T4-A Cone vs Signed Bound"]), el("div", { class: "kpi-val" }, [`${t4a.global_max_r_ab_across_all_arms_and_refs.toFixed(4)} / 0.8936`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["T4-A Cone vs Signed Bound"]), el("div", { class: "kpi-val" }, [`${t4a.global_max_r_ab_across_all_arms_and_refs.toFixed(4)} / ${maxSignedBound.toFixed(4)}`])]),
         el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Threshold r_ab >= 0.60"]), el("div", { class: "kpi-val" }, [rAb >= 0.60 ? "PASS" : "BELOW"])])
       );
 
-      const w = 720, h = 340;
+      const w = 720, h = 310;
       const svg = makeSvg(w, h, "1D point-dipole LFP profile vs empirical PROTO_ab");
-      const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 54 }, -0.6, 0.4, 0, 1.05, "Cortical depth z relative to L4 (mm)", "Normalized alpha-beta power", "Fig. A4a — 1D Dipole Geometry Explorer (DERIVED / PROSPECTIVE)");
+      const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 42 }, -0.6, 0.4, 0, 1.05, "Cortical depth z relative to L4 (mm)", "Normalized alpha-beta power", "Fig. A4a — 1D Dipole Geometry Explorer (DERIVED / PROSPECTIVE)");
       drawPolyline(svg, z, protoAb, sx, sy, COLORS.ab, null, 2.5);
       drawPolyline(svg, z, pNorm, sx, sy, COLORS.model, null, 2.5);
       drawPolyline(svg, z, pDip, sx, sy, COLORS.d, "4,3", 1.5);
-      const leg = [["Empirical PROTO_ab", COLORS.ab], ["Combined S+D", COLORS.model], ["Deep Dipole Only", COLORS.d]];
-      let lx = 58;
-      for (const [txt, c] of leg) {
-        svg.appendChild(svgEl("circle", { cx: lx, cy: h - 12, r: 4, fill: c }));
-        const lt = svgEl("text", { x: lx + 8, y: h - 8, fill: COLORS.text, "font-size": 10 });
-        lt.textContent = txt;
-        svg.appendChild(lt);
-        lx += txt.length * 6.0 + 26;
-      }
-      svgBox.replaceChildren(svg);
+      const leg = drawLegend([["Empirical PROTO_ab", COLORS.ab], ["Combined S+D", COLORS.model], ["Deep Dipole Only", COLORS.d]]);
+      svgBox.replaceChildren(svg, leg);
     }
     [sSrc, sSnk, sGam, sCoh].forEach((s) => s.addEventListener("input", render));
     render();
   }
 
   /* ---- Section 4B: Dendritic Capacitive Shunting Admittance ---- */
-  function mountAdmittanceExplorer(host) {
-    const sDg = el("input", { type: "range", min: "0.0", max: "30.0", step: "0.5", value: "12.822" });
+  function mountAdmittanceExplorer(host, bundle) {
+    const nomDg = bundle.dipole_and_admittance.sst_capacitive_admittance.delta_g_sst_nS;
+    const sDg = el("input", { type: "range", min: "0.0", max: "30.0", step: "0.5", value: nomDg.toFixed(3) });
     const sCd = el("input", { type: "range", min: "20.0", max: "250.0", step: "5.0", value: "100.0" });
     const sG0 = el("input", { type: "range", min: "2.0", max: "30.0", step: "0.5", value: "10.0" });
 
@@ -572,7 +603,8 @@
   }
 
   /* ---- Section 5A: Fixation Closed-Loop Trajectory Simulator ---- */
-  function mountFixationSim(host) {
+  function mountFixationSim(host, bundle) {
+    const fxStab = bundle.fixation_dynamics.stability;
     const modeSel = el("select", { id: "fx-mode" }, [
       el("option", { value: "case2_pd" }, ["Case 2 Signed PD (kp=1.5, kd=1.2)"]),
       el("option", { value: "case3_probe" }, ["Case 3 Active Probe (isotropic r)"]),
@@ -648,26 +680,18 @@
       kpis.replaceChildren(
         el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Final radius r(4s)"]), el("div", { class: "kpi-val" }, [`${finalR.toFixed(3)} rad`])]),
         el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Target |r| <= 1.0 rad"]), el("div", { class: "kpi-val" }, [finalR <= 1.0 ? "ACQUIRED" : "OUTSIDE"])]),
-        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Nominal tau_max"]), el("div", { class: "kpi-val" }, ["0.8048 s"])]),
-        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Held-out seed 2026"]), el("div", { class: "kpi-val" }, ["LOCKED"])])
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Nominal tau_max"]), el("div", { class: "kpi-val" }, [`${fxStab.nominal_critical_delay_s.toFixed(4)} s`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Held-out seed 2026"]), el("div", { class: "kpi-val" }, [bundle.fixation_dynamics.held_out_seed_2026_touched ? "TOUCHED" : "LOCKED"])])
       );
 
-      const w = 720, h = 320;
+      const w = 720, h = 300;
       const svg = makeSvg(w, h, "Fixation Boat closed-loop trajectory");
-      const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 54 }, 0, 4.0, -10, 10, "Time t (s)", "Position x (rad) / Velocity v (rad/s)", `Fig. A5a — Fixation Closed-Loop Plant (${mode}, k=${k}, tau_d=${tau.toFixed(2)} s)`);
+      const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 42 }, 0, 4.0, -10, 10, "Time t (s)", "Position x (rad) / Velocity v (rad/s)", `Fig. A5a — Fixation Closed-Loop Plant (${mode}, k=${k}, tau_d=${tau.toFixed(2)} s)`);
       svg.appendChild(svgEl("rect", { x: sx(0), y: sy(1), width: sx(4) - sx(0), height: sy(-1) - sy(1), fill: COLORS.model, opacity: 0.1 }));
       drawPolyline(svg, ts, xs, sx, sy, COLORS.ab, null, 2.5);
       drawPolyline(svg, ts, vs, sx, sy, COLORS.gm, "4,3", 1.8);
-      const leg = [["x(t) [rad]", COLORS.ab], ["v(t) [rad/s]", COLORS.gm], ["Target |x|<=1.0 rad", COLORS.model]];
-      let lx = 58;
-      for (const [txt, c] of leg) {
-        svg.appendChild(svgEl("circle", { cx: lx, cy: h - 12, r: 4, fill: c }));
-        const lt = svgEl("text", { x: lx + 8, y: h - 8, fill: COLORS.text, "font-size": 10 });
-        lt.textContent = txt;
-        svg.appendChild(lt);
-        lx += txt.length * 6.2 + 26;
-      }
-      svgBox.replaceChildren(svg);
+      const leg = drawLegend([["x(t) [rad]", COLORS.ab], ["v(t) [rad/s]", COLORS.gm], ["Target |x|<=1.0 rad", COLORS.model]]);
+      svgBox.replaceChildren(svg, leg);
     }
     [modeSel, kSel].forEach((x) => x.addEventListener("change", render));
     [sDelay, sX0].forEach((x) => x.addEventListener("input", render));
@@ -737,6 +761,7 @@
   }
 
   const REGISTRY = {
+    dashboard_overview: mountDashboardOverview,
     lansa_profiles: mountLansaProfiles,
     chen2023_anatomy: mountChen2023,
     network_architecture: mountNetworkArchitecture,

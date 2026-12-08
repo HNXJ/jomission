@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Mechanically verify paper/jomission_fixation_v1/main.tex against hashed/observed JSON receipts."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_json(rel_path: str) -> dict:
+    return json.loads((ROOT / rel_path).read_text(encoding="utf-8"))
+
+
+def _tex_plain(tex: str) -> str:
+    return tex.replace(r"\_", "_").replace(r"\%", "%")
+
+
+def _extract_bib_keys(bib_text: str) -> set[str]:
+    return set(re.findall(r"^@\w+\{([^,\s]+),", bib_text, flags=re.MULTILINE))
+
+
+def _extract_cited_keys(tex: str) -> set[str]:
+    keys: set[str] = set()
+    for match in re.finditer(r"\\cite[pt]?\{([^}]+)\}", tex):
+        for k in match.group(1).split(","):
+            k = k.strip()
+            if k:
+                keys.add(k)
+    return keys
+
+
+def verify(tex_path: Path, bib_path: Path) -> list[str]:
+    errors: list[str] = []
+    tex = tex_path.read_text(encoding="utf-8")
+    plain = _tex_plain(tex)
+    bib_text = bib_path.read_text(encoding="utf-8")
+
+    # 1. Artifacts existence
+    v1_dir = ROOT / "paper/jomission_fixation_v1"
+    for rel in ["main.pdf", "figures/fig_fixation_v1_foundations.png"]:
+        if not (v1_dir / rel).exists():
+            errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
+
+    # 2. Forbidden tokens
+    if re.search(r"\bSOM\b", tex):
+        errors.append("Forbidden token 'SOM' found in main.tex (use SST).")
+    if re.search(r"agent\s+choice", tex, flags=re.IGNORECASE):
+        errors.append("Forbidden placeholder 'agent choice' found in main.tex.")
+
+    # 3. Required markers
+    for marker in [
+        "OWNER_METADATA_PENDING",
+        "CONFIRMATORY_RESULTS_PENDING_OPEN83_AND_SEED2026_LOCK",
+        "OPEN-83",
+        "seed 2026",
+        "dev_starts_2025",
+    ]:
+        if marker not in plain:
+            errors.append(f"Missing required marker '{marker}' in main.tex.")
+
+    # 4. 1:1 bibliography check
+    bib_keys = _extract_bib_keys(bib_text)
+    cited_keys = _extract_cited_keys(tex)
+    missing_from_bib = sorted(cited_keys - bib_keys)
+    uncited_in_bib = sorted(bib_keys - cited_keys)
+    if missing_from_bib:
+        errors.append(f"Cited keys missing from refs.bib: {missing_from_bib}")
+    if uncited_in_bib:
+        errors.append(f"Uncited keys in refs.bib: {uncited_in_bib}")
+
+    # 5. Numeric & verdict cross-checks
+    audit = _load_json("results/fixation_boat/receipt_integrity_audit.json")
+    if not audit.get("zero_new_simulations") or audit.get("held_out_seed_2026_touched"):
+        errors.append("Receipt integrity audit violates zero_new_simulations or held_out_seed_2026_touched.")
+    v1_chk = audit["dev100_v1_checks"]
+    v2_rest = audit["dev100_v2_resting_audit"]
+    tensor = _load_json("results/anatomy/macaque_population_tensor.json")
+    disc = _load_json("results/anatomy/discrepancy_and_prospective_analysis.json")
+
+    expected_tokens: list[tuple[str, str]] = [
+        ("r2_e_mean", f"{v1_chk['R2_E_mean_hz']:.1f}"),
+        ("r4_max", f"{v1_chk['R4_max_hz']:.1f}"),
+        ("p1_count", f"{v1_chk['P1_pass_count']}/20"),
+        ("n1_count", f"{v1_chk['N1_pass_count']}/20"),
+        ("n_resting_files", str(v2_rest["n_files"])),
+        ("js_canon", f"{disc['discrepancies']['jaxfne_canonical_vs_V1']['mean_js_divergence_bits']:.4f}"),
+        ("js_suite2", f"{disc['discrepancies']['jaxfne_suite2_v1_vs_V1']['mean_js_divergence_bits']:.4f}"),
+    ]
+    for area in ("V1", "V4", "LIPd", "8Ad", "46d", "F2", "F7"):
+        comp = tensor["areas"][area]["mmc5_area_neuronal_composition"]
+        smd = tensor["areas"][area]["modules_4"]
+        expected_tokens.append((f"{area}_E", f"{100.0 * comp['E']:.2f}%"))
+        expected_tokens.append((f"{area}_CHC", f"{100.0 * comp['CHC']:.3f}%"))
+        expected_tokens.append((f"{area}_S", f"{smd['S']['sst_over_pv_n1']:.3f}"))
+        expected_tokens.append((f"{area}_D", f"{smd['D']['sst_over_pv_n1']:.3f}"))
+        if smd["M"] is not None:
+            expected_tokens.append((f"{area}_M", f"{smd['M']['sst_over_pv_n1']:.3f}"))
+
+    for label, token in expected_tokens:
+        if token not in plain:
+            errors.append(f"Missing/mismatched token for {label}: expected '{token}' in {tex_path.name}")
+
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Verify Fixation v1 pre-execution manuscript candidate.")
+    parser.add_argument(
+        "--tex-path",
+        type=Path,
+        default=ROOT / "paper/jomission_fixation_v1/main.tex",
+    )
+    parser.add_argument(
+        "--bib-path",
+        type=Path,
+        default=ROOT / "paper/jomission_fixation_v1/refs.bib",
+    )
+    args = parser.parse_args()
+    errors = verify(args.tex_path, args.bib_path)
+    if errors:
+        for err in errors:
+            print(f"FAIL: {err}", file=sys.stderr)
+        return 1
+    print("VERIFY_FIXATION_V1_PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -104,6 +104,12 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     r_stats = chen["global_143_region_stats"]["SST_to_PV_min_median_max"]
     c_mmc5 = chen["target_areas_mmc5"]
     c_f001 = chen["target_areas_portal_f001"]["areas"]
+    disc = _load_json("results/anatomy/discrepancy_and_prospective_analysis.json")
+    d_can = disc["discrepancies"]["jaxfne_canonical_vs_V1"]
+    d_s2 = disc["discrepancies"]["jaxfne_suite2_v1_vs_V1"]
+    t4a = disc["h_cl1_t4_spatial_currents"]["theorem_t4_a_population_ratio_invariance"]
+    t4b = disc["h_cl1_t4_spatial_currents"]["theorem_t4_b_spatial_current_shift"]
+    sst_cap = disc["sst_capacitive_admittance"]
 
     expected_tokens: list[tuple[str, str]] = [
         ("pve_r_ab", f"{ref['mean_r_ab_150']:.4f}"),
@@ -153,6 +159,17 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         ("chen_v1_s_r", f"{c_f001['V1']['modules']['S']['R_sst_pvalb']:.3f}"),
         ("chen_v1_m_r", f"{c_f001['V1']['modules']['M']['R_sst_pvalb']:.3f}"),
         ("chen_v1_d_r", f"{c_f001['V1']['modules']['D']['R_sst_pvalb']:.3f}"),
+        ("disc_can_js", f"{d_can['mean_js_divergence_bits']:.4f}"),
+        ("disc_can_l1", f"{d_can['mean_l1_distance']:.4f}"),
+        ("disc_s2_js", f"{d_s2['mean_js_divergence_bits']:.4f}"),
+        ("disc_s2_l1", f"{d_s2['mean_l1_distance']:.4f}"),
+        ("t4a_max_r", f"{t4a['global_max_r_ab_across_all_arms_and_refs']:.4f}"),
+        ("t4b_n_pass", str(t4b["n_passing_dipole_configs"])),
+        ("t4b_min_depth", f"{t4b['min_deep_sink_depth_mm']:.2f}"),
+        ("t4b_max_gamma", f"{t4b['max_allowable_gamma_S_to_D']:.2f}"),
+        ("psst1_20hz", f"{100.0 * sst_cap['shunting_reduction_20Hz_at_g0_10nS']:.2f}%"),
+        ("psst1_80hz", f"{100.0 * sst_cap['shunting_reduction_80Hz_at_g0_10nS']:.2f}%"),
+        ("psst1_ratio", f"{sst_cap['selectivity_ratio_20Hz_over_80Hz']:.2f}"),
     ]
 
     for label, token in expected_tokens:

@@ -229,6 +229,39 @@
     ],
     "downstream_unlock": [],
     "retired_because": ""
+   },
+  {
+    "id": "CHEN2023-MACAQUE-ARCHITECTURE",
+    "status": "OPEN",
+    "trigger": "owner 2026-12-08: continue Chen 2023 anatomical integration toward a reusable macaque cortical architecture",
+    "goal": "build area x layer x cell-class population tensors, factorized architecture separation, discrepancy metrics & prospective H_CL1_T4/admittance/Fixation theory, JaxFNE macaque presets (without changing generic defaults), Fixation v1-pre-execution manuscript candidate, LANSA v2 refinement, and OCMA-1 transfer",
+    "parent_authority": "owner 2026-12-08 continuation order; CHEN2023-ANATOMY-INTEGRATION",
+    "principal_delta": "zero-sim 6-layer & S/M/D tensors, FactorizedCorticalArchitecture, Theorem T4-A/T4-B spatial current organization, JaxFNE macaque presets, paper/jomission_fixation_v1/, LANSA v2 Table 1 & Table 2",
+    "required_inputs": [
+     "results/anatomy/chen2023_summary.json",
+     "results/lansa_nulls/cl1_tier3_stage2b_residuals/stage2b_residuals_summary.json",
+     "docs/anatomy/CHEN2023_ANATOMICAL_AUDIT_AND_REFINEMENTS_2026-12-08.md"
+    ],
+    "frozen": [
+     "paper/jomission_lansa/main.pdf (sha256 abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4)",
+     "held-out Fixation seed 2026",
+     "all experimental holds (H_CL1_T4 execution, Auth C, GEOM-R2, PVE-KIN-2, EPH-2, main push)",
+     "JaxFNE generic defaults (builders.CANONICAL_LAYER_CELL_TYPE_FRACTIONS, _construct_population._SUITE2_*)"
+    ],
+    "procedure": "1) update stacks; 2) build 6-layer/SMD tensors + FactorizedCorticalArchitecture; 3) quantify discrepancies & derive prospective theorems; 4) add JaxFNE macaque presets; 5) build Fixation v1-pre-execution candidate, refine LANSA v2, update OCMA-1; 6) independent peer reviews + gates",
+    "acceptance": "all unit/verifier tests pass in jomission/jaxfne/ocma, project_check.py --offline --no-tests -> PROJECT_CHECK_PASS, both independent reviewers return VERDICT: ACCEPT",
+    "stop_condition": "any simulation execution, held-out seed 2026 access, silent edit of generic JaxFNE defaults, or treating H_CL1_T4 as a population-ratio sweep",
+    "artifacts_expected": [
+     "jomission/anatomy/macaque_tensor.py",
+     "jomission/anatomy/prospective_analysis.py",
+     "results/anatomy/macaque_population_tensor.json",
+     "results/anatomy/discrepancy_and_prospective_analysis.json",
+     "docs/anatomy/MACAQUE_CORTICAL_ARCHITECTURE_AND_PROSPECTIVE_THEORY_2026-12-08.md",
+     "paper/jomission_fixation_v1/main.pdf",
+     "scripts/verify_fixation_v1.py"
+    ],
+    "downstream_unlock": [],
+    "retired_because": ""
    }
      ]
 }

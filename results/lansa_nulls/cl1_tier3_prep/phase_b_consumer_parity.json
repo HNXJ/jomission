@@ -1,0 +1,66 @@
+{
+ "schema": "jomission.cl1_t3_phase_b_consumer_parity.v1",
+ "phase_b_sha": "ddeca0a9ecc6cb43f9caa02c694d196cf9504ae8",
+ "tier2_runtime_sha": "c572d5b757e073af628f590f73fae6a4616697fc",
+ "zero_large_scale_simulations": true,
+ "consumer_parity": {
+  "total_spikes": 9,
+  "has_V_d": true,
+  "has_I_ax_solved": true,
+  "sources_equals_I_ax_solved": true,
+  "simulate_vs_direct_max_diff": {
+   "spikes": 0.0,
+   "V_m": 0.0,
+   "V_d": 0.0,
+   "I_ax_solved": 0.0
+  },
+  "tier2_c572d5b7_vs_phase_b_ddeca0a9_max_diff": {
+   "spikes": 0.0,
+   "V_s_mV": 0.0,
+   "V_d_mV": 0.0
+  }
+ },
+ "ocma_stiff_coupling_audit": {
+  "gc_20": {
+   "iax_ref_f64_pA": -6.381368421316366,
+   "iax_naive_vd_minus_vs_f32_pA": -6.381378173828125,
+   "iax_ocma_alg_f32_pA": -6.3813676834106445,
+   "naive_f32_abs_err_pA": 9.752511759053561e-06,
+   "naive_f32_rel_err": 1.5282790641700306e-06,
+   "ocma_alg_f32_abs_err_pA": 7.379057214151885e-07,
+   "ocma_alg_f32_rel_err": 1.1563440201168816e-07
+  },
+  "gc_1000": {
+   "iax_ref_f64_pA": -111.1991941910394,
+   "iax_naive_vd_minus_vs_f32_pA": -111.19842529296875,
+   "iax_ocma_alg_f32_pA": -111.19918060302734,
+   "naive_f32_abs_err_pA": 0.0007688980706461734,
+   "naive_f32_rel_err": 6.914601101562051e-06,
+   "ocma_alg_f32_abs_err_pA": 1.3588012052423437e-05,
+   "ocma_alg_f32_rel_err": 1.2219523847519375e-07
+  },
+  "gc_1000000": {
+   "iax_ref_f64_pA": -167.18695997908824,
+   "iax_naive_vd_minus_vs_f32_pA": -167.8466796875,
+   "iax_ocma_alg_f32_pA": -167.18695068359375,
+   "naive_f32_abs_err_pA": 0.6597197084117568,
+   "naive_f32_rel_err": 0.003945999786671608,
+   "ocma_alg_f32_abs_err_pA": 9.295494493244405e-06,
+   "ocma_alg_f32_rel_err": 5.5599398986661916e-08
+  }
+ },
+ "gl_exp_semantics_audit": {
+  "delta_T_mV": 2.0,
+  "analytical_effective_VT_shift_mV": 1.3862943611198906,
+  "isopotential_1c_spikes_2s": 9,
+  "gL_exp_sum_10nS_spikes_2s": 9,
+  "gL_exp_soma_5nS_spikes_2s": 7,
+  "reconciliation_verdict": "Code semantics gL_exp_nS = gLs + gLd (10 nS) preserves exact isopotential AdEx f-I reduction; spec prose adex2comp_design_spec.md:43 (g_{L,s,i}) must be updated to g_{L,exp,i} = g_{L,s,i} + g_{L,d,i}."
+ },
+ "gates": {
+  "consumer_parity_ok": true,
+  "stiff_coupling_audit_ok": true,
+  "gl_exp_isopotential_ok": true,
+  "all_ok": true
+ }
+}

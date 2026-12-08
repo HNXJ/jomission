@@ -949,7 +949,8 @@ def generate_viz(summary: dict | None = None) -> dict:
     co = summary["co_reported"]
     ph = summary["outcome"]["primary_holm"]
     ps = summary["per_seed_2x2_arrays"]
-    fig1, ax1 = plt.subplots(2, 2, figsize=(12.2, 8.6), constrained_layout=True)
+    fig1, ax1 = plt.subplots(2, 2, figsize=(13.2, 9.0), constrained_layout=True)
+    fig1.set_constrained_layout_pads(w_pad=0.08, h_pad=0.08, wspace=0.08, hspace=0.08)
 
     g_a0 = [co["abs_G_SM_ab"]["A0_Bsoma_C0"]["mean"], co["abs_G_SM_ab"]["A0_B0_C0"]["mean"]]
     g_a1 = [co["abs_G_SM_ab"]["A1_Bsoma_C0"]["mean"], co["abs_G_SM_ab"]["A1_B0_C0"]["mean"]]
@@ -958,8 +959,8 @@ def generate_viz(summary: dict | None = None) -> dict:
     ax1[0, 0].set_xticks([0, 1], ["B_soma (FB->soma)", "B_dend (FB->dend)"])
     ax1[0, 0].set_xlim(-0.3, 1.3)
     ax1[0, 0].set_ylabel("|G_{S->M}| (10-30 Hz, Hz/pA)")
-    ax1[0, 0].set_title(f"A: Alpha-Beta FB Gain\np_holm(Delta_G_FB)={ph['Delta_G_FB_ab']['p_holm']:.4f}", fontsize=8.8, fontweight="bold")
-    ax1[0, 0].legend(fontsize=7.6, frameon=True)
+    ax1[0, 0].set_title(f"A: Alpha-Beta FB Gain (p_holm={ph['Delta_G_FB_ab']['p_holm']:.4f})", fontsize=8.8, fontweight="bold")
+    ax1[0, 0].legend(fontsize=7.6, frameon=True, loc="upper right")
     ax1[0, 0].grid(alpha=0.25)
 
     d_a0 = [co["DAI_SM_ab"]["A0_Bsoma_C0"]["mean"], co["DAI_SM_ab"]["A0_B0_C0"]["mean"]]
@@ -969,9 +970,11 @@ def generate_viz(summary: dict | None = None) -> dict:
     ax1[0, 1].axhline(0.0, color="#444444", ls=":", lw=0.8)
     ax1[0, 1].set_xticks([0, 1], ["B_soma (FB->soma)", "B_dend (FB->dend)"])
     ax1[0, 1].set_xlim(-0.3, 1.3)
+    ax1[0, 1].set_ylim(-1.05, 1.05)
+    ax1[0, 1].set_yticks([-1.0, -0.5, 0.0, 0.5, 1.0])
     ax1[0, 1].set_ylabel("DAI_{S->M} (10-30 Hz)")
-    ax1[0, 1].set_title(f"B: FB Directional Asymmetry\np_holm(Delta_DAI_SM)={ph['Delta_DAI_SM_ab']['p_holm']:.4f}", fontsize=8.8, fontweight="bold")
-    ax1[0, 1].legend(fontsize=7.6, frameon=True)
+    ax1[0, 1].set_title(f"B: FB Directional Asymmetry (p_holm={ph['Delta_DAI_SM_ab']['p_holm']:.4f})", fontsize=8.8, fontweight="bold")
+    ax1[0, 1].legend(fontsize=7.6, frameon=True, loc="upper right")
     ax1[0, 1].grid(alpha=0.25)
 
     ax1[1, 0].axhline(0.0, color="#444444", ls="--", lw=0.8)
@@ -980,8 +983,9 @@ def generate_viz(summary: dict | None = None) -> dict:
     ax1[1, 0].set_xticks([0, 1], ["A0 (FF->dend)", "A1 (FF->soma)"])
     ax1[1, 0].set_xlim(-0.5, 1.5)
     ax1[1, 0].set_ylim(-1.12, 1.12)
+    ax1[1, 0].set_yticks([-1.0, -0.5, 0.0, 0.5, 1.0])
     ax1[1, 0].set_ylabel("cos(Delta phi) [T_{Iax,M <- r_S}]")
-    ax1[1, 0].set_title(f"C: Dipole Polarity Contrast (10-30 Hz)\np_holm(Cos_Flip)={ph['Cos_Dipole_Flip_ab']['p_holm']:.4f}", fontsize=8.8, fontweight="bold")
+    ax1[1, 0].set_title(f"C: Dipole Polarity Contrast 10-30 Hz (p_holm={ph['Cos_Dipole_Flip_ab']['p_holm']:.4f})", fontsize=8.8, fontweight="bold")
     ax1[1, 0].legend(fontsize=7.6, frameon=True, loc="lower right")
     ax1[1, 0].grid(alpha=0.25)
 
@@ -995,8 +999,10 @@ def generate_viz(summary: dict | None = None) -> dict:
     ax1[1, 1].set_title("D: FF Gamma Transfer Cross-Check", fontsize=8.8, fontweight="bold")
     ax1[1, 1].legend(fontsize=7.6, frameon=True)
     ax1[1, 1].grid(alpha=0.25)
-    if cl1f.check_text_overlaps(fig1):
-        raise RuntimeError("Stage 2B fig1 text overlap")
+    fig1.canvas.draw()
+    ov1 = cl1f.check_text_overlaps(fig1)
+    if ov1:
+        raise RuntimeError(f"Stage 2B fig1 text overlap: {ov1}")
     fig1_path = VIZ_DIR / "fig1_stage2b_fb_routing_and_dipole_phase.png"
     fig1.savefig(fig1_path, dpi=200)
     plt.close(fig1)

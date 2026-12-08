@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}} — Jomission Scientific Atlas</title>
 <link rel="stylesheet" href="{{root}}style.css">
+<script defer src="{{root}}atlas.js"></script>
 </head>
 <body>
 <header class="site-header">
-<div class="wrap">
+<div class="wrap header-row">
 <span class="site-name">Jomission Scientific Atlas</span>
+<button type="button" class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
 </div>
 </header>
 <div class="wrap layout">
@@ -19,7 +21,7 @@
 <main>
 {{content}}
 <footer class="provenance">
-<p>Authority: Jomission <code>{{commit}}</code> · JaxFNE v0.4.24 (published wheel) · Every scientific number resolves to an allowlisted artifact under <code>data/</code>. Missing provenance renders as <em>not recorded</em>, never guessed.</p>
+<p>Authority: Jomission <code>{{commit}}</code> · Static scientific atlas · Every number resolves to an allowlisted artifact under <code>data/</code> or Drive manifest. Omission firewall enforced; missingness &amp; uncertainty shown explicitly.</p>
 </footer>
 </main>
 </div>

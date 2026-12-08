@@ -1,0 +1,9 @@
+<h1>Network &amp; Field Equations</h1>
+<p>Two-compartment <code>AdEx2Comp</code> S/M/D laminar cortical architecture, compartment-targeted pathways (somatic feedforward, dendritic feedback, dendritic SST inhibition), and Kirchhoff-consistent laminar point-dipole field-source equations.</p>
+<div class="panel-slot" data-panel="atlas-network-architecture"></div>
+<h2>Two-Compartment Membrane &amp; Extracellular Field Equations</h2>
+<div class="eq-block">C<sub>s</sub> dV<sub>s</sub>/dt = &minus;g<sub>L,s</sub>(V<sub>s</sub> &minus; E<sub>L</sub>) + g<sub>L,s</sub>&Delta;<sub>T</sub> exp((V<sub>s</sub> &minus; V<sub>T</sub>)/&Delta;<sub>T</sub>) &minus; w + I<sub>syn,s</sub> + I<sub>ax</sub> + I<sub>ext,s</sub></div>
+<div class="eq-block">C<sub>d</sub> dV<sub>d</sub>/dt = &minus;g<sub>L,d</sub>(V<sub>d</sub> &minus; E<sub>L</sub>) + I<sub>syn,d</sub> &minus; I<sub>ax</sub> + I<sub>ext,d</sub>, &nbsp;&nbsp; I<sub>ax</sub> = g<sub>c</sub>(V<sub>d</sub> &minus; V<sub>s</sub>)</div>
+<div class="eq-block">Kirchhoff Charge Conservation: &nbsp; I<sub>m,s</sub> + I<sub>m,d</sub> = 0 &nbsp; (I<sub>m,s</sub> = &minus;I<sub>m,d</sub>)</div>
+<div class="eq-block">&phi;(z<sub>k</sub>, t) = (1 / 4&pi;&sigma;<sub>e</sub>) &sum;<sub>u&isin;{S,M,D}</sub> I<sub>m,d,u</sub>(t) [ (r<sub>0</sub><sup>2</sup> + (z<sub>k</sub> &minus; z<sub>src,u</sub>)<sup>2</sup>)<sup>&minus;1/2</sup> &minus; (r<sub>0</sub><sup>2</sup> + (z<sub>k</sub> &minus; z<sub>snk,u</sub>)<sup>2</sup>)<sup>&minus;1/2</sup> ] &minus; &phi;<sub>ref</sub>(t)</div>
+<p class="muted">Units: C<sub>s</sub>, C<sub>d</sub> in pF; V<sub>s</sub>, V<sub>d</sub> in mV; g<sub>c</sub> = 20.0 nS; currents in pA; z<sub>k</sub>, r<sub>0</sub> in mm; &sigma;<sub>e</sub> = 0.3 S/m; &phi;(z<sub>k</sub>, t) in nV (or normalized relative power).</p>

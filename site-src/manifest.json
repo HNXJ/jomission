@@ -204,6 +204,12 @@
   "owner": "generated",
   "pages": [
     "index",
+    "lansa-profiles",
+    "chen2023-anatomy",
+    "network-equations",
+    "dipole-explorer",
+    "fixation-dynamics",
+    "manuscripts",
     "dashboard",
     "network",
     "activity",
@@ -217,6 +223,92 @@
     "spectrolaminar"
   ],
   "panels": {
+    "atlas-lansa-profiles": {
+      "content_kind": "empirical",
+      "evidence_class": "OBSERVED",
+      "fig_id": "Fig. A1",
+      "note": "Empirical PROTO_ab/PROTO_gm (Mendoza-Halliday et al. 2024) overlaid with CL1-T3 Stage 1/2A/2B simulations and Stage 2B residual dissection (Node 0c R_reference eta^2 shown).",
+      "page": "lansa-profiles",
+      "source": "docs/laminar_motif/data/lansa_lfp_Y.json + results/lansa_nulls/cl1_tier3_stage2b_residuals/stage2b_residuals_summary.json",
+      "title": "Empirical vs. simulated spectrolaminar profiles",
+      "type": "interactive",
+      "widget": "lansa_profiles"
+    },
+    "atlas-chen2023-anatomy": {
+      "content_kind": "derived",
+      "evidence_class": "DERIVED",
+      "fig_id": "Fig. A2",
+      "note": "CC BY 4.0 mmc1-6.xlsx + monkey_f001 (n=1 spatial). Agranular F1/F2/F7 keep L4=None; V4 coverage 40.68%; 4 CONFLICT_7A areas quarantined (OPEN-84).",
+      "page": "chen2023-anatomy",
+      "source": "results/anatomy/macaque_population_tensor.json + results/anatomy/discrepancy_and_prospective_analysis.json",
+      "title": "Macaque area x layer x cell-class composition and uncertainty",
+      "type": "interactive",
+      "widget": "chen2023_anatomy"
+    },
+    "atlas-network-architecture": {
+      "content_kind": "simulated",
+      "evidence_class": "OBSERVED",
+      "fig_id": "Fig. A3",
+      "note": "Two-compartment AdEx2Comp S/M/D targeting schematic and Stage 1 (FF 4.98x), Stage 2A (SST null), Stage 2B (FB attenuation) experimental outcomes.",
+      "page": "network-equations",
+      "source": "results/lansa_nulls/cl1_tier3_stage1/stage1_summary.json + stage2a_summary.json + stage2b_summary.json",
+      "title": "S/M/D compartment targeting and AdEx2Comp readout",
+      "type": "interactive",
+      "widget": "network_architecture"
+    },
+    "atlas-dipole-explorer": {
+      "content_kind": "prospective",
+      "evidence_class": "DERIVED",
+      "fig_id": "Fig. A4a",
+      "note": "Theorem T4-A exact KKT nonnegative cone ceiling (0.2283) vs. signed subspace bound (0.8936) and live 1D point-dipole depth-shift explorer (T4-B).",
+      "page": "dipole-explorer",
+      "source": "results/anatomy/discrepancy_and_prospective_analysis.json",
+      "title": "1D point-dipole geometry and T4-A/T4-B bounds",
+      "type": "interactive",
+      "widget": "dipole_explorer"
+    },
+    "atlas-admittance-explorer": {
+      "content_kind": "prospective",
+      "evidence_class": "DERIVED",
+      "fig_id": "Fig. A4b",
+      "note": "Capacitive dendritic shunting admittance: 20 Hz attenuation 38.36% vs. 80 Hz 7.16% (5.36x selectivity at nominal delta_g_sst = 12.822 nS, C_d = 100 pF).",
+      "page": "dipole-explorer",
+      "source": "results/anatomy/discrepancy_and_prospective_analysis.json",
+      "title": "Dendritic capacitive shunting admittance (10-100 Hz)",
+      "type": "interactive",
+      "widget": "admittance_explorer"
+    },
+    "atlas-fixation-sim": {
+      "content_kind": "prospective",
+      "evidence_class": "DERIVED",
+      "fig_id": "Fig. A5a",
+      "note": "Pure discrete-time Fixation Boat plant matching jomission/fixation_boat/env.py (dt = 0.02 s, beta = 0.5). Held-out seed 2026 remains LOCKED.",
+      "page": "fixation-dynamics",
+      "source": "results/fixation_boat/closed_loop_theory_and_qualification.json",
+      "status": "LOCKED",
+      "title": "Closed-loop Fixation Boat trajectory simulator",
+      "type": "interactive",
+      "widget": "fixation_simulator"
+    },
+    "atlas-fixation-theory": {
+      "content_kind": "prospective",
+      "evidence_class": "DERIVED",
+      "fig_id": "Fig. A5b",
+      "note": "Delayed PD stability margin tau_max (0.8048 s nominal), eligibility lag-matching tau_e* = 0.351 s, and seed-2025 statistical qualification.",
+      "page": "fixation-dynamics",
+      "source": "results/fixation_boat/closed_loop_theory_and_qualification.json",
+      "status": "LOCKED",
+      "title": "Stability delay boundary and eligibility lag-matching",
+      "type": "interactive",
+      "widget": "fixation_theory"
+    },
+    "atlas-manuscripts-catalog": {
+      "evidence_class": "DERIVED",
+      "page": "manuscripts",
+      "source": "manifests/public_pages_allowlist.json",
+      "title": "Allowlisted manuscripts, Drive-hosted figures, and scholarly references",
+      "type": "allowlist_catalog"
+    },
     "dash-osc1-v0": {
       "evidence_class": "OBSERVED",
       "page": "dashboard",
@@ -2266,6 +2358,17 @@
         "index",
         "dashboard",
         "lineage"
+      ]
+    },
+    {
+      "group": "Scientific Atlas",
+      "pages": [
+        "lansa-profiles",
+        "chen2023-anatomy",
+        "network-equations",
+        "dipole-explorer",
+        "fixation-dynamics",
+        "manuscripts"
       ]
     },
     {

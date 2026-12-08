@@ -1,0 +1,775 @@
+/* Jomission Scientific Atlas — lightweight vanilla JS interactive renderers */
+(function () {
+  "use strict";
+
+  const COLORS = {
+    ab: "#38bdf8",
+    gm: "#fb923c",
+    model: "#4ade80",
+    s: "#60a5fa",
+    m: "#eab308",
+    d: "#c084fc",
+    e: "#38bdf8",
+    pv: "#f43f5e",
+    sst: "#4ade80",
+    vip: "#fbbf24",
+    other: "#94a3b8",
+    grid: "#21262d",
+    axis: "#484f58",
+    text: "#c9d1d9",
+    muted: "#8b949e",
+  };
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "text") node.textContent = v;
+        else if (k === "html") node.innerHTML = v;
+        else node.setAttribute(k, v);
+      }
+    }
+    if (children) {
+      for (const c of children) {
+        if (typeof c === "string") node.appendChild(document.createTextNode(c));
+        else if (c) node.appendChild(c);
+      }
+    }
+    return node;
+  }
+
+  function svgEl(tag, attrs) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    }
+    return node;
+  }
+
+  function pearson(a, b) {
+    const n = a.length;
+    if (!n) return 0;
+    let ma = 0, mb = 0;
+    for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; }
+    ma /= n; mb /= n;
+    let num = 0, da = 0, db = 0;
+    for (let i = 0; i < n; i++) {
+      const x = a[i] - ma, y = b[i] - mb;
+      num += x * y; da += x * x; db += y * y;
+    }
+    const den = Math.sqrt(da * db);
+    return den > 1e-30 ? num / den : 0;
+  }
+
+  function normMax(arr) {
+    let m = 0;
+    for (const v of arr) if (Math.abs(v) > m) m = Math.abs(v);
+    return m > 1e-30 ? arr.map((v) => v / m) : arr.slice();
+  }
+
+  function setupChrome() {
+    const btn = document.querySelector(".nav-toggle");
+    const sb = document.querySelector(".sidebar");
+    if (btn && sb) {
+      btn.addEventListener("click", () => {
+        const open = sb.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+    const filterBar = document.querySelector("[data-catalog-filter]");
+    if (filterBar) {
+      const table = document.getElementById("allowlist-artifacts-table");
+      filterBar.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button[data-track]");
+        if (!b || !table) return;
+        for (const x of filterBar.querySelectorAll("button")) x.classList.remove("active");
+        b.classList.add("active");
+        const tr = b.getAttribute("data-track");
+        for (const row of table.querySelectorAll("tbody tr")) {
+          const rt = row.getAttribute("data-track");
+          row.style.display = tr === "ALL" || rt === tr ? "" : "none";
+        }
+      });
+    }
+  }
+
+  function makeSvg(w, h, label) {
+    return svgEl("svg", {
+      viewBox: `0 0 ${w} ${h}`,
+      role: "img",
+      "aria-label": label,
+    });
+  }
+
+  function drawAxes(svg, w, h, pad, xMin, xMax, yMin, yMax, xlabel, ylabel, title) {
+    const iw = w - pad.l - pad.r;
+    const ih = h - pad.t - pad.b;
+    const sx = (x) => pad.l + ((x - xMin) / (xMax - xMin || 1)) * iw;
+    const sy = (y) => pad.t + ih - ((y - yMin) / (yMax - yMin || 1)) * ih;
+
+    for (let i = 0; i <= 4; i++) {
+      const gy = pad.t + (ih * i) / 4;
+      const yVal = yMax - ((yMax - yMin) * i) / 4;
+      svg.appendChild(svgEl("line", { x1: pad.l, y1: gy, x2: w - pad.r, y2: gy, stroke: COLORS.grid }));
+      const t = svgEl("text", { x: pad.l - 7, y: gy + 4, fill: COLORS.muted, "font-size": 10, "text-anchor": "end" });
+      t.textContent = yVal.toFixed(2);
+      svg.appendChild(t);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const gx = pad.l + (iw * i) / 4;
+      const xVal = xMin + ((xMax - xMin) * i) / 4;
+      svg.appendChild(svgEl("line", { x1: gx, y1: pad.t, x2: gx, y2: h - pad.b, stroke: COLORS.grid }));
+      const t = svgEl("text", { x: gx, y: h - pad.b + 15, fill: COLORS.muted, "font-size": 10, "text-anchor": "middle" });
+      t.textContent = xVal.toFixed(2).replace(/\.00$/, "");
+      svg.appendChild(t);
+    }
+    svg.appendChild(svgEl("rect", { x: pad.l, y: pad.t, width: iw, height: ih, fill: "none", stroke: COLORS.axis }));
+    const tt = svgEl("text", { x: pad.l, y: 18, fill: COLORS.text, "font-size": 12, "font-weight": "bold" });
+    tt.textContent = title;
+    svg.appendChild(tt);
+    const xl = svgEl("text", { x: pad.l + iw / 2, y: h - 6, fill: COLORS.muted, "font-size": 11, "text-anchor": "middle" });
+    xl.textContent = xlabel;
+    svg.appendChild(xl);
+    const yl = svgEl("text", {
+      x: 14, y: pad.t + ih / 2, fill: COLORS.muted, "font-size": 11,
+      "text-anchor": "middle", transform: `rotate(-90 14 ${pad.t + ih / 2})`
+    });
+    yl.textContent = ylabel;
+    svg.appendChild(yl);
+    return { sx, sy };
+  }
+
+  function drawPolyline(svg, xs, ys, sx, sy, color, dash, width) {
+    const pts = xs.map((x, i) => `${sx(x).toFixed(1)},${sy(ys[i]).toFixed(1)}`).join(" ");
+    const attrs = { fill: "none", stroke: color, "stroke-width": width || 2.2, points: pts };
+    if (dash) attrs["stroke-dasharray"] = dash;
+    svg.appendChild(svgEl("polyline", attrs));
+  }
+
+  /* ---- Section 1: LANSA Spectrolaminar Profiles ---- */
+  function mountLansaProfiles(host, bundle) {
+    const lp = bundle.lansa_profiles;
+    const z = lp.z_mm;
+    const emp = lp.empirical;
+    const res = lp.cl1_tier3.stage2b_residuals.by_reference;
+
+    const areaSel = el("select", { id: "lp-area" }, [
+      el("option", { value: "PROTO" }, ["PROTO (median 11 areas)"]),
+      ...emp.areas.map((a) => el("option", { value: a }, [`Empirical area: ${a}`])),
+    ]);
+    const refSel = el("select", { id: "lp-ref" }, [
+      el("option", { value: "ref_guide_tube_200um" }, ["Guide tube 200 um"]),
+      el("option", { value: "unipolar_inf" }, ["Unipolar infinity"]),
+    ]);
+    const armSel = el("select", { id: "lp-arm" }, [
+      el("option", { value: "A0_B0_C0" }, ["A0_B0_C0 (baseline, dend FB)"]),
+      el("option", { value: "A1_B0_C0" }, ["A1_B0_C0 (somatic FF)"]),
+      el("option", { value: "A0_Bsoma_C0" }, ["A0_Bsoma_C0 (somatic FB)"]),
+      el("option", { value: "A1_Bsoma_C0" }, ["A1_Bsoma_C0 (FF + somatic FB)"]),
+    ]);
+
+    const ctrl = el("div", { class: "ctrl-bar" }, [
+      el("label", {}, ["Empirical target: ", areaSel]),
+      el("label", {}, ["LFP reference: ", refSel]),
+      el("label", {}, ["CL1-T3 arm: ", armSel]),
+    ]);
+    const kpis = el("div", { class: "kpi-strip" });
+    const svgBox = el("div", { class: "svg-wrap" });
+
+    host.replaceChildren(ctrl, kpis, svgBox);
+
+    function render() {
+      const aKey = areaSel.value;
+      const rKey = refSel.value;
+      const armKey = armSel.value;
+      const empAb = aKey === "PROTO" ? emp.proto_ab : emp.per_area[aKey].ab;
+      const empGm = aKey === "PROTO" ? emp.proto_gm : emp.per_area[aKey].gm;
+      const armData = res[rKey][armKey];
+      const pFull = normMax(armData.mean_profiles.p_full);
+      const pS = normMax(armData.mean_profiles.p_S);
+      const pD = normMax(armData.mean_profiles.p_D);
+
+      const node0cKey = lp.node0c.anova_by_group["Stage2:ref"] ? "Stage2:ref" : "T8B:ref";
+      const node0cEta = lp.node0c.anova_by_group[node0cKey]?.main_eta2?.R_reference ?? 0;
+      kpis.replaceChildren(
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["r_ab (model vs PROTO)"]), el("div", { class: "kpi-val" }, [armData.r_full_mean.toFixed(4)])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["S-unit power share"]), el("div", { class: "kpi-val" }, [`${(armData.diag_power_share.S * 100).toFixed(1)}%`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["D-unit peak depth"]), el("div", { class: "kpi-val" }, [`${armData.z_pk_mm.D >= 0 ? "+" : ""}${armData.z_pk_mm.D.toFixed(2)} mm`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, [`Node 0c ${node0cKey} Ref eta^2`]), el("div", { class: "kpi-val" }, [node0cEta.toFixed(4)])])
+      );
+
+      const w = 720, h = 340;
+      const svg = makeSvg(w, h, "LANSA spectrolaminar depth profiles");
+      const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 42 }, -0.6, 0.4, 0, 1.05, "Cortical depth z relative to L4 (mm; negative=superficial)", "Normalized power (a.u.)", `Fig. A1 — Empirical (${aKey}) vs CL1-T3 (${armKey}, ${rKey})`);
+      drawPolyline(svg, z, empAb, sx, sy, COLORS.ab, null, 2.5);
+      drawPolyline(svg, z, empGm, sx, sy, COLORS.gm, "5,3", 2.0);
+      drawPolyline(svg, z, pFull, sx, sy, COLORS.model, null, 2.5);
+      drawPolyline(svg, z, pS, sx, sy, COLORS.s, "3,3", 1.5);
+      drawPolyline(svg, z, pD, sx, sy, COLORS.d, "3,3", 1.5);
+
+      const leg = [
+        ["Empirical alpha-beta (10-30 Hz)", COLORS.ab],
+        ["Empirical gamma (50-150 Hz)", COLORS.gm],
+        ["CL1-T3 full LFP (10-30 Hz)", COLORS.model],
+        ["S-unit only", COLORS.s],
+        ["D-unit only", COLORS.d],
+      ];
+      let lx = 58;
+      for (const [txt, c] of leg) {
+        svg.appendChild(svgEl("circle", { cx: lx, cy: 325, r: 4, fill: c }));
+        const lt = svgEl("text", { x: lx + 8, y: 329, fill: COLORS.text, "font-size": 10 });
+        lt.textContent = txt;
+        svg.appendChild(lt);
+        lx += txt.length * 5.6 + 22;
+      }
+      svgBox.replaceChildren(svg);
+    }
+    areaSel.addEventListener("change", render);
+    refSel.addEventListener("change", render);
+    armSel.addEventListener("change", render);
+    render();
+  }
+
+  /* ---- Section 2: Chen 2023 Macaque Architecture ---- */
+  function mountChen2023(host, bundle) {
+    const ch = bundle.chen2023_anatomy;
+    const areaNames = Object.keys(ch.areas).sort();
+    const quarantined = new Set(ch.missingness_inventory.quarantined_7a_areas);
+
+    const areaSel = el("select", { id: "ch-area" }, areaNames.map((a) =>
+      el("option", { value: a }, [quarantined.has(a) ? `${a} [QUARANTINED 7A]` : ch.areas[a].agranular ? `${a} [agranular L4=None]` : a])
+    ));
+    areaSel.value = "V1";
+    const viewSel = el("select", { id: "ch-view" }, [
+      el("option", { value: "layers_6" }, ["6-layer (L1..L6)"]),
+      el("option", { value: "modules_4" }, ["4-module (S, M, D, L1)"]),
+    ]);
+    const modeSel = el("select", { id: "ch-mode" }, [
+      el("option", { value: "stacked" }, ["Stacked cell-class composition"]),
+      el("option", { value: "sst_pv_ci" }, ["SST/PV ratio + 95% counting CI"]),
+    ]);
+    const ctrl = el("div", { class: "ctrl-bar" }, [
+      el("label", {}, ["Macaque cortical area: ", areaSel]),
+      el("label", {}, ["Laminar partition: ", viewSel]),
+      el("label", {}, ["Plot: ", modeSel]),
+    ]);
+    const kpis = el("div", { class: "kpi-strip" });
+    const warn = el("div", { class: "warn-box" });
+    const svgBox = el("div", { class: "svg-wrap" });
+
+    host.replaceChildren(ctrl, kpis, warn, svgBox);
+
+    function render() {
+      const a = areaSel.value;
+      const v = viewSel.value;
+      const ad = ch.areas[a];
+      const n1vsn3 = ch.empirical_n1_vs_n3_area_sst_pv;
+      const isQuar = quarantined.has(a);
+      const isV4 = a === "V4";
+
+      kpis.replaceChildren(
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Area E fraction (mmc5 n=3)"]), el("div", { class: "kpi-val" }, [`${(ad.mmc5_area_neuronal_composition.E * 100).toFixed(1)}%`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["SST / PV (mmc5 n=3)"]), el("div", { class: "kpi-val" }, [(ad.mmc5_area_neuronal_composition.SST / ad.mmc5_area_neuronal_composition.PV).toFixed(3)])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["n=1 vs n=3 Pearson r"]), el("div", { class: "kpi-val" }, [n1vsn3.pearson_r.toFixed(4)])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["JaxFNE Canonical / Suite2 JS"]), el("div", { class: "kpi-val" }, [`${ch.jaxfne_canonical_vs_V1.mean_js_divergence_bits.toFixed(4)} / ${ch.jaxfne_suite2_v1_vs_V1.mean_js_divergence_bits.toFixed(4)} bits`])])
+      );
+
+      const notes = [];
+      if (isQuar) notes.push(`QUARANTINED (CONFLICT_7A): ${a} is excluded from canonical 18-area tensor until PF/PFG/PG/Opt mapping is resolved (OPEN-84).`);
+      if (ad.agranular) notes.push(`Agranular cortex: L4 is explicitly None (missingness preserved, never plotted as 0).`);
+      if (isV4) notes.push(`V4 partial portal coverage: ${(ch.missingness_inventory.v4_portal_layer_coverage_ratio * 100).toFixed(2)}% of total area neurons carry L1-L6 spatial assignments.`);
+      notes.push(`Animal replication: spatial layer counts from monkey_f001 (n=1); between-animal uncertainty UNKNOWN_OPEN84; Clopper-Pearson 95% CI median half-width = ${ch.counting_ci95_half_width_6l.median_half_width.toFixed(4)}.`);
+      warn.textContent = notes.join(" ");
+
+      const keys = v === "layers_6" ? ["L1", "L2", "L3", "L4", "L5", "L6"] : ["L1", "S", "M", "D"];
+      const mode = modeSel.value;
+      const w = 720, h = 345;
+      const svg = makeSvg(w, h, `Chen 2023 composition for ${a}`);
+      const pad = { l: 54, r: 20, t: 38, b: 56 };
+      if (mode === "sst_pv_ci") {
+        let maxY = 2.5;
+        for (const k of keys) {
+          const rec = ad[v][k];
+          if (rec && rec.sst_over_pv_ci95_counting[1] > maxY) maxY = rec.sst_over_pv_ci95_counting[1];
+        }
+        maxY = Math.ceil(maxY * 2) / 2 + 0.2;
+        const { sx, sy } = drawAxes(svg, w, h, pad, 0, keys.length, 0, maxY, "Cortical layer / module", "SST / PV ratio (95% Clopper-Pearson CI)", `Fig. A2 — ${a} (${v}) SST/PV ratio + 95% CI`);
+        svg.appendChild(svgEl("line", { x1: sx(0), y1: sy(1.0), x2: sx(keys.length), y2: sy(1.0), stroke: COLORS.muted, "stroke-dasharray": "4,3" }));
+        keys.forEach((k, idx) => {
+          const rec = ad[v][k];
+          const cx = sx(idx + 0.5);
+          if (rec === null) {
+            const nt = svgEl("text", { x: cx, y: sy(maxY * 0.5), fill: COLORS.muted, "font-size": 10, "text-anchor": "middle" });
+            nt.textContent = "L4=None";
+            svg.appendChild(nt);
+          } else {
+            const [lo, hi] = rec.sst_over_pv_ci95_counting;
+            svg.appendChild(svgEl("line", { x1: cx, y1: sy(lo), x2: cx, y2: sy(hi), stroke: COLORS.sst, "stroke-width": 2.2 }));
+            svg.appendChild(svgEl("line", { x1: cx - 6, y1: sy(lo), x2: cx + 6, y2: sy(lo), stroke: COLORS.sst, "stroke-width": 2 }));
+            svg.appendChild(svgEl("line", { x1: cx - 6, y1: sy(hi), x2: cx + 6, y2: sy(hi), stroke: COLORS.sst, "stroke-width": 2 }));
+            svg.appendChild(svgEl("circle", { cx, cy: sy(rec.sst_over_pv_n1), r: 4.5, fill: COLORS.ab }));
+          }
+          const kt = svgEl("text", { x: cx, y: h - pad.b + 26, fill: COLORS.text, "font-size": 11, "text-anchor": "middle", "font-weight": "bold" });
+          kt.textContent = k;
+          svg.appendChild(kt);
+        });
+      } else {
+        const { sx, sy } = drawAxes(svg, w, h, pad, 0, keys.length, 0, 1.05, "Cortical layer / module", "Cell-class fraction (simplex)", `Fig. A2 — ${a} (${v}) cell-class composition + missingness`);
+        const classes = ["E", "PV", "SST", "VIP"];
+        const cMap = { E: COLORS.e, PV: COLORS.pv, SST: COLORS.sst, VIP: COLORS.vip };
+        const bw = ((w - pad.l - pad.r) / keys.length) * 0.56;
+
+        keys.forEach((k, idx) => {
+          const rec = ad[v][k];
+          const x0 = sx(idx + 0.5) - bw / 2;
+          if (rec === null) {
+            svg.appendChild(svgEl("rect", { x: x0, y: sy(1.0), width: bw, height: sy(0) - sy(1.0), fill: "none", stroke: COLORS.muted, "stroke-dasharray": "4,3" }));
+            const nt = svgEl("text", { x: x0 + bw / 2, y: sy(0.5), fill: COLORS.muted, "font-size": 10, "text-anchor": "middle" });
+            nt.textContent = "L4=None";
+            svg.appendChild(nt);
+          } else {
+            let yAcc = 0;
+            for (const cls of classes) {
+              const val = rec.derived_neuronal_simplex[cls] || 0;
+              const yTop = sy(yAcc + val);
+              const yBot = sy(yAcc);
+              svg.appendChild(svgEl("rect", { x: x0, y: yTop, width: bw, height: Math.max(0, yBot - yTop), fill: cMap[cls], opacity: 0.88 }));
+              yAcc += val;
+            }
+            const other = Math.max(0, 1.0 - yAcc);
+            if (other > 0.001) {
+              svg.appendChild(svgEl("rect", { x: x0, y: sy(1.0), width: bw, height: Math.max(0, sy(yAcc) - sy(1.0)), fill: COLORS.other, opacity: 0.7 }));
+            }
+            const st = svgEl("text", { x: x0 + bw / 2, y: sy(1.02) - 4, fill: COLORS.text, "font-size": 9, "text-anchor": "middle" });
+            st.textContent = `SST/PV ${rec.sst_over_pv_n1.toFixed(2)}`;
+            svg.appendChild(st);
+          }
+          const kt = svgEl("text", { x: x0 + bw / 2, y: h - pad.b + 26, fill: COLORS.text, "font-size": 11, "text-anchor": "middle", "font-weight": "bold" });
+          kt.textContent = k;
+          svg.appendChild(kt);
+        });
+        const leg = [["E", COLORS.e], ["PV", COLORS.pv], ["SST", COLORS.sst], ["VIP", COLORS.vip], ["CHC/LAMP5/RELN", COLORS.other]];
+        let lx = 58;
+        for (const [txt, c] of leg) {
+          svg.appendChild(svgEl("rect", { x: lx, y: h - 14, width: 10, height: 10, fill: c }));
+          const lt = svgEl("text", { x: lx + 14, y: h - 5, fill: COLORS.text, "font-size": 10 });
+          lt.textContent = txt;
+          svg.appendChild(lt);
+          lx += txt.length * 6.2 + 30;
+        }
+      }
+      svgBox.replaceChildren(svg);
+    }
+    areaSel.addEventListener("change", render);
+    viewSel.addEventListener("change", render);
+    modeSel.addEventListener("change", render);
+    render();
+  }
+
+  /* ---- Section 3: Network Architecture & Targeting Schematic ---- */
+  function mountNetworkArchitecture(host, bundle) {
+    const lp = bundle.lansa_profiles.cl1_tier3;
+    const pathways = [
+      { id: "ALL", label: "All pathways", readout: `AdEx2Comp (g_c = 20 nS, alpha_soma_E = 0.5). Charge conservation: I_m,s + I_m,d = 0.` },
+      { id: "FF", label: "Somatic FF (M->S)", readout: `Stage 1 PASS: Delta G_FF,gm = +${lp.stage1.primary_holm.Delta_G_FF_gm.mean.toFixed(4)} (4.98x ratio), Delta DAI_MS = +${lp.stage1.primary_holm.Delta_DAI_MS_gm.mean.toFixed(4)}, Holm p = ${lp.stage1.primary_holm.Delta_G_FF_gm.p_holm}.` },
+      { id: "FB", label: "Dendritic FB (D->M)", readout: `Stage 2B: Flipping FB from dendrite (B0) to soma (Bsoma) attenuates alpha-beta gain Delta G_FB,ab = ${lp.stage2b.primary_holm.Delta_G_FB_ab.mean.toFixed(4)} (p = ${lp.stage2b.primary_holm.Delta_G_FB_ab.p_holm}); dipole sign preserved.` },
+      { id: "SST", label: "Dendritic SST (C1)", readout: `Stage 2A NULL: +700 pA dendritic SST increases dendritic conductance (+12.8 nS) and reduces S/M/D rates, but shielding interaction I_log_G_FF = ${lp.stage2a.primary_holm.I_log_G_FF.mean.toFixed(4)} (p = 1.0).` },
+    ];
+    let active = "ALL";
+    const bar = el("div", { class: "ctrl-bar" });
+    const info = el("div", { class: "status-note" });
+    const svgBox = el("div", { class: "svg-wrap" });
+    host.replaceChildren(bar, info, svgBox);
+
+    function render() {
+      bar.replaceChildren(...pathways.map((pw) => {
+        const b = el("button", { type: "button", class: `btn-opt${active === pw.id ? " active" : ""}` }, [pw.label]);
+        b.addEventListener("click", () => { active = pw.id; render(); });
+        return b;
+      }));
+      info.textContent = pathways.find((p) => p.id === active).readout;
+
+      const w = 700, h = 250;
+      const svg = makeSvg(w, h, "S/M/D two-compartment AdEx2Comp schematic");
+      const units = [
+        { name: "Superficial (S)", x: 70, rho: "rho=0.25 (f_pk~46 Hz)", color: COLORS.s },
+        { name: "Middle (M)", x: 275, rho: "rho=1.00 (f_pk~34 Hz)", color: COLORS.m },
+        { name: "Deep (D)", x: 480, rho: "rho=2.00 (f_pk~27 Hz)", color: COLORS.d },
+      ];
+      for (const u of units) {
+        svg.appendChild(svgEl("rect", { x: u.x, y: 36, width: 150, height: 64, rx: 6, fill: "#161b22", stroke: u.color, "stroke-width": 1.8 }));
+        const dt = svgEl("text", { x: u.x + 75, y: 60, fill: COLORS.text, "font-size": 12, "text-anchor": "middle", "font-weight": "bold" });
+        dt.textContent = `${u.name} Dendrite (V_d)`;
+        svg.appendChild(dt);
+        const rt = svgEl("text", { x: u.x + 75, y: 80, fill: COLORS.muted, "font-size": 10, "text-anchor": "middle" });
+        rt.textContent = u.rho;
+        svg.appendChild(rt);
+
+        svg.appendChild(svgEl("line", { x1: u.x + 75, y1: 100, x2: u.x + 75, y2: 140, stroke: COLORS.text, "stroke-width": 2 }));
+        const ax = svgEl("text", { x: u.x + 84, y: 124, fill: COLORS.muted, "font-size": 10 });
+        ax.textContent = "g_c=20 nS";
+        svg.appendChild(ax);
+
+        svg.appendChild(svgEl("rect", { x: u.x, y: 140, width: 150, height: 58, rx: 6, fill: "#161b22", stroke: u.color, "stroke-width": 1.8 }));
+        const st = svgEl("text", { x: u.x + 75, y: 173, fill: COLORS.text, "font-size": 12, "text-anchor": "middle", "font-weight": "bold" });
+        st.textContent = `${u.name} Soma (V_s)`;
+        svg.appendChild(st);
+      }
+      // FF M -> S soma
+      const ffOp = active === "ALL" || active === "FF" ? 1.0 : 0.2;
+      svg.appendChild(svgEl("line", { x1: 275, y1: 169, x2: 224, y2: 169, stroke: COLORS.ab, "stroke-width": 3, opacity: ffOp }));
+      const fft = svgEl("text", { x: 248, y: 160, fill: COLORS.ab, "font-size": 10, "text-anchor": "middle", opacity: ffOp });
+      fft.textContent = "FF (M->S)";
+      svg.appendChild(fft);
+
+      // FB D -> M dendrite
+      const fbOp = active === "ALL" || active === "FB" ? 1.0 : 0.2;
+      svg.appendChild(svgEl("line", { x1: 480, y1: 68, x2: 429, y2: 68, stroke: COLORS.gm, "stroke-width": 3, opacity: fbOp }));
+      const fbt = svgEl("text", { x: 454, y: 58, fill: COLORS.gm, "font-size": 10, "text-anchor": "middle", opacity: fbOp });
+      fbt.textContent = "FB (D->M)";
+      svg.appendChild(fbt);
+
+      // SST -> Dendrite
+      const sstOp = active === "ALL" || active === "SST" ? 1.0 : 0.2;
+      const stNote = svgEl("text", { x: 350, y: 225, fill: COLORS.sst, "font-size": 11, "text-anchor": "middle", opacity: sstOp });
+      stNote.textContent = "Dendritic SST targets V_d (Stage 2A: +700 pA -> +12.8 nS)";
+      svg.appendChild(stNote);
+
+      svgBox.replaceChildren(svg);
+    }
+    render();
+  }
+
+  /* ---- Section 4A: 1D Point-Dipole Explorer ---- */
+  function mountDipoleExplorer(host, bundle) {
+    const z = bundle.lansa_profiles.z_mm;
+    const protoAb = bundle.lansa_profiles.empirical.proto_ab;
+    const dc = bundle.dipole_and_admittance.dipole_model_constants;
+    const t4a = bundle.dipole_and_admittance.h_cl1_t4_spatial_currents.theorem_t4_a_population_ratio_invariance;
+
+    const sSrc = el("input", { type: "range", min: "-0.20", max: "0.35", step: "0.05", value: "0.05" });
+    const sSnk = el("input", { type: "range", min: "0.10", max: "0.50", step: "0.05", value: "0.35" });
+    const sGam = el("input", { type: "range", min: "0.0", max: "2.5", step: "0.1", value: "0.2" });
+    const sCoh = el("input", { type: "range", min: "-1.0", max: "1.0", step: "0.1", value: "0.0" });
+
+    const ctrl = el("div", { class: "ctrl-bar" }, [
+      el("label", {}, ["z_src (mm): ", sSrc, el("span", { id: "dp-src-v" })]),
+      el("label", {}, ["z_snk (mm): ", sSnk, el("span", { id: "dp-snk-v" })]),
+      el("label", {}, ["gamma (S:D): ", sGam, el("span", { id: "dp-gam-v" })]),
+      el("label", {}, ["Coherence cos(phi): ", sCoh, el("span", { id: "dp-coh-v" })]),
+    ]);
+    const kpis = el("div", { class: "kpi-strip" });
+    const svgBox = el("div", { class: "svg-wrap" });
+    host.replaceChildren(ctrl, kpis, svgBox);
+
+    function render() {
+      const zSrc = parseFloat(sSrc.value);
+      const zSnk = Math.max(zSrc + 0.05, parseFloat(sSnk.value));
+      const gamma = parseFloat(sGam.value);
+      const coh = parseFloat(sCoh.value);
+      document.getElementById("dp-src-v").textContent = zSrc.toFixed(2);
+      document.getElementById("dp-snk-v").textContent = zSnk.toFixed(2);
+      document.getElementById("dp-gam-v").textContent = gamma.toFixed(1);
+      document.getElementById("dp-coh-v").textContent = coh.toFixed(1);
+
+      const r0 = dc.r0_mm;
+      const zRef = dc.z_ref_gt200_mm;
+      const vRef = 1 / Math.sqrt(r0 * r0 + (zRef - zSrc) ** 2) - 1 / Math.sqrt(r0 * r0 + (zRef - zSnk) ** 2);
+      const vDip = z.map((zc) => (1 / Math.sqrt(r0 * r0 + (zc - zSrc) ** 2) - 1 / Math.sqrt(r0 * r0 + (zc - zSnk) ** 2)) - vRef);
+      const pDip = normMax(vDip.map((v) => v * v));
+      const pS = dc.pS_norm_A0_B0_C0_gt200;
+      const pComb = z.map((_, i) => gamma * pS[i] + pDip[i] + 2 * coh * Math.sqrt(Math.max(0, gamma * pS[i] * pDip[i])));
+      const pNorm = normMax(pComb);
+      const rAb = pearson(pComb, protoAb);
+      let pkIdx = 0;
+      for (let i = 1; i < pNorm.length; i++) if (pNorm[i] > pNorm[pkIdx]) pkIdx = i;
+
+      kpis.replaceChildren(
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Live r_ab vs PROTO_ab"]), el("div", { class: "kpi-val" }, [rAb.toFixed(4)])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Model peak z_pk"]), el("div", { class: "kpi-val" }, [`${z[pkIdx] >= 0 ? "+" : ""}${z[pkIdx].toFixed(2)} mm`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["T4-A Cone vs Signed Bound"]), el("div", { class: "kpi-val" }, [`${t4a.global_max_r_ab_across_all_arms_and_refs.toFixed(4)} / 0.8936`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Threshold r_ab >= 0.60"]), el("div", { class: "kpi-val" }, [rAb >= 0.60 ? "PASS" : "BELOW"])])
+      );
+
+      const w = 720, h = 340;
+      const svg = makeSvg(w, h, "1D point-dipole LFP profile vs empirical PROTO_ab");
+      const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 54 }, -0.6, 0.4, 0, 1.05, "Cortical depth z relative to L4 (mm)", "Normalized alpha-beta power", "Fig. A4a — 1D Dipole Geometry Explorer (DERIVED / PROSPECTIVE)");
+      drawPolyline(svg, z, protoAb, sx, sy, COLORS.ab, null, 2.5);
+      drawPolyline(svg, z, pNorm, sx, sy, COLORS.model, null, 2.5);
+      drawPolyline(svg, z, pDip, sx, sy, COLORS.d, "4,3", 1.5);
+      const leg = [["Empirical PROTO_ab", COLORS.ab], ["Combined S+D", COLORS.model], ["Deep Dipole Only", COLORS.d]];
+      let lx = 58;
+      for (const [txt, c] of leg) {
+        svg.appendChild(svgEl("circle", { cx: lx, cy: h - 12, r: 4, fill: c }));
+        const lt = svgEl("text", { x: lx + 8, y: h - 8, fill: COLORS.text, "font-size": 10 });
+        lt.textContent = txt;
+        svg.appendChild(lt);
+        lx += txt.length * 6.0 + 26;
+      }
+      svgBox.replaceChildren(svg);
+    }
+    [sSrc, sSnk, sGam, sCoh].forEach((s) => s.addEventListener("input", render));
+    render();
+  }
+
+  /* ---- Section 4B: Dendritic Capacitive Shunting Admittance ---- */
+  function mountAdmittanceExplorer(host) {
+    const sDg = el("input", { type: "range", min: "0.0", max: "30.0", step: "0.5", value: "12.822" });
+    const sCd = el("input", { type: "range", min: "20.0", max: "250.0", step: "5.0", value: "100.0" });
+    const sG0 = el("input", { type: "range", min: "2.0", max: "30.0", step: "0.5", value: "10.0" });
+
+    const ctrl = el("div", { class: "ctrl-bar" }, [
+      el("label", {}, ["delta_g_sst (nS): ", sDg, el("span", { id: "ad-dg-v" })]),
+      el("label", {}, ["C_d (pF): ", sCd, el("span", { id: "ad-cd-v" })]),
+      el("label", {}, ["g_eff0 (nS): ", sG0, el("span", { id: "ad-g0-v" })]),
+    ]);
+    const kpis = el("div", { class: "kpi-strip" });
+    const svgBox = el("div", { class: "svg-wrap" });
+    host.replaceChildren(ctrl, kpis, svgBox);
+
+    function shuntingFrac(fHz, dg, cdPf, g0) {
+      const omCd = 2 * Math.PI * fHz * cdPf * 1e-3; // nS
+      const y0 = Math.hypot(g0, omCd);
+      const y1 = Math.hypot(g0 + dg, omCd);
+      return 1 - y0 / y1;
+    }
+
+    function render() {
+      const dg = parseFloat(sDg.value);
+      const cd = parseFloat(sCd.value);
+      const g0 = parseFloat(sG0.value);
+      document.getElementById("ad-dg-v").textContent = dg.toFixed(1);
+      document.getElementById("ad-cd-v").textContent = cd.toFixed(0);
+      document.getElementById("ad-g0-v").textContent = g0.toFixed(1);
+
+      const freqs = [];
+      const vals = [];
+      for (let f = 10; f <= 100; f += 2) {
+        freqs.push(f);
+        vals.push(shuntingFrac(f, dg, cd, g0) * 100);
+      }
+      const r20 = shuntingFrac(20, dg, cd, g0) * 100;
+      const r80 = shuntingFrac(80, dg, cd, g0) * 100;
+      const ratio = r80 > 1e-6 ? r20 / r80 : 0;
+
+      kpis.replaceChildren(
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["20 Hz Shunting"]), el("div", { class: "kpi-val" }, [`${r20.toFixed(2)}%`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["80 Hz Shunting"]), el("div", { class: "kpi-val" }, [`${r80.toFixed(2)}%`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["20 Hz / 80 Hz Ratio"]), el("div", { class: "kpi-val" }, [`${ratio.toFixed(2)}x`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Corner f_c = g_0/(2pi C_d)"]), el("div", { class: "kpi-val" }, [`${((g0 / (2 * Math.PI * cd * 1e-3))).toFixed(1)} Hz`])])
+      );
+
+      const w = 720, h = 290;
+      const svg = makeSvg(w, h, "Dendritic capacitive shunting attenuation vs frequency");
+      const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 42 }, 10, 100, 0, Math.max(50, Math.ceil(vals[0] / 10) * 10), "Frequency (Hz)", "Fractional attenuation (%)", "Fig. A4b — Dendritic Capacitive Shunting Attenuation");
+      drawPolyline(svg, freqs, vals, sx, sy, COLORS.ab, null, 2.5);
+      svg.appendChild(svgEl("circle", { cx: sx(20), cy: sy(r20), r: 4.5, fill: COLORS.gm }));
+      svg.appendChild(svgEl("circle", { cx: sx(80), cy: sy(r80), r: 4.5, fill: COLORS.model }));
+      svgBox.replaceChildren(svg);
+    }
+    [sDg, sCd, sG0].forEach((s) => s.addEventListener("input", render));
+    render();
+  }
+
+  /* ---- Section 5A: Fixation Closed-Loop Trajectory Simulator ---- */
+  function mountFixationSim(host) {
+    const modeSel = el("select", { id: "fx-mode" }, [
+      el("option", { value: "case2_pd" }, ["Case 2 Signed PD (kp=1.5, kd=1.2)"]),
+      el("option", { value: "case3_probe" }, ["Case 3 Active Probe (isotropic r)"]),
+      el("option", { value: "zero" }, ["Zero Action (open-loop drift)"]),
+      el("option", { value: "shuffled" }, ["Shuffled Case 2 (adversarial)"]),
+    ]);
+    const kSel = el("select", { id: "fx-k" }, [
+      el("option", { value: "0.0" }, ["k = 0.0 (zero restoring force)"]),
+      el("option", { value: "0.5" }, ["k = 0.5 (harmonic restoring force)"]),
+    ]);
+    const sDelay = el("input", { type: "range", min: "0.0", max: "1.0", step: "0.02", value: "0.06" });
+    const sX0 = el("input", { type: "range", min: "-6.0", max: "6.0", step: "0.5", value: "4.0" });
+
+    const ctrl = el("div", { class: "ctrl-bar" }, [
+      el("label", {}, ["Controller: ", modeSel]),
+      el("label", {}, ["Restoring k: ", kSel]),
+      el("label", {}, ["Delay tau_d (s): ", sDelay, el("span", { id: "fx-tau-v" })]),
+      el("label", {}, ["Init x_0 (rad): ", sX0, el("span", { id: "fx-x0-v" })]),
+    ]);
+    const kpis = el("div", { class: "kpi-strip" });
+    const svgBox = el("div", { class: "svg-wrap" });
+    host.replaceChildren(ctrl, kpis, svgBox);
+
+    function render() {
+      const mode = modeSel.value;
+      const k = parseFloat(kSel.value);
+      const tau = parseFloat(sDelay.value);
+      const x0 = parseFloat(sX0.value);
+      document.getElementById("fx-tau-v").textContent = tau.toFixed(2);
+      document.getElementById("fx-x0-v").textContent = x0.toFixed(1);
+
+      const dt = 0.02, beta = 0.5, bound = 10.0;
+      const steps = 200; // 4.0 s
+      const dSteps = Math.round(tau / dt);
+      const ts = [], xs = [], vs = [];
+      let x = x0, y = 2.0, vx = 0.0, vy = 0.0;
+      const histX = [], histY = [], histVx = [], histVy = [];
+
+      let prevR = Math.hypot(x, y), prevPsi = 0;
+      for (let i = 0; i <= steps; i++) {
+        ts.push(i * dt);
+        xs.push(x);
+        vs.push(vx);
+        histX.push(x); histY.push(y); histVx.push(vx); histVy.push(vy);
+        const j = Math.max(0, i - dSteps);
+        const ox = histX[j], oy = histY[j], ovx = histVx[j], ovy = histVy[j];
+        let ax = 0, ay = 0;
+        if (mode === "case2_pd") {
+          ax = -1.5 * ox - 1.2 * ovx;
+          ay = -1.5 * oy - 1.2 * ovy;
+        } else if (mode === "shuffled") {
+          ax = 1.5 * oy + 0.75 * ox;
+          ay = -1.5 * ox + 0.75 * oy;
+        } else if (mode === "case3_probe") {
+          // Strictly isotropic active probing: depends ONLY on scalar radius r(t)
+          const rNow = Math.hypot(ox, oy);
+          const dr = rNow - prevR;
+          if (dr > 0.002) prevPsi += 1.9;
+          prevR = rNow;
+          const gain = rNow > 1.0 ? 1.6 : 0.2 * rNow;
+          ax = gain * Math.cos(prevPsi) - 0.6 * ovx;
+          ay = gain * Math.sin(prevPsi) - 0.6 * ovy;
+        }
+        const vxNext = vx + dt * (-beta * vx - k * x + ax);
+        const vyNext = vy + dt * (-beta * vy - k * y + ay);
+        x = Math.max(-bound, Math.min(bound, x + 0.5 * dt * (vx + vxNext)));
+        y = Math.max(-bound, Math.min(bound, y + 0.5 * dt * (vy + vyNext)));
+        vx = (x <= -bound && vxNext < 0) || (x >= bound && vxNext > 0) ? 0 : vxNext;
+        vy = (y <= -bound && vyNext < 0) || (y >= bound && vyNext > 0) ? 0 : vyNext;
+      }
+
+      const finalR = Math.hypot(x, y);
+      kpis.replaceChildren(
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Final radius r(4s)"]), el("div", { class: "kpi-val" }, [`${finalR.toFixed(3)} rad`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Target |r| <= 1.0 rad"]), el("div", { class: "kpi-val" }, [finalR <= 1.0 ? "ACQUIRED" : "OUTSIDE"])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Nominal tau_max"]), el("div", { class: "kpi-val" }, ["0.8048 s"])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Held-out seed 2026"]), el("div", { class: "kpi-val" }, ["LOCKED"])])
+      );
+
+      const w = 720, h = 320;
+      const svg = makeSvg(w, h, "Fixation Boat closed-loop trajectory");
+      const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 54 }, 0, 4.0, -10, 10, "Time t (s)", "Position x (rad) / Velocity v (rad/s)", `Fig. A5a — Fixation Closed-Loop Plant (${mode}, k=${k}, tau_d=${tau.toFixed(2)} s)`);
+      svg.appendChild(svgEl("rect", { x: sx(0), y: sy(1), width: sx(4) - sx(0), height: sy(-1) - sy(1), fill: COLORS.model, opacity: 0.1 }));
+      drawPolyline(svg, ts, xs, sx, sy, COLORS.ab, null, 2.5);
+      drawPolyline(svg, ts, vs, sx, sy, COLORS.gm, "4,3", 1.8);
+      const leg = [["x(t) [rad]", COLORS.ab], ["v(t) [rad/s]", COLORS.gm], ["Target |x|<=1.0 rad", COLORS.model]];
+      let lx = 58;
+      for (const [txt, c] of leg) {
+        svg.appendChild(svgEl("circle", { cx: lx, cy: h - 12, r: 4, fill: c }));
+        const lt = svgEl("text", { x: lx + 8, y: h - 8, fill: COLORS.text, "font-size": 10 });
+        lt.textContent = txt;
+        svg.appendChild(lt);
+        lx += txt.length * 6.2 + 26;
+      }
+      svgBox.replaceChildren(svg);
+    }
+    [modeSel, kSel].forEach((x) => x.addEventListener("change", render));
+    [sDelay, sX0].forEach((x) => x.addEventListener("input", render));
+    render();
+  }
+
+  /* ---- Section 5B: Stability Boundary & Eligibility Lag-Matching ---- */
+  function mountFixationTheory(host, bundle) {
+    const fx = bundle.fixation_dynamics;
+    const grid = fx.stability.stability_grid;
+    const elig = fx.eligibility_credit_assignment;
+    const stat = fx.statistical_qualification;
+
+    const kpVals = [...new Set(grid.map((g) => g.kp))].sort((a, b) => a - b);
+    const kpSel = el("select", { id: "fxt-kp" }, kpVals.map((kp) => el("option", { value: String(kp) }, [`K_p = ${kp}`])));
+    kpSel.value = String(fx.stability.nominal_kp);
+    const viewSel = el("select", { id: "fxt-view" }, [
+      el("option", { value: "stability" }, ["Stability Delay Margin tau_max(K_d)"]),
+      el("option", { value: "eligibility" }, ["Eligibility Credit Efficiency vs tau_e"]),
+      el("option", { value: "power" }, ["Statistical Power Curve (seed 2025)"]),
+    ]);
+    const ctrl = el("div", { class: "ctrl-bar" }, [
+      el("label", {}, ["Theory view: ", viewSel]),
+      el("label", {}, ["Proportional gain: ", kpSel]),
+    ]);
+    const kpis = el("div", { class: "kpi-strip" });
+    const svgBox = el("div", { class: "svg-wrap" });
+    host.replaceChildren(ctrl, kpis, svgBox);
+
+    function render() {
+      const kp = parseFloat(kpSel.value);
+      const vw = viewSel.value;
+      const sub = grid.filter((g) => g.kp === kp).sort((a, b) => a.kd - b.kd);
+      kpis.replaceChildren(
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Nominal tau_max"]), el("div", { class: "kpi-val" }, [`${fx.stability.nominal_critical_delay_s.toFixed(4)} s`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Optimal tau_e*"]), el("div", { class: "kpi-val" }, [`${elig.optimal_tau_e_s.toFixed(4)} s`])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["MDE (80% power)"]), el("div", { class: "kpi-val" }, [stat.mde_80pct_power.toFixed(3)])]),
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Small-n FWER (seed 2025)"]), el("div", { class: "kpi-val" }, [stat.empirical_fwer_under_global_null.toFixed(3)])])
+      );
+
+      const w = 720, h = 290;
+      const svg = makeSvg(w, h, "Fixation Boat stability, eligibility, and statistical qualification");
+      if (vw === "eligibility") {
+        const c = elig.curve;
+        const xs = c.map((r) => Math.log10(r.tau_e_s));
+        const ys = c.map((r) => r.credit_efficiency);
+        const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 42 }, Math.min(...xs), Math.max(...xs), 0, 1.0, "log10(tau_e [s])", "Credit assignment efficiency", `Fig. A5b — Eligibility Lag-Matching (tau_e* = ${elig.optimal_tau_e_s.toFixed(3)} s)`);
+        drawPolyline(svg, xs, ys, sx, sy, COLORS.ab, null, 2.5);
+        svg.appendChild(svgEl("line", { x1: sx(Math.log10(elig.optimal_tau_e_s)), y1: sy(0), x2: sx(Math.log10(elig.optimal_tau_e_s)), y2: sy(1), stroke: COLORS.gm, "stroke-dasharray": "4,3" }));
+      } else if (vw === "power") {
+        const pc = stat.power_curve;
+        const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 42 }, 0, 0.32, 0, 1.05, "Effect size delta", "Statistical power", `Fig. A5b — Seed-2025 Power Curve (MDE_80 = ${stat.mde_80pct_power.toFixed(3)})`);
+        drawPolyline(svg, pc.map((r) => r.delta), pc.map((r) => r.power), sx, sy, COLORS.model, null, 2.5);
+        svg.appendChild(svgEl("line", { x1: sx(0), y1: sy(0.8), x2: sx(0.32), y2: sy(0.8), stroke: COLORS.gm, "stroke-dasharray": "4,3" }));
+      } else {
+        const { sx, sy } = drawAxes(svg, w, h, { l: 54, r: 20, t: 36, b: 42 }, 0, 2.6, 0, 2.0, "Derivative gain K_d (s)", "Critical delay tau_max (s)", `Fig. A5b — Stability Delay Margin tau_max(K_d) at K_p = ${kp}`);
+        drawPolyline(svg, sub.map((g) => g.kd), sub.map((g) => g.critical_delay_s), sx, sy, COLORS.model, null, 2.5);
+        for (const g of sub) {
+          svg.appendChild(svgEl("circle", { cx: sx(g.kd), cy: sy(g.critical_delay_s), r: 4, fill: COLORS.ab }));
+        }
+      }
+      svgBox.replaceChildren(svg);
+    }
+    kpSel.addEventListener("change", render);
+    viewSel.addEventListener("change", render);
+    render();
+  }
+
+  const REGISTRY = {
+    lansa_profiles: mountLansaProfiles,
+    chen2023_anatomy: mountChen2023,
+    network_architecture: mountNetworkArchitecture,
+    dipole_explorer: mountDipoleExplorer,
+    admittance_explorer: mountAdmittanceExplorer,
+    fixation_simulator: mountFixationSim,
+    fixation_theory: mountFixationTheory,
+  };
+
+  async function initAtlas() {
+    setupChrome();
+    const widgets = document.querySelectorAll(".atlas-widget[data-widget]");
+    if (!widgets.length) return;
+    try {
+      const resp = await fetch("data/atlas/atlas_bundle.json");
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const bundle = await resp.json();
+      for (const w of widgets) {
+        const key = w.getAttribute("data-widget");
+        const fn = REGISTRY[key];
+        if (fn) fn(w, bundle);
+        else w.textContent = `Unknown widget: ${key}`;
+      }
+    } catch (err) {
+      for (const w of widgets) {
+        w.textContent = `Failed to load atlas bundle (${err.message}).`;
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAtlas);
+  } else {
+    initAtlas();
+  }
+})();

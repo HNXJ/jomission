@@ -19,9 +19,13 @@ import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "site-src")
+if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import export_atlas_data  # noqa: E402
 
 STATUS_COLOR = {
     "PASS": "#4ade80",
@@ -428,6 +432,17 @@ def check_vocabulary(manifest):
             raise ValueError(
                 f"gate {g.get('id')}: status {g.get('status')!r} not in manifests/vocabulary.json"
             )
+    allowlist_path = os.path.join(REPO, "manifests", "public_pages_allowlist.json")
+    if os.path.isfile(allowlist_path):
+        al = load_json(allowlist_path)
+        for art in al.get("artifacts", []):
+            check(f"public_pages_allowlist {art.get('id')}", art.get("evidence_class"), art.get("status"))
+            url = art.get("public_url")
+            if url is not None:
+                if not url.startswith("https://drive.google.com/"):
+                    raise ValueError(f"public_pages_allowlist {art.get('id')}: non-Drive URL {url!r}")
+                if "uc?export" in url:
+                    raise ValueError(f"public_pages_allowlist {art.get('id')}: fragile direct-download URL {url!r}")
 
 
 def build(out_dir, commit=None):
@@ -455,6 +470,10 @@ def build(out_dir, commit=None):
     with open(os.path.join(SRC, "templates", "shell.html"), encoding="utf-8") as f:
         shell = f.read()
     shutil.copy(os.path.join(SRC, "style.css"), os.path.join(out_dir, "style.css"))
+    atlas_js = os.path.join(SRC, "atlas.js")
+    if os.path.isfile(atlas_js):
+        shutil.copy(atlas_js, os.path.join(out_dir, "atlas.js"))
+    export_atlas_data.write_bundle(Path(REPO), manifest, Path(out_dir) / "data" / "atlas" / "atlas_bundle.json")
     # Copy allowlisted data + plotly.
     for fn in manifest["results_allowlist"]:
         d = os.path.join(out_dir, manifest["build"]["results_subdir"])
@@ -582,6 +601,84 @@ def render_panel(panel, ctx):
         note = panel.get("note", "")
         inner = f'<p><a href="{rel}">Open lineage atlas</a></p>' + (
             f'<div class="status-note">{esc(note)}</div>' if note else ""
+        )
+        return panel_html(panel, inner, ctx["commit"])
+    if ptype == "interactive":
+        widget = esc(panel.get("widget", ""))
+        kind = esc(panel.get("content_kind", "derived"))
+        fig_id = esc(panel.get("fig_id", ""))
+        fig_badge = f'<span class="fig-id">{fig_id}</span>' if fig_id else ""
+        kind_badge = f'<span class="kind-pill kind-{kind}">{kind.upper()}</span>'
+        note = f'<div class="status-note">{esc(panel["note"])}</div>' if panel.get("note") else ""
+        inner = (
+            f'<div class="panel-meta">{fig_badge}{kind_badge}</div>'
+            f'<div class="atlas-widget" data-widget="{widget}">'
+            f'<p class="loading-note">Loading interactive scientific figure from local allowlisted bundle...</p>'
+            f"</div>"
+            f'<noscript><p class="status-note">JavaScript is required for interactive controls. Verified numbers are archived in <code>data/atlas/atlas_bundle.json</code>.</p></noscript>'
+            f"{note}"
+        )
+        return panel_html(panel, inner, ctx["commit"])
+    if ptype == "allowlist_catalog":
+        al = load_json(os.path.join(REPO, "manifests", "public_pages_allowlist.json"))
+        gd = al["gdrive_root_folder"]
+        arts = al["artifacts"]
+        refs = al["references"]
+        excl = "".join(f"<li>{esc(item)}</li>" for item in al.get("excluded_and_protected", []))
+        rows = []
+        for a in arts:
+            link = (
+                f'<a href="{esc(a["public_url"])}" target="_blank" rel="noopener noreferrer">Open on Drive</a>'
+                if a.get("public_url")
+                else '<span class="muted">Metadata only (held)</span>'
+            )
+            sha_short = esc((a.get("sha256") or "")[:12])
+            size_kb = f"{a['bytes'] / 1024:.0f} KB" if a.get("bytes") else "-"
+            status_str = f' · <span class="gate-{esc(a["status"])}">{esc(a["status"])}</span>' if a.get("status") else ""
+            rows.append(
+                f'<tr data-track="{esc(a["track"])}">'
+                f'<td><code>{esc(a["figure_or_doc_id"])}</code></td>'
+                f'<td><strong>{esc(a["title"])}</strong><br><span class="muted">{esc(a["restrictions"])}</span></td>'
+                f'<td>{esc(a["track"])}</td>'
+                f'<td><span class="badge badge-{esc(a["evidence_class"])}">{esc(a["evidence_class"])}</span>'
+                f'<span class="kind-pill kind-{esc(a["content_kind"])}">{esc(a["content_kind"]).upper()}</span>{status_str}</td>'
+                f'<td>{esc(a["units"])}<br><span class="muted">{esc(size_kb)}</span></td>'
+                f'<td><code>{sha_short}</code><br><span class="muted">commit <code>{esc(a["source_commit"][:8])}</code></span></td>'
+                f'<td>{link}</td>'
+                f"</tr>"
+            )
+        ref_rows = []
+        for r in refs:
+            doi = esc(r["doi"])
+            ref_rows.append(
+                f"<tr>"
+                f'<td><code>{esc(r["id"])}</code></td>'
+                f'<td>{esc(r["authors"])} ({esc(r["year"])}). <em>{esc(r["title"])}</em>. {esc(r["journal"])}.</td>'
+                f'<td><a href="https://doi.org/{doi}" target="_blank" rel="noopener noreferrer">{doi}</a></td>'
+                f'<td>{esc(r["license"])}</td>'
+                f"</tr>"
+            )
+        inner = (
+            f'<div class="drive-banner">'
+            f'<strong>Public Read-Only Google Drive Folder:</strong> '
+            f'<a href="{esc(gd["url"])}" target="_blank" rel="noopener noreferrer">{esc(gd["name"])}/{esc(gd["subfolder_name"])}</a> '
+            f'<span class="muted">({esc(gd["access"])} · ordinary view links; no CORS fetch)</span>'
+            f"</div>"
+            f'<div class="ctrl-bar" data-catalog-filter>'
+            f'<span>Filter by track:</span> '
+            f'<button type="button" class="btn-filter active" data-track="ALL">All</button> '
+            f'<button type="button" class="btn-filter" data-track="LANSA">LANSA</button> '
+            f'<button type="button" class="btn-filter" data-track="Anatomy">Anatomy</button> '
+            f'<button type="button" class="btn-filter" data-track="Fixation">Fixation</button>'
+            f"</div>"
+            f'<div class="table-wrap"><table class="data" id="allowlist-artifacts-table">'
+            f"<thead><tr><th>ID</th><th>Artifact &amp; Restrictions</th><th>Track</th><th>Epistemic Class</th><th>Units &amp; Size</th><th>Checksum &amp; SHA</th><th>Drive Link</th></tr></thead>"
+            f'<tbody>{"".join(rows)}</tbody></table></div>'
+            f"<h4>Protected &amp; Excluded Scope</h4><ul>{excl}</ul>"
+            f"<h4>Scholarly References</h4>"
+            f'<div class="table-wrap"><table class="data">'
+            f"<thead><tr><th>Key</th><th>Citation</th><th>DOI</th><th>License / Role</th></tr></thead>"
+            f'<tbody>{"".join(ref_rows)}</tbody></table></div>'
         )
         return panel_html(panel, inner, ctx["commit"])
     raise ValueError(f"panel {panel.get('id')}: unknown type {ptype!r}")

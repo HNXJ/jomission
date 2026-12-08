@@ -265,6 +265,37 @@
     ],
     "downstream_unlock": [],
     "retired_because": ""
+   },
+  {
+    "id": "PAGES-SCIENTIFIC-ATLAS",
+    "status": "OPEN",
+    "trigger": "owner 2026-12-08: restore Jomission's GitHub Pages frontend as a lightweight interactive scientific atlas and manuscript companion",
+    "goal": "reuse historical site-src/ + build_pages.py + build_dash.py + pages.yml to publish 6 interactive scientific sections (LANSA profiles, Chen 2023 anatomy, network/field equations, dipole/admittance explorer, Fixation closed-loop dynamics, allowlisted manuscripts/references) backed by compact JSON and Drive ReadOnly/jomission-atlas",
+    "parent_authority": "owner 2026-12-08 GitHub Pages restoration order; Q23 / OPEN-07 (main-only deploy)",
+    "principal_delta": "manifests/public_pages_allowlist.json, scripts/export_atlas_data.py, site-src/atlas.js, 6 interactive pages, responsive CSS, Drive subfolder 1R5X1PxUkVj6Y26NL6dF7uZZ0RWdAQU-N (8 artifacts, anyoneWithLink:reader); site-src 176K->248K",
+    "required_inputs": [
+     "site-src/manifest.json",
+     "manifests/vocabulary.json",
+     "manifests/public_pages_allowlist.json"
+    ],
+    "frozen": [
+     "paper/jomission_lansa/main.pdf (sha256 abb150e5..., metadata-only, not redistributed)",
+     "held-out Fixation seed 2026",
+     "omission firewall & ReadOnly/misc/oxm0818_units.npy",
+     ".github/workflows/project-check.yml and main-only deploy rule in pages.yml"
+    ],
+    "procedure": "1) upload 8 public-safe artifacts to ReadOnly/jomission-atlas; 2) write manifests/public_pages_allowlist.json; 3) build scripts/export_atlas_data.py + extend build_pages.py, shell.html, style.css, atlas.js, and 6 pages; 4) run pytest + project_check + peer review + push dev; 5) await owner per-SHA main approval for live Pages deploy",
+    "acceptance": "test_pages_build.py + test_build_dash.py + test_pages_atlas.py pass, project_check.py --offline --no-tests passes, independent reviewers ACCEPT, pages.yml build green on dev",
+    "stop_condition": "any firewall hit, seed 2026 touch, non-Drive CORS assumption, or unapproved main push",
+    "artifacts_expected": [
+     "manifests/public_pages_allowlist.json",
+     "scripts/export_atlas_data.py",
+     "scripts/build_pages.py",
+     "site-src/atlas.js",
+     "tests/test_pages_atlas.py"
+    ],
+    "downstream_unlock": [],
+    "retired_because": ""
    }
      ]
 }

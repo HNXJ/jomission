@@ -232,7 +232,7 @@
    },
   {
     "id": "CHEN2023-MACAQUE-ARCHITECTURE",
-    "status": "COMPLETE_CHECKPOINT",
+    "status": "OPEN",
     "trigger": "owner 2026-12-08: continue Chen 2023 anatomical integration toward a reusable macaque cortical architecture",
     "goal": "build area x layer x cell-class population tensors, factorized architecture separation, discrepancy metrics & prospective H_CL1_T4/admittance/Fixation theory, JaxFNE macaque presets (without changing generic defaults), Fixation v1-pre-execution manuscript candidate, LANSA v2 refinement, and OCMA-1 transfer",
     "parent_authority": "owner 2026-12-08 continuation order; CHEN2023-ANATOMY-INTEGRATION",

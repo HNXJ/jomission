@@ -124,10 +124,11 @@ Retired axes and interpretation rules: `docs/project-sources/SUBSTRATE_PROGRAM.m
 - H07: ruled Q18 (term 4 >= 0.9 x canonical); H07 PASS 24 of 24; final hard-feasible set 4 of 24 under amendment 4 (`docs/receipts/agsdr_h07h11/h07_q18_summary.json`, OPEN-29).
 - Problems, blockers, decision queue: `docs/OPEN.md`. Plan: `docs/PROGRESS_REVIEW_2026-11-05.md`. Score: `checklist-score.md`.
 
-## Recent Sealed Milestones (`2026-12-07`)
+## Recent Sealed Milestones (`2026-12-07..08`)
 
 - **`cl1-t3` Stage 1 (`eb315e6` / `b43222a`):** `STAGE1_FF_ENHANCEMENT_SUPPORTED` (`16 × 8 s`, `results/lansa_nulls/cl1_tier3_stage1/stage1_summary.json`).
 - **`cl1-t3` Stage 2A (`1327309` / `bb8ba48`):** `STAGE2A_NO_SHIELDING_INTERACTION_NULL` (`results/lansa_nulls/cl1_tier3_stage2a/stage2a_summary.json`; `2 × 2` `A × C`, `i_som_s = 700 pA`, `I_log_G_FF p_holm = 1.0`, `I_DAI_MS p_holm = 1.0`, `sst_manipulation_ok = true`).
+- **`cl1-t3` Stage 2B (`c7573b2` / `904bc61`):** `STAGE2B_FB_ATTENUATION_NO_DIPOLE_FLIP` (`results/lansa_nulls/cl1_tier3_stage2b/stage2b_summary.json`; `2 × 2` `A × B` at `C0`, `Delta_G_FB_ab = -0.21594 Hz/pA`, `Delta_DAI_SM_ab = -0.63636`, `p_holm = 0.0234375`, `Cos_Dipole_Flip_ab = +0.30345 > 0`, `m_soma_ampa_ok = true`, `gates.all_ok = true`). Completes `H_CL1_T3` Stage 1 + 2A + 2B (`OCMA` `2de0c1e`).
 - **Goal stack & `task-pbtransfer` (`2026-12-07`):** Hamm ratified `P-01..P-06` into `artifacts/goal_stack.md` (`G-1..G-7`, preserving `Auth N0`, `Auth C`, `EPH-2`, `main`); `artifacts/JAXFNE_STACK_TRANSFER_2026-12-01.md` accepted byte-for-byte from `84ae3144` (`24` CS/EX rows + `O-1..O-9`).
 
 ## Repository map

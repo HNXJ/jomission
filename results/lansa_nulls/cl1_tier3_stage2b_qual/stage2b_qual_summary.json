@@ -1,0 +1,116 @@
+{
+ "schema": "jomission.cl1_t3_stage2b_qual.v1",
+ "status": "PRE_EXECUTION_SEAL_CANDIDATE",
+ "nomenclature_mapping": {
+  "B_dend": "fb_comp=1 (Stage 1 A0_B0_C0 and A1_B0_C0, FB rules on dendrite)",
+  "B_soma": "fb_comp=0 (Stage 2B A0_Bsoma_C0 and A1_Bsoma_C0, FB rules flipped to soma)"
+ },
+ "canonical_emitter_pin": {
+  "canonical_jaxfne_emitter_code_sha": "3153d973b49503f512409839d6431c306ce12f90",
+  "canonical_jaxfne_head_sha": "a8b820263679957e72f8a87e404b5ab8dc3e63b4",
+  "code_sha_is_ancestor_of_head": true,
+  "emitter_pin_files": [
+   "jaxfne/emitters_adex2comp.py",
+   "jaxfne/emitters_adex.py",
+   "jaxfne/_construct_adex.py"
+  ],
+  "emitter_kernel_diff_since_3153d973": "",
+  "ok": true
+ },
+ "synthetic_dipole_phase_check": {
+  "inverted_180_ctrl": {
+   "cos_dphi": -0.9999899429472432,
+   "dphi_deg": 179.86067298620242,
+   "abs_T_dend_rms": 1501.5071415781981,
+   "abs_T_soma_rms": 1498.716139793551
+  },
+  "inphase_0_ctrl": {
+   "cos_dphi": 0.9999906068766324,
+   "dphi_deg": 0.03377691496572263,
+   "abs_T_dend_rms": 1498.716139793551,
+   "abs_T_soma_rms": 1498.6960502222175
+  },
+  "ok": true
+ },
+ "smoke_1s_seed1": {
+  "A0_Bsoma_C0": {
+   "tag": "cl1_t3_s2b_A0_Bsoma_C0_s1_T1",
+   "arm": "A0_Bsoma_C0",
+   "seed": 1,
+   "rates_e_hz": {
+    "S": 0.9453327571305099,
+    "M": 4.926049618320611,
+    "D": 3.7858264625049074
+   },
+   "m_e_g_ampa_soma_nS": 1.5161163806915283,
+   "v_s_mean_mV": {
+    "S": -67.92823791503906,
+    "M": -64.30152130126953,
+    "D": -60.92901611328125
+   },
+   "v_d_mean_mV": {
+    "S": -65.50529479980469,
+    "M": -66.15762329101562,
+    "D": -64.30950164794922
+   },
+   "mem": {
+    "vmhwm_mb": 3810.41,
+    "pss_mb": 1369.15
+   },
+   "wall_s": {
+    "construct": 4.006,
+    "simulate": 25.341,
+    "total": 30.075
+   },
+   "skipped": true,
+   "m_e_ampa_soma_pA_per_cell": 89.4203840648855
+  },
+  "A1_Bsoma_C0": {
+   "tag": "cl1_t3_s2b_A1_Bsoma_C0_s1_T1",
+   "arm": "A1_Bsoma_C0",
+   "seed": 1,
+   "rates_e_hz": {
+    "S": 0.9377700950734659,
+    "M": 2.184432933478735,
+    "D": 5.9781115037298775
+   },
+   "m_e_g_ampa_soma_nS": 2.1972365379333496,
+   "v_s_mean_mV": {
+    "S": -63.27967834472656,
+    "M": -62.277565002441406,
+    "D": -60.911617279052734
+   },
+   "v_d_mean_mV": {
+    "S": -63.07476806640625,
+    "M": -65.39512634277344,
+    "D": -63.28104019165039
+   },
+   "mem": {
+    "vmhwm_mb": 3767.14,
+    "pss_mb": 1364.46
+   },
+   "wall_s": {
+    "construct": 4.034,
+    "simulate": 27.274,
+    "total": 32.243
+   },
+   "skipped": true,
+   "m_e_ampa_soma_pA_per_cell": 137.236487868048
+  }
+ },
+ "visualization": {
+  "V0": "results/viz/lansa_cl1_tier3_stage2b/jaxfne_network_hspice.png",
+  "V1": "results/viz/lansa_cl1_tier3_stage2b/raster_initial_1000ms.png"
+ },
+ "gates": {
+  "canonical_emitter_pin_ok": true,
+  "synthetic_dipole_phase_ok": true,
+  "probe_matched_diff_0": true,
+  "m_e_ampa_soma_positive_both": true,
+  "cov_identity_ok": true,
+  "v0_v1_exist": true,
+  "all_ok": true,
+  "max_probe_diff_pA": 0.0,
+  "max_cov_identity_rel_err": 8.253885472307015e-07
+ }
+}

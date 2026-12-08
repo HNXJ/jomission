@@ -215,7 +215,7 @@
      "paper/jomission_lansa/main.pdf (sha256 abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4)",
      "held-out Fixation seed 2026",
      "all experimental holds (H_CL1_T4 execution, Auth C, GEOM-R2, PVE-KIN-2, EPH-2, main push)",
-     "full portal count CSVs outside repo in /mnt/d/_sources_open38/chen2023_portal/"
+     "full portal count CSVs in external open38 staging (_sources_open38/chen2023_portal/)"
     ],
     "procedure": "1) update canonical stacks; 2) extract mmc1-6 + monkey_f001 distributions with uncertainty and animal replication tags; 3) GDSS audit vs LANSA/Fixation/JaxFNE; 4) transfer CC BY 4.0 population constraints to JaxFNE; 5) update LANSA v2, Fixation foundation, rubric scoring, and OCMA-1; 6) independent peer review + gates",
     "acceptance": "unit tests pass on jomission + jaxfne, verify_lansa_v2_m3.py passes, project_check.py --offline --no-tests -> PROJECT_CHECK_PASS, both independent reviewers return VERDICT: ACCEPT",
@@ -272,7 +272,7 @@
     "trigger": "owner 2026-12-08: restore Jomission's GitHub Pages frontend as a lightweight interactive scientific atlas and manuscript companion",
     "goal": "reuse historical site-src/ + build_pages.py + build_dash.py + pages.yml to publish 6 interactive scientific sections (LANSA profiles, Chen 2023 anatomy, network/field equations, dipole/admittance explorer, Fixation closed-loop dynamics, allowlisted manuscripts/references) backed by compact JSON and Drive ReadOnly/jomission-atlas",
     "parent_authority": "owner 2026-12-08 GitHub Pages restoration order; Q23 / OPEN-07 (main-only deploy)",
-    "principal_delta": "manifests/public_pages_allowlist.json, scripts/export_atlas_data.py, site-src/atlas.js, 6 interactive pages, responsive CSS, Drive subfolder 1R5X1PxUkVj6Y26NL6dF7uZZ0RWdAQU-N (8 artifacts, anyoneWithLink:reader); site-src 176K->248K",
+    "principal_delta": "manifests/public_pages_allowlist.json (metadata-only for MS-LANSA-V2 & MS-FIXATION-V1, Drive-restricted in 1K9aXq3Ov0SHEdAcWYXKUR6cxZhlTbjXA; 6 companion PNGs in ReadOnly/jomission-atlas 1R5X1PxUkVj6Y26NL6dF7uZZ0RWdAQU-N), scripts/export_atlas_data.py, site-src/build_pages.py, site-src/atlas.js, unified Dashboard + 6 interactive sections, responsive CSS",
     "required_inputs": [
      "site-src/manifest.json",
      "manifests/vocabulary.json",
@@ -284,7 +284,7 @@
      "omission firewall & ReadOnly/misc/oxm0818_units.npy",
      ".github/workflows/project-check.yml and main-only deploy rule in pages.yml"
     ],
-    "procedure": "1) upload 8 public-safe artifacts to ReadOnly/jomission-atlas; 2) write manifests/public_pages_allowlist.json; 3) build scripts/export_atlas_data.py + extend build_pages.py, shell.html, style.css, atlas.js, and 6 pages; 4) run pytest + project_check + peer review + push dev; 5) await owner per-SHA main approval for live Pages deploy",
+    "procedure": "1) host 6 authorized companion PNGs in ReadOnly/jomission-atlas and restrict 2 unpublished manuscript PDFs to owner-only Drive folder 1K9aXq3Ov0SHEdAcWYXKUR6cxZhlTbjXA; 2) write manifests/public_pages_allowlist.json (metadata-only for manuscripts); 3) build scripts/export_atlas_data.py + extend build_pages.py, shell.html, style.css, atlas.js, and unified Dashboard + 6 pages; 4) run pytest + project_check + headless QA + peer review + push dev; 5) await owner per-SHA main approval for live Pages deploy",
     "acceptance": "test_pages_build.py + test_build_dash.py + test_pages_atlas.py pass, project_check.py --offline --no-tests passes, independent reviewers ACCEPT, pages.yml build green on dev",
     "stop_condition": "any firewall hit, seed 2026 touch, non-Drive CORS assumption, or unapproved main push",
     "artifacts_expected": [

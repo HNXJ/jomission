@@ -462,7 +462,7 @@
       // SST -> Dendrite
       const sstOp = active === "ALL" || active === "SST" ? 1.0 : 0.2;
       const stNote = svgEl("text", { x: 350, y: 225, fill: COLORS.sst, "font-size": 11, "text-anchor": "middle", opacity: sstOp });
-      stNote.textContent = "Dendritic SST targets V_d (Stage 2A: +700 pA -> +12.8 nS)";
+      stNote.textContent = `Dendritic SST targets V_d (Stage 2A: +${lp.stage2a.chosen_i_som_s_pA.toFixed(0)} pA -> +${sstDg.toFixed(2)} nS)`;
       svg.appendChild(stNote);
 
       svgBox.replaceChildren(svg);

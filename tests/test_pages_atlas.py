@@ -27,6 +27,8 @@ def test_public_allowlist_schema_auto_derivation_and_drive_urls():
     classes = set(vocab["evidence_classes"])
     statuses = set(vocab["status_labels"])
     valid_auth = {"PENDING_OWNER_MANUSCRIPT_RELEASE", "AUTHORIZED_COMPANION_FIGURE", "HELD_FROZEN_BASELINE"}
+    authorized_figs = []
+    pending_manuscripts = set()
     for art in al["artifacts"]:
         assert art["evidence_class"] in classes
         if art.get("status") is not None:
@@ -44,18 +46,35 @@ def test_public_allowlist_schema_auto_derivation_and_drive_urls():
         assert resolved["bytes"] == local_file.stat().st_size
         assert len(resolved["source_commit"]) >= 7
 
+        if art["authorization_status"] in {"PENDING_OWNER_MANUSCRIPT_RELEASE", "HELD_FROZEN_BASELINE"}:
+            assert art["hosted"] is False
+            assert art["public_safe"] is False
+            assert art["public_url"] is None
+            assert art["gdrive_file_id"] is None
+            assert art["storage"] == "metadata_only"
+            if art["authorization_status"] == "PENDING_OWNER_MANUSCRIPT_RELEASE":
+                pending_manuscripts.add(art["id"])
+        else:
+            authorized_figs.append(art["id"])
+            assert art["hosted"] is True
+            assert art["public_safe"] is True
+            assert art["storage"] == "gdrive_public_readonly"
+            assert art["gdrive_file_id"] is not None
+            assert art["public_url"] is not None
+
         if art.get("public_url") is not None:
             assert art["public_url"].startswith("https://drive.google.com/file/d/")
             assert "uc?export" not in art["public_url"]
         if art["id"] == "lansa-v1-frozen-baseline":
-            assert art["hosted"] is False
-            assert art["public_safe"] is False
             assert resolved["sha256"] == "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4"
+
+    assert len(authorized_figs) == 6
+    assert pending_manuscripts == {"lansa-v2-manuscript", "fixation-v1-manuscript"}
 
 
 def test_atlas_js_has_no_hardcoded_derived_constants():
     js_txt = (REPO / "site-src/atlas.js").read_text(encoding="utf-8")
-    for literal in ("0.8936", "0.8048", "12.822"):
+    for literal in ("0.8936", "0.8048", "12.822", "+12.8 nS"):
         assert literal not in js_txt, f"Hardcoded derived constant {literal!r} in atlas.js"
 
 

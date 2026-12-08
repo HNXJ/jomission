@@ -2844,6 +2844,31 @@
    "path": "results/lansa_nulls/t_sens/summary.json",
    "blob": "073b4d158fcb2389ff3f948136892f2d2edd1ba5",
    "sealed_in": "60b5c43"
+  },
+  {
+   "path": "results/anatomy/chen2023_summary.json",
+   "blob": "8f8a8ec1d2a82d03b6d1612660467cffc2bfe350",
+   "sealed_in": "74ae031"
+  },
+  {
+   "path": "results/anatomy/discrepancy_and_prospective_analysis.json",
+   "blob": "7a0cb7b700c408460287fd758df4dacead2531b2",
+   "sealed_in": "1bd74ca"
+  },
+  {
+   "path": "results/anatomy/macaque_population_tensor.json",
+   "blob": "3a39bd54c3a67126f161ca78860aa2408b9fb9df",
+   "sealed_in": "756425d"
+  },
+  {
+   "path": "results/fixation_boat/closed_loop_theory_and_qualification.json",
+   "blob": "e548581c6b11b0249dac9d0e87d5d559988c39f0",
+   "sealed_in": "1bd74ca"
+  },
+  {
+   "path": "results/fixation_boat/receipt_integrity_audit.json",
+   "blob": "8b5a4abf7579896b43928de36e07f8f39cbed208",
+   "sealed_in": "c4dd872"
   }
  ]
 }

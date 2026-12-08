@@ -485,6 +485,119 @@
     }
   },
   "h_cl1_t4_spatial_currents": {
+    "scope_audit": {
+      "P-T4-1_and_H_CL1_T4": {
+        "classification": "BIOLOGICAL_HYPOTHESIS",
+        "requires": "Paper-2 multi-compartment apical dipole geometry simulation."
+      },
+      "T4-A_fixed_profile_cone": {
+        "classification": "MATHEMATICAL_BOUND",
+        "does_not_bound": "Nonlinear network dynamics or re-fitted population firing spectra.",
+        "exact_kkt_cone_global_max_r": 0.2282535668788452,
+        "scope": "MATHEMATICAL_BOUND_FIXED_PROFILES_ONLY",
+        "unconstrained_signed_subspace_max_r": 0.8936197613597467
+      },
+      "T4-B_1d_dipole_grid": {
+        "classification": "FINITE_PARAMETER_SEARCH",
+        "coherent_cross_term_sensitivity": {
+          "0": {
+            "phi_rad": 0.0,
+            "r_ab": 0.5844887976659227,
+            "z_pk_mm": 0.10000000000000009
+          },
+          "3pi_4": {
+            "phi_rad": 2.356194490192345,
+            "r_ab": 0.5283734873025865,
+            "z_pk_mm": 0.4
+          },
+          "pi": {
+            "phi_rad": 3.141592653589793,
+            "r_ab": 0.4905143977947,
+            "z_pk_mm": 0.4
+          },
+          "pi_2": {
+            "phi_rad": 1.5707963267948966,
+            "r_ab": 0.6030536787276749,
+            "z_pk_mm": 0.4
+          },
+          "pi_4": {
+            "phi_rad": 0.7853981633974483,
+            "r_ab": 0.6075180345422511,
+            "z_pk_mm": 0.10000000000000009
+          }
+        },
+        "exact_incoherent_gamma_bounds": [
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1176785950865675,
+            "z_snk_mm": 0.2,
+            "z_src_mm": 0.05
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1141026479721226,
+            "z_snk_mm": 0.3,
+            "z_src_mm": 0.05
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1112868841213381,
+            "z_snk_mm": 0.35,
+            "z_src_mm": 0.05
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.108912928965047,
+            "z_snk_mm": 0.4,
+            "z_src_mm": 0.05
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1201169576562569,
+            "z_snk_mm": 0.2,
+            "z_src_mm": 0.15
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1140488158957407,
+            "z_snk_mm": 0.3,
+            "z_src_mm": 0.15
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1116347329267238,
+            "z_snk_mm": 0.35,
+            "z_src_mm": 0.15
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1116227183827512,
+            "z_snk_mm": 0.4,
+            "z_src_mm": 0.15
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1151243008397185,
+            "z_snk_mm": 0.3,
+            "z_src_mm": 0.25
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1129261766511385,
+            "z_snk_mm": 0.35,
+            "z_src_mm": 0.25
+          },
+          {
+            "exact_gamma_corr_0p60": Infinity,
+            "exact_gamma_peak_dominance": 1.1256993860402773,
+            "z_snk_mm": 0.4,
+            "z_src_mm": 0.25
+          }
+        ],
+        "limitation": "1D homogeneous point-dipole incoherent sweep; cross-terms shift r_ab across phase phi.",
+        "n_grid_points": 66
+      }
+    },
     "theorem_t4_a_population_ratio_invariance": {
       "by_reference_and_arm": {
         "ref_guide_tube_200um": {
@@ -494,10 +607,18 @@
               0.0,
               1.0
             ],
+            "exact_kkt_active_face": "face_2",
+            "exact_kkt_best_weights_S_M_D": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "exact_kkt_cone_max_r": 0.13360412256422663,
             "grid_max_r_nonneg_weights": 0.13360412256422657,
             "r_under_chen2023_v1_weights": -0.5409717582335126,
             "reaches_0p60": false,
             "recorded_max_r_nonneg_weights": 0.12839920529206097,
+            "unconstrained_signed_subspace_r": 0.6949071021245757,
             "z_pk_D_mm": 0.1,
             "z_pk_PROTO_ab_mm": 0.3
           },
@@ -507,10 +628,18 @@
               0.0,
               1.0
             ],
+            "exact_kkt_active_face": "face_2",
+            "exact_kkt_best_weights_S_M_D": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "exact_kkt_cone_max_r": 0.12266686846087156,
             "grid_max_r_nonneg_weights": 0.12266686846087162,
             "r_under_chen2023_v1_weights": -0.636439887147278,
             "reaches_0p60": false,
             "recorded_max_r_nonneg_weights": 0.11603096719229242,
+            "unconstrained_signed_subspace_r": 0.6665773384979212,
             "z_pk_D_mm": 0.1,
             "z_pk_PROTO_ab_mm": 0.3
           },
@@ -520,10 +649,18 @@
               0.0,
               1.0
             ],
+            "exact_kkt_active_face": "face_2",
+            "exact_kkt_best_weights_S_M_D": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "exact_kkt_cone_max_r": 0.1353192093552879,
             "grid_max_r_nonneg_weights": 0.1353192093552878,
             "r_under_chen2023_v1_weights": -0.6305936352017573,
             "reaches_0p60": false,
             "recorded_max_r_nonneg_weights": 0.12629222629398432,
+            "unconstrained_signed_subspace_r": 0.6319340160711482,
             "z_pk_D_mm": 0.1,
             "z_pk_PROTO_ab_mm": 0.3
           },
@@ -533,10 +670,18 @@
               0.0,
               1.0
             ],
+            "exact_kkt_active_face": "face_2",
+            "exact_kkt_best_weights_S_M_D": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "exact_kkt_cone_max_r": 0.2282535668788452,
             "grid_max_r_nonneg_weights": 0.22825356687884518,
             "r_under_chen2023_v1_weights": -0.6142296404893686,
             "reaches_0p60": false,
             "recorded_max_r_nonneg_weights": 0.21856802458558358,
+            "unconstrained_signed_subspace_r": 0.6511476702702974,
             "z_pk_D_mm": 0.1,
             "z_pk_PROTO_ab_mm": 0.3
           }
@@ -548,10 +693,18 @@
               0.0,
               1.0
             ],
+            "exact_kkt_active_face": "face_2",
+            "exact_kkt_best_weights_S_M_D": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "exact_kkt_cone_max_r": -0.062472142629376996,
             "grid_max_r_nonneg_weights": -0.062472142629377,
             "r_under_chen2023_v1_weights": -0.7056970185902355,
             "reaches_0p60": false,
             "recorded_max_r_nonneg_weights": -0.06944781447209582,
+            "unconstrained_signed_subspace_r": 0.8936197613597467,
             "z_pk_D_mm": 0.1,
             "z_pk_PROTO_ab_mm": 0.3
           },
@@ -561,10 +714,18 @@
               0.0,
               1.0
             ],
+            "exact_kkt_active_face": "face_2",
+            "exact_kkt_best_weights_S_M_D": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "exact_kkt_cone_max_r": -0.24660381851307886,
             "grid_max_r_nonneg_weights": -0.2466038185130789,
             "r_under_chen2023_v1_weights": -0.8109826746608993,
             "reaches_0p60": false,
             "recorded_max_r_nonneg_weights": -0.25521860566633336,
+            "unconstrained_signed_subspace_r": 0.8402648337074806,
             "z_pk_D_mm": 0.1,
             "z_pk_PROTO_ab_mm": 0.3
           },
@@ -574,10 +735,18 @@
               1.0,
               0.0
             ],
+            "exact_kkt_active_face": "face_1",
+            "exact_kkt_best_weights_S_M_D": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "exact_kkt_cone_max_r": -0.19976240500339765,
             "grid_max_r_nonneg_weights": -0.19976240500339765,
             "r_under_chen2023_v1_weights": -0.804518006389157,
             "reaches_0p60": false,
             "recorded_max_r_nonneg_weights": -0.19715140692403138,
+            "unconstrained_signed_subspace_r": 0.8176740891721935,
             "z_pk_D_mm": -0.55,
             "z_pk_PROTO_ab_mm": 0.3
           },
@@ -587,16 +756,25 @@
               0.0,
               1.0
             ],
+            "exact_kkt_active_face": "face_2",
+            "exact_kkt_best_weights_S_M_D": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "exact_kkt_cone_max_r": -0.511027865152233,
             "grid_max_r_nonneg_weights": -0.5110278651522332,
             "r_under_chen2023_v1_weights": -0.8079793227230325,
             "reaches_0p60": false,
             "recorded_max_r_nonneg_weights": -0.5206004541636773,
+            "unconstrained_signed_subspace_r": 0.8535656163874066,
             "z_pk_D_mm": -0.55,
             "z_pk_PROTO_ab_mm": 0.3
           }
         }
       },
-      "global_max_r_ab_across_all_arms_and_refs": 0.22825356687884518,
+      "global_max_r_ab_across_all_arms_and_refs": 0.2282535668788452,
+      "grid_global_max_r_ab": 0.22825356687884518,
       "statement": "No non-negative scalar reweighting of Stage 2B S/M/D population profiles can reach r_ab >= 0.60 or shift D's peak from +0.10 mm to +0.30 mm."
     },
     "theorem_t4_b_spatial_current_shift": {
@@ -653,7 +831,7 @@
       "max_allowable_gamma_S_to_D": 0.25,
       "min_deep_sink_depth_mm": 0.2,
       "n_passing_dipole_configs": 26,
-      "statement": "Recovering r_ab >= 0.60 and z_pk >= +0.20 mm requires deep return-current extension into L5/L6 (>= +0.30 mm) and bounding superficial S interference share."
+      "statement": "Within the 66-point 1D point-dipole incoherent search, recovering r_ab >= 0.60 and z_pk >= +0.20 mm requires deep return-current extension (>= +0.20 mm) and gamma_S_to_D <= 0.25."
     }
   },
   "schema": "jomission.discrepancy_and_prospective_analysis.v1",
@@ -799,6 +977,153 @@
     "selectivity_ratio_20Hz_over_80Hz": 5.356273111037336,
     "shunting_reduction_20Hz_at_g0_10nS": 0.3835754782612264,
     "shunting_reduction_80Hz_at_g0_10nS": 0.07161238239902601
+  },
+  "tensor_uncertainty_and_missingness": {
+    "counting_ci95_half_width_6l": {
+      "max_half_width": 0.5016495709503077,
+      "median_half_width": 0.06650992409876538,
+      "n_layer_cells": 105
+    },
+    "empirical_n1_vs_n3_area_sst_pv": {
+      "by_area": {
+        "46d": {
+          "abs_diff": 0.027581323309387118,
+          "rel_diff": 0.02350006726345289,
+          "sst_over_pv_n1_area": 1.1460886496392164,
+          "sst_over_pv_n3_mmc5": 1.1736699729486035
+        },
+        "46v": {
+          "abs_diff": 0.016789832149183503,
+          "rel_diff": 0.014106517195151437,
+          "sst_over_pv_n1_area": 1.1734282717889275,
+          "sst_over_pv_n3_mmc5": 1.190218103938111
+        },
+        "8Ad": {
+          "abs_diff": 0.03293970254837575,
+          "rel_diff": 0.03261223673155526,
+          "sst_over_pv_n1_area": 0.9771014920963215,
+          "sst_over_pv_n3_mmc5": 1.0100411946446972
+        },
+        "8Av": {
+          "abs_diff": 0.07335584725290623,
+          "rel_diff": 0.07224898322318263,
+          "sst_over_pv_n1_area": 0.9419642857142859,
+          "sst_over_pv_n3_mmc5": 1.0153201329671921
+        },
+        "F1": {
+          "abs_diff": 0.006399332885449804,
+          "rel_diff": 0.0067872501833928095,
+          "sst_over_pv_n1_area": 0.9492455095458933,
+          "sst_over_pv_n3_mmc5": 0.9428461766604435
+        },
+        "F2": {
+          "abs_diff": 0.05729234991188381,
+          "rel_diff": 0.06112875877671904,
+          "sst_over_pv_n1_area": 0.8799481741620921,
+          "sst_over_pv_n3_mmc5": 0.937240524073976
+        },
+        "F7": {
+          "abs_diff": 0.008746933906865872,
+          "rel_diff": 0.009225756040549373,
+          "sst_over_pv_n1_area": 0.9568463491115424,
+          "sst_over_pv_n3_mmc5": 0.9480994152046766
+        },
+        "LIPd": {
+          "abs_diff": 0.05690413178836784,
+          "rel_diff": 0.046354391495086515,
+          "sst_over_pv_n1_area": 1.1706846673095468,
+          "sst_over_pv_n3_mmc5": 1.2275887990979146
+        },
+        "LIPv": {
+          "abs_diff": 0.06114049409619504,
+          "rel_diff": 0.05683116216192772,
+          "sst_over_pv_n1_area": 1.0146864249801533,
+          "sst_over_pv_n3_mmc5": 1.0758269190763483
+        },
+        "MST": {
+          "abs_diff": 0.05279608024660298,
+          "rel_diff": 0.047399448486646074,
+          "sst_over_pv_n1_area": 1.0610582351992257,
+          "sst_over_pv_n3_mmc5": 1.1138543154458287
+        },
+        "MT": {
+          "abs_diff": 0.03602328852730596,
+          "rel_diff": 0.03273493511017599,
+          "sst_over_pv_n1_area": 1.0644306578777307,
+          "sst_over_pv_n3_mmc5": 1.1004539464050367
+        },
+        "TEO": {
+          "abs_diff": 0.01185682569147728,
+          "rel_diff": 0.01015491629022884,
+          "sst_over_pv_n1_area": 1.179451452038721,
+          "sst_over_pv_n3_mmc5": 1.1675946263472436
+        },
+        "V1": {
+          "abs_diff": 0.0006461759658411559,
+          "rel_diff": 0.0006165740337144715,
+          "sst_over_pv_n1_area": 1.0486565210469523,
+          "sst_over_pv_n3_mmc5": 1.0480103450811111
+        },
+        "V2": {
+          "abs_diff": 0.01869541256208951,
+          "rel_diff": 0.013971699943411051,
+          "sst_over_pv_n1_area": 1.3193960607597466,
+          "sst_over_pv_n3_mmc5": 1.338091473321836
+        },
+        "V3d": {
+          "abs_diff": 0.14802128211801824,
+          "rel_diff": 0.11506713497428585,
+          "sst_over_pv_n1_area": 1.1383693293376045,
+          "sst_over_pv_n3_mmc5": 1.2863906114556227
+        },
+        "V3v": {
+          "abs_diff": 0.048247391244362614,
+          "rel_diff": 0.038003881475859626,
+          "sst_over_pv_n1_area": 1.2212911235257602,
+          "sst_over_pv_n3_mmc5": 1.2695385147701228
+        },
+        "V4": {
+          "abs_diff": 0.010983600463190468,
+          "rel_diff": 0.00883667985885171,
+          "sst_over_pv_n1_area": 1.253939171857823,
+          "sst_over_pv_n3_mmc5": 1.2429555713946325
+        },
+        "V4v": {
+          "abs_diff": 0.017489621934627664,
+          "rel_diff": 0.013828494009065192,
+          "sst_over_pv_n1_area": 1.2472628466394948,
+          "sst_over_pv_n3_mmc5": 1.2647524685741225
+        }
+      },
+      "mae": 0.03810609036678505,
+      "max_rel_error": 0.11506713497428585,
+      "n_areas": 18,
+      "pearson_r": 0.951869417678697,
+      "rmse": 0.05116699613710589
+    },
+    "missingness_inventory": {
+      "agranular_l4_none_areas": [
+        "F1",
+        "F2",
+        "F7"
+      ],
+      "between_animal_status": "UNKNOWN_OPEN84",
+      "n_agranular_l4_none_areas": 3,
+      "n_canonical_areas": 18,
+      "n_quarantined_7a_areas": 4,
+      "quarantined_7a_areas": [
+        "Opt",
+        "PF",
+        "PFG",
+        "PG"
+      ],
+      "spatially_assigned_types_ratio": "257/264",
+      "v4_portal_layer_coverage_ratio": 0.40677429087371764
+    },
+    "v1_inhibitory_plus_minus_20pct_sensitivity": {
+      "canonical_js_bits_min": 0.11266820459220661,
+      "suite2_v1_js_bits_min": 0.3565558975213716
+    }
   },
   "zero_new_simulations": true
 }

@@ -2,6 +2,7 @@
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{caption}
@@ -32,7 +33,26 @@ Across primate neocortical areas, local field potential (LFP) power follows a co
 
 Point-neuron network models of parvalbumin (PV) and somatostatin (SST) interneurons generate frequency-band separation via synaptic time constants \citep{Tahvili2025,Tahvili2026} and are commonly projected to LFP via reference-weighted synaptic (RWS) current proxies \citep{Mazzoni2015}. However, extracellular potentials obey quasi-static volume conduction and current conservation across cellular membranes \citep{Buzsaki2012,Einevoll2013,Hagen2016,Rimehaug2023,SanchezTodo2023}. A proxy that omits transmembrane return currents and reference geometry can assign power to layers that violate dipole physics.
 
-We test cell-type density gradients as a mechanism of the spectrolaminar motif across five causal layers implemented in \texttt{jomission} and \texttt{JaxFNE} \citep{Jomission,JaxFNE}. We show that forward-field closure falsifies the RWS point-neuron motif, interactive two-compartment dynamics do not rescue it, and compartment-specific routing isolates selective feedforward gamma enhancement alongside a structural limit in deep-layer dipole geometry.
+We test cell-type density gradients as a mechanism of the spectrolaminar motif across five causal layers implemented in \texttt{jomission} and \texttt{JaxFNE} \citep{Jomission,JaxFNE} (Figure~\ref{fig:arch}). We show that forward-field closure falsifies the RWS point-neuron motif, interactive two-compartment dynamics do not rescue it, and compartment-specific routing isolates selective feedforward gamma enhancement alongside a structural limit in deep-layer dipole geometry.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_v2_architecture_and_field_equations.png}
+  \caption{\textbf{Five-layer causal hierarchy, two-compartment circuit, and \texttt{T4-A/T4-B} scope audit.} \textbf{A}, Five-layer causal testing sequence from point-neuron RWS proxy (\texttt{L1}) to exact LFP-closure dissection (\texttt{L5}). \textbf{B}, Two-compartment \texttt{AdEx2Comp} laminar circuit (\texttt{S/M/D}) showing somatic feedforward (\texttt{FF}) and dendritic feedback (\texttt{FB}) routing with exact transmembrane current conservation ($I_{m,s} + I_{m,d} = 0$). \textbf{C}, Scope audit separating the exact KKT non-negative cone bound (\texttt{T4-A}, $r_{\alpha\beta} = 0.2283 < 0.60$) and unconstrained signed subspace ($0.8936$) from the finite 1D point-dipole search (\texttt{T4-B}, $26/66$ passing) and coherent cross-term sensitivity ($\phi = \pi/2 \to \pi$: $0.6031 \to 0.4905$).}
+  \label{fig:arch}
+\end{figure}
+
+\section{Field-Source Equations and Two-Compartment Formulation}
+Each neuron $i$ in the \texttt{AdEx2Comp} network obeys coupled somatic ($V_{s,i}$) and dendritic ($V_{d,i}$) membrane dynamics with axial coupling conductance $g_c$ and current $I_{\mathrm{ax},i} = g_c(V_{d,i} - V_{s,i})$:
+\begin{align}
+  C_s \frac{dV_{s,i}}{dt} &= -g_{L,s}(V_{s,i} - E_L) + g_{L,s}\Delta_T \exp\!\left(\frac{V_{s,i}-V_T}{\Delta_T}\right) - w_i + I_{\mathrm{ax},i} + I_{\mathrm{syn},s,i} + I_{\mathrm{ext},s,i}, \\
+  C_d \frac{dV_{d,i}}{dt} &= -g_{L,d}(V_{d,i} - E_L) - I_{\mathrm{ax},i} + I_{\mathrm{syn},d,i},
+\end{align}
+where $I_{\mathrm{syn},c,i}(t) = \sum_r g_{r,c,i}(t)\big[E_r - V_{c,i}(t)\big]$ ($c \in \{s, d\}$). By Kirchhoff's current law, the total transmembrane currents entering the extracellular medium satisfy exact conservation $I_{m,s,i}(t) + I_{m,d,i}(t) = 0$ at every timestep. The conservation-closed extracellular potential at laminar contact depth $z_k$ relative to reference potential $\phi_{\mathrm{ref}}(t)$ is
+\begin{equation}
+  \phi(z_k, t) = \sum_{i=1}^{N} \Big[ K_s(z_k, z_{s,i})\,I_{m,s,i}(t) + K_d(z_k, z_{d,i})\,I_{m,d,i}(t) \Big] - \phi_{\mathrm{ref}}(t),
+\end{equation}
+where $K_s, K_d$ are quasi-static line/point-source volume-conduction kernels \citep{Einevoll2013,Hagen2016}. For frequency-dependent dendritic shunting by $\Delta g_{\mathrm{SST}}$, the linear transfer attenuation ratio scales with complex dendritic admittance $Y_0(\omega) = g_{\mathrm{eff},0} + i\omega C_d$ as $|Y_0(\omega)| / |Y_0(\omega) + \Delta g_{\mathrm{SST}}|$, explaining capacitive bypass at high frequencies ($\omega C_d = 50.27$~nS at $80$~Hz vs.\ $12.57$~nS at $20$~Hz).
 
 \section{Results}
 
@@ -95,8 +115,19 @@ Two-part dissection of \texttt{Stage 2B} isolates why neither $180^\circ$ dipole
   \end{tabular}
 \end{table}
 
-\subsection{Anatomical Grounding and Prospective Refinements (\texttt{Chen et al., 2023})}
-To audit the prescribed circuit ratios against independent macaque cortical anatomy without altering the frozen retrospective runs above, we extracted normalized neuronal compositions across all $143$ regions from the Stereo-seq atlas of \citet{Chen2023} (Table~S5, $3$ monkeys pooled; Figure~\ref{fig:chen}A) and provisional $n = 1$ laminar \texttt{S/M/D} ratios (\texttt{monkey\_f001}, cross-checked against $3$-monkey area totals at $r = 0.9634$; Figure~\ref{fig:chen}B). Globally, excitatory neurons comprise $80.19\%$--$87.90\%$ of neurons (median $84.20\%$, matching the model's $84.21\%$ baseline, with V1 at $87.90\%$), and area-pooled $\mathrm{SST}/\mathrm{PV}$ spans $0.771$--$1.718$ (median $1.233$; V1 $1.048$, V4 $1.243$, 8Ad $1.010$, 46d $1.174$). However, in $n = 1$ laminar data, $\mathrm{SST}/\mathrm{PV}$ is U-shaped across $S/M/D$ ($1.688 / 0.558 / 1.584$ in V1; $1.498 / 0.815 / 1.227$ in V4) rather than the prescribed monotone $0.25 / 1.00 / 2.00$ ramp, while chandelier (\texttt{CHC}) fraction increases nearly fourfold from V1 ($0.083\%$) to frontal oculomotor/executive areas (\texttt{8Ad} $0.322\%$, \texttt{8Av} $0.327\%$, \texttt{46d} $0.312\%$). Because transcriptomic abundance does not determine synaptic weights, compartment targeting, or dipole geometry \citep{Chen2023,Brigande2026}, these data yield three falsifiable prospective predictions: (i) replacing the monotone ramp with U-shaped $\mathrm{SST}/\mathrm{PV}$ will not rescue deep alpha--beta LFP without multi-compartment apical geometry (\texttt{P-T4-1}); (ii) because $\Delta g_{\mathrm{SST}} = +12.822$~nS is matched by dendritic capacitive susceptance at $20$~Hz ($\omega C_d = 12.57$~nS vs.\ $50.27$~nS at $80$~Hz; Figure~\ref{fig:chen}C) and \texttt{G1} SST subtypes enrich L5 in frontal cortex, dendritic SST gating is predicted to be stronger at alpha--beta than gamma frequencies (\texttt{P-SST-1}); and (iii) L4 \texttt{PVALB} excess and \texttt{CHC.1/2} co-localization motivate middle-layer inhibitory-timing controls in granular areas, absent in agranular \texttt{F2/F7} (\texttt{P-M-1}; Table~\ref{tab:prospective}).
+\subsection{Anatomical Grounding, Scope Audit, and Prospective Refinements (\texttt{Chen et al., 2023})}
+To audit the prescribed circuit ratios against independent macaque cortical anatomy without altering the frozen retrospective runs above, we extracted normalized neuronal compositions across all $143$ regions from the Stereo-seq atlas of \citet{Chen2023} (Table~S5, $3$ monkeys pooled; Figure~\ref{fig:chen}A) and provisional $n = 1$ laminar \texttt{S/M/D} ratios (\texttt{monkey\_f001}, cross-checked against $3$-monkey area totals at $r = 0.9634$; Figure~\ref{fig:chen}B). Globally, excitatory neurons comprise $80.19\%$--$87.90\%$ of neurons (median $84.20\%$, matching the model's $84.21\%$ baseline, with V1 at $87.90\%$), and area-pooled $\mathrm{SST}/\mathrm{PV}$ spans $0.771$--$1.718$ (median $1.233$; V1 $1.048$, V4 $1.243$, 8Ad $1.010$, 46d $1.174$). However, in $n = 1$ laminar data, $\mathrm{SST}/\mathrm{PV}$ is U-shaped across $S/M/D$ ($1.688 / 0.558 / 1.584$ in V1; $1.498 / 0.815 / 1.227$ in V4) rather than the prescribed monotone $0.25 / 1.00 / 2.00$ ramp, while chandelier (\texttt{CHC}) fraction increases nearly fourfold from V1 ($0.083\%$) to frontal oculomotor/executive areas (\texttt{8Ad} $0.322\%$, \texttt{8Av} $0.327\%$, \texttt{46d} $0.312\%$).
+
+\paragraph{Tensor uncertainty and missingness.}
+Factorizing the $18$ canonical macaque areas alongside $4$ quarantined \texttt{7A} regions (\texttt{Opt}, \texttt{PF}, \texttt{PFG}, \texttt{PG}) explicitly preserves anatomical missingness: $3/18$ agranular areas (\texttt{F1}, \texttt{F2}, \texttt{F7}) lack \texttt{L4} (\texttt{L4 = None}), \texttt{V4} has partial portal layer coverage ($0.4068$), $257/264$ clusters are spatially assigned, and multi-animal laminar replication remains open (\texttt{OPEN-84}). Across $105$ present 6-layer cells, Clopper--Pearson $95\%$ counting CI median half-width is $0.0665$ ($\max 0.5016$); comparing $n=1$ area-reconstructed $\mathrm{SST}/\mathrm{PV}$ against $n=3$ \texttt{mmc5} totals across all $18$ canonical areas yields $r = 0.9519$ ($\mathrm{MAE} = 0.0381$, $\mathrm{RMSE} = 0.0512$). Under $\pm 20\%$ inhibitory perturbations in V1, \texttt{JaxFNE} scaffold Jensen--Shannon divergence reaches a minimum of $0.1127$~bits (canonical) and $0.3566$~bits (Suite-2~V1).
+
+\paragraph{Scope audit: mathematical bounds vs.\ finite search vs.\ biological hypotheses.}
+Because transcriptomic abundance does not determine synaptic weights, compartment targeting, or dipole geometry \citep{Chen2023,Brigande2026}, we separate three epistemic classes (Figure~\ref{fig:arch}C; Table~\ref{tab:prospective}):
+\begin{enumerate}
+  \item \emph{Mathematical bounds (fixed Stage~2B profiles only):} Solving the exact Karush--Kuhn--Tucker (KKT) supremum over the non-negative cone $w \in \mathbb{R}_{\ge 0}^3 \setminus \{0\}$ yields $\max r_{\alpha\beta} = 0.2283 < 0.60$ (\texttt{T4-A}; vs.\ $0.8936$ for unconstrained signed linear combinations), proving no non-negative population-weight rescaling of Stage~2B profiles can recover the motif, while noting this does not bound nonlinear network refitting.
+  \item \emph{Finite parameter search (\texttt{T4-B}, not a general theorem):} A $66$-point 1D point-dipole incoherent sweep identifies $26$ passing configurations ($z_{\mathrm{snk}} \ge +0.20$~mm, $\gamma_{S\to D} \le 0.25$) alongside $11$ exact analytical $\gamma_{\max}$ roots; coherent cross-terms shift $r_{\alpha\beta}$ across phase $\phi$ ($0.6031$ at $\phi = \pi/2$ vs.\ $0.4905$ at $\phi = \pi$).
+  \item \emph{Biological hypotheses (Paper-2 \texttt{H\_CL1\_T4}):} Recovering deep alpha--beta LFP requires multi-compartment L5 pyramidal apical dipole spans ($z_{\mathrm{snk}} \ge +0.20$--$0.35$~mm), consistent with macaque pyramidal morphometry \citep{Amatrudo2012,Gilman2017}, LFP spatial-reach dipole theory \citep{Pettersen2008,Linden2011}, and macaque laminar CSD evidence for infragranular alpha generators \citep{Bollimunta2008,Kajikawa2011}. In addition, because $\Delta g_{\mathrm{SST}} = +12.822$~nS matches dendritic capacitive susceptance at $20$~Hz ($\omega C_d = 12.57$~nS vs.\ $50.27$~nS at $80$~Hz; Figure~\ref{fig:chen}C), dendritic SST gating is predicted to be $5.36\times$ stronger at alpha--beta than gamma (\texttt{P-SST-1}: $38.36\%$ vs.\ $7.16\%$ shunting), while L4 \texttt{PVALB} and \texttt{CHC} motivate granular middle-layer timing controls (\texttt{P-M-1}).
+\end{enumerate}
 
 \begin{figure}[t]
   \centering
@@ -115,8 +146,8 @@ To audit the prescribed circuit ratios against independent macaque cortical anat
     Item & Status & Quantitative basis & Target / Hold \\
     \midrule
     \texttt{JaxFNE} V1 scaffold audit & Prospective audit & Canonical JS $= 0.1189$~bits (L1 $= 0.5242$); Suite-2 V1 JS $= 0.3682$~bits (L1 $= 1.0905$) vs.\ \citet{Chen2023} V1 & Macaque 6L preset \\
-    \texttt{Theorem T4-A} (ratio null) & Prospective proof & $\max r_{\alpha\beta} = 0.2283 < 0.60$ across all \texttt{CL1-T3} arms/refs; pure $\mathrm{SST/PV}$ sweep insufficient & Rules out ratio-only \texttt{T4} \\
-    \texttt{Theorem T4-B} (spatial shift) & Prospective proof & $26$ dipole configs pass $r_{\alpha\beta}\ge 0.60$; requires deep sink depth $\ge 0.20$~mm and $\gamma_{S\to D} \le 0.25$ & \texttt{H\_CL1\_T4} (held) \\
+    \texttt{T4-A} (fixed-profile cone) & Mathematical bound & Exact KKT cone $\max r_{\alpha\beta} = 0.2283 < 0.60$ (vs.\ $0.8936$ signed); does not bound nonlinear refits & Rules out ratio-only \texttt{T4} \\
+    \texttt{T4-B} (1D dipole grid) & Finite search & $26/66$ passing ($z_{\mathrm{snk}} \ge 0.20$~mm, $\gamma_{S\to D} \le 0.25$); coherent $\phi=\pi$ drops to $0.4905$ & \texttt{H\_CL1\_T4} (held) \\
     \texttt{P-SST-1} (admittance) & Prospective proof & $\Delta g_{\mathrm{SST}} = +12.822$~nS gives $38.36\%$ shunting at $20$~Hz vs.\ $7.16\%$ at $80$~Hz ($5.36\times$ selectivity) & Paper-2 / \texttt{OPEN-85} \\
     \bottomrule
   \end{tabular}

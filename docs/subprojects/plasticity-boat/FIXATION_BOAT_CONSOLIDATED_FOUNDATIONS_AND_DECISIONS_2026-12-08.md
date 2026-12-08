@@ -47,16 +47,16 @@ From [receipt_integrity_audit.json](file:///mnt/d/repos/_jomission_clone_2/resul
 
 ---
 
-## 5. Consolidated Single-Turn Owner Decision Table (`OPEN-83`)
+## 5. Minimal Irreducible Owner Decision Table (`OPEN-83`, Consolidated to 4 Decisions)
 
-| ID | Decision Needed from Hamm | Ranked Options (Recommended First) | Blocks |
+Previously fragmented items (`B05` symmetry, `U4–U7` bootstrap tie/stream/distinctness options, `E5` HDP defaults) are mechanically resolved in `jomission/fixation_boat/{env,stats,theory}.py` and `results/fixation_boat/closed_loop_theory_and_qualification.json`. Only **4 genuine scientific/architectural decisions** remain for Hamm:
+
+| ID | Decision Needed | Ranked Options (Recommended First) | Consequences / Blocks |
 |---|---|---|---|
-| **`B01 / B02`** | Reconcile `Plasticity Boat` (`B01_decision.md` 8-strategy competition) vs `Solmind Fixation Boat` (2000 ms ITI + `[-10,10]^2` + `Case 2/1/3` + `V1->V4->FEF`) vs `FXS` vs `DMS` | **(1) Unified 2-stage paper:** Stage A = Fixation Boat `Case 2/1/3` + ITI with `V1->V4->FEF`; Stage B = `S1–S8` competition on the qualified sensor; **(2)** Keep `Plasticity Boat` `100`-neuron only; **(3)** Two separate papers | Confirmatory runs & manuscript skeleton |
-| **`B03`** | Passive restoring force `K` | **(1) `K = 0.0` baseline** (pure neural control; optional `K > 0` sensitivity control only) | `B09/B10` |
-| **`B04`** | Active-trial completion duration & timeout | **(1) `active_duration_s = 1.0 s` (`50` steps), acquisition timeout `10.0 s`** | State machine freeze |
-| **`O-8 / O-9`** | `dev-100` `g_d` saturation & sum-vs-mean decoder | **(1) Retire `dev-100` v1/v2 (`g_d=24`) and calibrate `g_d` (`~4`) + mean decoder (`kappa`)** under `criteria_v3` before `S1–S8` | `PB-DEV100-V2-VALIDATION` |
-| **`U4–U7 / E5`** | `O-6` statistical details (`distinct_mode`, `stream_mode`, `tie_order`) & `S4–S8` params (`contract §13`, `S8` STDP) | **(1) `exact_counts`, `fresh_per_contrast`, `stable` tie order; use `JaxFNE v0.5.13` `trace_stdp` defaults for `S8`** | `O-6` freeze |
-| **`D1`** | Engine pin for Boat | **(1) Pin `JaxFNE >= 0.5.13` (`36164e0d`) for Boat lineage** (keeping LANSA `0.5.8` / `3153d973` separate) | `SailorConfig` & HDP rules |
+| **`D-FIX-1`** | **Programme & Manuscript Scope** (reconcile `Plasticity Boat` `S1–S8` vs. `Solmind Fixation Boat` `Case 2/1/3` + `V1->V4->LIPd->8Ad->46d`) | **(1) Recommended — Unified 2-stage paper:** Stage A qualifies `Case 2 -> Case 1 -> Case 3` + `2000 ms` ITI on the factorized Chen 2023 hierarchy; Stage B runs `S1–S8` plasticity competition on the qualified closed-loop circuit. **(2)** `S1–S8` 100-neuron only. **(3)** Two separate papers. | Freezes target architecture, `Case 1/3` active-probe inclusion, and `paper/jomission_fixation_v1/` scope. |
+| **`D-FIX-2`** | **Baseline Calibration & Engine Pin** (`dev100` `R2/R4` epileptic saturation `250/325 Hz` + sum-vs-mean decoder + `JaxFNE` version) | **(1) Recommended — Retire `dev100` v1/v2 (`g_d=24`), calibrate `g_d` (`~4`) + opponent mean decoder (`kappa`), and pin `JaxFNE >= 0.5.13` (`36164e0d`+)** for Boat lineage (keeping LANSA `0.5.8` separate). **(2)** Keep `0.5.8` without `SailorConfig`. | Unblocks `R1–R4` resting pass and `S4–S8` `eligibility_trace_gain`/`trace_stdp`. |
+| **`D-FIX-3`** | **Plant Confound & Trial-Timing Freeze** (passive restoring `K` and active hold duration) | **(1) Recommended — Freeze `K = 0.0` baseline and `active_duration_s = 1.0 s` (`50` steps, `10.0 s` timeout)**; allow `K > 0` only as an explicit sensitivity control. **(2)** Nonzero `K` baseline (invalidates zero-action controls per Theorem 1). | Locks confound-free negative controls (`N1`) and state-machine acceptance criteria. |
+| **`D-FIX-4`** | **Two-Gate Confirmatory Authorization** (`dev_starts_2025` tuning vs. single-shot `seed 2026` lock) | **(1) Recommended — Authorize Stage-A/B development on `dev_starts_2025` (`n=20`) first, requiring `P1, N1, R1–R4, V0–V1` green before unlocking single-shot `seed 2026` (`m=7` Holm, $\alpha=0.05$).** **(2)** Unlock `seed 2026` immediately (risks burning held-out seed on uncalibrated `dev100`). | Protects single-shot held-out `seed 2026` purity and enforces `V0–V3` contract. |
 
 ---
 

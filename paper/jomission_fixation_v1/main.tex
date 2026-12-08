@@ -15,54 +15,74 @@
 \usepackage[mathlines]{lineno}
 \setlength{\emergencystretch}{3em}
 
-\title{Confound-Free Closed-Loop Visuomotor Fixation in Anatomically Grounded Macaque Cortical Circuits: Pre-Execution Protocol and Analytical Foundations}
+\title{Confound-Free Closed-Loop Visuomotor Fixation in Anatomically Grounded Macaque Cortical Circuits: Closed-Loop Theory, Pre-Execution Protocol, and Analytical Foundations}
 \author{HN, \#001, \#002, \#003, AB\\
 \small [OWNER\_METADATA\_PENDING: affiliations, ORCIDs, and corresponding author]}
-\date{Pre-execution manuscript candidate v1, 2026-12-08}
+\date{Pre-execution manuscript candidate v1 (expanded), 2026-12-08}
 
 \begin{document}
 \maketitle
 \linenumbers
 
 \begin{abstract}
-Closed-loop spiking network benchmarks of visuomotor fixation frequently conflate genuine sensorimotor control with passive plant restoring forces, non-directional sensory symmetries, and unverified runtime provenance. Here we establish a pre-execution analytical and anatomical foundation for the \emph{Fixation Boat} benchmark prior to running any confirmatory spiking simulations (\texttt{[CONFIRMATORY\_RESULTS\_PENDING\_OPEN83\_AND\_SEED2026\_LOCK]}). First, we prove three plant and observation theorems: (1) any nonzero passive restoring stiffness $k > 0$ drives zero-action radial convergence to the target zone, invalidating negative controls; (2) reflection-symmetric encodings without sign separation (Case~1 $|x|,|y|$ and Case~3 $\|p\|$) yield exact zero net radial restoring force under any memoryless readout, a null that extends to factorized multi-area macaque projections; and (3) strict inter-trial interval (ITI) sensory gating and boundary clamping guarantee bounded dynamics. Second, a zero-simulation integrity audit of historical \texttt{dev100} and \texttt{v0} receipts reveals severe baseline pathology ($R_2$ mean excitatory rate $250.0$~Hz, $R_4$ max rate $325.0$~Hz, $0/20$ negative-control passes, $15$ resting logs missing \texttt{git\_head}, and SHA drift in \texttt{dev100\_closed\_loop.py}). Third, we factorize empirically measured macaque cortical cell-type compositions from \citet{Chen2023} across the visuomotor-executive hierarchy (\texttt{V1} $\to$ \texttt{V4} $\to$ \texttt{LIPd} $\to$ \texttt{8Ad} $\to$ \texttt{46d}, plus agranular \texttt{F2}/\texttt{F7} with \texttt{L4} absent) independently of unconstrained synaptic connectivity and weights \citep{Brigande2026}. Finally, we pre-register an eight-strategy (\texttt{S1}--\texttt{S8}) paired-bootstrap and Holm--Bonferroni statistical protocol on \texttt{dev\_starts\_2025} while keeping held-out \texttt{seed 2026} locked.
+Closed-loop spiking network benchmarks of visuomotor fixation frequently conflate genuine sensorimotor control with passive plant restoring forces, non-directional sensory symmetries, and unverified runtime provenance. Here we establish the complete closed-loop mathematical theory, pre-execution experimental qualification, and anatomical foundation for the \emph{Fixation Boat} benchmark prior to running any confirmatory spiking simulations (\texttt{[CONFIRMATORY\_RESULTS\_PENDING\_OPEN83\_AND\_SEED2026\_LOCK]}). First, we link sensory encoding, factorized \citet{Chen2023} macaque cortical dynamics (\texttt{V1} $\to$ \texttt{V4} $\to$ \texttt{LIPd} $\to$ \texttt{8Ad} $\to$ \texttt{46d}, plus agranular \texttt{F2}/\texttt{F7} with \texttt{L4} absent), three-factor eligibility plasticity \citep{FremauxGerstner2016}, opponent motor decoding, and the semi-implicit planar plant in a unified closed-loop formulation. Second, we prove six analytical theorems governing: (1) passive restoring-force confounds ($k > 0$); (2) $O(2)$ reflection-symmetry nulls for Case~1 ($|x|,|y|$) and Case~3 ($\|p\|$), with an exact multi-area corollary ($\le 1.82\times 10^{-16}$); (3) inter-trial interval (ITI) sensory silence; (4) delayed closed-loop stability ($\tau_{\max} = 0.8048$~s at $K_p=1.5, K_d=1.2, \beta=0.5$) and baseline bias drift; (5) full Kalman controllability ($\mathrm{rank}=4$ at $k=0$) with finite-memory Case~3 active-probing symmetry breaking ($0\% \to 100\%$ acquisition on \texttt{dev\_starts\_2025}); and (6) eligibility-trace lag matching ($\tau_e^* = 0.351$~s vs.\ $4.98\%$ survival at $20$~ms). Third, Monte Carlo qualification on \texttt{dev\_starts\_2025} ($n=20, m=7$ Holm) establishes $\mathrm{MDE}_{80} = 0.166$ ($\sigma_d = 0.20$) while flagging mild anti-conservatism of small-$n$ percentile bootstrap ($\mathrm{FWER} = 0.090$). Finally, we audit historical \texttt{dev100} pathology ($R_2$ mean $250.0$~Hz, $R_4$ max $325.0$~Hz, $15$ logs missing \texttt{git\_head}) and consolidate \texttt{OPEN-83} into four irreducible owner decisions while keeping held-out \texttt{seed 2026} locked.
 \end{abstract}
 
-\section{Introduction and Scientific Question}
-Biophysically grounded spiking cortical networks \citep{Brette2005,Jomission,JaxFNE} offer a testbed for studying how sensory representations, inter-laminar feedback, and executive control interact during active visuomotor fixation. However, before attributing closed-loop target acquisition to neural computation, a benchmark must eliminate physical plant confounds, verify observation-space identifiability, audit historical provenance, and anchor network cell-type budgets to empirical primate anatomy \citep{Chen2023}.
+\section{Introduction and Closed-Loop Mathematical Formulation}
+Biophysically grounded spiking cortical networks \citep{Brette2005,Jomission,JaxFNE} offer a testbed for studying how sensory representations, inter-laminar feedback, and three-factor plasticity interact during active visuomotor fixation. In strict compliance with \texttt{OPEN-83} and held-out \texttt{seed 2026}, zero new spiking simulations are reported here (\texttt{[CONFIRMATORY\_RESULTS\_PENDING\_OPEN83\_AND\_SEED2026\_LOCK]}).
 
-This pre-execution manuscript candidate establishes the mathematical, provenance, and anatomical foundations for the \emph{Fixation Boat} programme. In strict compliance with the active experimental hold (\texttt{OPEN-83}) and held-out seed lock (\texttt{seed 2026}), zero new spiking simulations are reported or executed here; confirmatory network outcomes remain explicitly gated (\texttt{[CONFIRMATORY\_RESULTS\_PENDING\_OPEN83\_AND\_SEED2026\_LOCK]}).
-
-\section{Plant and Observation Theorems (Confound Elimination)}
-The Fixation Boat plant evolves planar gaze position $p(t) = (x(t), y(t)) \in [-10, 10]^2$ and velocity $v(t) \in \mathbb{R}^2$ under semi-implicit integration with step $\Delta t = 0.02$~s, viscous damping $\beta = 0.5~\mathrm{s}^{-1}$, passive restoring stiffness $k \ge 0$, and neural motor drive $a(t) \in \mathbb{R}^2$:
+Let $p(t) = (x(t), y(t))^\top \in [-10, 10]^2$ and $v(t) \in \mathbb{R}^2$ denote planar gaze position and velocity, governed by the semi-implicit trapezoidal plant with $\Delta t = 0.02$~s, damping $\beta = 0.5~\mathrm{s}^{-1}$, passive stiffness $k \ge 0$, and neural motor drive $a(t) \in \mathbb{R}^2$:
 \begin{equation}
   v_{t+1} = v_t + \Delta t \big(-\beta v_t - k\, p_t + a_t\big), \qquad
   p_{t+1} = p_t + \frac{\Delta t}{2}\big(v_t + v_{t+1}\big),
 \end{equation}
-with hard boundary clamping on $[-10, 10]^2$ and trial states $\mathrm{ITI} \to \mathrm{ACQUISITION} \to \mathrm{ACTIVE}$ (acquisition radius $r_{\mathrm{acq}} = 1.0$, active hold duration $1.0$~s).
+with hard boundary clamping on $[-10, 10]^2$ and trial states $\mathrm{ITI} \to \mathrm{ACQUISITION} \to \mathrm{ACTIVE}$ (acquisition radius $r_{\mathrm{acq}} = 1.0$, active hold duration $1.0$~s). The closed loop couples five operators:
+\begin{enumerate}
+  \item \emph{Sensory encoding:} $u_t = g_{\mathrm{case}}(p_t; \mathrm{state}_t)$, equal to $0$ during $\mathrm{ITI}$ and mapped to signed 4-channel (\texttt{case2}), unsigned 2-channel (\texttt{case1}), or scalar radial (\texttt{case3}) input currents during $\mathrm{ACQUISITION}/\mathrm{ACTIVE}$.
+  \item \emph{Factorized cortical dynamics:} A multi-area network parameterized by \citet{Chen2023} population tensors $\mathcal{P}_{\mathrm{anat}}$ and unconstrained physiological operators $\Theta_{\mathrm{phys}}$ \citep{Brigande2026} integrates sensory drive into population spike trains $S_t$ and filtered rates $r_t = (\tau_r)^{-1}\int e^{-(t-s)/\tau_r} S_s\,ds$.
+  \item \emph{Three-factor eligibility plasticity \citep{FremauxGerstner2016}:} Synaptic weights evolve under $\dot{e}_{ij} = -e_{ij}/\tau_e + \mathrm{STDP}(S_i, S_j)$ and $\dot{w}_{ij} = \eta\, M(t)\, e_{ij}(t)$, where $M(t)$ is a scalar radial-progress or reward-prediction-error neuromodulator.
+  \item \emph{Opponent mean motor decoding:} $a_t = \kappa \big(\bar{r}_{+,t} - \bar{r}_{-,t}\big) - k_v v_t$, where $\bar{r}_{\pm,t}$ are mean firing rates of opponent directional readout pools, replacing unnormalized sum decoders.
+\end{enumerate}
 
+\section{Stability, Symmetry-Breaking, Controllability, and Learning Theorems}
 \paragraph{Theorem 1 (Passive Restoring-Force Confound).}
-Under zero neural action ($a(t) \equiv 0$) and initial velocity $v(0) = 0$, any $k > 0$ reduces the plant to a damped harmonic oscillator $r'' + \beta r' + k r = 0$, driving trajectories passively into $r \le r_{\mathrm{acq}}$ (Figure~\ref{fig:foundations}A). On \texttt{dev\_starts\_2025} ($n = 20$, $r_0 = 5.0$), $k = 0.5$ yields $100\%$ zero-action acquisition, whereas $k = 0.0$ yields $0\%$ acquisition and exact stationarity ($r(t) = 5.0$). Thus, $k = 0.0$ is mandatory for valid negative controls.
+Under $a(t) \equiv 0$ and $v(0) = 0$, any $k > 0$ reduces the plant to $r'' + \beta r' + k r = 0$, driving trajectories passively into $r \le r_{\mathrm{acq}}$ (Figure~\ref{fig:foundations}A). On \texttt{dev\_starts\_2025} ($n = 20$, $r_0 = 5.0$), $k = 0.5$ yields $100\%$ zero-action acquisition, whereas $k = 0.0$ yields $0\%$ acquisition and exact stationarity ($r(t) = 5.0$). Thus, $k = 0.0$ is mandatory for valid negative controls.
 
 \paragraph{Theorem 2 (Observation-Space Reflection Symmetry Null).}
-Define the state-gated observation encodings $u_{\mathrm{case2}}(p) = g[\max(0,x), \max(0,y), \max(0,-x), \max(0,-y)]^\top$, $u_{\mathrm{case1}}(p) = g[|x|, |y|]^\top$, and $u_{\mathrm{case3}}(p) = g\|p\|_2$. Because $u_{\mathrm{case1}}(-p) = u_{\mathrm{case1}}(p)$ and $u_{\mathrm{case3}}(-p) = u_{\mathrm{case3}}(p)$, any memoryless readout $\pi(u)$ satisfies $\pi(u(-p)) = \pi(u(p))$, so the antipodal radial mean vanishes identically:
+Because $u_{\mathrm{case1}}(-p) = u_{\mathrm{case1}}(p)$ and $u_{\mathrm{case3}}(-p) = u_{\mathrm{case3}}(p)$, any memoryless readout $\pi(u)$ satisfies $\pi(u(-p)) = \pi(u(p))$, so the antipodal radial mean vanishes identically:
 \begin{equation}
   \frac{1}{N_\theta}\sum_{j=1}^{N_\theta} \frac{\pi(u(p(\theta_j))) \cdot p(\theta_j)}{\|p(\theta_j)\|_2} = 0.
 \end{equation}
-\emph{Multi-Area Corollary:} In any deterministic factorized cortical readout across the \citet{Chen2023} hierarchy (\texttt{V1}, \texttt{V4}, \texttt{LIPd}, \texttt{8Ad}, \texttt{46d}) driven by Case~1 or Case~3 observations, antipodal radial bias remains numerically zero ($\le 1.82\times 10^{-16}$; Figure~\ref{fig:foundations}B), whereas signed Case~2 supports $100\%$ PD acquisition vs.\ $0\%$ for zero-action and shuffled-channel controls.
+\emph{Multi-Area Corollary:} In any deterministic factorized cortical readout across \texttt{V1}, \texttt{V4}, \texttt{LIPd}, \texttt{8Ad}, \texttt{46d} driven by Case~1 or Case~3, antipodal radial bias remains $\le 1.82\times 10^{-16}$ (Figure~\ref{fig:foundations}B), whereas signed Case~2 supports $100\%$ PD acquisition vs.\ $0\%$ for zero-action and shuffled controls.
 
 \paragraph{Theorem 3 (ITI Sensory Silence and Boundedness).}
-During $\mathrm{ITI}$ ($2000$~ms), observation encoding returns exact $0.0$ across all channels, isolating spontaneous network baseline rates from sensory drive, while boundary velocity projection prevents escape outside $[-10, 10]^2$.
+During $\mathrm{ITI}$ ($2000$~ms), observation encoding returns exact $0.0$ across all channels, isolating spontaneous rates from sensory drive, while boundary velocity projection prevents escape outside $[-10, 10]^2$.
+
+\paragraph{Theorem 4 (Delayed Closed-Loop Stability and Baseline Bias Drift).}
+Linearizing at $k = 0$ with effective loop delay $\tau$ and PD readout $(K_p, K_d)$ yields the characteristic quasipolynomial $s^2 + \beta s + (K_p + K_d s)e^{-s\tau} = 0$. Crossing $s = i\omega_c$ defines the exact critical loop delay $\tau_{\max}(K_p, K_d, \beta)$: at $(K_p, K_d, \beta) = (1.5, 1.2, 0.5)$, $\tau_{\max} = 0.8048$~s and discrete trapezoidal spectral radius is $\rho = 0.9830 < 1$ (Figure~\ref{fig:theory}A); delayed discrete rollouts confirm bounded stability at $30$~steps ($r_{\max} = 5.00$) versus instability at $51$~steps ($r_{\max} = 14.13$). Moreover, any constant firing-rate bias $a_0$ produces steady-state position offset $\|p_\infty\| = \|a_0\|/K_p$ ($0.167$ at $\|a_0\|=0.25, K_p=1.5$), whereas at $K_p=0, k=0$ it produces unbounded terminal velocity drift $\|v_\infty\| = \|a_0\|/\beta = 0.500$.
+
+\paragraph{Theorem 5 (Full Controllability and Active-Probing Symmetry Breaking).}
+At $k = 0$, the 4D planar plant $(x, y, v_x, v_y)$ satisfies $\mathrm{rank}([B, AB, A^2B, A^3B]) = 4$, ensuring full state controllability. While memoryless Case~3 policies yield $0\%$ acquisition (Theorem~2), a minimal finite-memory active-probing controller comparing $r_t - r_{t-1}$ and rotating heading upon radial divergence breaks $O(2)$ symmetry and achieves $100\%$ acquisition on \texttt{dev\_starts\_2025} (mean final $r = 1.035$; Figure~\ref{fig:theory}B).
+
+\paragraph{Theorem 6 (Eligibility-Trace Lag Matching).}
+Under closed-loop delay $\tau_{\mathrm{loop}}$ and eligibility time constant $\tau_e$, synaptic credit survival decays as $\exp(-\tau_{\mathrm{loop}}/\tau_e)$ and finite-horizon credit efficiency peaks at intermediate $\tau_e^*$ ($\tau_e^* = 0.351$~s at $\tau_{\mathrm{loop}} = 0.06$~s: $88.69\%$ survival at $500$~ms vs.\ $4.98\%$ at $20$~ms; Figure~\ref{fig:theory}B), predicting that fast STDP windows ($\tau_e \lesssim 20$~ms) will fail to bridge visuomotor loop lag.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_fixation_v1_foundations.png}
-  \caption{\textbf{Analytical and anatomical foundations for Fixation Boat v1.} \textbf{A}, Theorem~1: zero-action trajectories on \texttt{dev\_starts\_2025} ($n = 20$, $r_0 = 5.0$) acquire the target ($100\%$) under $k = 0.5$ but remain stationary ($0\%$) under $k = 0.0$. \textbf{B}, Theorems~2--3 ($k = 0.0$): \texttt{Case2PD} achieves $100\%$ acquisition, zero-action and shuffled controls achieve $0\%$, and Case~1/Case~3 antipodal radial bias is identically zero. \textbf{C}, \citet{Chen2023} macaque cortical hierarchy (\texttt{V1} $\to$ \texttt{V4} $\to$ \texttt{LIPd} $\to$ \texttt{8Ad} $\to$ \texttt{46d}): $n = 1$ laminar $\mathrm{SST}/\mathrm{PV}$ across \texttt{S/M/D} and $3$-monkey chandelier (\texttt{CHC}) enrichment, alongside V1 Jensen--Shannon divergence against \texttt{JaxFNE} scaffolds.}
+  \caption{\textbf{Plant confounds, observation symmetries, and Chen et al.\ (2023) anatomical gradient.} \textbf{A}, Theorem~1: zero-action trajectories on \texttt{dev\_starts\_2025} ($n = 20$, $r_0 = 5.0$) acquire ($100\%$) under $k = 0.5$ vs.\ $0\%$ under $k = 0.0$. \textbf{B}, Theorems~2--3 ($k = 0.0$): \texttt{Case2PD} achieves $100\%$ acquisition vs.\ $0\%$ for zero-action/shuffled controls and exact zero Case~1/3 radial bias. \textbf{C}, \citet{Chen2023} hierarchy (\texttt{V1} $\to$ \texttt{V4} $\to$ \texttt{LIPd} $\to$ \texttt{8Ad} $\to$ \texttt{46d}) and V1 JS divergence against \texttt{JaxFNE} scaffolds.}
   \label{fig:foundations}
 \end{figure}
 
-\section{Historical Receipt and Provenance Integrity Audit}
-A zero-simulation audit of historical \texttt{dev100} and \texttt{v0} artifacts (\texttt{receipt\_integrity\_audit.json}) identifies four blockers that invalidate historical claims prior to remediation (Table~\ref{tab:audit}). In particular, \texttt{dev100\_v1} exhibits runaway resting activity ($R_2$ mean excitatory firing rate $250.0$~Hz, $R_4$ max rate $325.0$~Hz) alongside $20/20$ positive-control passes ($P_1$) and $0/20$ negative-control passes ($N_1$), while all $15$ \texttt{dev100\_v2} resting logs omit \texttt{git\_head} and \texttt{dev100\_closed\_loop.py} shows SHA drift relative to the v1 receipt.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_fixation_v1_closed_loop_theory.png}
+  \caption{\textbf{Closed-loop stability, active-probing symmetry breaking, and statistical qualification.} \textbf{A}, Exact critical loop delay $\tau_{\max}(K_p, K_d)$ at $k=0, \beta=0.5$ (nominal star: $\tau_{\max} = 0.8048$~s). \textbf{B}, Eligibility lag survival $\exp(-\tau_{\mathrm{loop}}/\tau_e)$ and credit efficiency ($\tau_e^* = 0.351$~s), alongside Case~3 active-probing symmetry breaking ($0\% \to 100\%$ acquisition). \textbf{C}, Monte Carlo qualification of \texttt{evaluate\_paired\_bootstrap\_holm} ($n=20, m=7$, \texttt{seed 2025}): $\mathrm{MDE}_{80} = 0.166$ at $\sigma_d = 0.20$ and global-null $\mathrm{FWER} = 0.090$.}
+  \label{fig:theory}
+\end{figure}
+
+\section{Historical Receipt Audit and Factorized Macaque Architecture}
+A zero-simulation audit of historical \texttt{dev100} and \texttt{v0} artifacts (\texttt{receipt\_integrity\_audit.json}) flags four blockers (Table~\ref{tab:audit}): runaway resting activity in \texttt{dev100\_v1} ($R_2$ mean $E = 250.0$~Hz, $R_4$ max $= 325.0$~Hz), $0/20$ negative-control passes ($N_1$), $15/15$ \texttt{dev100\_v2} resting logs missing \texttt{git\_head}, and SHA drift in \texttt{dev100\_closed\_loop.py}.
 
 \begin{table}[t]
   \centering
@@ -82,10 +102,7 @@ A zero-simulation audit of historical \texttt{dev100} and \texttt{v0} artifacts 
   \end{tabular}
 \end{table}
 
-\section{Factorized Macaque Cortical Architecture (\texttt{Chen et al., 2023})}
-To ground multi-area visuomotor circuits in empirical macaque anatomy without conflating transcriptomic cell counts with synaptic mechanics \citep{Chen2023,Brigande2026}, we factorize the network specification into an empirically constrained population tensor $\mathcal{P}_{\mathrm{anat}}$ and unconstrained physiological operators $\Theta_{\mathrm{phys}} = \{\text{connectivity}, \text{synaptic weights}, \text{kinetics}, \text{targeting}, \text{dipole geometry}\}$.
-
-Across the visuomotor-executive hierarchy (\texttt{V1} $\to$ \texttt{V4} $\to$ \texttt{LIPd} $\to$ \texttt{8Ad} $\to$ \texttt{46d}; Table~\ref{tab:chen_fix}), $3$-monkey pooled compositions (\texttt{mmc5.xlsx}) show a nearly fourfold rise in chandelier (\texttt{CHC}) fraction from \texttt{V1} ($0.083\%$) to frontal oculomotor/executive areas (\texttt{8Ad} $0.322\%$, \texttt{46d} $0.312\%$), while provisional $n = 1$ laminar tensors (\texttt{monkey\_f001}) show a U-shaped $\mathrm{SST}/\mathrm{PV}$ profile across \texttt{S/M/D} rather than a monotone ramp, and agranular motor/premotor areas (\texttt{F2}, \texttt{F7}) lack \texttt{L4} entirely (\texttt{L4 = None}). Quantifying scaffold mismatch in \texttt{V1} reveals large Jensen--Shannon divergence against \texttt{JaxFNE} generic defaults ($0.1189$~bits canonical; $0.3682$~bits Suite-2~V1; Figure~\ref{fig:foundations}C).
+Across the \citet{Chen2023} visuomotor-executive hierarchy (\texttt{V1} $\to$ \texttt{V4} $\to$ \texttt{LIPd} $\to$ \texttt{8Ad} $\to$ \texttt{46d}; Table~\ref{tab:chen_fix}), $3$-monkey pooled compositions (\texttt{mmc5.xlsx}) show a nearly fourfold rise in chandelier (\texttt{CHC}) fraction from \texttt{V1} ($0.083\%$) to frontal oculomotor/executive areas (\texttt{8Ad} $0.322\%$, \texttt{46d} $0.312\%$), provisional $n = 1$ laminar tensors (\texttt{monkey\_f001}) show a U-shaped $\mathrm{SST}/\mathrm{PV}$ profile, agranular areas (\texttt{F2}, \texttt{F7}) lack \texttt{L4} (\texttt{L4 = None}), and \texttt{V1} diverges sharply from \texttt{JaxFNE} generic scaffolds ($\mathrm{JS} = 0.1189$~bits canonical; $0.3682$~bits Suite-2~V1).
 
 \begin{table}[t]
   \centering
@@ -107,8 +124,25 @@ Across the visuomotor-executive hierarchy (\texttt{V1} $\to$ \texttt{V4} $\to$ \
   \end{tabular}
 \end{table}
 
-\section{Pre-Registered Execution and Statistical Protocol}
-Confirmatory execution remains blocked pending owner resolution of \texttt{OPEN-83} and unlocking of held-out \texttt{seed 2026}. Upon authorization, evaluation will test eight pre-registered strategies (\texttt{S2}--\texttt{S8} vs.\ baseline \texttt{S1}) using paired bootstrap ($10{,}000$ resamples) with a $\lceil 0.9n \rceil$ distinct-difference variation gate and Holm--Bonferroni family-wise control ($\alpha = 0.05$) implemented in \texttt{jomission.fixation\_boat.stats}. Development tuning is strictly restricted to \texttt{dev\_starts\_2025}, while \texttt{seed 2026} serves as a single-shot locked confirmatory test set.
+\section{Statistical Qualification and Irreducible \texttt{OPEN-83} Decisions}
+Monte Carlo qualification of \texttt{jomission.fixation\_boat.stats} on \texttt{dev\_starts\_2025} ($n=20, m=7$ contrasts, $\sigma_d = 0.20$; Figure~\ref{fig:theory}C) yields $80\%$ power at $\mathrm{MDE}_{80} = 0.166$ ($96.3\%$ power at $\Delta = 0.20$). Under the global null, percentile bootstrap at $n=20$ across $m=7$ Holm tails exhibits $\mathrm{FWER} = 0.090$, motivating either $n \ge 30$ starts or a studentized/sign-flip confirmatory check alongside \texttt{V0--V1} qualification before unlocking single-shot \texttt{seed 2026}. Table~\ref{tab:open83} summarizes the four irreducible owner decisions in \texttt{OPEN-83}.
+
+\begin{table}[t]
+  \centering
+  \caption{Minimal irreducible owner decision table (\texttt{OPEN-83}) gating confirmatory execution.}
+  \label{tab:open83}
+  \scriptsize
+  \begin{tabular}{llp{5.5cm}p{4.2cm}}
+    \toprule
+    ID & Decision & Recommended option & Consequence / Unblocks \\
+    \midrule
+    \texttt{D-FIX-1} & Programme scope & Unified 2-stage paper (Stage A \texttt{Case 2/1/3} + Stage B \texttt{S1--S8}) & Freezes multi-area \& active-probe scope \\
+    \texttt{D-FIX-2} & Calibration \& pin & Retire \texttt{dev100}; calibrate $g_d$ + opponent mean decoder; pin \texttt{JaxFNE >= 0.5.13} & Unblocks $R_1$--$R_4$ \& \texttt{S4--S8} HDP rules \\
+    \texttt{D-FIX-3} & Plant \& timing & Freeze $K = 0.0$ baseline and \texttt{active\_duration\_s = 1.0}~s & Locks confound-free $N_1$ controls \\
+    \texttt{D-FIX-4} & Two-gate lock & Run \texttt{dev\_starts\_2025} + $V_0/V_1$ before unlocking single-shot \texttt{seed 2026} & Protects held-out \texttt{seed 2026} purity \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \section*{Data, Code, and Hold Status}
 \texttt{[OWNER\_METADATA\_PENDING: repository archive DOIs, funding, acknowledgments, and author contributions]} \\

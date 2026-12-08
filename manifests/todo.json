@@ -232,7 +232,7 @@
    },
   {
     "id": "CHEN2023-MACAQUE-ARCHITECTURE",
-    "status": "OPEN",
+    "status": "COMPLETE_CHECKPOINT",
     "trigger": "owner 2026-12-08: continue Chen 2023 anatomical integration toward a reusable macaque cortical architecture",
     "goal": "build area x layer x cell-class population tensors, factorized architecture separation, discrepancy metrics & prospective H_CL1_T4/admittance/Fixation theory, JaxFNE macaque presets (without changing generic defaults), Fixation v1-pre-execution manuscript candidate, LANSA v2 refinement, and OCMA-1 transfer",
     "parent_authority": "owner 2026-12-08 continuation order; CHEN2023-ANATOMY-INTEGRATION",
@@ -257,6 +257,9 @@
      "results/anatomy/macaque_population_tensor.json",
      "results/anatomy/discrepancy_and_prospective_analysis.json",
      "docs/anatomy/MACAQUE_CORTICAL_ARCHITECTURE_AND_PROSPECTIVE_THEORY_2026-12-08.md",
+     "docs/anatomy/DEEP_DIPOLE_MORPHOLOGY_EPHYS_CONSTRAINTS_2026-12-08.md",
+     "jomission/fixation_boat/theory.py",
+     "results/fixation_boat/closed_loop_theory_and_qualification.json",
      "paper/jomission_fixation_v1/main.pdf",
      "scripts/verify_fixation_v1.py"
     ],

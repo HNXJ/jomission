@@ -56,6 +56,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     v2_dir = ROOT / "paper/jomission_lansa_v2"
     for rel in [
         "main.pdf",
+        "figures/fig_v2_architecture_and_field_equations.png",
         "figures/fig_v2_forward_lfp_closure.png",
         "figures/fig_v2_cl1_t3_communication_and_residuals.png",
         "figures/fig_v2_chen2023_anatomy_audit.png",
@@ -109,6 +110,8 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     d_s2 = disc["discrepancies"]["jaxfne_suite2_v1_vs_V1"]
     t4a = disc["h_cl1_t4_spatial_currents"]["theorem_t4_a_population_ratio_invariance"]
     t4b = disc["h_cl1_t4_spatial_currents"]["theorem_t4_b_spatial_current_shift"]
+    t4_scope = disc["h_cl1_t4_spatial_currents"]["scope_audit"]
+    unc = disc["tensor_uncertainty_and_missingness"]
     sst_cap = disc["sst_capacitive_admittance"]
 
     expected_tokens: list[tuple[str, str]] = [
@@ -170,6 +173,12 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         ("psst1_20hz", f"{100.0 * sst_cap['shunting_reduction_20Hz_at_g0_10nS']:.2f}%"),
         ("psst1_80hz", f"{100.0 * sst_cap['shunting_reduction_80Hz_at_g0_10nS']:.2f}%"),
         ("psst1_ratio", f"{sst_cap['selectivity_ratio_20Hz_over_80Hz']:.2f}"),
+        ("t4a_signed", f"{t4_scope['T4-A_fixed_profile_cone']['unconstrained_signed_subspace_max_r']:.4f}"),
+        ("t4b_coh_pi", f"{t4_scope['T4-B_1d_dipole_grid']['coherent_cross_term_sensitivity']['pi']['r_ab']:.4f}"),
+        ("unc_ci_med", f"{unc['counting_ci95_half_width_6l']['median_half_width']:.4f}"),
+        ("unc_n1_n3_r", f"{unc['empirical_n1_vs_n3_area_sst_pv']['pearson_r']:.4f}"),
+        ("unc_sens_can", f"{unc['v1_inhibitory_plus_minus_20pct_sensitivity']['canonical_js_bits_min']:.4f}"),
+        ("unc_sens_s2", f"{unc['v1_inhibitory_plus_minus_20pct_sensitivity']['suite2_v1_js_bits_min']:.4f}"),
     ]
 
     for label, token in expected_tokens:

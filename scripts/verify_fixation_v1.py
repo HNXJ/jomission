@@ -42,15 +42,21 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
 
     # 1. Artifacts existence
     v1_dir = ROOT / "paper/jomission_fixation_v1"
-    for rel in ["main.pdf", "figures/fig_fixation_v1_foundations.png"]:
+    for rel in [
+        "main.pdf",
+        "figures/fig_fixation_v1_foundations.png",
+        "figures/fig_fixation_v1_closed_loop_theory.png",
+    ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
 
-    # 2. Forbidden tokens
+    # 2. Forbidden tokens & placeholder bib check
     if re.search(r"\bSOM\b", tex):
         errors.append("Forbidden token 'SOM' found in main.tex (use SST).")
     if re.search(r"agent\s+choice", tex, flags=re.IGNORECASE):
         errors.append("Forbidden placeholder 'agent choice' found in main.tex.")
+    if "In preparation" in bib_text:
+        errors.append("Placeholder 'In preparation' found in refs.bib.")
 
     # 3. Required markers
     for marker in [
@@ -81,6 +87,12 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     v2_rest = audit["dev100_v2_resting_audit"]
     tensor = _load_json("results/anatomy/macaque_population_tensor.json")
     disc = _load_json("results/anatomy/discrepancy_and_prospective_analysis.json")
+    theory = _load_json("results/fixation_boat/closed_loop_theory_and_qualification.json")
+    if not theory.get("zero_new_simulations") or theory.get("held_out_seed_2026_touched"):
+        errors.append("Closed-loop theory JSON violates zero_new_simulations or held_out_seed_2026_touched.")
+    stab = theory["stability"]
+    elig = theory["eligibility_credit_assignment"]
+    stat = theory["statistical_qualification"]
 
     expected_tokens: list[tuple[str, str]] = [
         ("r2_e_mean", f"{v1_chk['R2_E_mean_hz']:.1f}"),
@@ -90,6 +102,17 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         ("n_resting_files", str(v2_rest["n_files"])),
         ("js_canon", f"{disc['discrepancies']['jaxfne_canonical_vs_V1']['mean_js_divergence_bits']:.4f}"),
         ("js_suite2", f"{disc['discrepancies']['jaxfne_suite2_v1_vs_V1']['mean_js_divergence_bits']:.4f}"),
+        ("tau_max", f"{stab['nominal_critical_delay_s']:.4f}"),
+        ("spec_rad", f"{stab['nominal_spectral_radius']:.4f}"),
+        ("tau_e_opt", f"{elig['optimal_tau_e_s']:.3f}"),
+        ("lag_20ms", f"{100.0 * elig['lag_survival_at_20ms']:.2f}%"),
+        ("lag_500ms", f"{100.0 * elig['lag_survival_at_500ms']:.2f}%"),
+        ("mde_80", f"{stat['mde_80pct_power']:.3f}"),
+        ("fwer_null", f"{stat['empirical_fwer_under_global_null']:.3f}"),
+        ("dfix1", "D-FIX-1"),
+        ("dfix2", "D-FIX-2"),
+        ("dfix3", "D-FIX-3"),
+        ("dfix4", "D-FIX-4"),
     ]
     for area in ("V1", "V4", "LIPd", "8Ad", "46d", "F2", "F7"):
         comp = tensor["areas"][area]["mmc5_area_neuronal_composition"]

@@ -11,6 +11,7 @@ from jomission.anatomy.prospective_analysis import (
     analyze_h_cl1_t4_spatial_currents,
     analyze_sst_capacitive_admittance,
     quantify_model_discrepancies,
+    quantify_tensor_uncertainty_and_missingness,
     verify_multiarea_macaque_symmetry_null,
 )
 
@@ -28,6 +29,7 @@ def main() -> int:
     t4 = analyze_h_cl1_t4_spatial_currents()
     admittance = analyze_sst_capacitive_admittance()
     fix_sym = verify_multiarea_macaque_symmetry_null(tensor)
+    uncertainty = quantify_tensor_uncertainty_and_missingness(tensor)
 
     analysis = {
         "schema": "jomission.discrepancy_and_prospective_analysis.v1",
@@ -36,6 +38,7 @@ def main() -> int:
         "h_cl1_t4_spatial_currents": t4,
         "sst_capacitive_admittance": admittance,
         "fixation_multiarea_symmetry_null": fix_sym,
+        "tensor_uncertainty_and_missingness": uncertainty,
     }
     ANALYSIS_OUT.write_text(json.dumps(analysis, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(

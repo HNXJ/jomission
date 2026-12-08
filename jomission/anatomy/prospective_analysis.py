@@ -147,15 +147,96 @@ def _load_proto_ab(lfp_y_path: Path = DEFAULT_LFP_Y) -> tuple[np.ndarray, np.nda
     return channels, proto[:, b_ab].mean(axis=1)
 
 
+def _exact_nonneg_cone_max_r(P: np.ndarray, y: np.ndarray) -> dict[str, Any]:
+    """Exact KKT global supremum of Pearson r(P w, y) over w in R^3_{>=0} \\ {0}."""
+    from itertools import combinations
+
+    yc = y - np.mean(y)
+    yc_norm = float(np.linalg.norm(yc))
+    Pc = P - np.mean(P, axis=0, keepdims=True)
+    # Unconstrained signed linear subspace bound: ||Pi_{span(Pc)} yc|| / ||yc||
+    u_orth, _, _ = np.linalg.svd(Pc, full_matrices=False)
+    signed_bound = float(np.linalg.norm(u_orth.T @ yc) / max(yc_norm, 1e-30))
+
+    best_r = -1.0
+    best_w = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    best_face = "vertex"
+
+    # Evaluate all non-empty faces of the positive orthant (7 subsets of {0, 1, 2})
+    for k in (1, 2, 3):
+        for idx in combinations(range(3), k):
+            idx_l = list(idx)
+            if k == 1:
+                w_sub = np.array([1.0], dtype=np.float64)
+            else:
+                P_sub = Pc[:, idx_l]
+                Q = P_sub.T @ P_sub
+                c = P_sub.T @ yc
+                try:
+                    w_sub = np.linalg.solve(Q, c)
+                except np.linalg.LinAlgError:
+                    continue
+                if np.any(w_sub <= 0.0):
+                    continue
+            w_full = np.zeros(3, dtype=np.float64)
+            w_full[idx_l] = w_sub
+            pred = Pc @ w_full
+            p_norm = float(np.linalg.norm(pred))
+            if p_norm <= 1e-30:
+                continue
+            r_val = float(np.dot(pred, yc) / (p_norm * yc_norm))
+            if r_val > best_r:
+                best_r = r_val
+                best_w = w_full / float(np.sum(w_full))
+                best_face = f"face_{''.join(str(i) for i in idx_l)}"
+
+    return {
+        "exact_kkt_cone_max_r": best_r,
+        "exact_kkt_best_weights_S_M_D": [float(x) for x in best_w],
+        "exact_kkt_active_face": best_face,
+        "unconstrained_signed_subspace_r": signed_bound,
+    }
+
+
+def _exact_incoherent_gamma_corr_root(p_s: np.ndarray, p_d: np.ndarray, y: np.ndarray, r_target: float = 0.60) -> float:
+    """Exact maximum gamma >= 0 where corr(gamma*p_s + p_d, y) >= r_target (quadratic root)."""
+    yc = y - np.mean(y)
+    sc = p_s - np.mean(p_s)
+    dc = p_d - np.mean(p_d)
+    yn2 = float(np.dot(yc, yc))
+    a_s = float(np.dot(sc, yc))
+    a_d = float(np.dot(dc, yc))
+    b_ss = float(np.dot(sc, sc))
+    b_sd = float(np.dot(sc, dc))
+    b_dd = float(np.dot(dc, dc))
+    t2 = r_target * r_target * yn2
+    # Inequality: (a_s*g + a_d)^2 >= t2 * (b_ss*g^2 + 2*b_sd*g + b_dd) and a_s*g + a_d >= 0
+    A = a_s * a_s - t2 * b_ss
+    B = 2.0 * (a_s * a_d - t2 * b_sd)
+    C = a_d * a_d - t2 * b_dd
+    if C < 0.0:
+        return 0.0
+    if abs(A) < 1e-18:
+        return float("inf") if B >= 0.0 else float(-C / B)
+    disc = B * B - 4.0 * A * C
+    if disc < 0.0:
+        return 0.0 if A < 0.0 else float("inf")
+    sq = math.sqrt(disc)
+    roots = sorted(r for r in ((-B - sq) / (2.0 * A), (-B + sq) / (2.0 * A)) if r >= 0.0)
+    if A < 0.0:
+        return float(roots[-1]) if roots else 0.0
+    return float("inf")
+
+
 def analyze_h_cl1_t4_spatial_currents(
     residuals_path: Path = DEFAULT_STAGE2B_RESIDUALS,
     lfp_y_path: Path = DEFAULT_LFP_Y,
 ) -> dict[str, Any]:
-    """Derive Theorem T4-A (population-ratio invariance) and Theorem T4-B (spatial-current shift)."""
+    """Derive exact T4-A cone bounds, T4-B finite-search + analytical gamma bounds, and scope audit."""
     res = json.loads(residuals_path.read_text(encoding="utf-8"))
     channels, proto_ab = _load_proto_ab(lfp_y_path)
 
-    # Theorem T4-A: sweep non-negative simplex weights (w_S, w_M, w_D) across all 4 arms & both references
+    # Theorem T4-A: exact KKT cone bound + grid verification across all 4 arms & both references
     cone_bounds: dict[str, Any] = {}
     grid = np.linspace(0.0, 1.0, 51)
     simplex_pts = [
@@ -174,6 +255,8 @@ def analyze_h_cl1_t4_spatial_currents(
             pS = np.asarray(prof["p_S"], dtype=np.float64)
             pM = np.asarray(prof["p_M"], dtype=np.float64)
             pD = np.asarray(prof["p_D"], dtype=np.float64)
+            P_mat = np.column_stack([pS, pM, pD])
+            kkt = _exact_nonneg_cone_max_r(P_mat, proto_ab)
             best_r = -1.0
             best_w = (0.0, 0.0, 1.0)
             for ws, wm, wd in simplex_pts:
@@ -183,44 +266,64 @@ def analyze_h_cl1_t4_spatial_currents(
                     if r_val > best_r:
                         best_r = r_val
                         best_w = (ws, wm, wd)
-            # Also evaluate Chen 2023 V1 U-shaped SST/PV (1.688/0.558/1.584) proxy weight shift
             w_chen = np.array([1.688, 0.558, 1.584]) / (1.688 + 0.558 + 1.584)
             r_chen = float(pearsonr(w_chen[0] * pS + w_chen[1] * pM + w_chen[2] * pD, proto_ab)[0])
             cone_bounds[ref][arm] = {
                 "recorded_max_r_nonneg_weights": arm_b["descriptive_noncausal_max_r_nonneg_weights"]["max_r_ab"],
                 "grid_max_r_nonneg_weights": best_r,
+                "exact_kkt_cone_max_r": kkt["exact_kkt_cone_max_r"],
+                "exact_kkt_best_weights_S_M_D": kkt["exact_kkt_best_weights_S_M_D"],
+                "exact_kkt_active_face": kkt["exact_kkt_active_face"],
+                "unconstrained_signed_subspace_r": kkt["unconstrained_signed_subspace_r"],
                 "best_weights_S_M_D": list(best_w),
-                "reaches_0p60": best_r >= 0.60,
+                "reaches_0p60": kkt["exact_kkt_cone_max_r"] >= 0.60,
                 "r_under_chen2023_v1_weights": r_chen,
                 "z_pk_D_mm": arm_b["z_pk_mm"]["D"],
                 "z_pk_PROTO_ab_mm": arm_b["z_pk_mm"]["PROTO_ab"],
             }
 
-    # Theorem T4-B: 1D electrostatic dipole sensitivity over (z_soma_D, z_return_D, gamma_S_to_D)
-    # Using Stage 2B A0_B0_C0 S-only profile as realistic superficial interference baseline
+    # Theorem T4-B: 1D electrostatic dipole sensitivity + analytical gamma bounds + coherent cross-term check
     pS_base = np.asarray(
         res["part_b_lfp_12ch_ab_decomposition"]["ref_guide_tube_200um"]["A0_B0_C0"]["mean_profiles"]["p_S"],
         dtype=np.float64,
     )
     pS_norm = pS_base / max(float(np.max(pS_base)), 1e-30)
-    z_ref_gt200 = -0.75  # 200 um guide tube above pia
+    z_ref_gt200 = -0.75
     r0 = 0.12
 
-    def _dipole_power(z_src: float, z_snk: float, ref_gt200: bool) -> np.ndarray:
+    def _dipole_potential(z_src: float, z_snk: float, ref_gt200: bool) -> np.ndarray:
         v_e = 1.0 / np.sqrt(r0 ** 2 + (channels - z_src) ** 2) - 1.0 / np.sqrt(r0 ** 2 + (channels - z_snk) ** 2)
         if ref_gt200:
             v_ref = 1.0 / np.sqrt(r0 ** 2 + (z_ref_gt200 - z_src) ** 2) - 1.0 / np.sqrt(r0 ** 2 + (z_ref_gt200 - z_snk) ** 2)
             v_e = v_e - v_ref
+        return v_e
+
+    def _dipole_power(z_src: float, z_snk: float, ref_gt200: bool) -> np.ndarray:
+        v_e = _dipole_potential(z_src, z_snk, ref_gt200=ref_gt200)
         p = v_e ** 2
         return p / max(float(np.max(p)), 1e-30)
 
-    # Current D dipole sits near +0.10 mm; sweep extending deep return to +0.25..+0.45 mm and gamma_S_to_D
     passing_configs: list[dict[str, float]] = []
+    exact_gamma_bounds: list[dict[str, float]] = []
     for z_src in (0.05, 0.15, 0.25):
         for z_snk in (0.20, 0.30, 0.35, 0.40):
             if z_snk <= z_src:
                 continue
             p_dip = _dipole_power(z_src, z_snk, ref_gt200=True)
+            gamma_corr_max = _exact_incoherent_gamma_corr_root(pS_norm, p_dip, proto_ab, r_target=0.60)
+            i_deep = int(np.argmax(p_dip))
+            i_sup = int(np.argmax(pS_norm))
+            denom_pk = float(pS_norm[i_sup] - pS_norm[i_deep])
+            gamma_peak_max = float((p_dip[i_deep] - p_dip[i_sup]) / denom_pk) if denom_pk > 0.0 else float("inf")
+            if gamma_corr_max > 0.0:
+                exact_gamma_bounds.append(
+                    {
+                        "z_src_mm": z_src,
+                        "z_snk_mm": z_snk,
+                        "exact_gamma_corr_0p60": gamma_corr_max,
+                        "exact_gamma_peak_dominance": gamma_peak_max,
+                    }
+                )
             for gamma_sd in (0.0, 0.10, 0.25, 0.50, 1.0, 2.0):
                 p_tot = gamma_sd * pS_norm + p_dip
                 r_ab = float(pearsonr(p_tot, proto_ab)[0])
@@ -237,16 +340,60 @@ def analyze_h_cl1_t4_spatial_currents(
                         }
                     )
 
+    # Coherent cross-term sensitivity on representative dipole (z_src=0.15, z_snk=0.35, gamma=0.25)
+    v_s_amp = np.sqrt(pS_norm)
+    v_d_raw = _dipole_potential(0.15, 0.35, ref_gt200=True)
+    v_d_norm = v_d_raw / max(float(np.max(np.abs(v_d_raw))), 1e-30)
+    coherent_sensitivity: dict[str, dict[str, float]] = {}
+    for label, phi in (("0", 0.0), ("pi_4", math.pi / 4.0), ("pi_2", math.pi / 2.0), ("3pi_4", 3.0 * math.pi / 4.0), ("pi", math.pi)):
+        p_coh = np.abs(math.sqrt(0.25) * v_s_amp + np.exp(1j * phi) * v_d_norm) ** 2
+        coherent_sensitivity[label] = {
+            "phi_rad": phi,
+            "r_ab": float(pearsonr(p_coh, proto_ab)[0]),
+            "z_pk_mm": float(channels[int(np.argmax(p_coh))]),
+        }
+
     max_gamma_sd = max((c["gamma_S_to_D"] for c in passing_configs), default=0.0)
     min_z_snk = min((c["z_snk_mm"] for c in passing_configs), default=float("nan"))
+    exact_kkt_global_max = max(
+        cone_bounds[ref][arm]["exact_kkt_cone_max_r"]
+        for ref in cone_bounds
+        for arm in cone_bounds[ref]
+    )
+    unconstrained_global_max = max(
+        cone_bounds[ref][arm]["unconstrained_signed_subspace_r"]
+        for ref in cone_bounds
+        for arm in cone_bounds[ref]
+    )
 
     return {
+        "scope_audit": {
+            "T4-A_fixed_profile_cone": {
+                "classification": "MATHEMATICAL_BOUND",
+                "scope": "MATHEMATICAL_BOUND_FIXED_PROFILES_ONLY",
+                "exact_kkt_cone_global_max_r": exact_kkt_global_max,
+                "unconstrained_signed_subspace_max_r": unconstrained_global_max,
+                "does_not_bound": "Nonlinear network dynamics or re-fitted population firing spectra.",
+            },
+            "T4-B_1d_dipole_grid": {
+                "classification": "FINITE_PARAMETER_SEARCH",
+                "n_grid_points": 66,
+                "exact_incoherent_gamma_bounds": exact_gamma_bounds,
+                "coherent_cross_term_sensitivity": coherent_sensitivity,
+                "limitation": "1D homogeneous point-dipole incoherent sweep; cross-terms shift r_ab across phase phi.",
+            },
+            "P-T4-1_and_H_CL1_T4": {
+                "classification": "BIOLOGICAL_HYPOTHESIS",
+                "requires": "Paper-2 multi-compartment apical dipole geometry simulation.",
+            },
+        },
         "theorem_t4_a_population_ratio_invariance": {
             "statement": (
                 "No non-negative scalar reweighting of Stage 2B S/M/D population profiles can reach "
                 "r_ab >= 0.60 or shift D's peak from +0.10 mm to +0.30 mm."
             ),
-            "global_max_r_ab_across_all_arms_and_refs": max(
+            "global_max_r_ab_across_all_arms_and_refs": exact_kkt_global_max,
+            "grid_global_max_r_ab": max(
                 cone_bounds[ref][arm]["grid_max_r_nonneg_weights"]
                 for ref in cone_bounds
                 for arm in cone_bounds[ref]
@@ -255,8 +402,8 @@ def analyze_h_cl1_t4_spatial_currents(
         },
         "theorem_t4_b_spatial_current_shift": {
             "statement": (
-                "Recovering r_ab >= 0.60 and z_pk >= +0.20 mm requires deep return-current extension "
-                "into L5/L6 (>= +0.30 mm) and bounding superficial S interference share."
+                "Within the 66-point 1D point-dipole incoherent search, recovering r_ab >= 0.60 and "
+                "z_pk >= +0.20 mm requires deep return-current extension (>= +0.20 mm) and gamma_S_to_D <= 0.25."
             ),
             "n_passing_dipole_configs": len(passing_configs),
             "min_deep_sink_depth_mm": min_z_snk,
@@ -341,4 +488,102 @@ def verify_multiarea_macaque_symmetry_null(
         "radius": radius,
         "all_exact_zero": True,
         "results": results,
+    }
+
+
+def quantify_tensor_uncertainty_and_missingness(tensor: dict[str, Any]) -> dict[str, Any]:
+    """Quantify missingness, counting CIs, n=1 vs n=3 discrepancy, and +-20% sensitivity."""
+    areas = tensor["areas"]
+    ci_half_widths: list[float] = []
+    n1_vs_n3_rows: dict[str, dict[str, float]] = {}
+    n1_vals: list[float] = []
+    n3_vals: list[float] = []
+    agranular_areas: list[str] = []
+    quarantined_areas: list[str] = []
+    v4_cov = None
+
+    for area, rec in areas.items():
+        if rec.get("status") == "CONFLICT_7A_QUARANTINED":
+            quarantined_areas.append(area)
+            continue
+        if rec.get("agranular"):
+            agranular_areas.append(area)
+        if area == "V4":
+            v4_cov = rec.get("portal_layer_coverage_ratio")
+        pv_mass = 0.0
+        sst_mass = 0.0
+        for layer_rec in rec["layers_6"].values():
+            if layer_rec is None:
+                continue
+            lo, hi = layer_rec["sst_over_pv_ci95_counting"]
+            ci_half_widths.append(0.5 * (float(hi) - float(lo)))
+            prop = float(layer_rec["n_all_prop_n1"])
+            gaba = layer_rec["portal_n1_gaba_per_all"]
+            pv_mass += prop * float(gaba["PV"])
+            sst_mass += prop * float(gaba["SST"])
+        r_n1 = sst_mass / max(pv_mass, 1e-30)
+        mmc = rec["mmc5_area_neuronal_composition"]
+        r_n3 = float(mmc["SST"]) / max(float(mmc["PV"]), 1e-30)
+        n1_vals.append(r_n1)
+        n3_vals.append(r_n3)
+        n1_vs_n3_rows[area] = {
+            "sst_over_pv_n1_area": r_n1,
+            "sst_over_pv_n3_mmc5": r_n3,
+            "abs_diff": abs(r_n1 - r_n3),
+            "rel_diff": abs(r_n1 - r_n3) / max(r_n3, 1e-30),
+        }
+
+    n1_arr = np.asarray(n1_vals, dtype=np.float64)
+    n3_arr = np.asarray(n3_vals, dtype=np.float64)
+    r_13 = float(pearsonr(n1_arr, n3_arr)[0])
+    mae_13 = float(np.mean(np.abs(n1_arr - n3_arr)))
+    rmse_13 = float(np.sqrt(np.mean((n1_arr - n3_arr) ** 2)))
+    max_rel_13 = float(np.max(np.abs(n1_arr - n3_arr) / np.maximum(n3_arr, 1e-30)))
+
+    # Sensitivity propagation: +-20% perturbation of V1 inhibitory classes (PV, SST, VIP)
+    def _v1_js_under_scale(scale: float, scaffold: dict[str, dict[str, float]]) -> float:
+        js_list = []
+        for layer, sc in scaffold.items():
+            l_rec = areas["V1"]["layers_6"][layer]
+            base = _four_class_from_simplex(l_rec["derived_neuronal_simplex"])
+            pert = np.array([base[0], scale * base[1], scale * base[2], scale * base[3]], dtype=np.float64)
+            pert = pert / np.sum(pert)
+            sc_vec = np.array([sc["E"], sc["PV"], sc["SST"], sc["VIP"]], dtype=np.float64)
+            js_list.append(_js_divergence_bits(sc_vec, pert))
+        return float(np.mean(js_list))
+
+    return {
+        "missingness_inventory": {
+            "n_canonical_areas": len(n1_vals),
+            "n_quarantined_7a_areas": len(quarantined_areas),
+            "quarantined_7a_areas": sorted(quarantined_areas),
+            "n_agranular_l4_none_areas": len(agranular_areas),
+            "agranular_l4_none_areas": sorted(agranular_areas),
+            "v4_portal_layer_coverage_ratio": v4_cov,
+            "spatially_assigned_types_ratio": "257/264",
+            "between_animal_status": "UNKNOWN_OPEN84",
+        },
+        "counting_ci95_half_width_6l": {
+            "n_layer_cells": len(ci_half_widths),
+            "median_half_width": float(np.median(ci_half_widths)),
+            "max_half_width": float(np.max(ci_half_widths)),
+        },
+        "empirical_n1_vs_n3_area_sst_pv": {
+            "n_areas": len(n1_vals),
+            "pearson_r": r_13,
+            "mae": mae_13,
+            "rmse": rmse_13,
+            "max_rel_error": max_rel_13,
+            "by_area": n1_vs_n3_rows,
+        },
+        "v1_inhibitory_plus_minus_20pct_sensitivity": {
+            "canonical_js_bits_min": min(
+                _v1_js_under_scale(0.8, JAXFNE_CANONICAL_6L),
+                _v1_js_under_scale(1.2, JAXFNE_CANONICAL_6L),
+            ),
+            "suite2_v1_js_bits_min": min(
+                _v1_js_under_scale(0.8, JAXFNE_SUITE2_V1_6L),
+                _v1_js_under_scale(1.2, JAXFNE_SUITE2_V1_6L),
+            ),
+        },
     }

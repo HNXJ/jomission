@@ -1,0 +1,266 @@
+{
+  "schema": "jomission.lansa_v2.referee_adjudication.v1",
+  "zero_spiking_simulations": true,
+  "frozen_artifacts_verified_byte_identical": {
+    "paper/jomission_lansa_v2/main.pdf": {
+      "sha256": "41d535be717f2a4db975c8115b0257b6c31243fa2df3aaf9d9e970fca5c6467a",
+      "matches_frozen": true
+    },
+    "paper/jomission_lansa_v2/supplement.pdf": {
+      "sha256": "8babc06f73afda144a296442430832bbc0b12997f75172f17a64381c380a8c93",
+      "matches_frozen": true
+    },
+    "paper/jomission_lansa/main.pdf": {
+      "sha256": "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4",
+      "matches_frozen": true
+    }
+  },
+  "n_findings_adjudicated": 9,
+  "n_requiring_resimulation": 0,
+  "findings": [
+    {
+      "finding_id": "F1",
+      "referee": "Referee 1 (86c9cf5c)",
+      "classification": "MANUSCRIPT_TRANSCRIPTION_ERROR",
+      "requires_resimulation": false,
+      "code_implements_exact_derivative": true,
+      "supplement_has_linear_norm_typo": true,
+      "quantified_impact_on_results": "0.0 (all stored numerical bounds in lansa_hierarchy_and_t4_bounds.json use exact quadratic-norm derivative)",
+      "v2_1_fix": "Replace supplement.tex:60 formula with exact derivative dr/dxi = [(ab*by - bb*ay)*xi + (aa*by - ab*ay)] / [(aa + 2*xi*ab + xi^2*bb)^{3/2} * ||y||]."
+    },
+    {
+      "finding_id": "F2",
+      "referee": "Referee 2 (efb88b63)",
+      "classification": "MANUSCRIPT_TRANSCRIPTION_ERROR",
+      "requires_resimulation": false,
+      "rendered_panel_order": {
+        "A": "Stage 1 FF + Stage 2A SST shielding null",
+        "B": "Stage 2B Dendritic FB attenuation",
+        "C": "Stage 2B Residual Dissection Part A (M_E axial dipole)",
+        "D": "Stage 2B Residual Dissection Part B (12-ch gt200 profiles)"
+      },
+      "verified_in_script_and_tex": true,
+      "quantified_impact_on_results": "0.0 (all quantitative receipts in Table 1 and prose match the underlying JSONs; only panel letters A-D in caption/text were shifted).",
+      "v2_1_fix": "Remap main.tex:80-96 and Fig. 3 caption to match rendered A (Stage 1 & 2A), B (Stage 2B), C (Part A), D (Part B)."
+    },
+    {
+      "finding_id": "F3",
+      "referee": "Referee 2 (efb88b63)",
+      "classification": "ESTIMAND_DISCLOSURE_AND_PROVENANCE_GAP",
+      "requires_resimulation": false,
+      "per_stage_gamma_bands_hz": {
+        "empirical_target_and_RWS_proxy_PVE_KIN_1b": "40-100 Hz (broadband gamma motif in Mendoza-Halliday et al. 2024 / RWS proxy)",
+        "node0c_and_cl1_tier2_r_gm": "50-150 Hz (Node 0 / Node 0c / CL1 Tier 2 forward-LFP correlation r_gm)",
+        "h_cl1_t3_communication_gamma": "40-100 Hz (Stage 1 FF & Stage 2A SST transfer gain G_{M->S}, evaluated at 80 Hz in admittance check)",
+        "main_tex_abstract_line28": "Reports 40-100 Hz globally without noting that Node 0c r_gm uses 50-150 Hz (Fig. 2A legend correctly prints 50-150 Hz)."
+      },
+      "node0c_best_r_gm_50_150": 0.6053457002647669,
+      "t3_stage1_band_verified": true,
+      "pve_proxy_present": false,
+      "abstract_mentions_40_100": true,
+      "quantified_impact_on_results": "0.0 on any computed number; prose conflated the 40-100 Hz proxy/communication band with the 50-150 Hz forward-LFP r_gm band.",
+      "v2_1_fix": "Explicitly state 40-100 Hz (RWS proxy & H_CL1_T3 transfer) vs 50-150 Hz (Node 0 / Node 0c / CL1 Tier 2 r_gm) in Abstract and Methods."
+    },
+    {
+      "finding_id": "F4",
+      "referee": "Referee 2 (efb88b63)",
+      "classification": "ANALYSIS_SUBSET_DISCLOSURE_VERIFIED_ROBUST",
+      "requires_resimulation": false,
+      "reproduction_parity_err_vs_stored_432": 1.3877787807814457e-17,
+      "all_432_r_ab": {
+        "n_cells": 432,
+        "grand_mean": -0.19379767616531976,
+        "ss_total": 41.43653774168007,
+        "main_eta2": {
+          "T_targeting": 0.0608137660404533,
+          "K_kinetics": 0.09897656216581054,
+          "G_axial": 0.015291507192331015,
+          "M_morphology": 0.006111984999477088,
+          "R_reference": 0.648511028914966
+        }
+      },
+      "admissible_324_r_ab": {
+        "n_cells": 324,
+        "grand_mean": -0.182304926588036,
+        "ss_total": 35.812305366403386,
+        "main_eta2": {
+          "T_targeting": 0.0655844950552595,
+          "K_kinetics": 0.0735616506940034,
+          "G_axial": 0.02410524948670081,
+          "M_morphology": 0.007535081026265035,
+          "R_reference": 0.6766037112101654
+        }
+      },
+      "all_432_r_gm": {
+        "n_cells": 432,
+        "grand_mean": 0.37567478700644974,
+        "ss_total": 13.766286758623265,
+        "main_eta2": {
+          "T_targeting": 0.23462328668080165,
+          "K_kinetics": 0.07885322030722088,
+          "G_axial": 0.00259034249678865,
+          "M_morphology": 0.1196495198247678,
+          "R_reference": 0.13346860090476137
+        }
+      },
+      "admissible_324_r_gm": {
+        "n_cells": 324,
+        "grand_mean": 0.4106446904615583,
+        "ss_total": 9.094460945156328,
+        "main_eta2": {
+          "T_targeting": 0.18088159806853157,
+          "K_kinetics": 0.018688096668503244,
+          "G_axial": 0.005861614929602573,
+          "M_morphology": 0.13989591994078313,
+          "R_reference": 0.14228544947495325
+        }
+      },
+      "o38s_reference_eta2": 0.7157813539538184,
+      "conclusion_preserved": true,
+      "quantified_impact_on_results": "R_reference eta^2 shifts slightly from 0.6485 (432 cells) to 0.6766 (324 dendritic cells); K_kinetics shifts from 0.0990 to 0.0736. Reference dominance holds.",
+      "v2_1_fix": "State both the full 432-cell ANOVA (eta^2_R=0.6485, eta^2_K=0.0990) and the 324-cell dendritic subset explicitly in main.tex:65 and Fig. 2B."
+    },
+    {
+      "finding_id": "F5",
+      "referee": "Referee 1 (86c9cf5c)",
+      "classification": "ANALYSIS_QUALIFICATION_VERIFIED_INVARIANT",
+      "requires_resimulation": false,
+      "csd_constant_reference_invariance_err": 0.0,
+      "referenced_operators": {
+        "ref_pia_0um": {
+          "shape": [
+            20,
+            20
+          ],
+          "numerical_rank": 20,
+          "kappa_referenced": 887.6011077574061,
+          "kappa_unreferenced": 535.8192397978513,
+          "whitened_dpi_ratio_csd_over_lfp_ref": {
+            "ell_0.00": 0.9426696118559676,
+            "ell_0.10": 0.9944023966191513,
+            "ell_0.20": 0.9996149392629076,
+            "ell_0.40": 0.9999616660507354
+          },
+          "dpi_holds_le_1": true
+        },
+        "ref_guide_tube_200um": {
+          "shape": [
+            20,
+            20
+          ],
+          "numerical_rank": 20,
+          "kappa_referenced": 707.3485986128114,
+          "kappa_unreferenced": 535.8192397978513,
+          "whitened_dpi_ratio_csd_over_lfp_ref": {
+            "ell_0.00": 0.9426696118559676,
+            "ell_0.10": 0.994402396619151,
+            "ell_0.20": 0.9996149392629072,
+            "ell_0.40": 0.9999616660507349
+          },
+          "dpi_holds_le_1": true
+        }
+      },
+      "quantified_impact_on_results": "Ill-conditioning worsens or persists under referencing (kappa = 887.6 pia, 707.3 gt200 vs 535.8 unreferenced; 1D CSD = 14.9), and DPI <= 1.0 holds exactly under both references.",
+      "v2_1_fix": "Disclose explicitly in \u00a72.6 / Note S1 that SVD/DPI are evaluated on unreferenced potential and verified invariant under common/contact reference subtraction."
+    },
+    {
+      "finding_id": "F6",
+      "referee": "Referee 1 (86c9cf5c)",
+      "classification": "NUMERICAL_PRECISION_AND_NORMALIZATION_CHECK",
+      "requires_resimulation": false,
+      "secant_reported_mm": 0.20054699898640665,
+      "exact_continuous_root_unnorm_mm": 0.20045828841956126,
+      "exact_continuous_root_per_channel_mm": 0.20045828841956126,
+      "secant_vs_exact_unnorm_diff_mm": 8.87105668453958e-05,
+      "quantified_impact_on_results": "Exact continuous root is 0.2005 mm (vs 2-point secant 0.2005 mm, shift -0.0001 mm); per-channel 21-vs-19 normalization cancels in ||x||/sqrt(tr(Sigma)) because sqrt(N) appears in both numerator and denominator, yielding identical 0.2005 mm.",
+      "v2_1_fix": "Use exact continuous root 0.200458 mm (rounds to 0.2005 mm, identical to 2-point secant at 4 d.p.) and note channel-count invariance."
+    },
+    {
+      "finding_id": "F7",
+      "referee": "Referee 1 (86c9cf5c)",
+      "classification": "PARAMETER_SENSITIVITY_VERIFIED_INVARIANT_QUALITATIVELY",
+      "requires_resimulation": false,
+      "r0_sensitivity": {
+        "r0_0.08mm": {
+          "kappa_lfp": 165.75265095827586,
+          "kappa_csd": 9.375741116312108,
+          "c0_count": 1512,
+          "c1_count": 24,
+          "c4_count": 4
+        },
+        "r0_0.10mm": {
+          "kappa_lfp": 535.8192397978513,
+          "kappa_csd": 14.858769220607776,
+          "c0_count": 1512,
+          "c1_count": 41,
+          "c4_count": 16
+        },
+        "r0_0.12mm": {
+          "kappa_lfp": 1708.6791828188475,
+          "kappa_csd": 38.07329510865067,
+          "c0_count": 1512,
+          "c1_count": 34,
+          "c4_count": 15
+        }
+      },
+      "quantified_impact_on_results": "C4 funnel count is 4 at r0=0.08 mm, 16 at r0=0.10 mm, and 15 at r0=0.12 mm; kappa_LFP >> kappa_CSD holds across all three regularizations.",
+      "v2_1_fix": "Explicitly state r0 = 0.10 mm (SVD/DPI) vs eps = 0.08 mm (distributed-return analytical) vs r0 = 0.12 mm (Note S2) in main.tex:159."
+    },
+    {
+      "finding_id": "F8",
+      "referee": "Referee 2 (efb88b63)",
+      "classification": "STATISTICAL_POWER_AND_EXCLUSION_TRANSPARENCY",
+      "requires_resimulation": false,
+      "all_11_empirical_areas": [
+        "7A",
+        "8A",
+        "LIP",
+        "MST",
+        "MT",
+        "PFC",
+        "PMD",
+        "TEO",
+        "V1",
+        "V3",
+        "V4"
+      ],
+      "included_8_areas": [
+        "V1",
+        "V4",
+        "MT",
+        "MST",
+        "TEO",
+        "LIP",
+        "8A",
+        "PFC"
+      ],
+      "excluded_3_areas": [
+        "7A",
+        "PMD",
+        "V3"
+      ],
+      "exclusion_reasons": {
+        "7A": "Quarantined (multi-subarea Opt/PF/PFG/PG portal mismatch).",
+        "V3": "Split into dorsal/ventral sub-parcellations in Chen 2023 tensor (['V3d', 'V3v']); excluded to avoid arbitrary sub-area averaging.",
+        "PMD": "No uniquely named PMD parcellation in Chen 2023 22-area tensor (split across dorsal premotor F2/F7)."
+      },
+      "two_sided_ols_power_n8_alpha05": {
+        "r_0.30": 0.10031602645352662,
+        "r_0.50": 0.22318803069754176,
+        "r_0.70": 0.5214887580861408
+      },
+      "quantified_impact_on_results": "Observed SST/PV correlation r = -0.5610 (p = 0.1480) has only 22.3% power at r=0.50 (n=8), confirming the null cannot rule out moderate anatomical effects.",
+      "v2_1_fix": "Explicitly state V3 (V3d/V3v) and PMD (F2/F7) parcellation exclusions alongside 7A and report low n=8 power (22.3% at r=0.50)."
+    },
+    {
+      "finding_id": "F9",
+      "referee": "Referee 1 & Referee 2",
+      "classification": "REPRODUCIBILITY_DISCLOSURE_OMISSION",
+      "requires_resimulation": false,
+      "p_sst_1_baseline_in_code": true,
+      "owner_metadata_pending_count": 2,
+      "quantified_impact_on_results": "0.0 on computed admittance values; reproducibility metadata omission only.",
+      "v2_1_fix": "State g_eff,0 = 10.0 nS and C_d = 100.0 pF explicitly in P-SST-1 caption/text and populate owner author/affiliation/grant metadata."
+    }
+  ]
+}

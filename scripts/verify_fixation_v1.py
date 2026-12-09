@@ -52,6 +52,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_fixation_v1_dev_calibration_v0_v1.png",
         "figures/fig_fixation_v1_stage1_qualification.png",
         "figures/fig_fixation_v1_stage1_dissection.png",
+        "figures/fig_fixation_v1_autonomous_damping.png",
     ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
@@ -176,6 +177,12 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         expected_tokens.append((f"{area}_D", f"{smd['D']['sst_over_pv_n1']:.3f}"))
         if smd["M"] is not None:
             expected_tokens.append((f"{area}_M", f"{smd['M']['sst_over_pv_n1']:.3f}"))
+
+    autodamp = _load_json("results/fixation_boat/stage1_autonomous_damping_study_2025.json")
+    if autodamp.get("seed_used") != 2025 or autodamp.get("held_out_seed_2026_touched"):
+        errors.append("Autonomous damping JSON violates seed 2025 / held_out_seed_2026_touched.")
+    if autodamp["jit_equivalence_check"]["max_spike_diff"] != 0:
+        errors.append("Autonomous damping JSON failed JIT bit-equivalence.")
 
     for label, token in expected_tokens:
         if token not in plain:

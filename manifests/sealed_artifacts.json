@@ -2879,6 +2879,16 @@
    "path": "results/fixation_boat/fwer_and_noise_margins.json",
    "blob": "8c790ddeac6f787b7e933497baa6e69c89867c2d",
    "sealed_in": "0ad77e6"
+  },
+  {
+   "path": "results/anatomy/lansa_t4_coherence_and_asymmetry.json",
+   "blob": "6ec6bd3cc2e2ede46b7c7d68235ef8ea6955706a",
+   "sealed_in": "14d4d0f"
+  },
+  {
+   "path": "results/fixation_boat/confirmatory_inference_and_escape.json",
+   "blob": "212cc0d814e7c1e99be8b08da851434cf12eb1f1",
+   "sealed_in": "14d4d0f"
   }
  ]
 }

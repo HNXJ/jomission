@@ -1,0 +1,692 @@
+{
+  "delay_eligibility_phase": {
+    "cells": [
+      {
+        "acquisition_rate": 0.1,
+        "delay_stable": true,
+        "delay_steps": 1,
+        "kp_eff_restoring": 0.17099354178008416,
+        "mean_occupancy": 0.025,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.02,
+        "tau_loop_s": 0.02,
+        "tau_max_at_learned_kp_s": 3.5240067379019493,
+        "trace_opt_tau_e_s": 0.4333581306710633
+      },
+      {
+        "acquisition_rate": 0.2,
+        "delay_stable": true,
+        "delay_steps": 1,
+        "kp_eff_restoring": 0.13267653784995737,
+        "mean_occupancy": 0.042499999999999996,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.08,
+        "tau_loop_s": 0.02,
+        "tau_max_at_learned_kp_s": 4.697597186614497,
+        "trace_opt_tau_e_s": 0.4333581306710633
+      },
+      {
+        "acquisition_rate": 0.25,
+        "delay_stable": true,
+        "delay_steps": 1,
+        "kp_eff_restoring": 0.13083532394104166,
+        "mean_occupancy": 0.0625,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.2,
+        "tau_loop_s": 0.02,
+        "tau_max_at_learned_kp_s": 4.772691037200249,
+        "trace_opt_tau_e_s": 0.4333581306710633
+      },
+      {
+        "acquisition_rate": 0.35,
+        "delay_stable": true,
+        "delay_steps": 1,
+        "kp_eff_restoring": 0.16788922888376273,
+        "mean_occupancy": 0.0635,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.4,
+        "tau_loop_s": 0.02,
+        "tau_max_at_learned_kp_s": 3.5977446910743165,
+        "trace_opt_tau_e_s": 0.4333581306710633
+      },
+      {
+        "acquisition_rate": 1.0,
+        "delay_stable": true,
+        "delay_steps": 1,
+        "kp_eff_restoring": 0.2188209422304207,
+        "mean_occupancy": 0.24500000000000002,
+        "phase_label": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.8,
+        "tau_loop_s": 0.02,
+        "tau_max_at_learned_kp_s": 2.6700581671110393,
+        "trace_opt_tau_e_s": 0.4333581306710633
+      },
+      {
+        "acquisition_rate": 0.0,
+        "delay_stable": true,
+        "delay_steps": 1,
+        "kp_eff_restoring": 0.08948360479174006,
+        "mean_occupancy": 0.0,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 2.0,
+        "tau_loop_s": 0.02,
+        "tau_max_at_learned_kp_s": 7.339313002836804,
+        "trace_opt_tau_e_s": 0.4333581306710633
+      },
+      {
+        "acquisition_rate": 0.3,
+        "delay_stable": true,
+        "delay_steps": 3,
+        "kp_eff_restoring": 0.323227037560835,
+        "mean_occupancy": 0.075,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.02,
+        "tau_loop_s": 0.06,
+        "tau_max_at_learned_kp_s": 1.7327007894500153,
+        "trace_opt_tau_e_s": 0.5655921933368311
+      },
+      {
+        "acquisition_rate": 0.1,
+        "delay_stable": true,
+        "delay_steps": 3,
+        "kp_eff_restoring": 0.12261168091461888,
+        "mean_occupancy": 0.025,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.08,
+        "tau_loop_s": 0.06,
+        "tau_max_at_learned_kp_s": 5.137596378405745,
+        "trace_opt_tau_e_s": 0.5655921933368311
+      },
+      {
+        "acquisition_rate": 0.25,
+        "delay_stable": true,
+        "delay_steps": 3,
+        "kp_eff_restoring": 0.12537001039790044,
+        "mean_occupancy": 0.0625,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.2,
+        "tau_loop_s": 0.06,
+        "tau_max_at_learned_kp_s": 5.0095055181982415,
+        "trace_opt_tau_e_s": 0.5655921933368311
+      },
+      {
+        "acquisition_rate": 0.35,
+        "delay_stable": true,
+        "delay_steps": 3,
+        "kp_eff_restoring": 0.16443064342584068,
+        "mean_occupancy": 0.05275,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.4,
+        "tau_loop_s": 0.06,
+        "tau_max_at_learned_kp_s": 3.6834404040986786,
+        "trace_opt_tau_e_s": 0.5655921933368311
+      },
+      {
+        "acquisition_rate": 1.0,
+        "delay_stable": true,
+        "delay_steps": 3,
+        "kp_eff_restoring": 0.2187273974515024,
+        "mean_occupancy": 0.24250000000000002,
+        "phase_label": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.8,
+        "tau_loop_s": 0.06,
+        "tau_max_at_learned_kp_s": 2.6713366524611906,
+        "trace_opt_tau_e_s": 0.5655921933368311
+      },
+      {
+        "acquisition_rate": 0.0,
+        "delay_stable": true,
+        "delay_steps": 3,
+        "kp_eff_restoring": 0.08964908426538101,
+        "mean_occupancy": 0.0,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 2.0,
+        "tau_loop_s": 0.06,
+        "tau_max_at_learned_kp_s": 7.324031029269252,
+        "trace_opt_tau_e_s": 0.5655921933368311
+      },
+      {
+        "acquisition_rate": 0.45,
+        "delay_stable": true,
+        "delay_steps": 6,
+        "kp_eff_restoring": 1.0198609967033545,
+        "mean_occupancy": 0.06425,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.02,
+        "tau_loop_s": 0.12,
+        "tau_max_at_learned_kp_s": 0.5099805326127642,
+        "trace_opt_tau_e_s": 0.6964565206610679
+      },
+      {
+        "acquisition_rate": 0.25,
+        "delay_stable": true,
+        "delay_steps": 6,
+        "kp_eff_restoring": 0.16592760411030716,
+        "mean_occupancy": 0.05425,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.08,
+        "tau_loop_s": 0.12,
+        "tau_max_at_learned_kp_s": 3.645876285207319,
+        "trace_opt_tau_e_s": 0.6964565206610679
+      },
+      {
+        "acquisition_rate": 0.05,
+        "delay_stable": true,
+        "delay_steps": 6,
+        "kp_eff_restoring": 0.1188088850497615,
+        "mean_occupancy": 0.0125,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.2,
+        "tau_loop_s": 0.12,
+        "tau_max_at_learned_kp_s": 5.324600173615003,
+        "trace_opt_tau_e_s": 0.6964565206610679
+      },
+      {
+        "acquisition_rate": 0.15,
+        "delay_stable": true,
+        "delay_steps": 6,
+        "kp_eff_restoring": 0.15991575015322684,
+        "mean_occupancy": 0.0375,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.4,
+        "tau_loop_s": 0.12,
+        "tau_max_at_learned_kp_s": 3.8013341265705662,
+        "trace_opt_tau_e_s": 0.6964565206610679
+      },
+      {
+        "acquisition_rate": 1.0,
+        "delay_stable": true,
+        "delay_steps": 6,
+        "kp_eff_restoring": 0.21828167424411732,
+        "mean_occupancy": 0.23600000000000004,
+        "phase_label": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.8,
+        "tau_loop_s": 0.12,
+        "tau_max_at_learned_kp_s": 2.6774446889392034,
+        "trace_opt_tau_e_s": 0.6964565206610679
+      },
+      {
+        "acquisition_rate": 0.0,
+        "delay_stable": true,
+        "delay_steps": 6,
+        "kp_eff_restoring": 0.089890421805855,
+        "mean_occupancy": 0.0,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 2.0,
+        "tau_loop_s": 0.12,
+        "tau_max_at_learned_kp_s": 7.301849257694913,
+        "trace_opt_tau_e_s": 0.6964565206610679
+      },
+      {
+        "acquisition_rate": 0.25,
+        "delay_stable": true,
+        "delay_steps": 12,
+        "kp_eff_restoring": 0.2143711424016324,
+        "mean_occupancy": 0.053000000000000005,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.02,
+        "tau_loop_s": 0.24,
+        "tau_max_at_learned_kp_s": 2.732213446845217,
+        "trace_opt_tau_e_s": 0.8954185910669584
+      },
+      {
+        "acquisition_rate": 0.2,
+        "delay_stable": true,
+        "delay_steps": 12,
+        "kp_eff_restoring": 0.1681035912738402,
+        "mean_occupancy": 0.05,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.08,
+        "tau_loop_s": 0.24,
+        "tau_max_at_learned_kp_s": 3.5925583762371147,
+        "trace_opt_tau_e_s": 0.8954185910669584
+      },
+      {
+        "acquisition_rate": 0.5,
+        "delay_stable": true,
+        "delay_steps": 12,
+        "kp_eff_restoring": 0.37340808175542095,
+        "mean_occupancy": 0.12250000000000001,
+        "phase_label": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.2,
+        "tau_loop_s": 0.24,
+        "tau_max_at_learned_kp_s": 1.480029215522447,
+        "trace_opt_tau_e_s": 0.8954185910669584
+      },
+      {
+        "acquisition_rate": 0.2,
+        "delay_stable": true,
+        "delay_steps": 12,
+        "kp_eff_restoring": 0.13490299763003058,
+        "mean_occupancy": 0.04825,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.4,
+        "tau_loop_s": 0.24,
+        "tau_max_at_learned_kp_s": 4.609716644848508,
+        "trace_opt_tau_e_s": 0.8954185910669584
+      },
+      {
+        "acquisition_rate": 0.9,
+        "delay_stable": true,
+        "delay_steps": 12,
+        "kp_eff_restoring": 0.21576156015338405,
+        "mean_occupancy": 0.1945,
+        "phase_label": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.8,
+        "tau_loop_s": 0.24,
+        "tau_max_at_learned_kp_s": 2.712493747771957,
+        "trace_opt_tau_e_s": 0.8954185910669584
+      },
+      {
+        "acquisition_rate": 0.0,
+        "delay_stable": true,
+        "delay_steps": 12,
+        "kp_eff_restoring": 0.09038226707833648,
+        "mean_occupancy": 0.0,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 2.0,
+        "tau_loop_s": 0.24,
+        "tau_max_at_learned_kp_s": 7.257027073523527,
+        "trace_opt_tau_e_s": 0.8954185910669584
+      },
+      {
+        "acquisition_rate": 0.3,
+        "delay_stable": true,
+        "delay_steps": 20,
+        "kp_eff_restoring": 0.43995949846298454,
+        "mean_occupancy": 0.05525,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.02,
+        "tau_loop_s": 0.4,
+        "tau_max_at_learned_kp_s": 1.2392323263417913,
+        "trace_opt_tau_e_s": 1.1162212531024944
+      },
+      {
+        "acquisition_rate": 0.45,
+        "delay_stable": true,
+        "delay_steps": 20,
+        "kp_eff_restoring": 0.2872029597783912,
+        "mean_occupancy": 0.1085,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.08,
+        "tau_loop_s": 0.4,
+        "tau_max_at_learned_kp_s": 1.9732974914152739,
+        "trace_opt_tau_e_s": 1.1162212531024944
+      },
+      {
+        "acquisition_rate": 0.05,
+        "delay_stable": true,
+        "delay_steps": 20,
+        "kp_eff_restoring": 0.12776960839674778,
+        "mean_occupancy": 0.0125,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.2,
+        "tau_loop_s": 0.4,
+        "tau_max_at_learned_kp_s": 4.902865569201837,
+        "trace_opt_tau_e_s": 1.1162212531024944
+      },
+      {
+        "acquisition_rate": 0.25,
+        "delay_stable": true,
+        "delay_steps": 20,
+        "kp_eff_restoring": 0.13582944299606192,
+        "mean_occupancy": 0.0625,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.4,
+        "tau_loop_s": 0.4,
+        "tau_max_at_learned_kp_s": 4.574056741517681,
+        "trace_opt_tau_e_s": 1.1162212531024944
+      },
+      {
+        "acquisition_rate": 0.75,
+        "delay_stable": true,
+        "delay_steps": 20,
+        "kp_eff_restoring": 0.19619102118479004,
+        "mean_occupancy": 0.16099999999999998,
+        "phase_label": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.8,
+        "tau_loop_s": 0.4,
+        "tau_max_at_learned_kp_s": 3.0180386304434514,
+        "trace_opt_tau_e_s": 1.1162212531024944
+      },
+      {
+        "acquisition_rate": 0.0,
+        "delay_stable": true,
+        "delay_steps": 20,
+        "kp_eff_restoring": 0.09099677980370852,
+        "mean_occupancy": 0.0,
+        "phase_label": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 2.0,
+        "tau_loop_s": 0.4,
+        "tau_max_at_learned_kp_s": 7.201739608185347,
+        "trace_opt_tau_e_s": 1.1162212531024944
+      }
+    ],
+    "held_out_seed_2026_touched": false,
+    "prospective_falsifiers": [
+      "F-FIX-PHASE-1: At fast tau_e=0.02s, behavioral acquisition and occupancy remain degraded (acq < 0.50, occ < 0.25) and fail to track the shifting tau_e**(tau_loop) ridge even when delayed RPE correlations transiently inflate raw kp_eff.",
+      "F-FIX-PHASE-2: Positive learned gain (kp_eff > 0.05) can occur without sustained fixation dwell (occ < 0.25) when kp_eff is uncoordinated off-diagonally or when tau_loop approaches or exceeds tau_max(kp_eff, 0, beta) (pure-P limit; cortical kd > 0 shifts tau_max).",
+      "F-FIX-PHASE-3: Behavioral acquisition and occupancy peak inside the joint lag-bridging and delay-stable window, collapsing at large tau_e >= 2.0s due to cross-episode ITI bleed-through."
+    ],
+    "seed_used": 2025,
+    "tau_es_s": [
+      0.02,
+      0.08,
+      0.2,
+      0.4,
+      0.8,
+      2.0
+    ],
+    "tau_loops_s": [
+      0.02,
+      0.06,
+      0.12,
+      0.24,
+      0.4
+    ]
+  },
+  "engaged_homeostasis": {
+    "conditions": {
+      "H0_unconstrained_high_eta": {
+        "acquisition_rate": 0.05,
+        "cap_engagement_fraction": 0.0,
+        "final_max_row_norm": 9.136819632747184,
+        "kp_eff_restoring": 0.5465351723312529,
+        "max_row_norm_seen": 9.136819632747184,
+        "mean_final_r": 10.659411528125736,
+        "mean_occupancy": 0.003,
+        "tau_max_at_learned_kp_s": 0.9822277513970974,
+        "use_homeostasis": false,
+        "w_row_cap": null,
+        "weight_norm_fro": 13.48972004908389
+      },
+      "H1_unengaged_control_cap": {
+        "acquisition_rate": 0.05,
+        "cap_engagement_fraction": 0.0,
+        "final_max_row_norm": 9.136819632747184,
+        "kp_eff_restoring": 0.5465351723312529,
+        "max_row_norm_seen": 9.136819632747184,
+        "mean_final_r": 10.659411528125736,
+        "mean_occupancy": 0.003,
+        "tau_max_at_learned_kp_s": 0.9822277513970974,
+        "use_homeostasis": true,
+        "w_row_cap": 10.0,
+        "weight_norm_fro": 13.48972004908389
+      },
+      "H2_engaged_stabilizing_cap": {
+        "acquisition_rate": 0.65,
+        "cap_engagement_fraction": 0.17729166666666665,
+        "final_max_row_norm": 0.5702468035318736,
+        "kp_eff_restoring": 0.3406133799633807,
+        "max_row_norm_seen": 0.6000000000000002,
+        "mean_final_r": 1.6138487586832013,
+        "mean_occupancy": 0.10725,
+        "tau_max_at_learned_kp_s": 1.6360889091722315,
+        "use_homeostasis": true,
+        "w_row_cap": 0.6,
+        "weight_norm_fro": 1.0079025025704764
+      },
+      "H3_overtight_cap_failure": {
+        "acquisition_rate": 0.0,
+        "cap_engagement_fraction": 0.49,
+        "final_max_row_norm": 0.13054405293173765,
+        "kp_eff_restoring": 0.049567442934574865,
+        "max_row_norm_seen": 0.15000000000000005,
+        "mean_final_r": 3.1036950560616026,
+        "mean_occupancy": 0.0,
+        "tau_max_at_learned_kp_s": 14.167019860244428,
+        "use_homeostasis": true,
+        "w_row_cap": 0.15,
+        "weight_norm_fro": 0.2528975763048591
+      }
+    },
+    "eta": 0.8,
+    "held_out_seed_2026_touched": false,
+    "n_episodes": 160,
+    "seed_used": 2025,
+    "tau_e_s": 0.4
+  },
+  "fhb_uub_gas_separation": {
+    "horizons_s": [
+      10.0,
+      50.0,
+      200.0
+    ],
+    "regimes": {
+      "FHB_only_slow_bias_drift": {
+        "classification": "FHB_ONLY_UNBOUNDED",
+        "description": "Open-loop slow bias drift (a0=0.08, kp=0, unboxed): inside r<10 at T=10s, grows linearly unbounded at 50s and 200s.",
+        "horizons": {
+          "T_10s": {
+            "final_r": 1.2836920418007045,
+            "final_speed": 0.15894872271321367,
+            "horizon_s": 10.0,
+            "max_r": 1.2836920418007045
+          },
+          "T_200s": {
+            "final_r": 31.68159999999758,
+            "final_speed": 0.15999999999999864,
+            "horizon_s": 200.0,
+            "max_r": 31.68159999999758
+          },
+          "T_50s": {
+            "final_r": 7.6816000000038995,
+            "final_speed": 0.15999999999804068,
+            "horizon_s": 50.0,
+            "max_r": 7.6816000000038995
+          }
+        }
+      },
+      "FHB_only_weak_exp_instability": {
+        "classification": "FHB_ONLY_UNBOUNDED",
+        "description": "Weakly unstable delayed PD (tau=0.83s > tau_max=0.8048s, unsaturated, unboxed): r<1 at T=10s, diverges exponentially by 200s.",
+        "horizons": {
+          "T_10s": {
+            "final_r": 0.015049153900631638,
+            "final_speed": 0.17846841610552794,
+            "horizon_s": 10.0,
+            "max_r": 0.11686835453345615
+          },
+          "T_200s": {
+            "final_r": 189.6506161544454,
+            "final_speed": 1092.608532361681,
+            "horizon_s": 200.0,
+            "max_r": 749.3840983114374
+          },
+          "T_50s": {
+            "final_r": 0.7720896945142832,
+            "final_speed": 0.1084674034718045,
+            "horizon_s": 50.0,
+            "max_r": 0.7756411552142481
+          }
+        }
+      },
+      "GAS_damped_pd": {
+        "classification": "GAS",
+        "description": "Linearly & globally asymptotically stable delayed PD (tau=0.04s < tau_max=0.8048s).",
+        "horizons": {
+          "T_10s": {
+            "final_r": 0.0006738412525414841,
+            "final_speed": 0.00029145062833905994,
+            "horizon_s": 10.0,
+            "max_r": 5.0
+          },
+          "T_200s": {
+            "final_r": 2.479894782391741e-77,
+            "final_speed": 2.3833410404529113e-75,
+            "horizon_s": 200.0,
+            "max_r": 5.0
+          },
+          "T_50s": {
+            "final_r": 1.6451368919722346e-19,
+            "final_speed": 1.0149489294138556e-18,
+            "horizon_s": 50.0,
+            "max_r": 5.0
+          }
+        }
+      },
+      "UUB_saturated_limit_cycle": {
+        "classification": "UUB_NOT_GAS",
+        "description": "Delayed unstable linear loop (tau=1.05s > tau_max) with actuator saturation |u|<=6.0, unboxed: finite T-independent ceiling.",
+        "horizons": {
+          "T_10s": {
+            "final_r": 1.4052888293810455,
+            "final_speed": 5.844024988846841,
+            "horizon_s": 10.0,
+            "max_r": 5.714845110309804
+          },
+          "T_200s": {
+            "final_r": 5.368169045689148,
+            "final_speed": 2.2323932770164743,
+            "horizon_s": 200.0,
+            "max_r": 5.736648056223932
+          },
+          "T_50s": {
+            "final_r": 5.728842298619626,
+            "final_speed": 0.2974692078025332,
+            "horizon_s": 50.0,
+            "max_r": 5.736633216699545
+          }
+        }
+      }
+    },
+    "tau_max_nominal_pd_s": 0.8047794114098881
+  },
+  "held_out_seed_2026_touched": false,
+  "schema": "jomission.fixation_boat.experimental_readiness_and_plasticity_phase.v1",
+  "trace_vs_behavior": {
+    "analytical_trace_optimum": {
+      "d_tau_e_d_t_iti": 0.20515179347337495,
+      "d_tau_e_d_t_iti_fd_err": 2.4185015101707563e-11,
+      "d_tau_e_d_tau_loop": 2.5881434398346874,
+      "d_tau_e_d_tau_loop_fd_err": 1.1748557682267347e-10,
+      "first_order_residual_j_prime_u": -3.120245549318272e-17,
+      "j_clean_at_opt": 0.873154901325932,
+      "second_order_j_double_prime_u": -0.10792194580388519,
+      "t_iti_s": 2.0,
+      "tau_e_double_star_s": 0.5655921933368311,
+      "tau_loop_s": 0.06
+    },
+    "behavioral_sweep": [
+      {
+        "acquisition_rate": 0.2,
+        "kp_eff_restoring": 0.35989507962051126,
+        "mean_final_r": 2.612097147575809,
+        "mean_occupancy": 0.025750000000000002,
+        "outcome_class": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.01,
+        "tau_max_at_learned_kp_s": 1.5406359630841067
+      },
+      {
+        "acquisition_rate": 0.2,
+        "kp_eff_restoring": 0.35989507962051126,
+        "mean_final_r": 2.612097147575809,
+        "mean_occupancy": 0.025750000000000002,
+        "outcome_class": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.02,
+        "tau_max_at_learned_kp_s": 1.5406359630841067
+      },
+      {
+        "acquisition_rate": 0.15,
+        "kp_eff_restoring": 0.6798691518696431,
+        "mean_final_r": 4.052012753581122,
+        "mean_occupancy": 0.029249999999999998,
+        "outcome_class": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.04,
+        "tau_max_at_learned_kp_s": 0.7793485065573961
+      },
+      {
+        "acquisition_rate": 0.25,
+        "kp_eff_restoring": 0.17857414401429395,
+        "mean_final_r": 2.371081274722738,
+        "mean_occupancy": 0.0465,
+        "outcome_class": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.08,
+        "tau_max_at_learned_kp_s": 3.355539650642088
+      },
+      {
+        "acquisition_rate": 0.25,
+        "kp_eff_restoring": 0.17370969388523264,
+        "mean_final_r": 2.6308516217755553,
+        "mean_occupancy": 0.04575,
+        "outcome_class": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 0.15,
+        "tau_max_at_learned_kp_s": 3.4618188450066607
+      },
+      {
+        "acquisition_rate": 0.5,
+        "kp_eff_restoring": 0.17840685412289764,
+        "mean_final_r": 2.2187719816100175,
+        "mean_occupancy": 0.08549999999999999,
+        "outcome_class": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.25,
+        "tau_max_at_learned_kp_s": 3.3590907632449234
+      },
+      {
+        "acquisition_rate": 0.6,
+        "kp_eff_restoring": 0.1865020651855299,
+        "mean_final_r": 1.7429401152800428,
+        "mean_occupancy": 0.09275,
+        "outcome_class": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.4,
+        "tau_max_at_learned_kp_s": 3.1951259730923103
+      },
+      {
+        "acquisition_rate": 0.8,
+        "kp_eff_restoring": 0.21817895250499594,
+        "mean_final_r": 1.2449612822530363,
+        "mean_occupancy": 0.15875,
+        "outcome_class": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.5656,
+        "tau_max_at_learned_kp_s": 2.678856183245016
+      },
+      {
+        "acquisition_rate": 0.95,
+        "kp_eff_restoring": 0.27290286852677936,
+        "mean_final_r": 1.0495051312006465,
+        "mean_occupancy": 0.20125,
+        "outcome_class": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 0.8,
+        "tau_max_at_learned_kp_s": 2.087925080246807
+      },
+      {
+        "acquisition_rate": 0.6,
+        "kp_eff_restoring": 0.19276223045496815,
+        "mean_final_r": 0.9242159272458472,
+        "mean_occupancy": 0.12425,
+        "outcome_class": "ACQUISITION_WITHOUT_DWELL",
+        "tau_e_s": 1.2,
+        "tau_max_at_learned_kp_s": 3.078507158357662
+      },
+      {
+        "acquisition_rate": 0.05,
+        "kp_eff_restoring": 0.10613828224017255,
+        "mean_final_r": 1.6664146214251911,
+        "mean_occupancy": 0.0017500000000000003,
+        "outcome_class": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 2.0,
+        "tau_max_at_learned_kp_s": 6.050993169213678
+      },
+      {
+        "acquisition_rate": 0.0,
+        "kp_eff_restoring": 0.0632410489929587,
+        "mean_final_r": 2.703504237997133,
+        "mean_occupancy": 0.0,
+        "outcome_class": "GAIN_POSITIVE_LOW_ACQ",
+        "tau_e_s": 3.0,
+        "tau_max_at_learned_kp_s": 10.82720630195633
+      }
+    ],
+    "held_out_seed_2026_touched": false,
+    "optima_comparison": {
+      "gain_vs_trace_ratio": 0.07072233399123054,
+      "occ_vs_trace_ratio": 1.4144466798246107,
+      "tau_e_acq_opt_s": 0.8,
+      "tau_e_gain_opt_s": 0.04,
+      "tau_e_occ_opt_s": 0.8,
+      "tau_e_trace_opt_s": 0.5655921933368311
+    },
+    "seed_used": 2025
+  },
+  "zero_spiking_simulations": true
+}

@@ -1,0 +1,249 @@
+{
+  "joint_constraint_funnel": {
+    "eleven_area_math_vs_phys_summary": {
+      "eight_area_sst_pv_p": 0.148021703475404,
+      "eight_area_sst_pv_r": -0.560959003546038,
+      "incoherent_pass": 4,
+      "math_attainable_pass_xi_le_1p0": 9,
+      "one_dof_sink_only_pass": 4,
+      "phys_plausible_pass_xi_le_0p40": 6,
+      "unattainable": 2
+    },
+    "mimic_elimination": {
+      "in_C1_lfp_only": {
+        "n_csd_divergent_mimic_pairs_r75": 0,
+        "n_geom_xi0": 0,
+        "n_lfp_mimic_pairs_r95": 0,
+        "n_pairs": 0
+      },
+      "in_C2_plus_unimodal_csd": {
+        "n_csd_divergent_mimic_pairs_r75": 0,
+        "n_geom_xi0": 0,
+        "n_lfp_mimic_pairs_r95": 0,
+        "n_pairs": 0
+      }
+    },
+    "stages": [
+      {
+        "count": 1512,
+        "fraction": 1.0,
+        "l_ap_range_mm": [
+          0.1,
+          0.9
+        ],
+        "r_lfp_range": [
+          -0.22297169881154807,
+          0.6462277693990799
+        ],
+        "split_widths_mm": [
+          0.0,
+          0.04,
+          0.06,
+          0.1
+        ],
+        "stage": "C0_all_kirchhoff",
+        "z_snk_range_mm": [
+          0.05,
+          0.35
+        ]
+      },
+      {
+        "count": 24,
+        "fraction": 0.015873015873015872,
+        "l_ap_range_mm": [
+          0.3,
+          0.4
+        ],
+        "r_lfp_range": [
+          0.6010476797160711,
+          0.6462277693990799
+        ],
+        "split_widths_mm": [
+          0.0,
+          0.04
+        ],
+        "stage": "C1_lfp_match_only",
+        "z_snk_range_mm": [
+          0.3,
+          0.35
+        ]
+      },
+      {
+        "count": 24,
+        "fraction": 0.015873015873015872,
+        "l_ap_range_mm": [
+          0.3,
+          0.4
+        ],
+        "r_lfp_range": [
+          0.6010476797160711,
+          0.6462277693990799
+        ],
+        "split_widths_mm": [
+          0.0,
+          0.04
+        ],
+        "stage": "C2_plus_unimodal_csd",
+        "z_snk_range_mm": [
+          0.3,
+          0.35
+        ]
+      },
+      {
+        "count": 24,
+        "fraction": 0.015873015873015872,
+        "l_ap_range_mm": [
+          0.3,
+          0.4
+        ],
+        "r_lfp_range": [
+          0.6010476797160711,
+          0.6462277693990799
+        ],
+        "split_widths_mm": [
+          0.0,
+          0.04
+        ],
+        "stage": "C3_plus_morphology_prior",
+        "z_snk_range_mm": [
+          0.3,
+          0.35
+        ]
+      },
+      {
+        "count": 4,
+        "fraction": 0.0026455026455026454,
+        "l_ap_range_mm": [
+          0.3,
+          0.4
+        ],
+        "r_lfp_range": [
+          0.6037793917503748,
+          0.6187806324726719
+        ],
+        "split_widths_mm": [
+          0.0,
+          0.04
+        ],
+        "stage": "C4_plus_phys_coherence",
+        "z_snk_range_mm": [
+          0.3,
+          0.3
+        ]
+      }
+    ],
+    "total_kirchhoff_configs": 1512,
+    "zero_spiking_simulations": true
+  },
+  "kirchhoff_lfp_nonidentifiability": {
+    "condition_number_ratio_lfp_over_csd": 36.06080906450302,
+    "high_freq_mode_attenuation_lfp_mode15": 0.006404132566802081,
+    "high_freq_mode_retention_csd_mode15": 0.13270771453589708,
+    "hyperplane_orthogonality_err": 6.661338147750939e-16,
+    "kappa_csd": 14.858769220607776,
+    "kappa_lfp": 535.8192397978513,
+    "kirchhoff_subspace_dim": 20,
+    "n_depths": 21,
+    "quadrupolar_perturbation_sweep": [
+      {
+        "csd_to_lfp_discrimination_gain": 4.843651186246002,
+        "kirchhoff_residual_mono_pA": 0.0,
+        "kirchhoff_residual_split_pA": -3.552713678800501e-15,
+        "rel_csd_change": 0.1968819873923065,
+        "rel_current_perturbation": 0.4618802153517003,
+        "rel_lfp_change": 0.040647433066892016,
+        "split_half_width_mm": 0.02
+      },
+      {
+        "csd_to_lfp_discrimination_gain": 4.843651186245989,
+        "kirchhoff_residual_mono_pA": 0.0,
+        "kirchhoff_residual_split_pA": -7.105427357601002e-15,
+        "rel_csd_change": 0.3937639747846122,
+        "rel_current_perturbation": 0.9237604307034006,
+        "rel_lfp_change": 0.0812948661337841,
+        "split_half_width_mm": 0.04
+      },
+      {
+        "csd_to_lfp_discrimination_gain": 4.106296786530157,
+        "kirchhoff_residual_mono_pA": 0.0,
+        "kirchhoff_residual_split_pA": -1.0658141036401503e-14,
+        "rel_csd_change": 0.5915968634918164,
+        "rel_current_perturbation": 1.0913803695829933,
+        "rel_lfp_change": 0.14407065398497876,
+        "split_half_width_mm": 0.06
+      },
+      {
+        "csd_to_lfp_discrimination_gain": 3.520938449846988,
+        "kirchhoff_residual_mono_pA": 0.0,
+        "kirchhoff_residual_split_pA": 0.0,
+        "rel_csd_change": 0.8130978938155236,
+        "rel_current_perturbation": 1.0583005244258363,
+        "rel_lfp_change": 0.23093215215132745,
+        "split_half_width_mm": 0.08
+      },
+      {
+        "csd_to_lfp_discrimination_gain": 3.2914944777113027,
+        "kirchhoff_residual_mono_pA": 0.0,
+        "kirchhoff_residual_split_pA": 0.0,
+        "rel_csd_change": 1.048746070926176,
+        "rel_current_perturbation": 1.1547005383792517,
+        "rel_lfp_change": 0.31862306864795586,
+        "split_half_width_mm": 0.1
+      },
+      {
+        "csd_to_lfp_discrimination_gain": 2.87978096840661,
+        "kirchhoff_residual_mono_pA": 0.0,
+        "kirchhoff_residual_split_pA": 0.0,
+        "rel_csd_change": 1.0711766978213042,
+        "rel_current_perturbation": 1.1075498483890769,
+        "rel_lfp_change": 0.3719646423019418,
+        "split_half_width_mm": 0.12
+      }
+    ],
+    "singular_values_csd_norm": [
+      1.0,
+      0.9931289506777417,
+      0.9162951875260973,
+      0.8945200713239143,
+      0.7695597217573591,
+      0.7659585405140642,
+      0.6380393345993788,
+      0.5819778579662374,
+      0.4873068414755149,
+      0.45095953487361695,
+      0.3536951558670646,
+      0.29241751017280454,
+      0.22194070242800298,
+      0.18118393941402242,
+      0.13270771453589708,
+      0.11332055065602047,
+      0.08224505660957279,
+      0.07971504957888763,
+      0.0673003251583644
+    ],
+    "singular_values_lfp_norm": [
+      1.0,
+      0.6727413742518775,
+      0.4031929150236341,
+      0.2927708917324029,
+      0.1871063185066938,
+      0.14107041034180717,
+      0.09162366792450119,
+      0.07107423777039902,
+      0.04611958977704667,
+      0.036644353550237735,
+      0.023590206641918864,
+      0.019097973453390014,
+      0.012203226559704405,
+      0.009988492195612032,
+      0.006404132566802081,
+      0.005252836587959397,
+      0.0034902994421570454,
+      0.002871159013913979,
+      0.0021396730648792785,
+      0.001866301031626394
+    ]
+  },
+  "schema": "jomission.anatomy.lansa_identifiability_and_constraints.v1",
+  "zero_spiking_simulations": true
+}

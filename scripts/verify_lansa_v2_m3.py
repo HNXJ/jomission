@@ -62,6 +62,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_v2_chen2023_anatomy_audit.png",
         "figures/fig_v2_t4_coherence_and_asymmetry.png",
         "figures/fig_v2_t4_attainability_and_heterogeneity.png",
+        "figures/fig_v2_identifiability_and_joint_constraints.png",
     ]:
         if not (v2_dir / rel).exists():
             errors.append(f"Missing v2 artifact: {v2_dir / rel}")
@@ -131,8 +132,17 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     falsifiers = het_coh.get("minimal_H_CL1_T4_spec", {}).get("falsifiers", [])
     if not falsifiers or "4/11" not in falsifiers[0]:
         errors.append("Expected F-T4-1 to record 4/11 1-DOF sink-only baseline.")
+    id_con = _load_json("results/anatomy/lansa_identifiability_and_constraints.json")
+    if not id_con.get("zero_spiking_simulations"):
+        errors.append("LANSA identifiability JSON violates zero_spiking_simulations.")
+    ni = id_con["kirchhoff_lfp_nonidentifiability"]
+    sw06 = [r for r in ni["quadrupolar_perturbation_sweep"] if abs(r["split_half_width_mm"] - 0.06) < 1e-6][0]
 
     expected_tokens: list[tuple[str, str]] = [
+        ("id_kappa_lfp", f"{ni['kappa_lfp']:.2f}"),
+        ("id_kappa_csd", f"{ni['kappa_csd']:.2f}"),
+        ("id_kappa_ratio", f"{ni['condition_number_ratio_lfp_over_csd']:.2f}"),
+        ("id_gain_06", f"{sw06['csd_to_lfp_discrimination_gain']:.2f}"),
         ("het_pfc_xi", f"{coh_areas['PFC']['xi_req_abs']:.4f}"),
         ("het_8a_xi", f"{coh_areas['8A']['xi_req_abs']:.4f}"),
         ("het_sst_pv_r", f"{het_reg['measured_chen2023_SST_over_PV']['pearson_r']:.4f}"),

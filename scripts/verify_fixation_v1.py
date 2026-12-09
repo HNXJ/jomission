@@ -48,6 +48,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_fixation_v1_closed_loop_theory.png",
         "figures/fig_fixation_v1_inference_and_escape.png",
         "figures/fig_fixation_v1_plasticity_and_survival.png",
+        "figures/fig_fixation_v1_readiness_and_phase.png",
     ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
@@ -109,8 +110,20 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     tfl = lsi["three_factor_learning_mechanisms"]["conditions"]
     inf_alt = lsi["inference_alternatives"]["regimes"]
     bnd = lsi["survival_and_boundedness"]["boundedness_separation"]
+    erp = _load_json("results/fixation_boat/experimental_readiness_and_plasticity_phase.json")
+    if not erp.get("zero_spiking_simulations") or erp.get("held_out_seed_2026_touched"):
+        errors.append("Experimental readiness JSON violates zero_spiking_simulations or held_out_seed_2026_touched.")
+    erp_gain = max(r["kp_eff_restoring"] for r in erp["trace_vs_behavior"]["behavioral_sweep"])
+    erp_occ = max(r["mean_occupancy"] for r in erp["trace_vs_behavior"]["behavioral_sweep"])
+    erp_hc = erp["engaged_homeostasis"]["conditions"]
+    erp_fhb = erp["fhb_uub_gas_separation"]["regimes"]["FHB_only_weak_exp_instability"]["horizons"]["T_200s"]["max_r"]
 
     expected_tokens: list[tuple[str, str]] = [
+        ("erp_gain_peak", f"{erp_gain:.4f}"),
+        ("erp_occ_peak", f"{erp_occ:.4f}"),
+        ("erp_h0_row", f"{erp_hc['H0_unconstrained_high_eta']['final_max_row_norm']:.4f}"),
+        ("erp_h2_row", f"{erp_hc['H2_engaged_stabilizing_cap']['final_max_row_norm']:.4f}"),
+        ("erp_fhb_200", f"{erp_fhb:.2f}"),
         ("lsi_tau_ds", f"{elig2['tau_e_double_star_exact_s']:.4f}"),
         ("lsi_j_clean", f"{elig2['j_clean_at_exact_opt']:.4f}"),
         ("lsi_s4_kp", f"{tfl['S4_rpe_homeostatic']['final']['kp_eff_restoring']:.4f}"),

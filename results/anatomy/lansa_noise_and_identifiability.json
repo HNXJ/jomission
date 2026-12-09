@@ -1,0 +1,150 @@
+{
+  "constraint_epistemic_taxonomy": {
+    "ASSUMED_OR_WORKING": [
+      {
+        "basis": "Working bound separating plausible from extreme anti-phase",
+        "constraint": "Working physiological coherence |xi| <= 0.40"
+      },
+      {
+        "basis": "Canonical baseline ratio for cross-area attainability audit",
+        "constraint": "Fixed S/D power ratio gamma_S/D = 0.20"
+      },
+      {
+        "basis": "Standard isotropic extracellular volume-conduction constants",
+        "constraint": "Quasi-static r0 = 0.10 mm, sigma = 0.30 S/m"
+      },
+      {
+        "basis": "AdEx2Comp omits physical axonal conduction delays",
+        "constraint": "Effective uniform synaptic delay (OPEN-80)"
+      }
+    ],
+    "INDEPENDENT_MEASURED_OR_PHYSICAL": [
+      {
+        "basis": "Maxwell quasi-static charge conservation",
+        "constraint": "Kirchhoff conservation (1^T I = 0)"
+      },
+      {
+        "basis": "Mendoza-Halliday et al. (2024) laminar profiles",
+        "constraint": "Empirical PROTO + 11-area LFP targets"
+      },
+      {
+        "basis": "Stereo-seq mmc5.xlsx (3 monkeys, CC BY 4.0)",
+        "constraint": "Chen et al. (2023) E/PV/SST/VIP/CHC fractions"
+      },
+      {
+        "basis": "Amatrudo et al. (2012); Gilman et al. (2017) morphology",
+        "constraint": "L5/L6 apical span L_ap in [0.20, 0.50] mm"
+      }
+    ],
+    "NON_BINDING_ON_TESTED_GRID": [
+      {
+        "basis": "Redundant after C1 (Delta z <= 0.04 mm < 0.05 mm spacing)",
+        "constraint": "C2 unimodal infragranular CSD polarity"
+      },
+      {
+        "basis": "Redundant after C1 (L_ap in [0.30, 0.40] mm already inside)",
+        "constraint": "C3 macaque L5/L6 morphology window"
+      }
+    ]
+  },
+  "exact_vs_illconditioned": {
+    "A_CSD_interior": {
+      "boundary_linear_null_norm": 1.0201820790963767e-13,
+      "kappa_19d_range": 14.858769220607766,
+      "nullspace_dim": 1,
+      "numerical_rank": 19,
+      "regime": "ONE_DIM_BOUNDARY_NULLSPACE_WELL_CONDITIONED_RANGE",
+      "shape": [
+        19,
+        20
+      ]
+    },
+    "A_LFP_matched": {
+      "kappa": 535.8192397978513,
+      "nullspace_dim": 0,
+      "numerical_rank": 20,
+      "regime": "ILL_CONDITIONED_FULL_RANK",
+      "shape": [
+        21,
+        20
+      ],
+      "sigma_min_over_sigma_max": 0.001866301031626394
+    },
+    "A_LFP_underdetermined": {
+      "nullspace_dim": 19,
+      "numerical_rank": 21,
+      "regime": "EXACT_ALGEBRAIC_NONIDENTIFIABILITY",
+      "shape": [
+        21,
+        40
+      ],
+      "silent_current_norm": 0.9999999999999999,
+      "silent_kirchhoff_err": 4.996003610813204e-16,
+      "silent_lfp_norm": 1.5410983839054896e-15
+    }
+  },
+  "propagated_lfp_noise": {
+    "crossover_corr_length_mm": 0.20054699898640665,
+    "kirchhoff_residual_A_pA": 0.0,
+    "kirchhoff_residual_B_pA": -1.0658141036401503e-14,
+    "noise_sweep": [
+      {
+        "corr_length_mm": 0.0,
+        "dpi_ratio_csd_over_lfp_whitened": 0.9316428675143086,
+        "raw_ratio_csd_over_lfp": 0.4042442513144638,
+        "snr_csd_raw": 4.203024942641328,
+        "snr_csd_whitened": 44.38919054052489,
+        "snr_lfp_raw": 10.397241096130696,
+        "snr_lfp_whitened": 47.646144341724536
+      },
+      {
+        "corr_length_mm": 0.05,
+        "dpi_ratio_csd_over_lfp_whitened": 0.9714014600821769,
+        "raw_ratio_csd_over_lfp": 0.542814741607725,
+        "snr_csd_raw": 5.643775739029403,
+        "snr_csd_whitened": 41.662997717014406,
+        "snr_lfp_raw": 10.397241096130696,
+        "snr_lfp_whitened": 42.88957699681641
+      },
+      {
+        "corr_length_mm": 0.1,
+        "dpi_ratio_csd_over_lfp_whitened": 0.9929343709330236,
+        "raw_ratio_csd_over_lfp": 0.7214979426762077,
+        "snr_csd_raw": 7.5015880603668155,
+        "snr_csd_whitened": 47.968422528247224,
+        "snr_lfp_raw": 10.397241096130696,
+        "snr_lfp_whitened": 48.30976138249004
+      },
+      {
+        "corr_length_mm": 0.2,
+        "dpi_ratio_csd_over_lfp_whitened": 0.9994585856687308,
+        "raw_ratio_csd_over_lfp": 0.998892912165216,
+        "snr_csd_raw": 10.385730436997854,
+        "snr_csd_whitened": 62.755299814794576,
+        "snr_lfp_raw": 10.397241096130696,
+        "snr_lfp_whitened": 62.789294838870624
+      },
+      {
+        "corr_length_mm": 0.4,
+        "dpi_ratio_csd_over_lfp_whitened": 0.9999611281736657,
+        "raw_ratio_csd_over_lfp": 1.4036789765989632,
+        "snr_csd_raw": 14.594388741269418,
+        "snr_csd_whitened": 86.66075018192622,
+        "snr_lfp_raw": 10.397241096130696,
+        "snr_lfp_whitened": 86.66411897450841
+      },
+      {
+        "corr_length_mm": 0.8,
+        "dpi_ratio_csd_over_lfp_whitened": 0.9997419517283194,
+        "raw_ratio_csd_over_lfp": 1.981616042828971,
+        "snr_csd_raw": 20.603339757253263,
+        "snr_csd_whitened": 121.73925900017369,
+        "snr_lfp_raw": 10.397241096130696,
+        "snr_lfp_whitened": 121.7706817141314
+      }
+    ],
+    "split_half_width_mm": 0.06
+  },
+  "schema": "jomission.anatomy.lansa_noise_and_identifiability.v1",
+  "zero_spiking_simulations": true
+}

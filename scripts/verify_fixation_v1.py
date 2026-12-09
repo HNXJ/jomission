@@ -49,6 +49,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_fixation_v1_inference_and_escape.png",
         "figures/fig_fixation_v1_plasticity_and_survival.png",
         "figures/fig_fixation_v1_readiness_and_phase.png",
+        "figures/fig_fixation_v1_dev_calibration_v0_v1.png",
     ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
@@ -117,8 +118,16 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     erp_occ = max(r["mean_occupancy"] for r in erp["trace_vs_behavior"]["behavioral_sweep"])
     erp_hc = erp["engaged_homeostasis"]["conditions"]
     erp_fhb = erp["fhb_uub_gas_separation"]["regimes"]["FHB_only_weak_exp_instability"]["horizons"]["T_200s"]["max_r"]
+    dev_cal = _load_json("results/fixation_boat/dev_calibration_r1_r4_and_v1.json")
+    if dev_cal.get("seed_used") != 2025 or dev_cal.get("held_out_seed_2026_touched"):
+        errors.append("Dev calibration JSON violates seed_used==2025 or held_out_seed_2026_touched.")
+    if not dev_cal.get("full_calibrated_r1_r4", {}).get("all_pass"):
+        errors.append("Dev calibration JSON full_calibrated_r1_r4.all_pass is not True.")
 
     expected_tokens: list[tuple[str, str]] = [
+        ("cal_r2_e", f"{dev_cal['full_calibrated_r1_r4']['R2']['E_rate_Hz']:.2f}"),
+        ("cal_r4_max", f"{dev_cal['full_calibrated_r1_r4']['R4']['max_neuron_rate_Hz']:.2f}"),
+        ("cal_p1_min_r", f"{dev_cal['closed_loop_dev_2025']['P1']['mean_min_r']:.4f}"),
         ("erp_gain_peak", f"{erp_gain:.4f}"),
         ("erp_occ_peak", f"{erp_occ:.4f}"),
         ("erp_h0_row", f"{erp_hc['H0_unconstrained_high_eta']['final_max_row_norm']:.4f}"),

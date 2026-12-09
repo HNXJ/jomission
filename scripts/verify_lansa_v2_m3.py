@@ -137,8 +137,16 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         errors.append("LANSA identifiability JSON violates zero_spiking_simulations.")
     ni = id_con["kirchhoff_lfp_nonidentifiability"]
     sw06 = [r for r in ni["quadrupolar_perturbation_sweep"] if abs(r["split_half_width_mm"] - 0.06) < 1e-6][0]
+    ns_con = _load_json("results/anatomy/lansa_noise_and_identifiability.json")
+    if not ns_con.get("zero_spiking_simulations"):
+        errors.append("LANSA noise/identifiability JSON violates zero_spiking_simulations.")
+    pn = ns_con["propagated_lfp_noise"]
+    sw_n = {round(row["corr_length_mm"], 2): row for row in pn["noise_sweep"]}
 
     expected_tokens: list[tuple[str, str]] = [
+        ("ns_crossover", f"{pn['crossover_corr_length_mm']:.4f}"),
+        ("ns_raw_00", f"{sw_n[0.0]['raw_ratio_csd_over_lfp']:.4f}"),
+        ("ns_raw_04", f"{sw_n[0.40]['raw_ratio_csd_over_lfp']:.4f}"),
         ("id_kappa_lfp", f"{ni['kappa_lfp']:.2f}"),
         ("id_kappa_csd", f"{ni['kappa_csd']:.2f}"),
         ("id_kappa_ratio", f"{ni['condition_number_ratio_lfp_over_csd']:.2f}"),

@@ -260,6 +260,36 @@ All nine spiking arms yield substantially higher normative cost ($J = 239.46$--$
   \label{fig:timescale}
 \end{figure}
 
+\subsection{Learning-Dynamics Forensics: Why Plasticity Exits the Stabilizing Region}
+\label{sec:learning_forensics}
+To determine why plasticity leaves the local stability region ($k_p > 0, k_d > -\beta$) after entering it, we reconstructed the $20$-episode vector field across all $15$ sealed \texttt{seed 2025} $4\times 8$ arms and performed an exact bit-identical episode-by-episode ($n = 0 \dots 120$, $\max |\Delta W| = 0.00$) deterministic replay of \texttt{lyap\_av0p15\_\_tau\_0p8} and \texttt{A5\_H1\_H2\_H3\_combined} ($109.21$~s GPU; Table~\ref{tab:forensics}, Figure~\ref{fig:forensics}). Across all $15$ sealed arms, $5$ of $11$ ($45.5\%$) locally stable checkpoints exit stability on the next $20$-episode block ($\mathbb{E}[\Delta k_p \mid \mathrm{stable}] = -0.1026\text{ s}^{-2}$, $\mathbb{E}[\Delta k_d \mid \mathrm{stable}] = +0.1105\text{ s}^{-1}$).
+
+\begin{table}[t]
+  \centering
+  \caption{Adjudication of four exit-instability hypotheses on existing \texttt{seed 2025} trajectories ($15$ sealed arms + $2$ exact episode-wise replays).}
+  \label{tab:forensics}
+  \scriptsize
+  \begin{tabular}{llp{7.4cm}}
+    \toprule
+    Hypothesis & Verdict & Observed quantitative evidence (\texttt{seed 2025}) \\
+    \midrule
+    H-Exit-1: Outward drift & Supported (conditional) & $5/11$ ($45.5\%$) stable $20$-ep blocks exit; $\mathbb{E}[\Delta k_p \mid \mathrm{stable}] = -0.1026\text{ s}^{-2}$. \\
+    H-Exit-2: Stochastic diffusion & Primary driver & Unannealed random walk: $\mathrm{Pe}_{k_p} = 0.044$ (\texttt{lyap\_av0p15\_0p8}), $0.014$ (\texttt{A5}); $\rho_1 \approx -0.013$; late $\|\Delta W_n\|_F = 0.2405\text{--}0.3070$/ep. \\
+    H-Exit-3: Reward--eligibility mismatch & Supported (by mode) & \texttt{task\_integral} yields $k_d \le 0$ ($2/3$ arms); \texttt{lyap\_av1p0} drives $k_d$ high while $k_p$ diffuses past $0$. \\
+    H-Exit-4: Pool symmetry breaking & Primary structural cause & $83.1\%$ of total $\|W\|_F^2$ ($91.5\%$ pos, $75.3\%$ vel) sits in common-mode nullspace $W_{\mathrm{cm}}$; \texttt{W\_negx\_pospx} hits absorbing $0.0$ at ep~$97$ in \texttt{lyap\_av0p15\_0p8}, causing single-axis exit ($K_{xx} = -0.174, K_{yy} = +0.347$ at ep~$120$). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Two primary mechanisms separate \emph{learning a stabilizing controller} from \emph{stabilizing the learning process itself}: (1)~with constant learning rate $\eta = 4.50$ and unannealed motor exploration ($\xi \sim \mathcal{N}(0, 0.85^2)$), per-episode weight-space diffusion ($\mathrm{SD}(\Delta k_{p,w}) = 0.0334\text{--}0.0728$, $\mathrm{Pe}_{k_p} = 0.014\text{--}0.044$, lag-$1$ autocorrelation $\rho_1 = -0.013$) overwhelms mean drift, maintaining $\|\Delta W_n\|_F = 0.2405\text{--}0.3070$ per episode during episodes~$80$--$120$; and (2)~under non-negative $W \ge 0$ clipping, $83.1\%$ of synaptic weight energy accumulates in the opponent-cancelling common-mode nullspace $W_{\mathrm{cm}} = \frac{1}{2}(W_+ + W_-)$, while opponent half-space asymmetry ($\mathrm{asym}_p = 0.490$) drives individual restoring weights into the absorbing $0.0$ boundary (e.g., \texttt{W\_negx\_pospx} hitting $0.0$ at episode~$97$ in \texttt{lyap\_av0p15\_0p8}, triggering single-axis collapse $K_{xx} = -0.174$ at episode~$120$). Consequently, stabilizing autonomous fixation requires stabilizing the learning rule itself (e.g., annealing exploration/plasticity on settling, opponent-paired weight updates or common-mode regularization) rather than further open-loop hyperparameter sweeps.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_fixation_v1_learning_dynamics.png}
+  \caption{\textbf{Learning-dynamics forensics (\texttt{seed 2025}, exact replay parity $0.00$).} \textbf{A}, Episode-wise $\theta_n = (k_{p,w,n}, k_{d,w,n})$ vector field for \texttt{lyap\_av0p15\_0p8} and \texttt{A5}. \textbf{B}, Common-mode nullspace fraction $\|W_{\mathrm{cm}}\|_F^2 / \|W\|_F^2$ across the $9$ factorial arms ($83.1\%$ $15$-arm mean). \textbf{C}, Half-space restoring weights in \texttt{lyap\_av0p15\_0p8} (\texttt{W\_negx\_pospx} hits absorbing $0.0$ at ep~$97$). \textbf{D}, Unannealed late-episode step norm $\|\Delta W_n\|_F$ ($\mathrm{Pe}_{k_p} \le 0.044$).}
+  \label{fig:forensics}
+\end{figure}
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_fixation_v1_dev_calibration_v0_v1.png}

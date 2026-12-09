@@ -54,6 +54,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_fixation_v1_stage1_dissection.png",
         "figures/fig_fixation_v1_autonomous_damping.png",
         "figures/fig_fixation_v1_timescale_factorial.png",
+        "figures/fig_fixation_v1_learning_dynamics.png",
     ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
@@ -190,6 +191,12 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         errors.append("Timescale factorial JSON violates seed 2025 / held_out_seed_2026_touched.")
     if tsf["jit_equivalence_check"]["max_spike_diff"] != 0:
         errors.append("Timescale factorial JSON failed JIT bit-equivalence.")
+
+    ld = _load_json("results/fixation_boat/stage1_learning_dynamics_forensics_2025.json")
+    if ld.get("seed_used") != 2025 or ld.get("held_out_seed_2026_touched"):
+        errors.append("Learning dynamics JSON violates seed 2025 / held_out_seed_2026_touched.")
+    if ld["jit_equivalence_check"]["max_spike_diff"] != 0:
+        errors.append("Learning dynamics JSON failed JIT bit-equivalence.")
 
     for label, token in expected_tokens:
         if token not in plain:

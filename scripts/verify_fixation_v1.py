@@ -47,6 +47,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_fixation_v1_foundations.png",
         "figures/fig_fixation_v1_closed_loop_theory.png",
         "figures/fig_fixation_v1_inference_and_escape.png",
+        "figures/fig_fixation_v1_plasticity_and_survival.png",
     ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
@@ -101,8 +102,23 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     sr = conf["stochastic_escape_and_regimes"]
     r3_nl = sr["three_regime_separation"]["regime_III_linear_unstable_nonlinear_bounded_behavioral_failure"]
     r1_nl = sr["three_regime_separation"]["regime_I_stable_bounded_success"]["metrics"]
+    lsi = _load_json("results/fixation_boat/learning_survival_and_inference.json")
+    if not lsi.get("zero_spiking_simulations") or lsi.get("held_out_seed_2026_touched"):
+        errors.append("Learning/survival JSON violates zero_spiking_simulations or held_out_seed_2026_touched.")
+    elig2 = lsi["eligibility_two_sided_window"]
+    tfl = lsi["three_factor_learning_mechanisms"]["conditions"]
+    inf_alt = lsi["inference_alternatives"]["regimes"]
+    bnd = lsi["survival_and_boundedness"]["boundedness_separation"]
 
     expected_tokens: list[tuple[str, str]] = [
+        ("lsi_tau_ds", f"{elig2['tau_e_double_star_exact_s']:.4f}"),
+        ("lsi_j_clean", f"{elig2['j_clean_at_exact_opt']:.4f}"),
+        ("lsi_s4_kp", f"{tfl['S4_rpe_homeostatic']['final']['kp_eff_restoring']:.4f}"),
+        ("lsi_s5_kp", f"{tfl['S5_fast_stdp_20ms']['final']['kp_eff_restoring']:.4f}"),
+        ("lsi_s2_kp", f"{tfl['S2_uncentered_hebbian']['final']['kp_eff_restoring']:.4f}"),
+        ("lsi_sf_exch", f"{inf_alt['design_exchangeable_skewed']['methods']['sign_flip_holm']['fwer']:.4f}"),
+        ("lsi_boot_t_n40", f"{inf_alt['asymmetric_weak_null_n40']['methods']['studentized_boot_t_holm']['fwer']:.4f}"),
+        ("lsi_unboxed_drift", f"{bnd['constraint_enforced_bias_drift_unboxed']['max_r']:.4f}"),
         ("sf_gauss", f"{iq['symmetric_gaussian']['methods']['sign_flip_holm']['fwer']:.4f}"),
         ("sf_t3", f"{iq['symmetric_heavy_tail_t3']['methods']['sign_flip_holm']['fwer']:.4f}"),
         ("sf_beta", f"{iq['exchangeable_bounded_occupancy']['methods']['sign_flip_holm']['fwer']:.4f}"),

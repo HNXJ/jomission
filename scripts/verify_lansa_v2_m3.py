@@ -61,6 +61,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_v2_cl1_t3_communication_and_residuals.png",
         "figures/fig_v2_chen2023_anatomy_audit.png",
         "figures/fig_v2_t4_coherence_and_asymmetry.png",
+        "figures/fig_v2_t4_attainability_and_heterogeneity.png",
     ]:
         if not (v2_dir / rel).exists():
             errors.append(f"Missing v2 artifact: {v2_dir / rel}")
@@ -116,8 +117,27 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     sst_cap = disc["sst_capacitive_admittance"]
     hier = _load_json("results/anatomy/lansa_hierarchy_and_t4_bounds.json")["hierarchy_cone_audit"]
     t4c = _load_json("results/anatomy/lansa_t4_coherence_and_asymmetry.json")
+    het_coh = _load_json("results/anatomy/lansa_heterogeneity_and_coherence.json")
+    if not het_coh.get("zero_spiking_simulations"):
+        errors.append("LANSA heterogeneity JSON violates zero_spiking_simulations.")
+    coh_areas = het_coh["coherence_attainability_gamma_0p20"]["per_area"]
+    het_reg = het_coh["heterogeneity_regression_8_unambiguous_areas"]
+    knu = het_coh["kirchhoff_non_uniqueness"]
+    sweep_1dof = het_coh["finite_sweep_1dof_area_adapted_sink"]
+    if sweep_1dof.get("n_passing_060_area_adapted") != 4:
+        errors.append(
+            f"Expected 1-DOF area-adapted sink sweep n_passing_060_area_adapted == 4, got {sweep_1dof.get('n_passing_060_area_adapted')}"
+        )
+    falsifiers = het_coh.get("minimal_H_CL1_T4_spec", {}).get("falsifiers", [])
+    if not falsifiers or "4/11" not in falsifiers[0]:
+        errors.append("Expected F-T4-1 to record 4/11 1-DOF sink-only baseline.")
 
     expected_tokens: list[tuple[str, str]] = [
+        ("het_pfc_xi", f"{coh_areas['PFC']['xi_req_abs']:.4f}"),
+        ("het_8a_xi", f"{coh_areas['8A']['xi_req_abs']:.4f}"),
+        ("het_sst_pv_r", f"{het_reg['measured_chen2023_SST_over_PV']['pearson_r']:.4f}"),
+        ("het_knu_v_corr", f"{knu['lfp_potential_corr']:.4f}"),
+        ("het_knu_csd_corr", f"{knu['csd_second_diff_corr']:.4f}"),
         ("hier_med", f"{hier['median_r_ab_kkt_across_areas']:.4f}"),
         ("hier_max", f"{hier['max_r_ab_kkt_across_all_areas']:.4f}"),
         ("asym_max", f"{t4c['exact_asymmetry_law'][-1]['deep_to_return_power_ratio']:.3f}"),

@@ -1,0 +1,360 @@
+{
+  "coherence_attainability_gamma_0p20": {
+    "per_area": {
+      "7A": {
+        "r_incoherent": 0.5821791010154417,
+        "r_max": 0.582228924405581,
+        "r_min": 0.544983223662019,
+        "tier": "UNATTAINABLE",
+        "xi_at_max": 0.03730549498540546,
+        "xi_at_min": -1.0,
+        "xi_req_abs": null,
+        "xi_req_signed": null
+      },
+      "8A": {
+        "r_incoherent": 0.5522464794566965,
+        "r_max": 0.6642955369254862,
+        "r_min": 0.3847270527537196,
+        "tier": "PHYS_COHERENCE_PASS",
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0,
+        "xi_req_abs": 0.34546673487850865,
+        "xi_req_signed": -0.34546673487850865
+      },
+      "LIP": {
+        "r_incoherent": 0.5177895169006361,
+        "r_max": 0.6203154797750458,
+        "r_min": 0.36313182391410664,
+        "tier": "EXTREME_COHERENCE_ONLY",
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0,
+        "xi_req_abs": 0.7269188051490812,
+        "xi_req_signed": -0.7269188051490812
+      },
+      "MST": {
+        "r_incoherent": 0.6102162216735788,
+        "r_max": 0.6295620810945918,
+        "r_min": 0.5274019240392226,
+        "tier": "INCOHERENT_PASS",
+        "xi_at_max": -0.7086688121259139,
+        "xi_at_min": 1.0,
+        "xi_req_abs": 0.0,
+        "xi_req_signed": 0.0
+      },
+      "MT": {
+        "r_incoherent": 0.6183164757705157,
+        "r_max": 0.6305466372516852,
+        "r_min": 0.5451787255409573,
+        "tier": "INCOHERENT_PASS",
+        "xi_at_max": -0.5604627361252498,
+        "xi_at_min": 1.0,
+        "xi_req_abs": 0.0,
+        "xi_req_signed": 0.0
+      },
+      "PFC": {
+        "r_incoherent": 0.5829950738507826,
+        "r_max": 0.6259047581784615,
+        "r_min": 0.47788277836362786,
+        "tier": "PHYS_COHERENCE_PASS",
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0,
+        "xi_req_abs": 0.23665482097040189,
+        "xi_req_signed": -0.23665482097040189
+      },
+      "PMD": {
+        "r_incoherent": 0.5328251791518104,
+        "r_max": 0.616355396334006,
+        "r_min": 0.39458727419675793,
+        "tier": "EXTREME_COHERENCE_ONLY",
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0,
+        "xi_req_abs": 0.710271475651111,
+        "xi_req_signed": -0.710271475651111
+      },
+      "TEO": {
+        "r_incoherent": 0.6014192723132683,
+        "r_max": 0.6660260924564384,
+        "r_min": 0.4736273387932235,
+        "tier": "INCOHERENT_PASS",
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0,
+        "xi_req_abs": 0.0,
+        "xi_req_signed": 0.0
+      },
+      "V1": {
+        "r_incoherent": 0.619525773033753,
+        "r_max": 0.6323269632011478,
+        "r_min": 0.5453522925300562,
+        "tier": "INCOHERENT_PASS",
+        "xi_at_max": -0.5727636502637959,
+        "xi_at_min": 1.0,
+        "xi_req_abs": 0.0,
+        "xi_req_signed": 0.0
+      },
+      "V3": {
+        "r_incoherent": -0.024599026533378265,
+        "r_max": 0.1820607528812441,
+        "r_min": -0.21855697962268142,
+        "tier": "UNATTAINABLE",
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0,
+        "xi_req_abs": null,
+        "xi_req_signed": null
+      },
+      "V4": {
+        "r_incoherent": 0.510359617406095,
+        "r_max": 0.6025511701222673,
+        "r_min": 0.3663559470771561,
+        "tier": "EXTREME_COHERENCE_ONLY",
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0,
+        "xi_req_abs": 0.9546401347891187,
+        "xi_req_signed": -0.9546401347891187
+      }
+    },
+    "proto": {
+      "r_incoherent": 0.5768496442905796,
+      "r_max": 0.6350257133220435,
+      "r_min": 0.45788647563400775,
+      "tier": "PHYS_COHERENCE_PASS",
+      "xi_at_max": -1.0,
+      "xi_at_min": 1.0,
+      "xi_req_abs": 0.2684284564740958,
+      "xi_req_signed": -0.2684284564740958
+    },
+    "tier_counts_across_11_areas": {
+      "EXTREME_COHERENCE_ONLY": 3,
+      "INCOHERENT_PASS": 4,
+      "PHYS_COHERENCE_PASS": 2,
+      "UNATTAINABLE": 2
+    }
+  },
+  "finite_sweep_1dof_area_adapted_sink": {
+    "n_passing_060_area_adapted": 4,
+    "n_passing_060_fixed_z030": 4,
+    "n_total": 11,
+    "per_area": {
+      "7A": {
+        "best_z_snk_mm": 0.35,
+        "passes_060": false,
+        "r_incoherent_adapted": 0.5968633387819132
+      },
+      "8A": {
+        "best_z_snk_mm": 0.3,
+        "passes_060": false,
+        "r_incoherent_adapted": 0.5522464794566965
+      },
+      "LIP": {
+        "best_z_snk_mm": 0.3,
+        "passes_060": false,
+        "r_incoherent_adapted": 0.5177895169006361
+      },
+      "MST": {
+        "best_z_snk_mm": 0.3,
+        "passes_060": true,
+        "r_incoherent_adapted": 0.6102162216735788
+      },
+      "MT": {
+        "best_z_snk_mm": 0.3,
+        "passes_060": true,
+        "r_incoherent_adapted": 0.6183164757705157
+      },
+      "PFC": {
+        "best_z_snk_mm": 0.3,
+        "passes_060": false,
+        "r_incoherent_adapted": 0.5829950738507826
+      },
+      "PMD": {
+        "best_z_snk_mm": 0.3,
+        "passes_060": false,
+        "r_incoherent_adapted": 0.5328251791518104
+      },
+      "TEO": {
+        "best_z_snk_mm": 0.3,
+        "passes_060": true,
+        "r_incoherent_adapted": 0.6014192723132683
+      },
+      "V1": {
+        "best_z_snk_mm": 0.3,
+        "passes_060": true,
+        "r_incoherent_adapted": 0.619525773033753
+      },
+      "V3": {
+        "best_z_snk_mm": 0.05,
+        "passes_060": false,
+        "r_incoherent_adapted": 0.5179645351625503
+      },
+      "V4": {
+        "best_z_snk_mm": 0.25,
+        "passes_060": false,
+        "r_incoherent_adapted": 0.5596890404112123
+      }
+    }
+  },
+  "heterogeneity_regression_8_unambiguous_areas": {
+    "areas": [
+      "V1",
+      "V4",
+      "MT",
+      "MST",
+      "TEO",
+      "LIP",
+      "8A",
+      "PFC"
+    ],
+    "measured_chen2023_E_fraction": {
+      "pearson_p": 0.6437823293054504,
+      "pearson_r": 0.19485911437956951,
+      "r2": 0.037970074456790154,
+      "spearman_p": 0.5701563208157683,
+      "spearman_rho": 0.2380952380952381
+    },
+    "measured_chen2023_SST_over_PV": {
+      "pearson_p": 0.148021703475404,
+      "pearson_r": -0.560959003546038,
+      "r2": 0.3146750036593639,
+      "spearman_p": 0.08555889101267325,
+      "spearman_rho": -0.6428571428571429
+    },
+    "unconstrained_peak_depth_mismatch": {
+      "pearson_p": 0.4044379454847593,
+      "pearson_r": -0.34375311368040934,
+      "r2": 0.11816620316497643,
+      "spearman_p": 0.7058208200215369,
+      "spearman_rho": 0.15958430024557682
+    }
+  },
+  "kirchhoff_non_uniqueness": {
+    "csd_A": [
+      -0.30327428146302005,
+      -0.40807033977201357,
+      -0.5628703954373648,
+      -0.7994626383030301,
+      -1.1757196872046123,
+      -1.8017722220163641,
+      -2.8926767364309534,
+      -4.836156389801896,
+      -7.8485459519413965,
+      -8.181262390696283,
+      4.935272598340717,
+      18.901628986744228,
+      21.46797577459853,
+      24.555301101980703,
+      33.2081000382707,
+      37.77515608137152,
+      -21.401801163707418,
+      -110.8459018197108,
+      -32.82974696114138
+    ],
+    "csd_B": [
+      -0.2971115180229873,
+      -0.3997769202793702,
+      -0.5515043127228445,
+      -0.7835625842850931,
+      -1.1529544966773457,
+      -1.7683046182651907,
+      -2.841963986278813,
+      -4.756595006536614,
+      -7.718644986945364,
+      -7.959353768974012,
+      5.33343380749821,
+      19.648906867357596,
+      22.878689953311877,
+      26.657371799708002,
+      30.112658117137258,
+      1.1586235936177616,
+      -34.11019759840423,
+      -16.529035827425346,
+      -45.53814339583886
+    ],
+    "csd_second_diff_corr": 0.64231274978731,
+    "kirchhoff_residual_A_pA": 0.0,
+    "kirchhoff_residual_B_pA": 0.0,
+    "lfp_potential_corr": 0.9872559585522752,
+    "lfp_power_corr": 0.9044252221336142,
+    "non_uniqueness_gap": 0.2621124723463042,
+    "v_A_nV": [
+      8.864337210436231,
+      10.147595437046192,
+      11.734127945119173,
+      13.728730792964168,
+      16.286204036246527,
+      19.643139917831917,
+      24.17579548662192,
+      30.510223277428285,
+      39.737327804665604,
+      53.80058872170482,
+      75.71239559068543,
+      105.80546485036233,
+      130.9632615116985,
+      137.21942918629045,
+      122.00762108628388,
+      82.2405118842966,
+      9.265302644038607,
+      -101.48506267759089,
+      -190.83362683551297,
+      -169.33628917372425,
+      -115.00920455079415
+    ],
+    "v_B_nV": [
+      8.735854091693838,
+      9.995437271153163,
+      11.552131968635475,
+      13.508603586397157,
+      16.016579516881684,
+      19.308118031651304,
+      23.75261104309827,
+      29.965408672810426,
+      39.020170288801395,
+      52.83152691132898,
+      74.36152852080193,
+      103.85088389924888,
+      128.00680547019763,
+      132.5138201737888,
+      114.14214492406806,
+      69.11309787463934,
+      -6.028607291926647,
+      -82.3289360521104,
+      -124.51906721388991,
+      -150.18016254824408,
+      -130.3031144867594
+    ],
+    "z_mm": [
+      -0.6,
+      -0.5499999999999999,
+      -0.5,
+      -0.44999999999999996,
+      -0.39999999999999997,
+      -0.35,
+      -0.29999999999999993,
+      -0.24999999999999994,
+      -0.19999999999999996,
+      -0.14999999999999997,
+      -0.09999999999999998,
+      -0.04999999999999993,
+      1.1102230246251565e-16,
+      0.050000000000000044,
+      0.10000000000000009,
+      0.15000000000000002,
+      0.20000000000000007,
+      0.2500000000000001,
+      0.30000000000000004,
+      0.3500000000000001,
+      0.4
+    ]
+  },
+  "minimal_H_CL1_T4_spec": {
+    "execution_hold": "HELD (Paper 2; zero spiking sims executed here)",
+    "extension": "3-compartment AdEx (soma + proximal/basal + distal apical trunk, L_ap=0.30 mm, area-adapted z_snk)",
+    "falsifiers": [
+      "F-T4-1: Given 1-DOF sink-depth adaptation alone leaves incoherent recovery unchanged at 4/11, joint 3-compartment apical-trunk return geometry + area-adapted sink/morphology + physiological coherence (|xi| <= 0.40) and/or area-specific gamma_S/D adaptation raises recovery above 4/11 toward >= 8/11 areas.",
+      "F-T4-2: Physiological coherence |xi| <= 0.40 suffices where incoherent profile falls just short of 0.60.",
+      "F-T4-3: Measured 1D CSD second derivative separates monopolar distributed return from tripolar LFP mimics."
+    ]
+  },
+  "quarantined_areas_excluded_from_anatomy_regression": [
+    "7A"
+  ],
+  "schema": "jomission.anatomy.lansa_heterogeneity_and_coherence.v1",
+  "zero_spiking_simulations": true
+}

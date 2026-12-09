@@ -41,6 +41,13 @@
 
 ---
 
+## 2c. Stage 1 Mechanistic Dissection (`seed 2025` ONLY, `results/fixation_boat/stage1_mechanistic_dissection_2025.json`, `1,887.57 s` GPU)
+
+- **Why `S4` beats `S3` (`2x2` Counterfactual + Spiking Jacobian):** `S3` develops `2.76x` higher rotational curl (`1.081` vs `0.391`), `30.8%` actuator clipping (vs `0.78%`), `30.9%` firing `>100 Hz` (vs `0.0%`), and `18.75%` weight pinning at `3.0`. Scaling `S3` down to `S4`'s gain fails (`acq=0.20, sust=0.20, occ=0.042`), whereas symmetrizing off-diagonal weights (`S3_sym`, `S4_sym`) lifts BOTH to `acq=1.00, sust=1.00` (`occ=0.306, 0.281`).
+- **Learned Control vs. External `k_v` Damping:** At `k_v=0.0`, `P1`, `S4_raw`, and `S3_raw` all collapse to `sust=0.00`. Training at `k_v=0.0` strictly yields `kp=0.2247, sust=0.35, occ=0.045` (`S4_pos_only_kv0`) and destabilizing `kd=-0.3438, acq=0.00` (`S4_neural_vel_kv0`). Thus, three-factor spiking plasticity learns restoring position gain within an engineered `-k_v v_t` decoder rather than autonomous velocity-damped stabilization.
+
+---
+
 ## 3. Experimental Arms, Distinct Estimands, Acceptance Criteria & Stopping Rules
 
 - **Exact Arms (`n = 20` starts each, `m = 7` Holm contrasts vs. `S4`, `alpha = 0.05`):**

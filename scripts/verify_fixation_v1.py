@@ -51,6 +51,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_fixation_v1_readiness_and_phase.png",
         "figures/fig_fixation_v1_dev_calibration_v0_v1.png",
         "figures/fig_fixation_v1_stage1_qualification.png",
+        "figures/fig_fixation_v1_stage1_dissection.png",
     ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")

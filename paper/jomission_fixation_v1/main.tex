@@ -178,6 +178,19 @@ Replacing eager per-interval schedule construction with bit-identical \texttt{ja
   \label{fig:stage1}
 \end{figure}
 
+\subsection{Stage 1 Mechanistic Dissection: Gain--Behavior Dissociation and External Damping}
+\label{sec:dissection}
+To determine why \texttt{S4\_rpe\_homeostatic} outperforms \texttt{S3\_rpe\_centered} despite $3.13\times$ lower restoring gain ($K_p^{\mathrm{eff}}=0.6259$ vs.\ $1.9617$) and to separate learned control from externally supplied decoder damping ($k_v = 1.2$), we performed a deterministic replay and counterfactual dissection on \texttt{seed 2025} ($1{,}887.57$~s GPU; Figure~\ref{fig:dissection}). Auditing existing Stage~1 trajectories reveals identical quadrant asymmetry in both arms (\texttt{++}/\texttt{+-}/\texttt{-+}/\texttt{--} sustained fixation: $0.33/1.00/0.00/0.00$ for \texttt{S4}, $0.33/0.50/0.00/0.00$ for \texttt{S3}). Spiking-Jacobian decomposition shows that \texttt{S3} develops $2.76\times$ larger rotational curl ($|\omega_{\mathrm{rot}}| = 1.081$ vs.\ $0.391$ for \texttt{S4}), $30.8\%$ actuator clipping ($0.3078$ vs.\ $0.0078$), $30.9\%$ motor firing $> 100$~Hz ($0.3089$ vs.\ $0.000$), and $18.75\%$ weight pinning at $3.0$ ($\zeta_{\mathrm{eff}} = 0.596$ vs.\ $0.944$). In a $2\times 2$ causal counterfactual, scaling \texttt{S3} down to \texttt{S4}'s gain (\texttt{S3\_scaled\_to\_S4\_kp}) fails to rescue behavior ($\mathrm{acq}=0.20, \mathrm{sust}=0.20, \mathrm{occ}=0.042$), whereas removing off-diagonal asymmetry at either gain (\texttt{S3\_sym}, \texttt{S4\_sym}) lifts both to $\mathrm{acq}=1.00, \mathrm{sust}=1.00$ ($\mathrm{occ}=0.306, 0.281$), proving that \texttt{S4}'s advantage stems from homeostatic suppression of off-diagonal curl and saturation rather than lower restoring gain.
+
+Eval-time ablation of $k_v \in \{0.0, 0.3, 0.6, 1.2\}$ shows that at $k_v=0.0$ (pure plant $\beta=0.5, k=0.0$), \texttt{P1}, \texttt{S4\_raw}, and \texttt{S3\_raw} all collapse to $\mathrm{sust}=0.00$ ($\mathrm{occ}=0.083, 0.012, 0.012$). Under strict $k_v=0.0$ training and evaluation, \texttt{S4\_pos\_only\_kv0} learns weak restoring gain ($K_p^{\mathrm{eff}}=+0.2247$, $\mathrm{sust}=0.35$, $\mathrm{occ}=0.045$), whereas providing neural velocity inputs (\texttt{S4\_neural\_vel\_kv0}) yields destabilizing positive velocity feedback ($K_d^{\mathrm{eff}}=-0.3438$, $\mathrm{acq}=0.00, \mathrm{sust}=0.00$). Thus, three-factor spiking plasticity learns restoring position gain (and homeostatic curl suppression) within an engineered $-k_v v_t$ stabilizing decoder rather than autonomously learning velocity-damped fixation stabilization.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_fixation_v1_stage1_dissection.png}
+  \caption{\textbf{Stage~1 mechanistic dissection (\texttt{seed 2025}, $1{,}887.57$~s GPU).} \textbf{A}, Spiking-Jacobian geometry (\texttt{S4} vs.\ \texttt{S3}: $k_{\mathrm{iso}} = 1.042$ vs.\ $2.122$, $|\omega_{\mathrm{rot}}| = 0.391$ vs.\ $1.081$). \textbf{B}, $2\times 2$ counterfactual proving off-diagonal curl/anisotropy—not high gain—degrades \texttt{S3} (\texttt{S3\_sym} and \texttt{S4\_sym} both reach $1.00$ sustained fixation). \textbf{C}, External $k_v$ ablation ($k_v=0.0$ collapses \texttt{P1}, \texttt{S4}, \texttt{S3} to $0.00$ sustained). \textbf{D}, Zero-$k_v$ learning (\texttt{S4\_pos\_only\_kv0} $\mathrm{occ}=0.045$; \texttt{S4\_neural\_vel\_kv0} $0.000$ with $K_d^{\mathrm{eff}}=-0.3438$).}
+  \label{fig:dissection}
+\end{figure}
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_fixation_v1_dev_calibration_v0_v1.png}

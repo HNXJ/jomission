@@ -1,6 +1,6 @@
 # LANSA v2 (`OPEN-81`) Owner Review & Publication Qualification Package (2026-12-09)
 
-**Status:** `READY_FOR_OWNER_REVIEW_OPEN81` · **Zero additional simulations required.**
+**Status:** `FROZEN_FOR_OWNER_ASSESSMENT_AND_OCMA_PEER_REVIEW` · **Zero additional simulations required.** · **Peer-Review Dossier:** `docs/laminar_motif/LANSA_V2_OCMA_PEER_REVIEW_DOSSIER_2026-12-09.md` (`86c9cf5c` `83/100 MINOR_REVISION`, `efb88b63` `83/100 MAJOR_REVISION`).
 
 ---
 

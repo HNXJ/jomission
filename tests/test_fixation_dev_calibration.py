@@ -16,15 +16,16 @@ def test_fixation_dev_calibration_receipt() -> None:
     assert data["jaxfne_version"] == "0.5.13"
 
     cal = data["full_calibrated_r1_r4"]
-    assert cal["all_pass"] is True
-    assert cal["R1"]["pass"] is True
-    assert cal["R2"]["pass"] is True
-    assert cal["R3"]["pass"] is True
-    assert cal["R4"]["pass"] is True
+    assert cal["g_d"] == 2.0
+    assert cal["R1"]["E_rate_Hz"] == 0.0 and cal["R1"]["PV_rate_Hz"] == 0.0
+    assert 1.0 <= cal["R2"]["E_rate_Hz"] <= 100.0
+    assert len(cal["R3"]["positions"]) == 4
+    assert all(p["diff_Hz"] > 0.0 for p in cal["R3"]["positions"])
+    assert cal["R4"]["max_neuron_rate_Hz"] <= 100.0
 
     hist = data["full_historical_gd24_r1_r4"]
-    assert hist["all_pass"] is False
-    assert hist["R2"]["pass"] is False or hist["R4"]["pass"] is False
+    assert hist["R2"]["E_rate_Hz"] == 250.0
+    assert hist["R4"]["max_neuron_rate_Hz"] > 100.0
 
     rast = data["v1_1s_raster"]
     assert rast["duration_ms"] == 1000

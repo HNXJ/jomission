@@ -1,0 +1,127 @@
+{
+  "fwer_comparison": {
+    "bootstrap_fwer": 0.085,
+    "bootstrap_mde_80": 0.1632183908045977,
+    "held_out_seed_2026_touched": false,
+    "m_contrasts": 7,
+    "n_mc": 400,
+    "n_resamples": 500,
+    "n_starts": 20,
+    "power_curve": [
+      {
+        "bootstrap_power": 0.0825,
+        "delta": 0.05,
+        "sign_flip_power": 0.0575
+      },
+      {
+        "bootstrap_power": 0.3775,
+        "delta": 0.1,
+        "sign_flip_power": 0.2325
+      },
+      {
+        "bootstrap_power": 0.7425,
+        "delta": 0.15,
+        "sign_flip_power": 0.585
+      },
+      {
+        "bootstrap_power": 0.96,
+        "delta": 0.2,
+        "sign_flip_power": 0.89
+      },
+      {
+        "bootstrap_power": 0.9975,
+        "delta": 0.25,
+        "sign_flip_power": 0.99
+      },
+      {
+        "bootstrap_power": 1.0,
+        "delta": 0.3,
+        "sign_flip_power": 0.995
+      }
+    ],
+    "seed_used": 2025,
+    "sigma_d": 0.2,
+    "sign_flip_fwer": 0.0375,
+    "sign_flip_mde_80": 0.1852459016393443
+  },
+  "held_out_seed_2026_touched": false,
+  "noisy_closed_loop_margins": {
+    "beta": 0.5,
+    "dt_s": 0.02,
+    "grid": [
+      {
+        "rms_r_analytic_approx": 0.008856148855400953,
+        "rms_r_sim": 0.00940814557558855,
+        "saturation_fraction": 0.0,
+        "sigma_u": 0.1,
+        "within_r_fix": true
+      },
+      {
+        "rms_r_analytic_approx": 0.04428074427700476,
+        "rms_r_sim": 0.04334160734325264,
+        "saturation_fraction": 0.0,
+        "sigma_u": 0.5,
+        "within_r_fix": true
+      },
+      {
+        "rms_r_analytic_approx": 0.08856148855400953,
+        "rms_r_sim": 0.09806684262650016,
+        "saturation_fraction": 0.0,
+        "sigma_u": 1.0,
+        "within_r_fix": true
+      },
+      {
+        "rms_r_analytic_approx": 0.17712297710801905,
+        "rms_r_sim": 0.1849307177001591,
+        "saturation_fraction": 0.005944444444444443,
+        "sigma_u": 2.0,
+        "within_r_fix": true
+      },
+      {
+        "rms_r_analytic_approx": 0.3542459542160381,
+        "rms_r_sim": 0.34601333373007,
+        "saturation_fraction": 0.25166666666666665,
+        "sigma_u": 4.0,
+        "within_r_fix": true
+      },
+      {
+        "rms_r_analytic_approx": 0.5313689313240572,
+        "rms_r_sim": 0.5588009276897659,
+        "saturation_fraction": 0.5427222222222222,
+        "sigma_u": 6.0,
+        "within_r_fix": true
+      },
+      {
+        "rms_r_analytic_approx": 0.7084919084320762,
+        "rms_r_sim": 0.6911470275454014,
+        "saturation_fraction": 0.6970555555555555,
+        "sigma_u": 8.0,
+        "within_r_fix": true
+      },
+      {
+        "rms_r_analytic_approx": 1.0627378626481143,
+        "rms_r_sim": 1.078823500209062,
+        "saturation_fraction": 0.8554444444444446,
+        "sigma_u": 12.0,
+        "within_r_fix": false
+      },
+      {
+        "rms_r_analytic_approx": 1.4169838168641524,
+        "rms_r_sim": 1.2665681239713908,
+        "saturation_fraction": 0.912888888888889,
+        "sigma_u": 16.0,
+        "within_r_fix": false
+      }
+    ],
+    "held_out_seed_2026_touched": false,
+    "kd": 1.2,
+    "kp": 1.5,
+    "max_tolerable_sigma_u": 8.0,
+    "r_fix": 1.0,
+    "seed_used": 2025,
+    "tau_delay_s": 0.04,
+    "u_max": 6.0
+  },
+  "schema": "jomission.fixation_boat.fwer_and_noise_margins.v1",
+  "zero_spiking_simulations": true
+}

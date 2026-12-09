@@ -1,0 +1,236 @@
+{
+  "hierarchy_cone_audit": {
+    "max_r_ab_kkt_across_all_areas": 0.44910768393634437,
+    "median_r_ab_kkt_across_areas": 0.22341835025762666,
+    "n_areas_passing_060_kkt": 0,
+    "n_targets": 12,
+    "per_area": {
+      "7A": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.3425238718364325
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": 0.020131374853604632
+          }
+        },
+        "emp_z_pk_ab_mm": 0.4,
+        "emp_z_pk_gm_mm": -0.29999999999999993,
+        "global_max_r_ab_kkt": 0.3425238718364325,
+        "global_max_r_ab_signed": 0.8243318891658441,
+        "global_max_r_gm_kkt": 0.7410443673164702,
+        "passes_060": false
+      },
+      "8A": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.1793877756439414
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": 0.0006859591207131476
+          }
+        },
+        "emp_z_pk_ab_mm": 0.3500000000000001,
+        "emp_z_pk_gm_mm": -0.35,
+        "global_max_r_ab_kkt": 0.1793877756439414,
+        "global_max_r_ab_signed": 0.9057734135389801,
+        "global_max_r_gm_kkt": 0.7213985806901503,
+        "passes_060": false
+      },
+      "LIP": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.2185831336364081
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": -0.05068634105582646
+          }
+        },
+        "emp_z_pk_ab_mm": 0.15000000000000002,
+        "emp_z_pk_gm_mm": -0.14999999999999997,
+        "global_max_r_ab_kkt": 0.2185831336364081,
+        "global_max_r_ab_signed": 0.8911726466695427,
+        "global_max_r_gm_kkt": 0.6671295511884978,
+        "passes_060": false
+      },
+      "MST": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.20565492043618427
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": -0.06879021250267627
+          }
+        },
+        "emp_z_pk_ab_mm": 0.3500000000000001,
+        "emp_z_pk_gm_mm": -0.19999999999999996,
+        "global_max_r_ab_kkt": 0.20565492043618427,
+        "global_max_r_ab_signed": 0.849530743830482,
+        "global_max_r_gm_kkt": 0.7574561034089177,
+        "passes_060": false
+      },
+      "MT": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.2530042967452014
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": -0.046413820862690455
+          }
+        },
+        "emp_z_pk_ab_mm": 0.3500000000000001,
+        "emp_z_pk_gm_mm": -0.14999999999999997,
+        "global_max_r_ab_kkt": 0.2530042967452014,
+        "global_max_r_ab_signed": 0.8516942724158966,
+        "global_max_r_gm_kkt": 0.5999925356130029,
+        "passes_060": false
+      },
+      "PFC": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.2549322818296237
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": -0.03413498076340245
+          }
+        },
+        "emp_z_pk_ab_mm": 0.30000000000000004,
+        "emp_z_pk_gm_mm": -0.14999999999999997,
+        "global_max_r_ab_kkt": 0.2549322818296237,
+        "global_max_r_ab_signed": 0.8730182818240577,
+        "global_max_r_gm_kkt": 0.6665195736444245,
+        "passes_060": false
+      },
+      "PMD": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.12375459756845675
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": -0.01317787649443975
+          }
+        },
+        "emp_z_pk_ab_mm": 0.3500000000000001,
+        "emp_z_pk_gm_mm": -0.14999999999999997,
+        "global_max_r_ab_kkt": 0.12375459756845675,
+        "global_max_r_ab_signed": 0.9089685480274707,
+        "global_max_r_gm_kkt": 0.6798268572169764,
+        "passes_060": false
+      },
+      "PROTO": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.2282535668788452
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": -0.062472142629376996
+          }
+        },
+        "emp_z_pk_ab_mm": 0.30000000000000004,
+        "emp_z_pk_gm_mm": -0.19999999999999996,
+        "global_max_r_ab_kkt": 0.2282535668788452,
+        "global_max_r_ab_signed": 0.8936197613597467,
+        "global_max_r_gm_kkt": 0.7132598193430464,
+        "passes_060": false
+      },
+      "TEO": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.13738986503694686
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": -0.07154622794739604
+          }
+        },
+        "emp_z_pk_ab_mm": 0.30000000000000004,
+        "emp_z_pk_gm_mm": -0.29999999999999993,
+        "global_max_r_ab_kkt": 0.13738986503694686,
+        "global_max_r_ab_signed": 0.8994190629523389,
+        "global_max_r_gm_kkt": 0.830500564635728,
+        "passes_060": false
+      },
+      "V1": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.18303581328232243
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": -0.08547716144159634
+          }
+        },
+        "emp_z_pk_ab_mm": 0.4,
+        "emp_z_pk_gm_mm": -0.14999999999999997,
+        "global_max_r_ab_kkt": 0.18303581328232243,
+        "global_max_r_ab_signed": 0.8590534495933041,
+        "global_max_r_gm_kkt": 0.5652370756856981,
+        "passes_060": false
+      },
+      "V3": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_B0_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.44910768393634437
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": 0.16016626160917904
+          }
+        },
+        "emp_z_pk_ab_mm": 0.050000000000000044,
+        "emp_z_pk_gm_mm": -0.24999999999999994,
+        "global_max_r_ab_kkt": 0.44910768393634437,
+        "global_max_r_ab_signed": 0.5144794265827153,
+        "global_max_r_gm_kkt": 0.7556054612589307,
+        "passes_060": false
+      },
+      "V4": {
+        "best_ref_arm": "ref_guide_tube_200um:A1_Bsoma_C0",
+        "by_ref": {
+          "ref_guide_tube_200um": {
+            "max_r_ab_kkt": 0.2578049368334208
+          },
+          "unipolar_inf": {
+            "max_r_ab_kkt": -0.044672460976778273
+          }
+        },
+        "emp_z_pk_ab_mm": 0.2500000000000001,
+        "emp_z_pk_gm_mm": -0.19999999999999996,
+        "global_max_r_ab_kkt": 0.2578049368334208,
+        "global_max_r_ab_signed": 0.8909105927321562,
+        "global_max_r_gm_kkt": 0.710084861549975,
+        "passes_060": false
+      }
+    },
+    "universal_deep_dipole_bottleneck": true
+  },
+  "schema": "jomission.anatomy.lansa_hierarchy_and_t4_bounds.v1",
+  "t4_three_comp_design_bounds": {
+    "best_3comp_config": {
+      "dipole_length_mm": 0.2,
+      "r_ab_vs_proto": 0.6770863355357147,
+      "z_pk_mm": 0.30000000000000004,
+      "z_snk_mm": 0.3,
+      "z_src_mm": 0.1
+    },
+    "c_d_pF": 100.0,
+    "eps_mm": 0.08,
+    "max_kirchhoff_residual_pA": 0.0,
+    "min_dipole_length_mm_for_r060_and_zpk025": 0.15,
+    "n_passing_3comp_dipole_configs": 11,
+    "omega_C_d_20Hz_nS": 12.566370614359172,
+    "omega_C_d_80Hz_nS": 50.26548245743669,
+    "required_deep_peak_shift_mm": 0.2,
+    "sigma_e_S_per_m": 0.3,
+    "stage2b_d_unit_z_pk_mm": 0.1
+  },
+  "zero_spiking_simulations": true
+}

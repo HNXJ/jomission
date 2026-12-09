@@ -13,7 +13,7 @@ from jomission.fixation_boat.env import (
     TrialState,
     dev_starts_2025,
 )
-from jomission.fixation_boat.stats import evaluate_paired_bootstrap_holm
+from jomission.fixation_boat.stats import evaluate_paired_bootstrap_holm, evaluate_paired_sign_flip_holm
 
 
 def critical_loop_delay_s(kp: float, kd: float, beta: float = 0.5) -> float:
@@ -332,4 +332,163 @@ def qualify_statistical_design(
         "empirical_fwer_under_global_null": fwer,
         "mde_80pct_power": float(mde_80),
         "power_curve": power_curve,
+    }
+
+
+def _interp_mde_80(power_curve: list[dict[str, float]], key: str) -> float:
+    mde = power_curve[-1]["delta"]
+    for a, b in zip(power_curve[:-1], power_curve[1:]):
+        if a[key] < 0.80 <= b[key]:
+            frac = (0.80 - a[key]) / max(b[key] - a[key], 1e-12)
+            mde = a["delta"] + frac * (b["delta"] - a["delta"])
+            break
+    return float(mde)
+
+
+def qualify_sign_flip_vs_bootstrap(
+    n_starts: int = 20,
+    m_contrasts: int = 7,
+    sigma_d: float = 0.20,
+    n_mc: int = 300,
+    n_resamples: int = 500,
+    seed: int = 2025,
+) -> dict[str, Any]:
+    """Compare paired sign-flip permutation + Holm vs percentile bootstrap + Holm (seed 2025 ONLY)."""
+    if seed == 2026:
+        raise ValueError("Held-out seed 2026 must never be used for statistical qualification.")
+    rng = np.random.default_rng(seed)
+
+    boot_false = 0
+    perm_false = 0
+    zeros = np.zeros(n_starts, dtype=np.float64)
+    for _ in range(n_mc):
+        contrasts = {f"S{j + 2}": (rng.normal(0.0, sigma_d, size=n_starts), zeros) for j in range(m_contrasts)}
+        b_out = evaluate_paired_bootstrap_holm(
+            contrasts, n_resamples=n_resamples, stream_mode="fresh_per_contrast", distinct_mode="raw", alpha=0.05
+        )
+        p_out = evaluate_paired_sign_flip_holm(
+            contrasts, n_resamples=n_resamples, stream_mode="fresh_per_contrast", distinct_mode="raw", alpha=0.05
+        )
+        if any(v["changes_occupancy"] for v in b_out.values()):
+            boot_false += 1
+        if any(v["changes_occupancy"] for v in p_out.values()):
+            perm_false += 1
+
+    deltas = [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+    power_curve = []
+    for delta in deltas:
+        b_hits = 0
+        p_hits = 0
+        for _ in range(n_mc):
+            contrasts = {"S2": (rng.normal(delta, sigma_d, size=n_starts), zeros)}
+            for j in range(1, m_contrasts):
+                contrasts[f"S{j + 2}"] = (rng.normal(0.0, sigma_d, size=n_starts), zeros)
+            b_out = evaluate_paired_bootstrap_holm(
+                contrasts, n_resamples=n_resamples, stream_mode="fresh_per_contrast", distinct_mode="raw", alpha=0.05
+            )
+            p_out = evaluate_paired_sign_flip_holm(
+                contrasts, n_resamples=n_resamples, stream_mode="fresh_per_contrast", distinct_mode="raw", alpha=0.05
+            )
+            if b_out["S2"]["changes_occupancy"]:
+                b_hits += 1
+            if p_out["S2"]["changes_occupancy"]:
+                p_hits += 1
+        power_curve.append(
+            {
+                "delta": delta,
+                "bootstrap_power": float(b_hits / n_mc),
+                "sign_flip_power": float(p_hits / n_mc),
+            }
+        )
+
+    return {
+        "seed_used": seed,
+        "held_out_seed_2026_touched": False,
+        "n_starts": n_starts,
+        "m_contrasts": m_contrasts,
+        "sigma_d": sigma_d,
+        "n_mc": n_mc,
+        "n_resamples": n_resamples,
+        "bootstrap_fwer": float(boot_false / n_mc),
+        "sign_flip_fwer": float(perm_false / n_mc),
+        "bootstrap_mde_80": _interp_mde_80(power_curve, "bootstrap_power"),
+        "sign_flip_mde_80": _interp_mde_80(power_curve, "sign_flip_power"),
+        "power_curve": power_curve,
+    }
+
+
+def noisy_closed_loop_margins(
+    kp: float = 1.5,
+    kd: float = 1.2,
+    beta: float = 0.5,
+    dt_s: float = 0.02,
+    tau_delay_s: float = 0.04,
+    u_max: float = 6.0,
+    r_fix: float = 1.0,
+    sigma_u_grid: tuple[float, ...] = (0.1, 0.5, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 16.0),
+    n_trials: int = 30,
+    seed: int = 2025,
+) -> dict[str, Any]:
+    """Steady-state RMS fixation error under delayed PD + opponent decoder noise & actuator saturation."""
+    if seed == 2026:
+        raise ValueError("Held-out seed 2026 must never be used.")
+    delay_steps = max(0, int(round(tau_delay_s / dt_s)))
+    n_steps = int(round(12.0 / dt_s))
+    tail_start = int(round(4.0 / dt_s))
+    rng = np.random.default_rng(seed)
+
+    # Analytical white-noise linearized variance: E[r^2] = 2 * sigma_u^2 * dt / (2 * kp * (beta + kd))
+    # (2D isotropic x,y sum; valid for small delay).
+    rows = []
+    max_tolerable_sigma_u = 0.0
+    for sig_u in sigma_u_grid:
+        radii_sq = []
+        sat_fracs = []
+        for _ in range(n_trials):
+            p = np.zeros(2, dtype=np.float64)
+            v = np.zeros(2, dtype=np.float64)
+            hist: list[tuple[np.ndarray, np.ndarray]] = [(p.copy(), v.copy())] * (delay_steps + 1)
+            sat_count = 0
+            for step in range(n_steps):
+                p_obs, v_obs = hist[0]
+                u_cmd = -kp * p_obs - kd * v_obs + rng.normal(0.0, sig_u, size=2)
+                u_sat = np.clip(u_cmd, -u_max, u_max)
+                if np.any(u_sat != u_cmd):
+                    sat_count += 1
+                v_next = v + dt_s * (-beta * v + u_sat)
+                p = p + 0.5 * dt_s * (v + v_next)
+                v = v_next
+                hist.pop(0)
+                hist.append((p.copy(), v.copy()))
+                if step >= tail_start:
+                    radii_sq.append(float(np.dot(p, p)))
+            sat_fracs.append(sat_count / float(n_steps))
+
+        rms_r = float(math.sqrt(np.mean(radii_sq)))
+        rms_analytic = float(sig_u * math.sqrt(dt_s / (kp * max(beta + kd, 1e-9))))
+        within_fix = rms_r <= r_fix
+        if within_fix and sig_u > max_tolerable_sigma_u:
+            max_tolerable_sigma_u = float(sig_u)
+        rows.append(
+            {
+                "sigma_u": float(sig_u),
+                "rms_r_sim": rms_r,
+                "rms_r_analytic_approx": rms_analytic,
+                "saturation_fraction": float(np.mean(sat_fracs)),
+                "within_r_fix": within_fix,
+            }
+        )
+
+    return {
+        "seed_used": seed,
+        "held_out_seed_2026_touched": False,
+        "kp": kp,
+        "kd": kd,
+        "beta": beta,
+        "dt_s": dt_s,
+        "tau_delay_s": tau_delay_s,
+        "u_max": u_max,
+        "r_fix": r_fix,
+        "max_tolerable_sigma_u": max_tolerable_sigma_u,
+        "grid": rows,
     }

@@ -53,3 +53,37 @@ def test_committed_theory_json_exists_and_valid() -> None:
     data = json.loads(OUT_JSON.read_text(encoding="utf-8"))
     assert data["zero_new_simulations"] is True
     assert data["held_out_seed_2026_touched"] is False
+
+
+def test_sign_flip_restores_fwer_and_noisy_margins() -> None:
+    import numpy as np
+    import pytest
+    from jomission.fixation_boat.stats import paired_sign_flip_contrast
+    from jomission.fixation_boat.theory import noisy_closed_loop_margins, qualify_sign_flip_vs_bootstrap
+
+    # Exact 2^n enumeration for n=8 positive shift
+    xs = np.array([1.2, 0.9, 1.1, 1.4, 0.8, 1.0, 1.3, 1.1])
+    xr = np.zeros(8)
+    exact = paired_sign_flip_contrast(xs, xr, distinct_mode="raw")
+    assert exact["method"] == "exact_sign_flip"
+    assert exact["n_perms"] == 256
+    assert abs(exact["p_perm_two_sided"] - 2.0 / 256.0) < 1e-12
+
+    with pytest.raises(ValueError, match="2026"):
+        qualify_sign_flip_vs_bootstrap(seed=2026)
+    with pytest.raises(ValueError, match="2026"):
+        noisy_closed_loop_margins(seed=2026)
+
+    comp = qualify_sign_flip_vs_bootstrap(n_starts=20, m_contrasts=7, n_mc=120, n_resamples=400, seed=2025)
+    assert comp["held_out_seed_2026_touched"] is False
+    assert comp["sign_flip_fwer"] <= 0.05
+    assert comp["sign_flip_fwer"] <= comp["bootstrap_fwer"]
+
+    nm = noisy_closed_loop_margins(seed=2025)
+    assert nm["held_out_seed_2026_touched"] is False
+    rms_vals = [r["rms_r_sim"] for r in nm["grid"]]
+    assert rms_vals[-1] > rms_vals[0]
+    row_05 = next(r for r in nm["grid"] if abs(r["sigma_u"] - 0.5) < 1e-12)
+    rel_err = abs(row_05["rms_r_sim"] - row_05["rms_r_analytic_approx"]) / row_05["rms_r_analytic_approx"]
+    assert rel_err < 0.25
+    assert nm["grid"][0]["within_r_fix"] is True and nm["grid"][-1]["within_r_fix"] is False

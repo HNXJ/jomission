@@ -2944,6 +2944,11 @@
    "path": "results/fixation_boat/stage1_timescale_factorial_2025.json",
    "blob": "7e7ba1d70d7d22d8205a0cbefcf103c7dde91ee3",
    "sealed_in": "8329d08"
+  },
+  {
+   "path": "results/fixation_boat/stage1_learning_dynamics_forensics_2025.json",
+   "blob": "fb6ef27db6676db3b0349e2661fe4c4432e94a32",
+   "sealed_in": "e824bb7"
   }
  ]
 }

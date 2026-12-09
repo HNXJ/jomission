@@ -2919,6 +2919,11 @@
    "path": "results/fixation_boat/dev_calibration_r1_r4_and_v1.json",
    "blob": "769d7df00e6acc483fc429cce8e73c49ab944516",
    "sealed_in": "a43b30f"
+  },
+  {
+   "path": "results/fixation_boat/stage1_dev_qualification_2025.json",
+   "blob": "afed01d8fa54d61cca5023d88873634a8ccf2579",
+   "sealed_in": "1e4cca5"
   }
  ]
 }

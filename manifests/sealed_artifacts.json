@@ -2869,6 +2869,16 @@
    "path": "results/fixation_boat/receipt_integrity_audit.json",
    "blob": "8b5a4abf7579896b43928de36e07f8f39cbed208",
    "sealed_in": "c4dd872"
+  },
+  {
+   "path": "results/anatomy/lansa_hierarchy_and_t4_bounds.json",
+   "blob": "01ae4a7e31167f4b55d8e9cbbad5351745c86616",
+   "sealed_in": "0ad77e6"
+  },
+  {
+   "path": "results/fixation_boat/fwer_and_noise_margins.json",
+   "blob": "8c790ddeac6f787b7e933497baa6e69c89867c2d",
+   "sealed_in": "0ad77e6"
   }
  ]
 }

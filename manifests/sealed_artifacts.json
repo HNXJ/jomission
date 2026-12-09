@@ -2929,6 +2929,16 @@
    "path": "results/fixation_boat/stage1_mechanistic_dissection_2025.json",
    "blob": "8bff624bce47aecf44c7f455621ccb3d26e79fc9",
    "sealed_in": "f99dbb2"
+  },
+  {
+   "path": "results/anatomy/lansa_v2_referee_adjudication.json",
+   "blob": "60d04922519573c858eb7bef6e6f4a63b9cb04c3",
+   "sealed_in": "312a764"
+  },
+  {
+   "path": "results/fixation_boat/stage1_autonomous_damping_study_2025.json",
+   "blob": "aa44d9eb77b8c542d86a5081c36cdbf9bcfe9c49",
+   "sealed_in": "312a764"
   }
  ]
 }

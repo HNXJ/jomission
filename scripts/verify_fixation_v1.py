@@ -46,6 +46,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "main.pdf",
         "figures/fig_fixation_v1_foundations.png",
         "figures/fig_fixation_v1_closed_loop_theory.png",
+        "figures/fig_fixation_v1_inference_and_escape.png",
     ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
@@ -93,8 +94,20 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     stab = theory["stability"]
     elig = theory["eligibility_credit_assignment"]
     stat = theory["statistical_qualification"]
+    conf = _load_json("results/fixation_boat/confirmatory_inference_and_escape.json")
+    if not conf.get("zero_spiking_simulations") or conf.get("held_out_seed_2026_touched"):
+        errors.append("Confirmatory inference JSON violates zero_spiking_simulations or held_out_seed_2026_touched.")
+    iq = conf["inference_qualification"]["regimes"]
+    sr = conf["stochastic_escape_and_regimes"]
+    r3_nl = sr["three_regime_separation"]["regime_III_linear_unstable_nonlinear_bounded_behavioral_failure"]
+    r1_nl = sr["three_regime_separation"]["regime_I_stable_bounded_success"]["metrics"]
 
     expected_tokens: list[tuple[str, str]] = [
+        ("sf_gauss", f"{iq['symmetric_gaussian']['methods']['sign_flip_holm']['fwer']:.4f}"),
+        ("sf_t3", f"{iq['symmetric_heavy_tail_t3']['methods']['sign_flip_holm']['fwer']:.4f}"),
+        ("sf_beta", f"{iq['exchangeable_bounded_occupancy']['methods']['sign_flip_holm']['fwer']:.4f}"),
+        ("r1_rms", f"{r1_nl['rms_r_sim']:.4f}"),
+        ("r3_lin_max", f"{r3_nl['linear_unconstrained_max_r']:.2f}"),
         ("r2_e_mean", f"{v1_chk['R2_E_mean_hz']:.1f}"),
         ("r4_max", f"{v1_chk['R4_max_hz']:.1f}"),
         ("p1_count", f"{v1_chk['P1_pass_count']}/20"),

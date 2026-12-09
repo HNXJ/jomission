@@ -60,6 +60,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_v2_forward_lfp_closure.png",
         "figures/fig_v2_cl1_t3_communication_and_residuals.png",
         "figures/fig_v2_chen2023_anatomy_audit.png",
+        "figures/fig_v2_t4_coherence_and_asymmetry.png",
     ]:
         if not (v2_dir / rel).exists():
             errors.append(f"Missing v2 artifact: {v2_dir / rel}")
@@ -113,8 +114,14 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     t4_scope = disc["h_cl1_t4_spatial_currents"]["scope_audit"]
     unc = disc["tensor_uncertainty_and_missingness"]
     sst_cap = disc["sst_capacitive_admittance"]
+    hier = _load_json("results/anatomy/lansa_hierarchy_and_t4_bounds.json")["hierarchy_cone_audit"]
+    t4c = _load_json("results/anatomy/lansa_t4_coherence_and_asymmetry.json")
 
     expected_tokens: list[tuple[str, str]] = [
+        ("hier_med", f"{hier['median_r_ab_kkt_across_areas']:.4f}"),
+        ("hier_max", f"{hier['max_r_ab_kkt_across_all_areas']:.4f}"),
+        ("asym_max", f"{t4c['exact_asymmetry_law'][-1]['deep_to_return_power_ratio']:.3f}"),
+        ("dist_best", f"{t4c['finite_sweep_summary']['best_distributed_apical_gamma_0p20']['r_incoherent']:.4f}"),
         ("pve_r_ab", f"{ref['mean_r_ab_150']:.4f}"),
         ("pve_r_gm", f"{ref['mean_r_gm_150']:.4f}"),
         ("route_a_r_ab", f"{ra_can['mean_r_ab']:.4f}"),

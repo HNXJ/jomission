@@ -1,0 +1,311 @@
+{
+  "epistemic_boundaries": {
+    "biological_hypotheses_held_H_CL1_T4": [
+      "F-T4-1: 3-comp deep L5 apical trunk (L_ap >= 0.40 mm) shifts D alpha-beta z_pk from +0.10 mm to >= +0.25 mm",
+      "F-T4-2: Distributed apical return suppresses superficial return peak by >= 4x relative to deep sink",
+      "F-T4-3: Superficial gamma dominance stays bounded (gamma_S/D <= 0.35) under coherence envelope"
+    ],
+    "exact_mathematical_bounds": [
+      "exact_coherence_envelope_over_xi_in_[-1,1]",
+      "distributed_apical_return_arsinh_potential_and_kirchhoff_conservation",
+      "deep_to_return_power_asymmetry_suppression_law"
+    ],
+    "finite_parameter_sweeps": [
+      "symmetric_vs_distributed_geometry_grid_gamma_0p20"
+    ]
+  },
+  "exact_asymmetry_law": [
+    {
+      "L_ap_mm": 0.05,
+      "deep_to_return_power_ratio": 3.510971735628073,
+      "kirchhoff_residual_pA": 0.0
+    },
+    {
+      "L_ap_mm": 0.2,
+      "deep_to_return_power_ratio": 1.3840765923114646,
+      "kirchhoff_residual_pA": 0.0
+    },
+    {
+      "L_ap_mm": 0.4,
+      "deep_to_return_power_ratio": 2.587514726052374,
+      "kirchhoff_residual_pA": 0.0
+    },
+    {
+      "L_ap_mm": 0.6,
+      "deep_to_return_power_ratio": 4.006721836441444,
+      "kirchhoff_residual_pA": 0.0
+    },
+    {
+      "L_ap_mm": 0.8,
+      "deep_to_return_power_ratio": 5.673823333062508,
+      "kirchhoff_residual_pA": 0.0
+    },
+    {
+      "L_ap_mm": 1.0,
+      "deep_to_return_power_ratio": 7.560047701342458,
+      "kirchhoff_residual_pA": 0.0
+    }
+  ],
+  "exact_coherence_curves_vs_gamma": [
+    {
+      "distributed_apical": {
+        "r_incoherent": 0.4444213796808341,
+        "r_max": 0.4444213796808341,
+        "r_min": 0.4444213796808341,
+        "xi_at_max": -1.0,
+        "xi_at_min": -1.0
+      },
+      "gamma_S_over_D": 0.0,
+      "symmetric_2pt": {
+        "r_incoherent": 0.6225388028233774,
+        "r_max": 0.6225388028233774,
+        "r_min": 0.6225388028233774,
+        "xi_at_max": -1.0,
+        "xi_at_min": -1.0
+      }
+    },
+    {
+      "distributed_apical": {
+        "r_incoherent": 0.4212720918194326,
+        "r_max": 0.4588531883830589,
+        "r_min": 0.35079450776180265,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "gamma_S_over_D": 0.05,
+      "symmetric_2pt": {
+        "r_incoherent": 0.6113014808106557,
+        "r_max": 0.6145097514380301,
+        "r_min": 0.5963363305313634,
+        "xi_at_max": -0.7526515505058361,
+        "xi_at_min": 1.0
+      }
+    },
+    {
+      "distributed_apical": {
+        "r_incoherent": 0.3968484591650735,
+        "r_max": 0.4400025084703951,
+        "r_min": 0.2938241413464286,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "gamma_S_over_D": 0.1,
+      "symmetric_2pt": {
+        "r_incoherent": 0.5990324040147893,
+        "r_max": 0.6020601413429112,
+        "r_min": 0.5743225636939433,
+        "xi_at_max": -0.5147962063345629,
+        "xi_at_min": 1.0
+      }
+    },
+    {
+      "distributed_apical": {
+        "r_incoherent": 0.344603176071186,
+        "r_max": 0.3919490304591995,
+        "r_min": 0.20073585807667998,
+        "xi_at_max": -0.9359356289814504,
+        "xi_at_min": 1.0
+      },
+      "gamma_S_over_D": 0.2,
+      "symmetric_2pt": {
+        "r_incoherent": 0.5712310639477093,
+        "r_max": 0.5740377190241832,
+        "r_min": 0.5291948718233603,
+        "xi_at_max": -0.3498752881696741,
+        "xi_at_min": 1.0
+      }
+    },
+    {
+      "distributed_apical": {
+        "r_incoherent": 0.25996949446518186,
+        "r_max": 0.31764993306563455,
+        "r_min": 0.0881942673900548,
+        "xi_at_max": -0.9384682346620511,
+        "xi_at_min": 1.0
+      },
+      "gamma_S_over_D": 0.35,
+      "symmetric_2pt": {
+        "r_incoherent": 0.5209819035173217,
+        "r_max": 0.5238914520472185,
+        "r_min": 0.45562762470333107,
+        "xi_at_max": -0.2743579287287758,
+        "xi_at_min": 1.0
+      }
+    },
+    {
+      "distributed_apical": {
+        "r_incoherent": 0.172214562974855,
+        "r_max": 0.2497664754561156,
+        "r_min": -0.0035833742678276622,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "gamma_S_over_D": 0.5,
+      "symmetric_2pt": {
+        "r_incoherent": 0.46055308641972453,
+        "r_max": 0.464359876506848,
+        "r_min": 0.37500161269755095,
+        "xi_at_max": -0.2764692384794212,
+        "xi_at_min": 1.0
+      }
+    },
+    {
+      "distributed_apical": {
+        "r_incoherent": 0.03228861005188821,
+        "r_max": 0.15484237129017128,
+        "r_min": -0.12446719883174359,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "gamma_S_over_D": 0.75,
+      "symmetric_2pt": {
+        "r_incoherent": 0.3413044480356062,
+        "r_max": 0.35062403530016206,
+        "r_min": 0.23139351622725146,
+        "xi_at_max": -0.42709682645155017,
+        "xi_at_min": 1.0
+      }
+    },
+    {
+      "distributed_apical": {
+        "r_incoherent": -0.08698927714533927,
+        "r_max": 0.07935316144309758,
+        "r_min": -0.21641279319756643,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "gamma_S_over_D": 1.0,
+      "symmetric_2pt": {
+        "r_incoherent": 0.21096114073829325,
+        "r_max": 0.24012871587574067,
+        "r_min": 0.08974921716628749,
+        "xi_at_max": -0.9928428863788079,
+        "xi_at_min": 1.0
+      }
+    },
+    {
+      "distributed_apical": {
+        "r_incoherent": -0.25389013798837995,
+        "r_max": -0.030857858289313325,
+        "r_min": -0.34736050368943633,
+        "xi_at_max": -1.0,
+        "xi_at_min": 0.7807390515582835
+      },
+      "gamma_S_over_D": 1.5,
+      "symmetric_2pt": {
+        "r_incoherent": -0.024589344073150003,
+        "r_max": 0.07129518210163027,
+        "r_min": -0.14229198586993017,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      }
+    }
+  ],
+  "finite_sweep_summary": {
+    "best_distributed_apical_gamma_0p20": {
+      "L_ap_mm": 0.3,
+      "r_incoherent": 0.5768496442905796,
+      "r_max": 0.6350257133220435,
+      "r_min": 0.45788647563400775,
+      "xi_at_max": -1.0,
+      "xi_at_min": 1.0,
+      "z_ret_hi_mm": 0.25,
+      "z_ret_lo_mm": -0.04999999999999999,
+      "z_snk_mm": 0.3
+    },
+    "best_symmetric_2pt_gamma_0p20": {
+      "r_incoh": 0.6111634292453008,
+      "r_incoherent": 0.6111634292453008,
+      "r_max": 0.6467971525376597,
+      "r_min": 0.5453197159207261,
+      "xi_at_max": -1.0,
+      "xi_at_min": 1.0,
+      "z_snk_mm": 0.3,
+      "z_src_mm": 0.1
+    },
+    "n_empirical_areas_passing_060_fixed_dist": 4,
+    "n_empirical_areas_total": 11,
+    "per_area_distributed_gamma_0p20": {
+      "7A": {
+        "r_incoherent": 0.5821791010154417,
+        "r_max": 0.582228924405581,
+        "r_min": 0.544983223662019,
+        "xi_at_max": 0.03730549498540547,
+        "xi_at_min": -1.0
+      },
+      "8A": {
+        "r_incoherent": 0.5522464794566965,
+        "r_max": 0.6642955369254862,
+        "r_min": 0.3847270527537196,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "LIP": {
+        "r_incoherent": 0.5177895169006361,
+        "r_max": 0.6203154797750456,
+        "r_min": 0.36313182391410664,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "MST": {
+        "r_incoherent": 0.6102162216735788,
+        "r_max": 0.6295620810945918,
+        "r_min": 0.5274019240392226,
+        "xi_at_max": -0.7086688121259139,
+        "xi_at_min": 1.0
+      },
+      "MT": {
+        "r_incoherent": 0.6183164757705157,
+        "r_max": 0.6305466372516852,
+        "r_min": 0.5451787255409573,
+        "xi_at_max": -0.5604627361252499,
+        "xi_at_min": 1.0
+      },
+      "PFC": {
+        "r_incoherent": 0.5829950738507826,
+        "r_max": 0.6259047581784615,
+        "r_min": 0.47788277836362786,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "PMD": {
+        "r_incoherent": 0.5328251791518104,
+        "r_max": 0.616355396334006,
+        "r_min": 0.39458727419675793,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "TEO": {
+        "r_incoherent": 0.6014192723132683,
+        "r_max": 0.6660260924564384,
+        "r_min": 0.4736273387932235,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "V1": {
+        "r_incoherent": 0.619525773033753,
+        "r_max": 0.6323269632011478,
+        "r_min": 0.5453522925300562,
+        "xi_at_max": -0.5727636502637959,
+        "xi_at_min": 1.0
+      },
+      "V3": {
+        "r_incoherent": -0.024599026533378286,
+        "r_max": 0.1820607528812441,
+        "r_min": -0.21855697962268142,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      },
+      "V4": {
+        "r_incoherent": 0.510359617406095,
+        "r_max": 0.6025511701222673,
+        "r_min": 0.3663559470771561,
+        "xi_at_max": -1.0,
+        "xi_at_min": 1.0
+      }
+    }
+  },
+  "max_kirchhoff_residual_pA": 0.0,
+  "schema": "jomission.anatomy.lansa_t4_coherence_and_asymmetry.v1",
+  "zero_spiking_simulations": true
+}

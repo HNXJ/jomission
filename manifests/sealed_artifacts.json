@@ -2889,6 +2889,16 @@
    "path": "results/fixation_boat/confirmatory_inference_and_escape.json",
    "blob": "212cc0d814e7c1e99be8b08da851434cf12eb1f1",
    "sealed_in": "14d4d0f"
+  },
+  {
+   "path": "results/fixation_boat/learning_survival_and_inference.json",
+   "blob": "51c091de3420b37aa1613fe7b1d8cdadae6c83ca",
+   "sealed_in": "ef500c8"
+  },
+  {
+   "path": "results/anatomy/lansa_heterogeneity_and_coherence.json",
+   "blob": "edd0e6d38cd06060c7bc1dc7deb847c487c88444",
+   "sealed_in": "ef500c8"
   }
  ]
 }

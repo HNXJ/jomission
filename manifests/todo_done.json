@@ -2132,6 +2132,37 @@
     "artifacts_expected": [],
     "downstream_unlock": [],
     "retired_because": "owner closeout directive 2026-09-19: the omission firewall's precondition (a frozen Gen-2 substrate) will not be built under this program. No sealed result is weakened by this retirement; any future blind omission test is a new reviewer-authorized lineage with its own freeze"
+   },
+  {
+    "id": "PAGES-SCIENTIFIC-ATLAS",
+    "status": "DONE",
+    "trigger": "owner 2026-12-08: restore Jomission's GitHub Pages frontend as a lightweight interactive scientific atlas and manuscript companion",
+    "goal": "reuse historical site-src/ + build_pages.py + build_dash.py + pages.yml to publish 6 interactive scientific sections (LANSA profiles, Chen 2023 anatomy, network/field equations, dipole/admittance explorer, Fixation closed-loop dynamics, allowlisted manuscripts/references) backed by compact JSON and Drive ReadOnly/jomission-atlas",
+    "parent_authority": "owner 2026-12-08 GitHub Pages restoration order; Q23 / OPEN-07 (main-only deploy)",
+    "principal_delta": "manifests/public_pages_allowlist.json (metadata-only for MS-LANSA-V2 & MS-FIXATION-V1, Drive-restricted in 1K9aXq3Ov0SHEdAcWYXKUR6cxZhlTbjXA; 6 companion PNGs in ReadOnly/jomission-atlas 1R5X1PxUkVj6Y26NL6dF7uZZ0RWdAQU-N), scripts/export_atlas_data.py, site-src/build_pages.py, site-src/atlas.js, unified Dashboard + 6 interactive sections, responsive CSS",
+    "required_inputs": [
+     "site-src/manifest.json",
+     "manifests/vocabulary.json",
+     "manifests/public_pages_allowlist.json"
+    ],
+    "frozen": [
+     "paper/jomission_lansa/main.pdf (sha256 abb150e5..., metadata-only, not redistributed)",
+     "held-out Fixation seed 2026",
+     "omission firewall & ReadOnly/misc/oxm0818_units.npy",
+     ".github/workflows/project-check.yml and main-only deploy rule in pages.yml"
+    ],
+    "procedure": "1) host 6 authorized companion PNGs in ReadOnly/jomission-atlas and restrict 2 unpublished manuscript PDFs to owner-only Drive folder 1K9aXq3Ov0SHEdAcWYXKUR6cxZhlTbjXA; 2) write manifests/public_pages_allowlist.json (metadata-only for manuscripts); 3) build scripts/export_atlas_data.py + extend build_pages.py, shell.html, style.css, atlas.js, and unified Dashboard + 6 pages; 4) run pytest + project_check + headless QA + peer review + push dev; 5) await owner per-SHA main approval for live Pages deploy",
+    "acceptance": "test_pages_build.py + test_build_dash.py + test_pages_atlas.py pass, project_check.py --offline --no-tests passes, independent reviewers ACCEPT, pages.yml build green on dev",
+    "stop_condition": "any firewall hit, seed 2026 touch, non-Drive CORS assumption, or unapproved main push",
+    "artifacts_expected": [
+     "manifests/public_pages_allowlist.json",
+     "scripts/export_atlas_data.py",
+     "scripts/build_pages.py",
+     "site-src/atlas.js",
+     "tests/test_pages_atlas.py"
+    ],
+    "downstream_unlock": [],
+    "retired_because": ""
    }
  ]
 }

@@ -51,3 +51,14 @@ Folder `ReadOnly/jomission-atlas` (`1R5X1PxUkVj6Y26NL6dF7uZZ0RWdAQU-N`): `anyone
 - **Desktop (`1280x800`):** Zero console errors, zero uncaught page errors, zero HTTP >= 400 responses across `index.html`, `lansa-profiles.html`, `chen2023-anatomy.html`, `network-equations.html`, `dipole-explorer.html`, `fixation-dynamics.html`, `manuscripts.html`, `dashboard/index.html`, `spectrolaminar.html`, and all 18 sidebar links (all HTTP 200).
 - **Interactive Controls, Equations, Units & Missingness:** Verified live updates on all 6 sections, `F1` `L4=None`, `Opt` `QUARANTINED (CONFLICT_7A)`, `V4` `40.68%`, `SST/PV + 95% CI`, dynamic `+12.82 nS` (both readout & SVG), units (`pF`, `mV`, `nS`, `pA`, `mm`, `S/m`, `nV`), `Case 3 Active Probe`, `seed 2026: LOCKED`, and `Publications` (`3` `Metadata only (held)` entries, `6` Drive links, zero leaked restricted IDs, track filters `5/1/3/9`).
 - **Mobile (`390x844`):** Verified `.nav-toggle` menu open/close and `scrollWidth == 390 == innerWidth` (0 px horizontal overflow) across `index.html`, `chen2023-anatomy.html`, `dipole-explorer.html`, `fixation-dynamics.html`, `manuscripts.html`.
+
+---
+
+## 5. Live Production Deployment & Verification Receipt
+- **Deployed URL:** `https://hnxj.github.io/jomission/index.html`
+- **Deployed `main` SHA:** `ba541d027a6ec878dea5d64e50de694bb35517fc` (promoted via Hamm's explicit per-SHA approval)
+- **GitHub Actions `pages.yml` (`main`):** Run `48203538207` — `build` (`17s`, ID `147961613606`) + `deploy` (`10s`, ID `147961770659`) both `success`.
+- **Live Headless Chromium Verification (`LIVE_PAGES_QA_PASS`):**
+  - Provenance footer on live `https://hnxj.github.io/jomission/index.html` confirms `ba541d0`; `data/atlas/atlas_bundle.json` HTTP 200 (`zero_new_simulations: true`, `held_out_seed_2026_touched: false`).
+  - All 6 interactive sections (`LANSA`, `Anatomy`, `Circuitry`, `Biophysics`, `Fixation`, `Publications`), `dashboard/index.html`, `spectrolaminar.html`, and all 18 sidebar links returned HTTP 200 with zero console, page, or HTTP >= 400 errors and `0 px` mobile (`390x844`) overflow.
+  - Live `manuscripts.html` confirms `3` `Metadata only (held)` entries, `6` `Open on Drive` links (companion PNGs only), and zero restricted manuscript Drive IDs; unauthenticated incognito checks confirmed `7/7` public Drive targets HTTP 200 OK and `2/2` restricted manuscript PDFs blocked (`auth_redirect: true`).

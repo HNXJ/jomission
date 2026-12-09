@@ -9,7 +9,8 @@
 | Artifact | Path | Status | Verification / SHA-256 |
 |---|---|---|---|
 | **Frozen Paper 1 (legacy)** | `paper/jomission_lansa/main.pdf` | Preserved untouched | `abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4` |
-| **Candidate Paper 1 (`v2`)** | `paper/jomission_lansa_v2/main.pdf` | Compiled & verified (`VERIFY_LANSA_V2_M3_PASS`) | `16e2677d0194e9a26e742485f405512c3fc7e13e65798dd037631b6b5f9489bc` |
+| **Candidate Paper 1 (`v2`, 13 pp.)** | `paper/jomission_lansa_v2/main.pdf` | Compiled & verified (`VERIFY_LANSA_V2_M3_PASS`) | `41d535be717f2a4db975c8115b0257b6c31243fa2df3aaf9d9e970fca5c6467a` |
+| **Candidate Supplement (`v2`, 3 pp.)** | `paper/jomission_lansa_v2/supplement.pdf` | Compiled & verified (`build_lansa_v2_supplement.py`) | `8babc06f73afda144a296442430832bbc0b12997f75172f17a64381c380a8c93` |
 | **Paper 2 (`H_CL1_T4`)** | `minimal_H_CL1_T4_spec` (`F-T4-1..3`) | Execution **HELD** (`OPEN-82`) | Analytical bounds & `C0–C4` funnel sealed |
 
 ---
@@ -29,6 +30,6 @@
 
 ## 3. `[OWNER_METADATA_PENDING]` Items Required for Final Submission
 
-1. Author full names, affiliations, ORCIDs, and corresponding-author email (`paper/jomission_lansa_v2/main.tex:19-20`).
+1. Author full names, affiliations, ORCIDs, and corresponding-author email (`paper/jomission_lansa_v2/main.tex:19-20`, `paper/jomission_lansa_v2/supplement.tex:14-15`).
 2. Repository/Zenodo archive DOIs, funding acknowledgments, and author-contribution statements (`paper/jomission_lansa_v2/main.tex:209`).
-3. **Owner `OPEN-81` Decision:** Approve superseding frozen `paper/jomission_lansa/main.pdf` (`b34caa5`) with `paper/jomission_lansa_v2/main.pdf` for submission.
+3. **Owner `OPEN-81` Decision:** Approve superseding frozen `paper/jomission_lansa/main.pdf` (`b34caa5`) with `paper/jomission_lansa_v2/main.pdf` + `paper/jomission_lansa_v2/supplement.pdf` for submission.

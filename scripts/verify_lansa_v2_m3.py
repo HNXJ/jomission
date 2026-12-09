@@ -56,6 +56,8 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     v2_dir = ROOT / "paper/jomission_lansa_v2"
     for rel in [
         "main.pdf",
+        "supplement.pdf",
+        "supplement.tex",
         "figures/fig_v2_architecture_and_field_equations.png",
         "figures/fig_v2_forward_lfp_closure.png",
         "figures/fig_v2_cl1_t3_communication_and_residuals.png",

@@ -1,6 +1,6 @@
 # Fixation Confirmatory Execution Authorization Package (`D-FIX-1..4`, 2026-12-09)
 
-**Status:** `STAGE_0_DEV_CALIBRATED (seed 2025) / AWAITING_OWNER_SIGNATURE_FOR_STAGE_1_2` · **Held-out `seed 2026`:** `LOCKED`
+**Status:** `STAGE_1_DEV_QUALIFICATION_EXECUTED (seed 2025) / SEED_2026_LOCKED_PENDING_OWNER_REVIEW` · **Held-out `seed 2026`:** `LOCKED`
 
 ---
 
@@ -19,7 +19,25 @@
 
 - **Resting/Responsiveness (`R1–R4`):** At `g_d = 24.0`, `dev-100` fails (`R2 E = 250.0 Hz`, `R4 max = 325.0 Hz`). Calibrated `g_d* = 2.0` passes all four gates (`R1 = 0.0 Hz`, `R2 E = 41.69 Hz`, `R3 diff = 46.0 Hz`, `R4 max = 55.58 Hz <= 100 Hz`), with `V0` schematic & `V1` 1 s raster verified.
 - **Closed-Loop `dev_starts_2025` (`n = 20`, `k = 0.0`, `beta = 0.5`, `150` intervals):** `P1` achieves `1.00` (`20/20`) acquisition (`mean_min_r = 0.3251`, `mean_occupancy_tail = 0.2167`) vs. `N1` zero-action `0.00` (`0/20`, `mean_final_r = 5.0000`).
-- **Measured GPU Compute Requirement:** Steady median `42.79 s/episode` (`1126.9 s` total for `20` `P1` starts on RTX A4000, `150` intervals = `3.0 s` each); an `8`-arm × `20`-start battery (`160` `150`-interval episodes) projects `6,846 s` (`~1.90 h`) per stage (`~3.80 h` total for Stages 1 + 2; `+0.48 h` per stage if `P1/N1` are re-run, and scaling proportionally if `500`-interval `10.0 s` rollouts are used).
+- **Measured GPU Compute Requirement:** Stage 0 eager `stimulus_schedule` median `42.79 s/episode` (`1126.9 s` total for `20` `P1` starts). Replacing eager per-interval `stimulus_schedule` with bit-identical `jax.jit(simulate_lif_edge)` (`max_spike_diff = 0`) cut `500`-interval (`10.0 s`) evaluation to `~1.55 s/episode`, executing the entire `10`-arm Stage 1b `seed 2025` qualification (`7` × `120` train eps + `10` × `20` `10 s` eval eps) in **`854.14 s` (`14.24 min`)** on RTX A4000 (`783.0 s` for Stage 1a diagnostic).
+
+---
+
+## 2b. Stage 1 Development Qualification Receipt (`seed 2025` ONLY, `results/fixation_boat/stage1_dev_qualification_2025.json`)
+
+- **Stage 1a (`k_v = 0.0, eta = 1.80`, `783.0 s` GPU) Diagnostic:** `S4` learned positive gain (`kp_eff = +0.2387 > S5 +0.1204 > S3 +0.0182 > S1 0.0 > S2 -1.6464`), but omitting `-k_v v_t` decoder damping left `S4` at `acq=0.10, sust=0.00, cap=0.079`, and open-loop `Case 3` probing yielded `acq=0.00`.
+- **Stage 1b (`k_v = 1.2, eta = 4.50`, `854.14 s` GPU, `10.0 s` eval, `dev_starts_2025` `n = 20`):**
+  - `P1`: `acq=1.00`, `sust=1.00`, `occ=0.306`, `esc|acq=0.00`, `RMST=10.00 s` (`31.26 s` GPU).
+  - `N1_zero_action`: `acq=0.00`, `sust=0.00`, `occ=0.000`, `RMST=0.00 s` (`29.01 s` GPU).
+  - `S4_rpe_homeostatic` (primary): `kp_eff=+0.6259`, `cap=0.066` (`< 0.15`), `acq=0.50`, `sust=0.40`, `occ=0.111`, `esc|acq=0.20`, `rec|esc=0.00`, `RMST=4.311 s` (`58.49 s` train + `30.55 s` eval).
+  - `S3_rpe_centered`: `kp_eff=+1.9617` (overshoot), `acq=0.45`, `sust=0.25`, `occ=0.063`, `esc|acq=0.556`, `rec|esc=0.40`, `RMST=2.698 s`.
+  - `S5_fast_stdp_20ms`: `kp_eff=+0.3481`, `acq=0.15`, `sust=0.10`, `occ=0.026`, `esc|acq=0.333`, `RMST=1.492 s`.
+  - `S1_static`: `kp_eff=0.0000`, `acq=0.00`, `sust=0.00`, `occ=0.000`, `RMST=0.00 s`.
+  - `S2_uncentered_hebbian`: `kp_eff=+0.5038`, `acq=0.05`, `sust=0.00`, `occ=0.003`, `esc|acq=1.00`, `RMST=0.134 s`.
+  - `S6_case1_unsigned`: `kp_eff=0.0000`, `acq=0.10`, `sust=0.10` (`2/20` quadrant-aligned), `occ=0.020`, `esc|acq=0.00`, `RMST=1.000 s`.
+  - `S7_case3_scalar`: `kp_eff=0.0000`, `acq=0.05`, `sust=0.00`, `occ=0.005`, `esc|acq=1.00`, `RMST=0.194 s`.
+  - `Case3_active_probe`: `acq=0.05`, `sust=0.00`, `occ=0.003`, `esc|acq=1.00`, `RMST=0.173 s` (`p_holm=1.0` vs `S7`).
+- **Inference & Gate Status:** `S4` beats `S1, S2, S7` on `occupancy` (`p_holm = 0.0189, 0.0189, 0.0235`) and `RMST` (`p_holm = 0.0189, 0.0189, 0.0235`), while `S4 vs S3/S5/S6` are `p_holm = 0.1004` (`n=20`), `cap = 0.066 < 0.15`, and `Case3_active_probe` is `0.05` — **`seed 2026` stays LOCKED** under `D-FIX-4` pending owner review of `OPEN-83`.
 
 ---
 

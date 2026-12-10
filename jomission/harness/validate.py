@@ -71,6 +71,13 @@ LINEAGE_KEYS = (
     "commit",
 )
 SKILL_MAX_LINES = 80
+REQUIRED_PROJECT_SKILLS = (
+    "fixation-boat-jaxfne",
+    "jaxfne-cortical-laminar-microcircuit",
+    "jomission-gate-runner",
+    "jomission-lineage-review",
+    "jomission-pree-gdss",
+)
 
 
 def _git(*args):
@@ -463,14 +470,31 @@ def validate_sealed_registry(reg: dict) -> list[str]:
     return err
 
 
-def validate_skills(skills_dir: Path | None = None) -> list[str]:
+def validate_skills(
+    skills_dir: Path | None = None,
+    required_skills: tuple[str, ...] | None = None,
+) -> list[str]:
     err = []
+    using_default = skills_dir is None
     skills_dir = skills_dir or ROOT / ".claude" / "skills"
+    if not skills_dir.is_dir():
+        return [f"skills directory missing: {skills_dir}"]
+    skill_dirs = sorted(p for p in skills_dir.glob("*") if p.is_dir())
+    if not skill_dirs:
+        return [f"skills directory contains no skills: {skills_dir}"]
+    req = (
+        REQUIRED_PROJECT_SKILLS
+        if (required_skills is None and using_default)
+        else (required_skills or ())
+    )
+    for name in req:
+        if not (skills_dir / name / "SKILL.md").is_file():
+            err.append(f"required project skill missing: {name}")
     sha = re.compile(r"\b[0-9a-f]{7,40}\b")
     state_tokens = re.compile(
         r"V2_LOCAL_OPERATION_(PASS|FAIL|UNRESOLVED)|INTRINSIC_HETEROGENEITY_|low_sm\dp\d"
     )
-    for sk in sorted(p for p in skills_dir.glob("*") if p.is_dir()):
+    for sk in skill_dirs:
         f = sk / "SKILL.md"
         if not f.exists():
             err.append(f"{sk.name}: SKILL.md missing")

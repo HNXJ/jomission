@@ -175,6 +175,28 @@ def test_project_skills_valid(tmp_path):
         assert any(needle in e for e in errs), (needle, errs)
 
 
+def test_project_skills_rejects_missing_or_empty_dir(tmp_path):
+    missing_errs = v.validate_skills(tmp_path / "does_not_exist")
+    assert any("skills directory missing" in e for e in missing_errs), missing_errs
+
+    empty_dir = tmp_path / "empty_skills"
+    empty_dir.mkdir()
+    empty_errs = v.validate_skills(empty_dir)
+    assert any("no skills" in e for e in empty_errs), empty_errs
+
+    partial_dir = tmp_path / "partial_skills"
+    sk = partial_dir / "fixation-boat-jaxfne"
+    sk.mkdir(parents=True)
+    (sk / "SKILL.md").write_text(
+        "---\nname: fixation-boat-jaxfne\n"
+        "description: Valid description string long enough to satisfy the trigger threshold.\n---\nBody.\n"
+    )
+    req_errs = v.validate_skills(
+        partial_dir, required_skills=("fixation-boat-jaxfne", "missing-skill")
+    )
+    assert any("required project skill missing: missing-skill" in e for e in req_errs), req_errs
+
+
 def test_environment_failure_classifier():
     from jomission.harness.envfail import classify
 

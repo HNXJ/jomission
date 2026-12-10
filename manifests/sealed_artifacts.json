@@ -2959,6 +2959,21 @@
    "path": "results/fixation_boat/stage1_projection_and_reserve_audit_2025.json",
    "blob": "a3bad29753708d86d5946d6be6d6fc4bf4c21c7a",
    "sealed_in": "02aea2e"
+  },
+  {
+   "path": "results/fixation_boat/stage1_lagged_reserve_audit_2025.json",
+   "blob": "24a6e7bc537f8a2ee1824855b191289fea6d4f15",
+   "sealed_in": "610be62"
+  },
+  {
+   "path": "results/fixation_boat/stage1_l2_deficit_and_raw_variance_2025.json",
+   "blob": "5900afe10cd1a4918599d073aaa466545d0a4850",
+   "sealed_in": "610be62"
+  },
+  {
+   "path": "results/omission_theory/omission_math_spec_verification.json",
+   "blob": "2e659ec08dd675aacf63b7bd9a2899c058f2aa49",
+   "sealed_in": "610be62"
   }
  ]
 }

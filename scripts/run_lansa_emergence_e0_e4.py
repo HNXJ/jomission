@@ -24,8 +24,25 @@ from jaxfne import emitters_adex as ea  # noqa: E402
 from jomission.laminar import emergence_adex as em  # noqa: E402
 
 OUT_DIR = ROOT / "results" / "lansa_emergence"
-OUT_JSON = OUT_DIR / "emergence_e0_e4_summary.json"
-OUT_FIG = OUT_DIR / "fig_emergence_e0_e4_overview.png"
+OUT_JSON = OUT_DIR / "emergence_e0_e4_v2_summary.json"
+OUT_FIG = OUT_DIR / "fig_emergence_e0_e4_v2_overview.png"
+
+
+def safe_grad_clip(grad: np.ndarray, max_norm: float = 0.5) -> tuple[np.ndarray, float, bool]:
+    """Compute overflow-safe L2 norm in float64 and clip without float32 squaring overflow."""
+    g64 = np.asarray(grad, dtype=np.float64)
+    all_finite = bool(np.all(np.isfinite(g64)))
+    if not all_finite:
+        return np.zeros_like(g64), float("inf"), False
+    g_max = float(np.max(np.abs(g64)))
+    if g_max == 0.0:
+        return g64, 0.0, True
+    g_unit = g64 / g_max
+    g_norm = g_max * float(np.linalg.norm(g_unit))
+    if g_norm > max_norm:
+        g_clipped = g_unit * (max_norm / max(float(np.linalg.norm(g_unit)), 1e-12))
+        return g_clipped, g_norm, True
+    return g64, g_norm, True
 
 
 def _assert_runtime_provenance() -> None:
@@ -42,8 +59,8 @@ def _train_bptt(
     dt_ms: float = 0.2,
     train_s: float = 1.0,
     discard_s: float = 0.2,
-    lr_start: float = 0.02,
-    lr_end: float = 0.004,
+    lr_start: float = 0.008,
+    lr_end: float = 0.001,
     train_seed: int = 1,
 ) -> tuple[np.ndarray, dict]:
     """Optimize block weight multipliers via BPTT on strictly non-oscillatory physiological loss."""
@@ -93,30 +110,68 @@ def _train_bptt(
     m = jnp.zeros_like(log_m)
     v = jnp.zeros_like(log_m)
 
-    best_loss = float("inf")
-    best_log_m = np.zeros_like(np.asarray(log_m))
+    val_seed = 999
+    (init_val_lv, _), _ = vg(log_m, val_seed)
+    init_val_loss = float(init_val_lv)
+    best_loss = init_val_loss
+    best_log_m = np.asarray(log_m).copy()
     history: list[dict] = []
+    all_grads_finite = True
 
     for ep in range(1, n_epochs + 1):
         (loss_val, aux), grad = vg(log_m, ep)
-        g_norm = jnp.linalg.norm(grad)
-        grad = jnp.where(g_norm > 0.5, grad * (0.5 / jnp.maximum(g_norm, 1e-8)), grad)
-        m = 0.9 * m + 0.1 * grad
-        v = 0.999 * v + 0.001 * (grad ** 2)
+        lv = float(loss_val)
+
+        g_clipped, g_norm_safe, g_finite = safe_grad_clip(np.asarray(grad), max_norm=0.5)
+        all_grads_finite = all_grads_finite and g_finite
+        grad_j = jnp.asarray(g_clipped, dtype=jnp.float32)
+
+        m = 0.9 * m + 0.1 * grad_j
+        v = 0.999 * v + 0.001 * (grad_j ** 2)
         m_hat = m / (1.0 - 0.9 ** ep)
         v_hat = v / (1.0 - 0.999 ** ep)
         frac = float(ep - 1) / float(max(1, n_epochs - 1))
         lr_ep = lr_end + 0.5 * (lr_start - lr_end) * (1.0 + np.cos(np.pi * frac))
-        log_m = jnp.clip(log_m - lr_ep * m_hat / (jnp.sqrt(v_hat) + 1e-8), -2.2, 2.2)
+        log_m_next = jnp.clip(log_m - lr_ep * m_hat / (jnp.sqrt(v_hat) + 1e-8), -2.2, 2.2)
+        delta_lm = float(np.linalg.norm(np.asarray(log_m_next) - np.asarray(log_m)))
+        log_m = log_m_next
 
-        lv = float(loss_val)
-        history.append({"epoch": ep, "loss": lv, "l_rate": float(aux["l_rate"])})
-        if np.isfinite(lv) and lv < best_loss:
-            best_loss = lv
-            best_log_m = np.asarray(log_m).copy()
+        # Common-random-numbers validation check every 5 epochs and at final epoch
+        if ep % 5 == 0 or ep == n_epochs:
+            (vlv, _), _ = vg(log_m, val_seed)
+            vlv_f = float(vlv)
+            if np.isfinite(vlv_f) and vlv_f < best_loss:
+                best_loss = vlv_f
+                best_log_m = np.asarray(log_m).copy()
+
+        history.append({
+            "epoch": ep,
+            "loss": lv,
+            "l_rate": float(aux["l_rate"]),
+            "g_norm_safe": g_norm_safe,
+            "all_finite": g_finite,
+            "delta_log_m_norm": delta_lm,
+        })
+
+    (final_lv, _), _ = vg(log_m, val_seed)
+    final_loss = float(final_lv)
+    total_delta = float(np.linalg.norm(best_log_m))
+    if not all_grads_finite:
+        raise RuntimeError(f"BPTT produced nonfinite gradients (history={history[:3]})")
+    if total_delta <= 0.0:
+        raise RuntimeError(f"BPTT produced zero weight update (total_delta={total_delta})")
+    if not (best_loss < init_val_loss):
+        raise RuntimeError(f"BPTT failed to reduce loss: best={best_loss:.4f} vs init={init_val_loss:.4f}")
 
     w_best = np.clip(spec["edge_weight_nS"] * np.exp(best_log_m[spec["edge_block"]]), 0.05, 50.0)
-    return w_best.astype(np.float32), {"best_loss": best_loss, "init_loss": history[0]["loss"], "final_loss": history[-1]["loss"]}
+    return w_best.astype(np.float32), {
+        "best_loss": best_loss,
+        "init_loss": init_val_loss,
+        "final_loss": final_loss,
+        "all_grads_finite": all_grads_finite,
+        "total_delta_log_m_norm": total_delta,
+        "epoch_history": history,
+    }
 
 
 def _train_hdp(
@@ -170,6 +225,7 @@ def _train_hdp(
 def _aggregate_seed_evals(evals: list[dict]) -> dict:
     keys_sl = ("r_ab", "r_gm_40_100", "r_gm_50_150", "sup_gamma_adv", "deep_ab_adv")
     pop_names = list(evals[0]["pop_rates_hz"].keys())
+    l4_abs_keys = list(evals[0]["l4_absolute_spectra"].keys())
     out = {
         "n_seeds": len(evals),
         "mean_abs_log_rate_err": float(np.mean([e["mean_abs_log_rate_err"] for e in evals])),
@@ -177,6 +233,8 @@ def _aggregate_seed_evals(evals: list[dict]) -> dict:
         "pop_rates_hz_mean": {p: float(np.mean([e["pop_rates_hz"][p] for e in evals])) for p in pop_names},
         "neuronal_sl_mean": {k: float(np.mean([e["neuronal_sl"][k] for e in evals])) for k in keys_sl},
         "neuronal_sl_sd": {k: float(np.std([e["neuronal_sl"][k] for e in evals], ddof=1) if len(evals) > 1 else 0.0) for k in keys_sl},
+        "l4_absolute_spectra_mean": {k: float(np.mean([e["l4_absolute_spectra"][k] for e in evals])) for k in l4_abs_keys},
+        "l4_absolute_spectra_sd": {k: float(np.std([e["l4_absolute_spectra"][k] for e in evals], ddof=1) if len(evals) > 1 else 0.0) for k in l4_abs_keys},
         "sl_norm_3xf_mean": np.mean(np.stack([np.asarray(e["neuronal_sl"]["sl_norm_3xf"]) for e in evals], axis=0), axis=0).tolist(),
         "freqs_hz": evals[0]["neuronal_sl"]["freqs_hz"],
         "synaptic_proxy_rws_mean": {
@@ -184,6 +242,14 @@ def _aggregate_seed_evals(evals: list[dict]) -> dict:
             for k in ("r_ab", "r_gm_40_100", "r_gm_50_150")
         },
         "physical_lfp_mean": {},
+        "per_seed": {
+            "mean_abs_log_rate_err": [float(e["mean_abs_log_rate_err"]) for e in evals],
+            "sync_frac": [float(e["sync_frac"]) for e in evals],
+            "neuronal_sl": [{k: float(e["neuronal_sl"][k]) for k in keys_sl} for e in evals],
+            "l4_absolute_spectra": [e["l4_absolute_spectra"] for e in evals],
+            "synaptic_proxy_rws": [e["synaptic_proxy_rws"] for e in evals],
+            "physical_lfp": [e["physical_lfp"] for e in evals],
+        },
     }
     for rname in ("unipolar_inf", "ref_guide_tube_200um", "ref_pia_0um"):
         out["physical_lfp_mean"][rname] = {
@@ -301,6 +367,7 @@ def main() -> None:
         configs = [c for c in configs if c[0] in wanted]
 
     arms_out: dict[str, dict] = {}
+    dt_0p1_evals: dict[str, list[dict]] = {}
     for arm_name, inc_vip, method, n_tot in configs:
         base_list, held_list = [], []
         pert_lists: dict[str, list[dict]] = {}
@@ -322,14 +389,17 @@ def main() -> None:
             base_list.append(base_eval)
             held_list.append(held_eval)
 
+            if arm_name in ("E2", "E4"):
+                dt_0p1_evals.setdefault(arm_name, []).append(
+                    em.evaluate_blind_spectra_and_lfp(spec, w_trained, dt_ms=0.1, duration_s=eval_dur_s, eval_seed=900 + s)
+                )
+
             if method != "none":
-                tau_orig = list(spec["receptor_tau_ms"])
-                tau_swap = tuple([tau_orig[0], tau_orig[2], tau_orig[1]] + tau_orig[3:])
                 perts = {
                     "pv_silence": em.evaluate_blind_spectra_and_lfp(spec, w_trained, duration_s=eval_dur_s, eval_seed=900 + s, silenced_ctype="PV"),
                     "sst_silence": em.evaluate_blind_spectra_and_lfp(spec, w_trained, duration_s=eval_dur_s, eval_seed=900 + s, silenced_ctype="SST"),
                     "l4_isolate": em.evaluate_blind_spectra_and_lfp(spec, w_trained, duration_s=eval_dur_s, eval_seed=900 + s, isolate_layer="M"),
-                    "l4_kinetic_swap": em.evaluate_blind_spectra_and_lfp(spec, w_trained, duration_s=eval_dur_s, eval_seed=900 + s, tau_override_ms=tau_swap),
+                    "l4_kinetic_swap": em.evaluate_blind_spectra_and_lfp(spec, w_trained, duration_s=eval_dur_s, eval_seed=900 + s, l4_kinetic_swap=True),
                 }
                 if inc_vip:
                     perts["vip_silence"] = em.evaluate_blind_spectra_and_lfp(spec, w_trained, duration_s=eval_dur_s, eval_seed=900 + s, silenced_ctype="VIP")
@@ -354,12 +424,13 @@ def main() -> None:
         )
 
     summary = {
-        "schema": "jomission.lansa_emergence.e0_e4.v1",
+        "schema": "jomission.lansa_emergence.e0_e4.v2",
         "smoke": args.smoke,
         "protocol": "docs/laminar_motif/PROTOCOL_EMERGENCE_SPECTRUM_BLIND_2026-12-10.md",
         "backend": jax.default_backend(),
         "wall_s": float(time.perf_counter() - t0),
         "arms": arms_out,
+        "dt_0p1_check": {k: _aggregate_seed_evals(v) for k, v in dt_0p1_evals.items()},
     }
     OUT_JSON.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     _make_overview_figure(summary)

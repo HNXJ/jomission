@@ -33,8 +33,8 @@ from jaxfne import emitters_adex as ea  # noqa: E402
 from jomission.laminar import emergence_adex as em  # noqa: E402
 
 OUT_DIR = ROOT / "results" / "lansa_divergence"
-OUT_JSON = OUT_DIR / "proxy_lfp_divergence_and_raglio_summary.json"
-OUT_FIG = OUT_DIR / "fig_proxy_lfp_divergence_and_raglio.png"
+OUT_JSON = OUT_DIR / "proxy_lfp_divergence_and_raglio_v2_summary.json"
+OUT_FIG = OUT_DIR / "fig_proxy_lfp_divergence_and_raglio_v2.png"
 
 FREQS = sc.F.astype(np.float64)
 B_AB = (FREQS >= 10.0) & (FREQS <= 30.0)
@@ -68,6 +68,22 @@ def _score_kernel_S(S_mean: np.ndarray, K: np.ndarray) -> tuple[float, float, fl
         rgm40 = _pearson(R[:, B_GM40].mean(axis=1), tgt_g4)
         rgm50 = _pearson(R[:, B_GM50].mean(axis=1), tgt_g5)
     return rab, rgm40, rgm50
+
+
+def _seed_stats_10(vals: list[float], rng: np.random.Generator) -> dict:
+    arr = np.asarray(vals, dtype=np.float64)
+    n = arr.size
+    boot = np.mean(arr[rng.integers(0, n, size=(2000, n))], axis=1)
+    q25, q75 = np.percentile(arr, [25.0, 75.0])
+    ci_lo, ci_hi = np.percentile(boot, [2.5, 97.5])
+    return {
+        "values": [float(v) for v in arr],
+        "mean": float(np.mean(arr)),
+        "sd": float(np.std(arr, ddof=1) if n > 1 else 0.0),
+        "median": float(np.median(arr)),
+        "iqr": float(q75 - q25),
+        "ci95_boot": [float(ci_lo), float(ci_hi)],
+    }
 
 
 def run_part_b1_7rung_ladder() -> dict:
@@ -224,15 +240,21 @@ def run_part_b1_7rung_ladder() -> dict:
     if rung0_err >= 1e-12:
         raise RuntimeError(f"Rung 0 parity failed: {r0_ab} vs {sealed_ab} (err={rung0_err:.3e})")
 
+    boot_rng = np.random.default_rng(20261210)
     rungs_summary = {
         rn: {
             "r_ab": float(np.mean([x[0] for x in vals])),
             "r_gm_40_100": float(np.mean([x[1] for x in vals])),
             "r_gm_50_150": float(np.mean([x[2] for x in vals])),
+            "r_ab_stats": _seed_stats_10([x[0] for x in vals], boot_rng),
+            "r_gm_40_100_stats": _seed_stats_10([x[1] for x in vals], boot_rng),
+            "r_gm_50_150_stats": _seed_stats_10([x[2] for x in vals], boot_rng),
         }
         for rn, vals in acc.items()
     }
     return {
+        "n_seeds": len(s2_runs),
+        "gt200_reference_um": -200.0,
         "parity_rung0_err": rung0_err,
         "coherence_algebraic_max_err": max_coh_alg_err,
         "rungs": rungs_summary,
@@ -295,10 +317,20 @@ def _simulate_adex_with_currents(
         I_syn_dyn = jnp.sum(g * (rev_j[None, :] - V[:, None]), axis=1)
         I_syn_fix = jnp.sum(g * (rev_j[None, :] - (-65.0)), axis=1)
         I_leak = params.gL_nS * (params.EL_mV - V)
+        is_lif = params.Delta_mV == 0.0
+        safe_delta = jnp.where(is_lif, jnp.ones_like(params.Delta_mV), params.Delta_mV)
+        arg_exp = jnp.minimum((V - params.VT_mV) / safe_delta, 20.0)
+        I_exp = jnp.where(is_lif, jnp.zeros_like(arg_exp), params.gL_nS * params.Delta_mV * jnp.exp(arg_exp))
         I_adapt = -w
 
         (V_new, w_new, ref_new), spk = ea.adex_step((V, w, ref), I_syn_dyn, params, dt_ms)
         I_cap = params.C_pF * (V_new - V) / dt_ms  # capacitive displacement current
+
+        # Exact discrete KCL check on active non-spiking steps (I_m === 0 in 1-comp AdEx)
+        active_non_spk = (ref <= 0) & (~spk)
+        kcl_rhs = I_leak + I_exp + I_adapt + I_syn_dyn
+        kcl_err_step = jnp.max(jnp.where(active_non_spk, jnp.abs(I_cap - kcl_rhs), 0.0))
+        spk_reset_imp_step = jnp.sum(jnp.where(spk, jnp.abs(I_cap - kcl_rhs), 0.0)) / jnp.maximum(jnp.sum(spk.astype(dtype)), 1.0)
 
         ring = ring.at[t % L].set(spk)
         extc = jax.random.poisson(ks, lam_f, shape=(targets_j.shape[0],)).astype(jnp.int32)
@@ -310,9 +342,9 @@ def _simulate_adex_with_currents(
         syn_dyn_3 = layer_masks @ I_syn_dyn
         leak_3 = layer_masks @ I_leak
         adapt_3 = layer_masks @ I_adapt
-        cap_3 = layer_masks @ I_cap
-        obs = jnp.stack([spk_3, syn_fix_3, syn_dyn_3, leak_3, adapt_3, cap_3], axis=0)  # [6, 3]
-        return (V_new, w_new, ref_new, g, ring, ering, t + 1, rkey), obs
+        exp_3 = layer_masks @ I_exp
+        obs = jnp.stack([spk_3, syn_fix_3, syn_dyn_3, leak_3, adapt_3, exp_3], axis=0)  # [6, 3]
+        return (V_new, w_new, ref_new, g, ring, ering, t + 1, rkey), (obs, kcl_err_step, spk_reset_imp_step)
 
     carry0 = (
         jnp.asarray(params.EL_mV, dtype),
@@ -327,14 +359,14 @@ def _simulate_adex_with_currents(
 
     @jax.jit
     def _run_sim(c0):
-        _, ys = jax.lax.scan(_step, c0, None, length=n_bins * bin_steps)
+        _, (ys, kcl_errs, reset_imps) = jax.lax.scan(_step, c0, None, length=n_bins * bin_steps)
         # Bin to 2 ms: sum spikes, mean currents
         ys_b = ys.reshape(n_bins, bin_steps, 6, 3)
         spk_2ms = ys_b[:, :, 0, :].sum(axis=1) / 0.002  # Hz summed
         cur_2ms = ys_b[:, :, 1:, :].mean(axis=1)         # [n_bins, 5, 3]
-        return spk_2ms, cur_2ms
+        return spk_2ms, cur_2ms, jnp.max(kcl_errs), jnp.mean(reset_imps)
 
-    spk_2ms, cur_2ms = _run_sim(carry0)
+    spk_2ms, cur_2ms, max_kcl_err, mean_reset_imp = _run_sim(carry0)
     spk_np = np.asarray(spk_2ms)[discard_bins:]
     cur_np = np.asarray(cur_2ms)[discard_bins:]
     return {
@@ -343,57 +375,145 @@ def _simulate_adex_with_currents(
         "syn_dyn_3": cur_np[:, 1],  # [T, 3]
         "leak_3": cur_np[:, 2],     # [T, 3]
         "adapt_3": cur_np[:, 3],    # [T, 3]
-        "cap_3": cur_np[:, 4],      # [T, 3]
+        "exp_3": cur_np[:, 4],      # [T, 3]
+        "max_active_nonspiking_kcl_err_pA": float(max_kcl_err),
+        "mean_spike_reset_impulse_pA": float(mean_reset_imp),
     }
+
+
+def _block_avg_5ms(arr: np.ndarray) -> np.ndarray:
+    """Anti-aliased 2 ms -> 5 ms block average (repeat to 1 ms, average 5 consecutive 1 ms bins)."""
+    up = np.repeat(arr, 2, axis=0)
+    n5 = (up.shape[0] // 5) * 5
+    return up[:n5].reshape((n5 // 5, 5) + up.shape[1:]).mean(axis=1)
 
 
 def _raglio_fir_eval(
     X_list: list[np.ndarray],
     y_target: np.ndarray,
     *,
-    downsample_steps: int = 2,
-    n_lags: int = 75,
-) -> dict[str, float]:
-    """Causal FIR prediction (Raglio et al. 2026): train first 60%, gap >= n_lags, test final segment."""
-    # Downsample 2ms -> 4ms so 75 lags covers exactly 300 ms causal history
-    X = np.concatenate([x[::downsample_steps] for x in X_list], axis=1)  # [T, F_feat]
-    y = y_target[::downsample_steps]  # [T]
-    X = (X - X.mean(axis=0, keepdims=True)) / np.maximum(X.std(axis=0, keepdims=True), 1e-8)
-    y = (y - y.mean()) / max(float(y.std()), 1e-8)
+    n_lags: int = 60,
+    include_lag0: bool = True,
+    already_5ms: bool = False,
+    ridge_mults: tuple[float, ...] = (1e-2, 1e-1, 1.0, 10.0, 100.0, 1e3, 1e4),
+) -> tuple[dict[str, float], np.ndarray]:
+    """Qualified causal FIR: 5 ms anti-aliased bins, train-only z-score, 4-fold blocked ridge CV, untouched test."""
+    if already_5ms:
+        X = np.concatenate(X_list, axis=1)
+        y = np.asarray(y_target, dtype=np.float64)
+    else:
+        X = np.concatenate([_block_avg_5ms(x) for x in X_list], axis=1)
+        y = _block_avg_5ms(y_target[:, None])[:, 0]
 
     T = y.shape[0]
     n_feat = X.shape[1]
     t_tr_end = int(0.60 * T)
     t_te_start = t_tr_end + n_lags + 2
 
+    # Train-only z-scoring (zero test leakage)
+    x_mu = X[:t_tr_end].mean(axis=0, keepdims=True)
+    x_sd = np.maximum(X[:t_tr_end].std(axis=0, keepdims=True), 1e-8)
+    y_mu = float(y[:t_tr_end].mean())
+    y_sd = max(float(y[:t_tr_end].std()), 1e-8)
+    X = (X - x_mu) / x_sd
+    y = (y - y_mu) / y_sd
+
     def _design(t0: int, t1: int) -> tuple[np.ndarray, np.ndarray]:
-        rows = []
+        rows, tgts = [], []
         for t in range(t0, t1):
-            # Lags k = 0..n_lags-1 predicting y[t+1]
             rows.append(X[t - n_lags + 1 : t + 1][::-1].reshape(-1))
-        return np.stack(rows, axis=0), y[t0 + 1 : t1 + 1]
+            tgts.append(y[t] if include_lag0 else y[t + 1])
+        return np.stack(rows, axis=0), np.asarray(tgts, dtype=np.float64)
 
     X_tr, y_tr = _design(n_lags, t_tr_end)
     X_te, y_te = _design(t_te_start, T - 1)
+    n_tr, p_dim = X_tr.shape
 
-    # Ridge-regularized pseudoinverse
-    lam = 1e-2 * float(X_tr.shape[0])
-    A = X_tr.T @ X_tr + lam * np.eye(X_tr.shape[1])
-    w = np.linalg.solve(A, X_tr.T @ y_tr)
+    # Temporally blocked 4-fold CV with n_lags+2 guard gap around each validation block
+    n_folds = 4
+    fold_len = n_tr // n_folds
+    gap = n_lags + 2
+    best_mult = ridge_mults[0]
+    best_cv_r2 = -1e18
+    eye_p = np.eye(p_dim, dtype=np.float64)
+    for mult in ridge_mults:
+        fold_r2s = []
+        for fi in range(n_folds):
+            v0 = fi * fold_len
+            v1 = (fi + 1) * fold_len if fi < n_folds - 1 else n_tr
+            mask_tr = np.ones(n_tr, dtype=bool)
+            mask_tr[max(0, v0 - gap) : min(n_tr, v1 + gap)] = False
+            Xf_tr, yf_tr = X_tr[mask_tr], y_tr[mask_tr]
+            Xf_va, yf_va = X_tr[v0:v1], y_tr[v0:v1]
+            lam = mult * float(Xf_tr.shape[0])
+            wf = np.linalg.solve(Xf_tr.T @ Xf_tr + lam * eye_p, Xf_tr.T @ yf_tr)
+            yp_v = Xf_va @ wf
+            ss_r = float(np.sum((yf_va - yp_v) ** 2))
+            ss_t = max(float(np.sum((yf_va - np.mean(yf_va)) ** 2)), 1e-12)
+            fold_r2s.append(1.0 - ss_r / ss_t)
+        mean_cv = float(np.mean(fold_r2s))
+        if mean_cv > best_cv_r2:
+            best_cv_r2 = mean_cv
+            best_mult = float(mult)
+
+    lam = best_mult * float(n_tr)
+    w = np.linalg.solve(X_tr.T @ X_tr + lam * eye_p, X_tr.T @ y_tr)
     y_pred = X_te @ w
 
     rho = _pearson(y_te, y_pred)
     ss_res = float(np.sum((y_te - y_pred) ** 2))
-    ss_tot = float(np.sum((y_te - np.mean(y_te)) ** 2))
-    r2 = 1.0 - ss_res / max(ss_tot, 1e-12)
+    ss_tot = max(float(np.sum((y_te - np.mean(y_te)) ** 2)), 1e-12)
+    r2 = 1.0 - ss_res / ss_tot
 
-    # Fast (0-30 ms -> lags 0..7) vs Slow (30-300 ms -> lags 8..74) kernel energy share
+    # Fast (0-30 ms -> lags 0..5 at 5ms) vs Slow (30-300 ms -> lags 6..59) kernel energy share
     w_lag = w.reshape(n_lags, n_feat)
     e_lag = np.sum(w_lag ** 2, axis=1)
     e_tot = max(float(np.sum(e_lag)), 1e-12)
-    fast_share = float(np.sum(e_lag[:8]) / e_tot)
-    slow_share = float(np.sum(e_lag[8:]) / e_tot)
-    return {"rho_test": rho, "r2_test": r2, "fast_0_30ms_share": fast_share, "slow_30_300ms_share": slow_share}
+    fast_share = float(np.sum(e_lag[:6]) / e_tot)
+    slow_share = float(np.sum(e_lag[6:]) / e_tot)
+    return {
+        "n_tr": int(n_tr),
+        "p_dim": int(p_dim),
+        "best_ridge_mult": best_mult,
+        "cv_r2": best_cv_r2,
+        "rho_test": rho,
+        "r2_test": r2,
+        "fast_0_30ms_share": fast_share,
+        "slow_30_300ms_share": slow_share,
+    }, w
+
+
+def _run_synthetic_positive_control() -> dict:
+    """Synthetic positive control: 3 AR(1) channels at 5 ms, known fast (15 ms) + slow (120 ms) kernel."""
+    rng = np.random.default_rng(20261210)
+    T_5ms = 4000  # 20.0 s at 5 ms
+    n_lags = 60   # 300 ms
+    X = np.zeros((T_5ms, 3), dtype=np.float64)
+    for t in range(1, T_5ms):
+        X[t] = 0.72 * X[t - 1] + rng.normal(0.0, 1.0, size=3)
+    lags_ms = np.arange(n_lags, dtype=np.float64) * 5.0
+    w_true = np.zeros((n_lags, 3), dtype=np.float64)
+    w_true[:, 0] = 0.8 * np.exp(-lags_ms / 15.0)
+    w_true[:, 1] = -0.6 * np.exp(-lags_ms / 120.0)
+    w_true[:, 2] = 0.35 * np.exp(-lags_ms / 40.0)
+    w_flat = w_true.reshape(-1)
+    e_true = np.sum(w_true ** 2, axis=1)
+    true_fast = float(np.sum(e_true[:6]) / np.sum(e_true))
+    true_slow = float(np.sum(e_true[6:]) / np.sum(e_true))
+
+    y_clean = np.zeros(T_5ms, dtype=np.float64)
+    for t in range(n_lags, T_5ms):
+        y_clean[t] = float(X[t - n_lags + 1 : t + 1][::-1].reshape(-1) @ w_flat)
+    sig_std = float(np.std(y_clean[n_lags:]))
+
+    out = {"true_fast_0_30ms_share": true_fast, "true_slow_30_300ms_share": true_slow}
+    for snr in (10.0, 2.0):
+        y_obs = y_clean + rng.normal(0.0, sig_std / np.sqrt(snr), size=T_5ms)
+        res, w_est = _raglio_fir_eval([X], y_obs, n_lags=n_lags, include_lag0=True, already_5ms=True)
+        cos_sim = float(np.dot(w_est, w_flat) / (np.linalg.norm(w_est) * np.linalg.norm(w_flat)))
+        res["kernel_cosine_sim"] = cos_sim
+        out[f"snr_{int(snr)}"] = res
+    return out
 
 
 def run_part_b2_currents_and_raglio() -> dict:
@@ -405,10 +525,10 @@ def run_part_b2_currents_and_raglio() -> dict:
 
     z_layers = np.array([-0.40, 0.00, 0.30])
     K_rws = np.exp(-((proto_depths[:, None] - z_layers[None, :]) ** 2) / (2.0 * 0.15 ** 2))
-    K_unip = np.zeros((21, 3), dtype=float)
-    for li, zl in enumerate(z_layers):
-        K_unip[:, li] = -1.0 / np.sqrt((proto_depths - zl) ** 2 + 0.10 ** 2) + 1.0 / np.sqrt((proto_depths - (zl - 0.15)) ** 2 + 0.10 ** 2)
-    K_gt200 = K_unip - K_unip[4:5, :]
+    assert abs(float(proto_depths[0]) - (-0.60)) < 1e-12
+    K_unip = em.dipole_kernel_at(proto_depths, z_layers, r0_mm=0.10, apical_offset_mm=0.15)
+    K_ref_gt200 = em.dipole_kernel_at(np.array([-0.80]), z_layers, r0_mm=0.10, apical_offset_mm=0.15)
+    K_gt200 = K_unip - K_ref_gt200
 
     def _score_21_signal(sig_3xt: np.ndarray, K_21x3: np.ndarray) -> tuple[float, float, np.ndarray]:
         phi = K_21x3 @ sig_3xt.T
@@ -421,19 +541,22 @@ def run_part_b2_currents_and_raglio() -> dict:
         rgm = _pearson(pn[:, (fe >= 40.0) & (fe <= 100.0)].mean(axis=1), pr[:, (fe >= 40.0) & (fe <= 100.0)].mean(axis=1))
         return rab, rgm, phi[10]  # L4 center contact time series
 
+    synth_ctrl = _run_synthetic_positive_control()
     rule_name = em.register_homeostatic_ei_hdp_rule()
-    comp_keys = ("syn_fix", "syn_dyn", "syn_plus_leak", "syn_plus_adapt", "all_transmembrane")
+    comp_keys = ("syn_fix", "syn_dyn", "syn_plus_leak", "syn_plus_adapt", "syn_plus_exp")
     frozen_acc: dict[str, list[tuple[float, float]]] = {k: [] for k in comp_keys}
     abl_acc: list[tuple[float, float]] = []
+    kcl_errs: list[float] = []
+    reset_imps: list[float] = []
     raglio_acc: dict[str, dict[str, list[dict]]] = {
-        "base_rws": {p: [] for p in ("rates_only", "rates_plus_syn", "rates_plus_adapt", "rates_plus_all")},
-        "base_lfp": {p: [] for p in ("rates_only", "rates_plus_syn", "rates_plus_adapt", "rates_plus_all")},
-        "elev_lfp": {p: [] for p in ("rates_only", "rates_plus_syn", "rates_plus_adapt", "rates_plus_all")},
+        f"{tgt}_{lag}": {p: [] for p in ("rates_only", "rates_plus_syn", "rates_plus_adapt")}
+        for tgt in ("base_rws", "base_syn_lfp", "base_syn_adapt_lfp", "elev_syn_lfp")
+        for lag in ("k0", "k1")
     }
 
     for s in (1, 2, 3):
         spec = em.build_independent_column_spec(include_vip=False, n_total=1200, seed=100 * s)
-        # Brief HDP equilibration (3x3s) to operate in physiological rate regime
+        # Brief HDP equilibration (4x3s) to operate in physiological rate regime
         delays = np.full(spec["edge_pre"].size, int(round(em.DELAY_MS / 0.2)), dtype=np.int32)
         is_inh = spec["block_is_inh"][spec["edge_block"]].astype(np.float32)
         w_curr = spec["edge_weight_nS"].copy()
@@ -452,63 +575,82 @@ def run_part_b2_currents_and_raglio() -> dict:
             )
             w_curr = np.asarray(h_out["w_final_nS"], dtype=np.float32)
 
-        sim_base = _simulate_adex_with_currents(spec, w_curr, seed=800 + s, drive_scale=1.0, ablate_adapt=False)
-        sim_elev = _simulate_adex_with_currents(spec, w_curr, seed=850 + s, drive_scale=1.5, ablate_adapt=False)
-        sim_noab = _simulate_adex_with_currents(spec, w_curr, seed=800 + s, drive_scale=1.0, ablate_adapt=True)
+        # 24.0 s (2.0 s discard -> 22.0 s = 4400 bins at 5 ms) for qualified Raglio FIR
+        sim_base = _simulate_adex_with_currents(spec, w_curr, duration_s=24.0, discard_s=2.0, seed=800 + s, drive_scale=1.0, ablate_adapt=False)
+        sim_elev = _simulate_adex_with_currents(spec, w_curr, duration_s=24.0, discard_s=2.0, seed=850 + s, drive_scale=1.5, ablate_adapt=False)
+        sim_noab = _simulate_adex_with_currents(spec, w_curr, duration_s=8.0, discard_s=2.0, seed=800 + s, drive_scale=1.0, ablate_adapt=True)
 
-        # Frozen-activity current replay on gt200 LFP kernel
+        kcl_errs.append(sim_base["max_active_nonspiking_kcl_err_pA"])
+        reset_imps.append(sim_base["mean_spike_reset_impulse_pA"])
+
+        # Sub-component current proxies on repaired gt200 (z=-0.80 mm) -- NO spike-reset all_transmembrane
         comps = {
             "syn_fix": sim_base["syn_fix_3"],
             "syn_dyn": sim_base["syn_dyn_3"],
             "syn_plus_leak": sim_base["syn_dyn_3"] + sim_base["leak_3"],
             "syn_plus_adapt": sim_base["syn_dyn_3"] + sim_base["adapt_3"],
-            "all_transmembrane": sim_base["syn_dyn_3"] + sim_base["leak_3"] + sim_base["adapt_3"] - sim_base["cap_3"],
+            "syn_plus_exp": sim_base["syn_dyn_3"] + sim_base["exp_3"],
         }
         for ck, sig in comps.items():
-            rab, rgm, _ = _score_kernel_S(sig, K_gt200) if False else _score_21_signal(sig, K_gt200)
+            rab, rgm, _ = _score_21_signal(sig, K_gt200)
             frozen_acc[ck].append((rab, rgm))
 
         rab_na, rgm_na, _ = _score_21_signal(sim_noab["syn_dyn_3"], K_gt200)
         abl_acc.append((rab_na, rgm_na))
 
-        # Raglio causal FIR targets (center contact L4)
+        # Raglio causal FIR targets (center contact L4, excluding spike-reset artifact)
         _, _, y_base_rws = _score_21_signal(sim_base["syn_fix_3"], K_rws)
-        _, _, y_base_lfp = _score_21_signal(comps["all_transmembrane"], K_gt200)
-        elev_all = sim_elev["syn_dyn_3"] + sim_elev["leak_3"] + sim_elev["adapt_3"] - sim_elev["cap_3"]
-        _, _, y_elev_lfp = _score_21_signal(elev_all, K_gt200)
+        _, _, y_base_syn_lfp = _score_21_signal(sim_base["syn_dyn_3"], K_gt200)
+        _, _, y_base_sa_lfp = _score_21_signal(sim_base["syn_dyn_3"] + sim_base["adapt_3"], K_gt200)
+        _, _, y_elev_syn_lfp = _score_21_signal(sim_elev["syn_dyn_3"], K_gt200)
 
-        for cond_key, sim_d, y_t in (
+        for tgt_key, sim_d, y_t in (
             ("base_rws", sim_base, y_base_rws),
-            ("base_lfp", sim_base, y_base_lfp),
-            ("elev_lfp", sim_elev, y_elev_lfp),
+            ("base_syn_lfp", sim_base, y_base_syn_lfp),
+            ("base_syn_adapt_lfp", sim_base, y_base_sa_lfp),
+            ("elev_syn_lfp", sim_elev, y_elev_syn_lfp),
         ):
             preds = {
                 "rates_only": [sim_d["rates_3"]],
                 "rates_plus_syn": [sim_d["rates_3"], sim_d["syn_dyn_3"]],
                 "rates_plus_adapt": [sim_d["rates_3"], sim_d["adapt_3"]],
-                "rates_plus_all": [sim_d["rates_3"], sim_d["syn_dyn_3"], sim_d["adapt_3"], sim_d["leak_3"], sim_d["cap_3"]],
             }
-            for pk, xlist in preds.items():
-                raglio_acc[cond_key][pk].append(_raglio_fir_eval(xlist, y_t))
+            for inc0, lag_lbl in ((True, "k0"), (False, "k1")):
+                for pk, xlist in preds.items():
+                    r_eval, _ = _raglio_fir_eval(xlist, y_t, n_lags=60, include_lag0=inc0)
+                    raglio_acc[f"{tgt_key}_{lag_lbl}"][pk].append(r_eval)
 
     return {
         "n_seeds": 3,
+        "gt200_reference_mm": -0.80,
+        "kcl_accounting": {
+            "max_active_nonspiking_kcl_err_pA": float(np.max(kcl_errs)),
+            "per_seed_kcl_err_pA": kcl_errs,
+            "mean_spike_reset_impulse_pA": float(np.mean(reset_imps)),
+            "all_transmembrane_withdrawn": True,
+            "reason": "1-compartment AdEx satisfies I_m === 0 on non-spiking steps; V_thr->V_reset creates ~25,000 pA reset impulses (a firing-rate Dirac proxy).",
+        },
         "frozen_current_replay_gt200": {
             ck: {
                 "r_ab": float(np.mean([x[0] for x in vals])),
                 "r_gm_40_100": float(np.mean([x[1] for x in vals])),
+                "per_seed_r_ab": [float(x[0]) for x in vals],
+                "per_seed_r_gm_40_100": [float(x[1]) for x in vals],
             }
             for ck, vals in frozen_acc.items()
         },
         "interactive_adapt_ablation_gt200": {
             "r_ab": float(np.mean([x[0] for x in abl_acc])),
             "r_gm_40_100": float(np.mean([x[1] for x in abl_acc])),
+            "per_seed_r_ab": [float(x[0]) for x in abl_acc],
+            "per_seed_r_gm_40_100": [float(x[1]) for x in abl_acc],
         },
+        "synthetic_positive_control": synth_ctrl,
         "raglio_causal_fir": {
             ck: {
                 pk: {
                     m: float(np.mean([r[m] for r in rows]))
-                    for m in ("rho_test", "r2_test", "fast_0_30ms_share", "slow_30_300ms_share")
+                    for m in ("n_tr", "p_dim", "best_ridge_mult", "cv_r2", "rho_test", "r2_test", "fast_0_30ms_share", "slow_30_300ms_share")
                 }
                 for pk, rows in pdict.items()
             }
@@ -579,7 +721,7 @@ def _make_figure(b1: dict, b2: dict) -> None:
         ("syn_dyn", "I_syn(V)"),
         ("syn_plus_leak", "+I_leak"),
         ("syn_plus_adapt", "+I_adapt"),
-        ("all_transmembrane", "All Im"),
+        ("syn_plus_exp", "+I_exp"),
     ]
     xc = np.arange(len(c_keys) + 1)
     c_rab = [fr[k]["r_ab"] for k, _ in c_keys] + [b2["interactive_adapt_ablation_gt200"]["r_ab"]]
@@ -593,21 +735,23 @@ def _make_figure(b1: dict, b2: dict) -> None:
     axC.set_title("C. Transmembrane currents & adaptation ablation", fontweight="bold", fontsize=9.2)
     axC.legend(frameon=False, fontsize=7.0)
 
-    # D: Raglio causal FIR out-of-sample prediction
+    # D: Qualified Raglio causal FIR out-of-sample R2 (k=0 vs k=1)
     axD = axes[1, 1]
     rag = b2["raglio_causal_fir"]
-    p_list = [("rates_only", "Rates"), ("rates_plus_syn", "+Syn"), ("rates_plus_adapt", "+Adapt"), ("rates_plus_all", "+All Im")]
+    p_list = [("rates_only", "Rates"), ("rates_plus_syn", "+Syn"), ("rates_plus_adapt", "+Adapt")]
     xd = np.arange(len(p_list))
-    bw = 0.25
-    axD.bar(xd - bw, [rag["base_rws"][k]["rho_test"] for k, _ in p_list], width=bw, color="#ef6c00", label="RWS (base)")
-    axD.bar(xd, [rag["base_lfp"][k]["rho_test"] for k, _ in p_list], width=bw, color="#1565c0", label="LFP (base)")
-    axD.bar(xd + bw, [rag["elev_lfp"][k]["rho_test"] for k, _ in p_list], width=bw, color="#6a1b9a", label="LFP (1.5× drive)")
+    bw = 0.20
+    axD.bar(xd - 1.5 * bw, [rag["base_rws_k0"][k]["r2_test"] for k, _ in p_list], width=bw, color="#ef6c00", label="RWS (k=0)")
+    axD.bar(xd - 0.5 * bw, [rag["base_syn_lfp_k0"][k]["r2_test"] for k, _ in p_list], width=bw, color="#1565c0", label="Syn LFP (k=0)")
+    axD.bar(xd + 0.5 * bw, [rag["base_syn_lfp_k1"][k]["r2_test"] for k, _ in p_list], width=bw, color="#90caf9", label="Syn LFP (k=1)")
+    axD.bar(xd + 1.5 * bw, [rag["elev_syn_lfp_k0"][k]["r2_test"] for k, _ in p_list], width=bw, color="#6a1b9a", label="1.5× LFP (k=0)")
+    axD.axhline(0.0, color="#333333", lw=0.6)
     axD.set_xticks(xd)
     axD.set_xticklabels([lbl for _, lbl in p_list], fontsize=7.8)
-    axD.set_ylim(0.0, 1.05)
-    axD.set_ylabel("Out-of-sample RhoTest")
-    axD.set_title("D. Raglio (2026) causal FIR LFP predictability", fontweight="bold", fontsize=9.2)
-    axD.legend(frameon=False, fontsize=7.0, loc="upper right")
+    axD.set_ylim(-0.1, 1.15)
+    axD.set_ylabel("Out-of-sample R2_test")
+    axD.set_title("D. Qualified Raglio (2026) causal FIR (5 ms, CV ridge)", fontweight="bold", fontsize=9.2)
+    axD.legend(frameon=False, fontsize=6.8, loc="upper left", ncol=2)
 
     fig.suptitle("Lane B: Proxy–LFP Mechanistic Decomposition & Raglio (2026) Causal Kernel Test", fontsize=11.0, fontweight="bold")
     fig.savefig(OUT_FIG, dpi=220, bbox_inches="tight")
@@ -620,7 +764,7 @@ def main() -> None:
     b1 = run_part_b1_7rung_ladder()
     b2 = run_part_b2_currents_and_raglio()
     summary = {
-        "schema": "jomission.lansa_divergence.lane_b.v1",
+        "schema": "jomission.lansa_divergence.lane_b.v2",
         "protocol": "docs/laminar_motif/PROTOCOL_PROXY_LFP_DIVERGENCE_AND_RAGLIO_2026-12-10.md",
         "part_b1_frozen_7rung": b1,
         "part_b2_currents_and_raglio": b2,

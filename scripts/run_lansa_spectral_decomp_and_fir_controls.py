@@ -507,10 +507,8 @@ def run_part2_fir_controls() -> dict:
     proto_depths = np.asarray(yd["axes"]["bin_center_rel_L4"], dtype=float)
     z_layers = np.array([-0.40, 0.00, 0.30])
     K_rws = np.exp(-((proto_depths[:, None] - z_layers[None, :]) ** 2) / (2.0 * 0.15 ** 2))
-    K_unip = np.zeros((21, 3), dtype=float)
-    for li, zl in enumerate(z_layers):
-        K_unip[:, li] = -1.0 / np.sqrt((proto_depths - zl) ** 2 + 0.10 ** 2) + 1.0 / np.sqrt((proto_depths - (zl - 0.15)) ** 2 + 0.10 ** 2)
-    K_gt200 = K_unip - K_unip[4:5, :]
+    K_unip = em.dipole_kernel_at(proto_depths, z_layers, r0_mm=0.10, apical_offset_mm=0.15)
+    K_gt200 = K_unip - em.dipole_kernel_at(np.array([-0.80]), z_layers, r0_mm=0.10, apical_offset_mm=0.15)
 
     from jaxfne import emitters_adex as ea
     rule_name = em.register_homeostatic_ei_hdp_rule()

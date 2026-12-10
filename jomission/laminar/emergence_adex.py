@@ -175,7 +175,8 @@ def build_independent_column_spec(
             s_post = pop_slices[b_post]
             idx_post = np.arange(s_post.start, s_post.stop, dtype=np.int32)
             p_raw = em_probs[(l_pre, ct_pre, l_post, ct_post)]
-            p_eff = min(0.85, max(0.02 if p_raw > 0 else 0.0, p_raw * scale_boost))
+            # Preserve expected anatomical connectivity under reduced-N scaling without artificial floor
+            p_eff = min(0.85, max(0.0, p_raw * scale_boost))
             if p_eff <= 0.0:
                 continue
             mat = rng.random((idx_pre.size, idx_post.size)) < p_eff
@@ -234,6 +235,14 @@ def build_independent_column_spec(
         "ext_targets": ext_targets,
         "ext_weight_nS": ext_weight,
         "ext_rate_hz_base": 1200.0,  # ~1200 Hz Poisson * 2.0 nS * tau_AMPA 2ms -> ~4.8 nS (~264 pA, suprathreshold for E/PV)
+        "provenance": {
+            "laminar_cell_fractions": "Measured macaque V1 Chen et al. (2023) Stereo-seq via macaque_population_tensor.json",
+            "connectivity_probabilities": "Transferred mouse V1 EM (Allen) collapsed to E/PV/SST/VIP with scale_boost, p_floor=0.0",
+            "synaptic_kinetics_ms": "Transferred mouse/human multipatch (Campagnola et al., 2022)",
+            "target_rates_hz": "Transferred mouse V1 Neuropixels-grounded targets (Siegle et al., 2021)",
+            "adex_vip_mapping": "Assumed VIP -> adapting SOM AdEx defaults (JaxFNE)",
+            "external_drive": "Assumed 1200 Hz * 2.0 nS Poisson background onto all neurons",
+        },
     }
 
 
@@ -454,6 +463,55 @@ def _pearson(a: np.ndarray, b: np.ndarray) -> float:
     return 0.0 if den == 0.0 else float(np.dot(ac, bc) / den)
 
 
+def dipole_kernel_at(
+    z_eval_mm: np.ndarray,
+    z_layers_mm: np.ndarray,
+    r0_mm: float = 0.10,
+    apical_offset_mm: float = 0.15,
+) -> np.ndarray:
+    """Evaluate 3-layer somatic-sink / apical-return dipole kernel at arbitrary depths (mm)."""
+    z_ev = np.asarray(z_eval_mm, dtype=np.float64)
+    z_l = np.asarray(z_layers_mm, dtype=np.float64)
+    out = np.zeros((z_ev.size, z_l.size), dtype=np.float64)
+    for li, zl in enumerate(z_l):
+        out[:, li] = (
+            -1.0 / np.sqrt((z_ev - zl) ** 2 + r0_mm ** 2)
+            + 1.0 / np.sqrt((z_ev - (zl - apical_offset_mm)) ** 2 + r0_mm ** 2)
+        )
+    return out
+
+
+def _compute_l4_absolute_spectra(
+    psd_l4: np.ndarray,
+    freqs_w: np.ndarray,
+) -> dict[str, float]:
+    """Compute absolute L4 spectral estimands (band power, peak freq, dB over 1/f)."""
+    f_mask = (freqs_w >= 4.0) & (freqs_w <= 150.0)
+    fe = freqs_w[f_mask]
+    pe = np.maximum(psd_l4[f_mask], 1e-30)
+    b_ab = (fe >= 10.0) & (fe <= 30.0)
+    b_g40 = (fe >= 40.0) & (fe <= 100.0)
+    b_g50 = (fe >= 50.0) & (fe <= 150.0)
+    ab_pow = float(np.mean(pe[b_ab]))
+    g40_pow = float(np.mean(pe[b_g40]))
+    g50_pow = float(np.mean(pe[b_g50]))
+    # Fit 1/f background in log10-log10 space over 4-150 Hz
+    lx = np.log10(fe)
+    ly = np.log10(pe)
+    slope, intercept = np.polyfit(lx, ly, 1)
+    resid_db = 10.0 * (ly - (slope * lx + intercept))
+    b_10_100 = (fe >= 10.0) & (fe <= 100.0)
+    return {
+        "l4_ab_power": ab_pow,
+        "l4_gm40_power": g40_pow,
+        "l4_gm50_power": g50_pow,
+        "l4_gm40_over_ab_ratio": float(g40_pow / max(ab_pow, 1e-30)),
+        "l4_peak_freq_hz": float(fe[int(np.argmax(pe))]),
+        "l4_peak_db_over_1overf_10_100": float(np.max(resid_db[b_10_100])),
+        "l4_peak_db_over_1overf_40_100": float(np.max(resid_db[b_g40])),
+    }
+
+
 def evaluate_blind_spectra_and_lfp(
     spec: dict[str, Any],
     edge_weight_nS: np.ndarray,
@@ -464,6 +522,7 @@ def evaluate_blind_spectra_and_lfp(
     drive_scale: float = 1.0,
     eval_seed: int = 901,
     tau_override_ms: tuple[float, ...] | None = None,
+    l4_kinetic_swap: bool = False,
     silenced_ctype: str | None = None,
     isolate_layer: str | None = None,
 ) -> dict[str, Any]:
@@ -480,7 +539,21 @@ def evaluate_blind_spectra_and_lfp(
                 vt[i] = 500.0
         params = params._replace(VT_mV=jnp.asarray(vt, dtype=params.VT_mV.dtype))
 
-    tau_ms = tuple(tau_override_ms) if tau_override_ms is not None else spec["receptor_tau_ms"]
+    edge_rec = np.asarray(spec["edge_receptor"], dtype=np.int32).copy()
+    tau_ms = list(tau_override_ms) if tau_override_ms is not None else list(spec["receptor_tau_ms"])
+    rev_mv = list(spec["receptor_reversal_mV"])
+    if l4_kinetic_swap:
+        # Swap tau_PV (idx 1) and tau_SST (idx 2) strictly for postsynaptic neurons in L4 ("M")
+        idx_pv_m = len(tau_ms)
+        idx_sst_m = len(tau_ms) + 1
+        tau_ms.extend([float(tau_ms[2]), float(tau_ms[1])])
+        rev_mv.extend([float(rev_mv[1]), float(rev_mv[2])])
+        post_layers = spec["neuron_layer"]
+        edge_post = np.asarray(spec["edge_post"], dtype=np.int32)
+        is_post_m = np.asarray([post_layers[p] == "M" for p in edge_post], dtype=bool)
+        edge_rec = np.where(is_post_m & (edge_rec == 1), idx_pv_m, edge_rec)
+        edge_rec = np.where(is_post_m & (edge_rec == 2), idx_sst_m, edge_rec)
+
     ext_lam = spec["ext_rate_hz_base"] * drive_scale * (dt_ms / 1000.0)
     out = ea.simulate_adex(
         params,
@@ -489,10 +562,10 @@ def evaluate_blind_spectra_and_lfp(
         edge_pre=spec["edge_pre"],
         edge_post=spec["edge_post"],
         edge_weight_nS=edge_weight_nS,
-        edge_receptor=spec["edge_receptor"],
+        edge_receptor=edge_rec,
         edge_delay_steps=np.full(spec["edge_pre"].size, int(round(DELAY_MS / dt_ms)), dtype=np.int32),
-        receptor_reversal_mV=spec["receptor_reversal_mV"],
-        receptor_tau_ms=tau_ms,
+        receptor_reversal_mV=tuple(rev_mv),
+        receptor_tau_ms=tuple(tau_ms),
         decay="exp",
         ext_targets=spec["ext_targets"],
         ext_lambda=ext_lam,
@@ -581,17 +654,17 @@ def evaluate_blind_spectra_and_lfp(
         "r_gm_50_150": _pearson(p_rws_norm[:, (fe_rws >= 50.0) & (fe_rws <= 150.0)].mean(axis=1), pr_rws[:, (fe_rws >= 50.0) & (fe_rws <= 150.0)].mean(axis=1)),
     }
 
-    # 4. Conservation-closed physical LFP projection of excitatory population rates via Hagen/node0c 3-layer dipole
-    # 3-layer dipole proxy: each layer's E population drives a somatic sink (-1 at z_l) + apical return (+1 at z_l - 0.15 mm)
-    r0_mm = 0.10
-    K_unip = np.zeros((21, 3), dtype=float)
-    for li, zl in enumerate(z_layers):
-        K_unip[:, li] = -1.0 / np.sqrt((z_contacts - zl) ** 2 + r0_mm ** 2) + 1.0 / np.sqrt((z_contacts - (zl - 0.15)) ** 2 + r0_mm ** 2)
+    # 4. Conservation-closed physical LFP projection of excitatory population rates via 3-layer dipole
+    # Guide tube 200 um sits at z = z_pia - 0.20 mm = -0.80 mm (200 um above pia, NOT inside L2/3).
+    assert abs(float(z_contacts[0]) - (-0.60)) < 1e-12, f"Expected pia contact at -0.60 mm, got {z_contacts[0]}"
+    K_unip = dipole_kernel_at(z_contacts, z_layers, r0_mm=0.10, apical_offset_mm=0.15)
+    K_ref_gt200 = dipole_kernel_at(np.array([-0.80]), z_layers, r0_mm=0.10, apical_offset_mm=0.15)
+    K_ref_pia0 = dipole_kernel_at(np.array([-0.60]), z_layers, r0_mm=0.10, apical_offset_mm=0.15)
 
     lfp_refs = {
         "unipolar_inf": K_unip,
-        "ref_guide_tube_200um": K_unip - K_unip[4:5, :],   # contact at -0.40 mm? -0.60 + 0.20 = -0.40 -> idx 4
-        "ref_pia_0um": K_unip - K_unip[0:1, :],
+        "ref_guide_tube_200um": K_unip - K_ref_gt200,
+        "ref_pia_0um": K_unip - K_ref_pia0,
     }
     lfp_metrics: dict[str, dict[str, float]] = {}
     for rname, K_r in lfp_refs.items():
@@ -624,6 +697,7 @@ def evaluate_blind_spectra_and_lfp(
             "sl_norm_3xf": sl_eval.tolist(),
             "psd_3xf": psd_3xf[:, f_mask_150].tolist(),
         },
+        "l4_absolute_spectra": _compute_l4_absolute_spectra(psd_3xf[1], freqs_w),
         "synaptic_proxy_rws": rws_metrics,
         "physical_lfp": lfp_metrics,
     }

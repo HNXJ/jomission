@@ -72,3 +72,9 @@ After freezing weights, evaluate on $n = 3$ seeds (unseen evaluation RNG keys) a
 ## Amendment 1 (Pre-Run Smoke Calibration, 2026-12-10)
 
 The initial `--smoke` run at `ext_rate_hz_base = 450.0` Hz yielded subthreshold excitatory/PV baseline firing (`E0`: `E ~ 0.003–0.014 Hz`, `PV ~ 0.33–0.67 Hz`, `rate_err = 2.632`), below the ~150 pA rheobase of AdEx `E`/`PV` cells, preventing both `E1` (`2.598`) and `E2` (`2.440`) from reaching physiological rates. Before any full-battery run, `ext_rate_hz_base` is calibrated to `1200.0` Hz (~4.8 nS, ~264 pA suprathreshold baseline drive) with HDP `tau_r_ms = 300.0` ms, `eta = 5.0e-4` (`6 × 3.0 s` blocks) and BPTT `lr = 0.08` (`50` epochs), plus explicit `synaptic_proxy_rws` readout alongside neuronal and conservation-closed physical LFP spectra.
+
+---
+
+## Amendment 2 (BPTT Optimizer Stability, 2026-12-10)
+
+During `E0–E2` execution, `E2` (HDP) converged cleanly (`rate_err = 0.077`), whereas `E1` (BPTT at `lr = 0.08` Adam with single-key `1.0 s` rollouts) overshot epoch 0 and reverted to `log_m = 0` (`rate_err = 0.317 == E0`). Strictly non-oscillatory optimizer stabilization: reduce initial `lr` to `0.02` with cosine decay to `0.004`, `clip_norm = 0.5`, and average the loss and gradient across `2` fixed-seed RNG keys per epoch over `35` epochs.

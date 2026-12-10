@@ -38,11 +38,12 @@ def _assert_runtime_provenance() -> None:
 def _train_bptt(
     spec: dict,
     *,
-    n_epochs: int = 50,
+    n_epochs: int = 35,
     dt_ms: float = 0.2,
     train_s: float = 1.0,
     discard_s: float = 0.2,
-    lr: float = 0.08,
+    lr_start: float = 0.02,
+    lr_end: float = 0.004,
     train_seed: int = 1,
 ) -> tuple[np.ndarray, dict]:
     """Optimize block weight multipliers via BPTT on strictly non-oscillatory physiological loss."""
@@ -82,7 +83,12 @@ def _train_bptt(
             out["spikes"], out["V"], log_m, spec["pop_slices"], pop_targets, dt_ms, discard_steps
         )
 
-    vg = jax.jit(jax.value_and_grad(_loss_fn, has_aux=True))
+    def _loss_two_keys(log_m: jax.Array, ep_seed: int):
+        l1, a1 = _loss_fn(log_m, jax.random.PRNGKey(train_seed * 10000 + ep_seed * 2))
+        l2, a2 = _loss_fn(log_m, jax.random.PRNGKey(train_seed * 10000 + ep_seed * 2 + 1))
+        return 0.5 * (l1 + l2), {"loss": 0.5 * (l1 + l2), "l_rate": 0.5 * (a1["l_rate"] + a2["l_rate"])}
+
+    vg = jax.jit(jax.value_and_grad(_loss_two_keys, has_aux=True))
     log_m = jnp.zeros((len(spec["block_names"]),), dtype=jnp.float32)
     m = jnp.zeros_like(log_m)
     v = jnp.zeros_like(log_m)
@@ -92,14 +98,16 @@ def _train_bptt(
     history: list[dict] = []
 
     for ep in range(1, n_epochs + 1):
-        (loss_val, aux), grad = vg(log_m, jax.random.PRNGKey(train_seed * 1000 + ep))
+        (loss_val, aux), grad = vg(log_m, ep)
         g_norm = jnp.linalg.norm(grad)
-        grad = jnp.where(g_norm > 1.0, grad / jnp.maximum(g_norm, 1e-8), grad)
+        grad = jnp.where(g_norm > 0.5, grad * (0.5 / jnp.maximum(g_norm, 1e-8)), grad)
         m = 0.9 * m + 0.1 * grad
         v = 0.999 * v + 0.001 * (grad ** 2)
         m_hat = m / (1.0 - 0.9 ** ep)
         v_hat = v / (1.0 - 0.999 ** ep)
-        log_m = jnp.clip(log_m - lr * m_hat / (jnp.sqrt(v_hat) + 1e-8), -2.2, 2.2)
+        frac = float(ep - 1) / float(max(1, n_epochs - 1))
+        lr_ep = lr_end + 0.5 * (lr_start - lr_end) * (1.0 + np.cos(np.pi * frac))
+        log_m = jnp.clip(log_m - lr_ep * m_hat / (jnp.sqrt(v_hat) + 1e-8), -2.2, 2.2)
 
         lv = float(loss_val)
         history.append({"epoch": ep, "loss": lv, "l_rate": float(aux["l_rate"])})
@@ -261,6 +269,7 @@ def _make_overview_figure(summary: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="Quick 1-seed smoke check")
+    parser.add_argument("--arms", nargs="+", default=None, help="Optional subset of arms to run (e.g. E0 E1)")
     args = parser.parse_args()
 
     _assert_runtime_provenance()
@@ -269,13 +278,13 @@ def main() -> None:
 
     if args.smoke:
         n_seeds = 1
-        bptt_epochs = 25
+        bptt_epochs = 18
         hdp_blocks = 4
         n_no_vip, n_vip = 600, 700
         eval_dur_s = 2.5
     else:
         n_seeds = 3
-        bptt_epochs = 50
+        bptt_epochs = 35
         hdp_blocks = 6
         n_no_vip, n_vip = 1200, 1350
         eval_dur_s = 4.0
@@ -287,6 +296,9 @@ def main() -> None:
         ("E3", True, "bptt", n_vip),
         ("E4", True, "hdp", n_vip),
     ]
+    if args.arms:
+        wanted = set(args.arms)
+        configs = [c for c in configs if c[0] in wanted]
 
     arms_out: dict[str, dict] = {}
     for arm_name, inc_vip, method, n_tot in configs:

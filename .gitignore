@@ -53,8 +53,5 @@ _temp_plasticity_boat/artifacts/_temp/
 # exception: the sample arrays of the E2 run that the details record reads, stored with Git LFS (see .gitattributes)
 !results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.npz
 
-# Machine-local Claude/agent caches & worktrees (retain tracked .claude/ skills & agents)
-.claude/settings.local.json
-.claude/worktrees/
-.claude/cache/
-.claude/projects/
+# Ignore .claude/ from remote tracking (keep local skills/agents intact on disk)
+.claude/

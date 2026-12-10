@@ -273,21 +273,52 @@ To determine why plasticity leaves the local stability region ($k_p > 0, k_d > -
     \toprule
     Hypothesis & Verdict & Observed quantitative evidence (\texttt{seed 2025}) \\
     \midrule
-    H-Exit-1: Outward drift & Supported (conditional) & $5/11$ ($45.5\%$) stable $20$-ep blocks exit; $\mathbb{E}[\Delta k_p \mid \mathrm{stable}] = -0.1026\text{ s}^{-2}$. \\
-    H-Exit-2: Stochastic diffusion & Primary driver & Unannealed random walk: $\mathrm{Pe}_{k_p} = 0.044$ (\texttt{lyap\_av0p15\_0p8}), $0.014$ (\texttt{A5}); $\rho_1 \approx -0.013$; late $\|\Delta W_n\|_F = 0.2405\text{--}0.3070$/ep. \\
+    H-Exit-1: Outward drift & Descriptive (conditional) & $5/11$ ($45.5\%$) stable $20$-ep blocks exit ($\mathbb{E}[\Delta k_p \mid \mathrm{stable}] = -0.1026\text{ s}^{-2}$); single-seed dependent transitions, not a population rate. \\
+    H-Exit-2: Stochastic diffusion & Local & Unannealed random walk in scalar $k_p$: $\mathrm{Pe}_{k_p} = 0.044$ (\texttt{lyap\_av0p15\_0p8}), $0.014$ (\texttt{A5}); $\rho_1 \approx -0.013$; late $\|\Delta W_n\|_F = 0.2405\text{--}0.3070$/ep. \\
     H-Exit-3: Reward--eligibility mismatch & Supported (by mode) & \texttt{task\_integral} yields $k_d \le 0$ ($2/3$ arms); \texttt{lyap\_av1p0} drives $k_d$ high while $k_p$ diffuses past $0$. \\
-    H-Exit-4: Pool symmetry breaking & Primary structural cause & $83.1\%$ of total $\|W\|_F^2$ ($91.5\%$ pos, $75.3\%$ vel) sits in common-mode nullspace $W_{\mathrm{cm}}$; \texttt{W\_negx\_pospx} hits absorbing $0.0$ at ep~$97$ in \texttt{lyap\_av0p15\_0p8}, causing single-axis exit ($K_{xx} = -0.174, K_{yy} = +0.347$ at ep~$120$). \\
+    H-Exit-4: Pool symmetry breaking & Coupled via clipping & $83.1\%$ of $\|W\|_F^2$ ($91.5\%$ pos, $75.3\%$ vel) sits in decoder-nullspace $W_{\mathrm{cm}}$; \texttt{W\_negx\_pospx} hits nonnegative clipping boundary $W=0$ at ep~$97$ in \texttt{lyap\_av0p15\_0p8} ($K_{xx} = -0.174, K_{yy} = +0.347$ at ep~$120$). \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Two primary mechanisms separate \emph{learning a stabilizing controller} from \emph{stabilizing the learning process itself}: (1)~with constant learning rate $\eta = 4.50$ and unannealed motor exploration ($\xi \sim \mathcal{N}(0, 0.85^2)$), per-episode weight-space diffusion ($\mathrm{SD}(\Delta k_{p,w}) = 0.0334\text{--}0.0728$, $\mathrm{Pe}_{k_p} = 0.014\text{--}0.044$, lag-$1$ autocorrelation $\rho_1 = -0.013$) overwhelms mean drift, maintaining $\|\Delta W_n\|_F = 0.2405\text{--}0.3070$ per episode during episodes~$80$--$120$; and (2)~under non-negative $W \ge 0$ clipping, $83.1\%$ of synaptic weight energy accumulates in the opponent-cancelling common-mode nullspace $W_{\mathrm{cm}} = \frac{1}{2}(W_+ + W_-)$, while opponent half-space asymmetry ($\mathrm{asym}_p = 0.490$) drives individual restoring weights into the absorbing $0.0$ boundary (e.g., \texttt{W\_negx\_pospx} hitting $0.0$ at episode~$97$ in \texttt{lyap\_av0p15\_0p8}, triggering single-axis collapse $K_{xx} = -0.174$ at episode~$120$). Consequently, stabilizing autonomous fixation requires stabilizing the learning rule itself (e.g., annealing exploration/plasticity on settling, opponent-paired weight updates or common-mode regularization) rather than further open-loop hyperparameter sweeps.
+Two mechanisms separate \emph{learning a stabilizing controller} from \emph{stabilizing the learning process itself}, subject to four explicit qualifications: (1)~with constant $\eta = 4.50$ and unannealed motor noise ($\xi \sim \mathcal{N}(0, 0.85^2)$), local scalar $k_p$ increments are diffusion-dominated ($\mathrm{Pe}_{k_p} = 0.014\text{--}0.044$, $\rho_1 = -0.013$, $\|\Delta W_n\|_F = 0.2405\text{--}0.3070$/ep during episodes~$80$--$120$), though low scalar Péclet numbers do not establish diffusion dominance across the full weight space; and (2)~under $W \ge 0$ clipping, $83.1\%$ of weight energy sits in the decoder-nullspace common mode $W_{\mathrm{cm}} = \frac{1}{2}(W_+ + W_-)$, which does not directly alter decoded gains and acts only through nonnegative clipping ($W=0$), row-norm capping, plasticity, or spiking nonlinearity. Moreover, $W=0$ is a nonnegative clipping boundary rather than an absorbing state (weights rebound off zero in subsequent episodes), and the $5/11$ ($45.5\%$) exit count is descriptive over dependent transitions on \texttt{seed 2025}.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_fixation_v1_learning_dynamics.png}
-  \caption{\textbf{Learning-dynamics forensics (\texttt{seed 2025}, exact replay parity $0.00$).} \textbf{A}, Episode-wise $\theta_n = (k_{p,w,n}, k_{d,w,n})$ vector field for \texttt{lyap\_av0p15\_0p8} and \texttt{A5}. \textbf{B}, Common-mode nullspace fraction $\|W_{\mathrm{cm}}\|_F^2 / \|W\|_F^2$ across the $9$ factorial arms ($83.1\%$ $15$-arm mean). \textbf{C}, Half-space restoring weights in \texttt{lyap\_av0p15\_0p8} (\texttt{W\_negx\_pospx} hits absorbing $0.0$ at ep~$97$). \textbf{D}, Unannealed late-episode step norm $\|\Delta W_n\|_F$ ($\mathrm{Pe}_{k_p} \le 0.044$).}
+  \caption{\textbf{Learning-dynamics forensics (\texttt{seed 2025}, exact replay parity $0.00$).} \textbf{A}, Episode-wise $\theta_n = (k_{p,w,n}, k_{d,w,n})$ vector field for \texttt{lyap\_av0p15\_0p8} and \texttt{A5}. \textbf{B}, Common-mode nullspace fraction $\|W_{\mathrm{cm}}\|_F^2 / \|W\|_F^2$ across the $9$ factorial arms ($83.1\%$ $15$-arm mean). \textbf{C}, Half-space restoring weights in \texttt{lyap\_av0p15\_0p8} (\texttt{W\_negx\_pospx} hits nonnegative $0.0$ clip at ep~$97$). \textbf{D}, Unannealed late-episode step norm $\|\Delta W_n\|_F$ ($\mathrm{Pe}_{k_p} \le 0.044$).}
   \label{fig:forensics}
+\end{figure}
+
+\subsection{Controlled Learning-Stability Interventions in $(c, d)$ Coordinates at $k_v = 0$}
+\label{sec:learning_stability}
+Transforming each opponent pool pair $(W_+, W_-)$ to $(c, d) = \big(\frac{W_++W_-}{2}, \frac{W_+-W_-}{2}\big)$ exposes the nonnegative constraint $c \ge |d|$, which imposes an exact mathematical lower bound $\|W_{\mathrm{cm}}\|_F^2 / \|W\|_F^2 = \sum c^2 / \sum(c^2+d^2) \ge 50\%$ (excess common-mode energy $2\sum W_+ W_- / \|W\|_F^2 \ge 0$). Under a pre-sealed protocol (\texttt{seed 2025}, $k_v = 0.0$ strictly, $435.63$~s GPU, $25$ Jacobian probes/arm; Table~\ref{tab:learning_stability}, Figure~\ref{fig:learning_stability}), we tested opponent-paired differential updates (\texttt{L1}: $\Delta c = 0$), settling-EMA plasticity annealing (\texttt{L2}: $\eta_{\mathrm{eff}}$), settling-EMA exploration annealing (\texttt{L3}: $\sigma_{\xi,\mathrm{eff}}$), and their combination (\texttt{L4}) against exact replay \texttt{L0} ($\max|\Delta W| = 0.00$).
+
+\begin{table}[t]
+  \centering
+  \caption{Pre-sealed controlled learning-stability interventions at $k_v = 0.0$ strictly (\texttt{seed 2025}, $n=20$ starts).}
+  \label{tab:learning_stability}
+  \scriptsize
+  \begin{tabular}{llrrrrrrrrr}
+    \toprule
+    Arm & Intervention & Occ($\mathcal{S}$) & $n_{\mathrm{enter}}$ & $\tau_{\mathcal{S}}$ & CM (\%) & ExCM (\%) & Late $\|\Delta d_n\|_F$ & Ret & $J$ & Acq / Sust \\
+    \midrule
+    \texttt{L0} & Baseline replay & $0.79$ & $10$ & $85$ & $93.8$ & $87.5$ & $0.072$ & $10$ & $275.2$ & $0.10 / 0.10$ \\
+    \texttt{L1} & Opponent-paired ($\Delta c = 0$) & $0.21$ & $15$ & $35$ & $53.9$ & $7.7$ & $0.438$ & $63$ & $695.9$ & $0.40 / 0.00$ \\
+    \texttt{L2} & Plasticity anneal ($\eta_{\mathrm{eff}}$) & $0.96$ & $10$ & $120$ & $96.4$ & $92.9$ & $0.049$ & $9$ & $242.9$ & $0.00 / 0.00$ \\
+    \texttt{L3} & Exploration anneal ($\sigma_{\xi,\mathrm{eff}}$) & $0.12$ & $10$ & $20$ & $75.7$ & $51.4$ & $0.245$ & $43$ & $473.7$ & $0.50 / 0.00$ \\
+    \texttt{L4} & Combined (\texttt{L1+L2+L3}) & $0.54$ & $15$ & $80$ & $54.8$ & $9.7$ & $0.391$ & $29$ & $1202.4$ & $0.35 / 0.00$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The five-arm intervention cleanly dissociates the mechanisms: (1)~settling-EMA plasticity annealing (\texttt{L2}) raises stability occupancy from $0.79$ to $0.96$, eliminates premature exit ($\tau_{\mathcal{S}} = 120$, terminal margin $+0.347$), cuts late differential diffusion ($0.072 \to 0.049$), and lowers normative cost ($275.2 \to 242.9$), yet locks the network inside $\mathcal{S}$ before acquiring sufficient stiffness ($\mathrm{acq} = 0.00$); (2)~opponent-paired updates (\texttt{L1}) eliminate nearly all excess common-mode energy ($87.5\% \to 7.7\%$, $\mathrm{CM} = 53.9\%$ near the $50\%$ nonnegative bound) and quadruple acquisition ($0.10 \to 0.40$), but removing the common-mode buffer $c$ drives repeated reflections off the nonnegative $W=0$ boundary ($63$ boundary-return events vs.\ $10$ in \texttt{L0}; clip-$0$ fraction $7.17\%$ vs.\ $2.02\%$), amplifying differential diffusion ($0.438$) and collapsing stability occupancy ($0.21$, $\mathrm{sust}=0.00$); and (3)~exploration annealing (\texttt{L3}) achieves the highest acquisition ($0.50$) but destabilizes under unannealed $\eta$ ($\mathrm{Occ}(\mathcal{S}) = 0.12$). Together, these results confirm that $W=0$ is a reflecting/coupled clipping boundary rather than an absorbing state, and that retaining autonomous stabilization requires coupling plasticity annealing with explicit $c \ge |d|$ boundary-margin control.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_fixation_v1_learning_stability.png}
+  \caption{\textbf{Controlled learning-stability interventions \texttt{L0}--\texttt{L4} at $k_v = 0.0$ (\texttt{seed 2025}, $435.63$~s GPU).} \textbf{A}, Spectral abscissa $\alpha(A_n)$ across $25$ probes (\texttt{L2} holds $\mathrm{Occ}(\mathcal{S})=0.96$ with no exit before ep~$120$). \textbf{B}, Common-mode and excess common-mode energy relative to the $50\%$ nonnegative $c \ge |d|$ bound. \textbf{C}, Late differential diffusion $\|\Delta d_n\|_F$ and zero-boundary return events ($63$ in \texttt{L1} vs.\ $10$ in \texttt{L0}). \textbf{D}, Autonomous $k_v=0.0$ acquisition, sustained fixation, and normative cost $J$.}
+  \label{fig:learning_stability}
 \end{figure}
 
 \begin{figure}[t]

@@ -1,0 +1,56 @@
+{
+  "counterexample_t1_parameter_memory": {
+    "distinct_weights_from_eq_delta_I": 0.0,
+    "distinct_weights_off_eq_delta_I": 0.03393127384106186,
+    "shared_weights_off_eq_delta_I": 0.0
+  },
+  "counterexample_t2_noninvariant_subspace": {
+    "invariant_E_B_omit": 3.2742882581923293e-18,
+    "invariant_max_abs_xB": 2.734214763475773e-17,
+    "noninvariant_E_B_omit": 0.05588764706765982,
+    "noninvariant_max_abs_xB": 0.1069405126948091
+  },
+  "counterexample_t2_underdamped_sign_change": {
+    "overdamped_dA2_ge_4mAkA": {
+      "dA": 4.5,
+      "kA": 4.0,
+      "xA_post_t4_max": -7.30497470002079e-18,
+      "xA_post_t4_min": -0.5061395936265143
+    },
+    "underdamped_dA2_lt_4mAkA": {
+      "dA": 1.0,
+      "kA": 9.0,
+      "pi_over_omega_d_s": 1.0620521591221057,
+      "valid_window_s": 0.3,
+      "xA_post_t4_max_crosses_positive": 0.4548636388850818,
+      "xA_valid_window_max": -7.30497470002079e-18
+    }
+  },
+  "empirical_omission_data_accessed": false,
+  "omission_firewall_preserved": true,
+  "reserved_owner_decisions": [
+    "D-OM-1",
+    "D-OM-2",
+    "D-OM-3"
+  ],
+  "schema": "omission_theorem_repairs_and_shared_context_v1",
+  "shared_weight_history_inferred_context": {
+    "M_AA": 1.72033546935235,
+    "M_AB": 2.511803735788814e-12,
+    "M_BA": 0.6297560281300842,
+    "M_BB": 1.090579441224776,
+    "M_matrix": [
+      [
+        1.72033546935235,
+        2.511803735788814e-12
+      ],
+      [
+        0.6297560281300842,
+        1.090579441224776
+      ]
+    ],
+    "delta_I_omit_norm": 1.542312236621799,
+    "oracle_context_variable_used": false,
+    "shared_frozen_weights": true
+  }
+}

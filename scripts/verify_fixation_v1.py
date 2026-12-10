@@ -234,6 +234,12 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     if hb.get("seed_used") != 2025 or hb.get("held_out_seed_2026_touched"):
         errors.append("h_min vs B_pred JSON violates seed 2025 / held_out_seed_2026_touched.")
 
+    tp = _load_json("results/fixation_boat/stage1_three_part_learning_study_2025.json")
+    if tp.get("seed_used") != 2025 or tp.get("held_out_seed_2026_touched"):
+        errors.append("Three-part learning JSON violates seed 2025 / held_out_seed_2026_touched.")
+    if tp["jit_equivalence_check"]["max_spike_diff"] != 0:
+        errors.append("Three-part learning JSON failed JIT bit-equivalence.")
+
     for label, token in expected_tokens:
         if token not in plain:
             errors.append(f"Missing/mismatched token for {label}: expected '{token}' in {tex_path.name}")

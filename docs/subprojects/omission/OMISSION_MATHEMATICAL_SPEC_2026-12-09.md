@@ -76,29 +76,34 @@ Neural population candidates are kept strictly distinct and must not be conflate
 
 ## 4. Analytical Theorems
 
-### Theorem 1 (Expectation-Conditioned Memoryless Null)
-Let $\mathbf{u}(t) = \Phi(\mathbf{x}(t), \dot{\mathbf{x}}(t))$ be any instantaneous (memoryless) state-feedback controller with $\Phi(\mathbf{0}, \mathbf{0}) = \mathbf{0}$, operating without external cues carrying sequence phase.
-1. From fixation equilibrium $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4)) = (\mathbf{0}, \mathbf{0})$ on an omitted slot ($a_4 = 0$), $\mathbf{x}(t) = \dot{\mathbf{x}}(t) = \mathbf{0}$ for all $t \in [t_4, t_4 + T_w]$, so $E_A^{\mathrm{omit}} = E_B^{\mathrm{omit}} = 0$.
-2. More generally, even when residual displacement or velocity $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4)) \neq (\mathbf{0}, \mathbf{0})$ from prefix $s_{1:3} = AAA$ produces nonzero reactive motor output during slot 4, a memoryless controller cannot distinguish two physically identical instantaneous states solely by their different learned expectations ($H_A$ vs. $H_B$). Thus the expectation-conditioned impulse difference vanishes identically:
+### Theorem 1 (Expectation-Conditioned Memoryless Null & Parameter-vs-State Memory)
+Let $\mathbf{u}(t) = \Phi_W(\mathbf{x}(t), \dot{\mathbf{x}}(t))$ be any instantaneous (memoryless) state-feedback controller with $\Phi_W(\mathbf{0}, \mathbf{0}) = \mathbf{0}$, operating without external cues carrying sequence phase.
+1. **Equilibrium invariance:** From fixation equilibrium $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4)) = (\mathbf{0}, \mathbf{0})$ on an omitted slot ($a_4 = 0$), $\mathbf{x}(t) = \dot{\mathbf{x}}(t) = \mathbf{0}$ for all $t \in [t_4, t_4 + T_w]$, so $E_A^{\mathrm{omit}} = E_B^{\mathrm{omit}} = 0$ even if weights differ ($W_A \neq W_B$).
+2. **Shared-weight matched-state null:** When the **same** frozen controller $\Phi_W$ ($W_A = W_B = W$) is evaluated across two expectations $H_A$ and $H_B$ under matched physical initial states $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4))$, matched recent history $s_{1:3}$, and identical noise distribution, uniqueness of solutions yields
 $$
-\Delta \mathbf{I}_{\mathrm{omit}} = \mathbb{E}[\mathbf{I} \mid H_A, O] - \mathbb{E}[\mathbf{I} \mid H_B, O] = \mathbf{0},
+\Delta \mathbf{I}_{\mathrm{omit}} = \mathbb{E}[\mathbf{I} \mid H_A, O] - \mathbb{E}[\mathbf{I} \mid H_B, O] = \mathbf{0}.
 $$
-under matched physical initial states, matched recent history $s_{1:3}$, and identical noise distribution.
+3. **Parameter-memory caveat:** If separate training produces distinct frozen weights $W_A \neq W_B$, then off equilibrium ($(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4)) \neq (\mathbf{0}, \mathbf{0})$) even memoryless controllers can yield $\Delta \mathbf{I}_{\mathrm{omit}} \neq \mathbf{0}$ via **parameter memory** rather than dynamical state memory. Hence experimental tests of dynamical/learned prediction must use **one shared-weight circuit** during frozen evaluation. $\square$
 
-*Proof sketch:* On $[t_4, t_4 + T_w]$ with $\mathbf{w}(t) = \mathbf{0}$, the closed-loop ODE $M\ddot{\mathbf{x}} + D\dot{\mathbf{x}} = \Phi(\mathbf{x}, \dot{\mathbf{x}})$ depends only on $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4))$. Since `AAAO` under $H_A$ and `AAAO` under $H_B$ (or `R_3 O`) share identical physical forcing on $[0, t_4)$ and identical $\Phi$, part (2) follows by uniqueness of solutions. $\square$
+### Theorem 2 (Normative Predictive Control, Invariant Subspace, & Kernel Sign Condition)
+Consider the combined feedback–feedforward controller $\mathbf{u}^*(t) = -K_p \mathbf{x}(t) - K_d \dot{\mathbf{x}}(t) - \widehat{\mathbf{w}}(t)$ with Hurwitz feedback $(K_p, K_d)$ ($K_p, K_d \succ 0$). Suppose $\mathrm{span}\{\mathbf{v}_A\}$ is a **common invariant subspace** of $(M, D, K_p, K_d)$ with eigenvalues $(m_A, \beta_A, k_{p,A}, k_{d,A})$ and $d_A = \beta_A + k_{d,A}$ (e.g., isotropic or $\{\mathbf{v}_A, \mathbf{v}_B\}$-aligned gains).
+1. **Exact cancellation:** If $\widehat{\mathbf{w}}(t) = \mathbf{w}(t)$ on an expected pulse, $(\mathbf{x},\dot{\mathbf{x}}) = (\mathbf{0},\mathbf{0})$ is preserved identically.
+2. **Orthogonal invariance & scalar kernel:** On an `AAAO` omission ($\widehat{\mathbf{w}}(t) = a_0 h(t - t_4)\mathbf{v}_A$, $\mathbf{w}(t) = \mathbf{0}$), invariance decouples $x_B(t) \equiv 0$ ($E_B^{\mathrm{omit}} = 0$) and reduces $x_A(t) = \mathbf{v}_A^\top \mathbf{x}(t)$ to
+$$
+m_A \ddot{x}_A + d_A \dot{x}_A + k_A x_A = -a_0 h(t - t_4), \qquad k_A = k_{p,A}.
+$$
+3. **Displacement sign via causal impulse-response kernel $g_A(t)$:** Since $x_A(t_4 + \tau) = -a_0 \int_0^\tau g_A(\tau - s) h(s)\,ds$:
+   - **Overdamped / critically damped ($d_A^2 \ge 4 m_A k_A$):** $g_A(\tau) \ge 0$ for all $\tau \ge 0$, guaranteeing $x_A(t) < 0$ for all $t > t_4$.
+   - **Underdamped ($d_A^2 < 4 m_A k_A$):** $g_A(\tau) = \frac{1}{m_A \omega_d} e^{-\gamma \tau} \sin(\omega_d \tau) > 0$ on $(0, \pi/\omega_d)$ where $\omega_d = \frac{\sqrt{4m_A k_A - d_A^2}}{2m_A}$, guaranteeing $x_A(t) < 0$ on the valid observation window $(t_4, t_4 + \min(T_p, \pi/\omega_d)]$; for $t > t_4 + \pi/\omega_d$, underdamped overshoot can cross $x_A(t) > 0$.
 
-### Theorem 2 (Normative Predictive Control & Exact Omission Overshoot)
-Consider the combined feedback–feedforward controller
-$$
-\mathbf{u}^*(t) = -K_p \mathbf{x}(t) - K_d \dot{\mathbf{x}}(t) - \widehat{\mathbf{w}}(t),
-$$
-with Hurwitz feedback $(K_p, K_d)$ ($K_p, K_d \succ 0$).
-1. If $\widehat{\mathbf{w}}(t) = \mathbf{w}(t)$ on an expected pulse, $\mathbf{u}^*(t) + \mathbf{w}(t) = -K_p\mathbf{x} - K_d\dot{\mathbf{x}}$, preserving $(\mathbf{x},\dot{\mathbf{x}}) = (\mathbf{0},\mathbf{0})$ identically.
-2. On an `AAAO` omission where $\widehat{\mathbf{w}}(t) = a_0 h(t - t_4)\mathbf{v}_A$ and $\mathbf{w}(t) = \mathbf{0}$ for $t \in [t_4, t_4 + T_p]$, the boat undergoes an opposite-direction impulse in $-\mathbf{v}_A$:
-$$
-M\ddot{\mathbf{x}} + (D + K_d)\dot{\mathbf{x}} + K_p \mathbf{x} = -a_0 h(t - t_4)\mathbf{v}_A,
-$$
-producing strictly negative projection $\mathbf{v}_A^\top \mathbf{x}(t) < 0$, orthogonal invariance $\mathbf{v}_B^\top \mathbf{x}(t) = 0$, $E_B^{\mathrm{omit}} = 0$, and positive omission impulse $E_A^{\mathrm{omit}} > 0$ (with $E_A^{\mathrm{omit}} \to a_0$ as $K_p, K_d \to 0$ or over $[t_4, t_4 + T_p]$ before restoring feedback opposes the overshoot).
+### 4.6 Architectural Memory Taxonomy (Single Shared-Weight Requirement)
+To avoid conflating parameter memory with dynamical or learned context prediction, Paper III requires **one shared-weight circuit** during frozen evaluation, legitimate context history (no oracle context label), and matched physical states:
+
+| Memory mechanism | Definition | Scientific interpretation |
+|---|---|---|
+| Separate context-specific weights | $W_A \neq W_B$ trained/evaluated separately | **Parameter memory** (excluded as sole explanation) |
+| Shared weights, different recurrent states | Fixed $W_{\mathrm{shared}}$, context carried by $\mathbf{z}(t)$ | **Dynamical memory** (substrate sufficiency) |
+| Shared weights, context inferred through experience | Fixed $W_{\mathrm{shared}}$ infers $H_A$ vs. $H_B$ from trial history | **Learned context-dependent prediction** (Paper III target) |
 
 ### Theorem 3 (Constructive Recurrent Temporal Substrate Combining LANSA & Fixation)
 To generate $\widehat{\mathbf{w}}(t)$ across an inter-pulse delay $T_D$ without an external clock, a recurrent temporal state $\mathbf{z}(t) \in \mathbb{R}^{d_{\mathrm{mem}}}$ must carry pulse identity ($A$ vs. $B$) and elapsed phase across $T_{\mathrm{ISI}}$:

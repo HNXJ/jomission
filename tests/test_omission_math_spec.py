@@ -68,3 +68,38 @@ def test_omission_two_context_and_lansa_substrate() -> None:
     assert ab["shuffle_slot4_temporal_state"]["slot4_target_R2"] < 0.0
     assert abs(ab["ablate_deep_layer_D"]["M_matrix"][1][0]) > 0.1
     assert abs(ab["ablate_interlaminar_coupling"]["M_matrix"][1][0]) > 0.1
+
+
+def test_omission_theorem_repairs_and_shared_context() -> None:
+    rep_json = ROOT / "results/omission_theory/omission_theorem_repairs_and_shared_context_2026-12-10.json"
+    assert rep_json.exists()
+    rdata = json.loads(rep_json.read_text(encoding="utf-8"))
+    assert rdata["empirical_omission_data_accessed"] is False
+    assert rdata["omission_firewall_preserved"] is True
+
+    # Theorem 1 parameter-memory counterexample
+    t1 = rdata["counterexample_t1_parameter_memory"]
+    assert t1["distinct_weights_from_eq_delta_I"] == 0.0
+    assert t1["shared_weights_off_eq_delta_I"] == 0.0
+    assert t1["distinct_weights_off_eq_delta_I"] > 0.01
+
+    # Theorem 2 non-invariant subspace counterexample
+    t2a = rdata["counterexample_t2_noninvariant_subspace"]
+    assert abs(t2a["invariant_E_B_omit"]) < 1e-12
+    assert t2a["invariant_max_abs_xB"] < 1e-12
+    assert abs(t2a["noninvariant_E_B_omit"]) > 0.05
+    assert t2a["noninvariant_max_abs_xB"] > 0.01
+
+    # Theorem 2 overdamped vs underdamped sign change
+    t2b = rdata["counterexample_t2_underdamped_sign_change"]
+    assert t2b["overdamped_dA2_ge_4mAkA"]["xA_post_t4_max"] < 0.0
+    assert t2b["underdamped_dA2_lt_4mAkA"]["xA_valid_window_max"] < 0.0
+    assert t2b["underdamped_dA2_lt_4mAkA"]["xA_post_t4_max_crosses_positive"] > 0.01
+
+    # Shared-weight history-inferred context (zero oracle)
+    sc = rdata["shared_weight_history_inferred_context"]
+    assert sc["shared_frozen_weights"] is True
+    assert sc["oracle_context_variable_used"] is False
+    assert sc["M_AA"] > 1.0 and sc["M_BB"] > 1.0
+    assert sc["M_AA"] - sc["M_BA"] > 0.8 and sc["M_BB"] - abs(sc["M_AB"]) > 0.8
+    assert sc["delta_I_omit_norm"] > 1.5

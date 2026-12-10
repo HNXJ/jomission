@@ -57,6 +57,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_fixation_v1_learning_dynamics.png",
         "figures/fig_fixation_v1_learning_stability.png",
         "figures/fig_fixation_v1_projection_and_reserve.png",
+        "figures/fig_fixation_v1_l2_deficit_and_rawvar.png",
     ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
@@ -211,6 +212,16 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         errors.append("Projection/reserve JSON violates seed 2025 / held_out_seed_2026_touched.")
     if pr["jit_equivalence_check"]["max_spike_diff"] != 0:
         errors.append("Projection/reserve JSON failed JIT bit-equivalence.")
+
+    lr = _load_json("results/fixation_boat/stage1_lagged_reserve_audit_2025.json")
+    if lr.get("seed_used") != 2025 or lr.get("held_out_seed_2026_touched"):
+        errors.append("Lagged reserve JSON violates seed 2025 / held_out_seed_2026_touched.")
+
+    dr = _load_json("results/fixation_boat/stage1_l2_deficit_and_raw_variance_2025.json")
+    if dr.get("seed_used") != 2025 or dr.get("held_out_seed_2026_touched"):
+        errors.append("L2 deficit/rawvar JSON violates seed 2025 / held_out_seed_2026_touched.")
+    if dr["jit_equivalence_check"]["max_spike_diff"] != 0:
+        errors.append("L2 deficit/rawvar JSON failed JIT bit-equivalence.")
 
     for label, token in expected_tokens:
         if token not in plain:

@@ -1,0 +1,80 @@
+{
+  "empirical_omission_data_accessed": false,
+  "geometry": {
+    "v_A": [
+      0.7071067811865475,
+      0.7071067811865475
+    ],
+    "v_A_dot_v_B": 2.2371143170757382e-17,
+    "v_B": [
+      -0.7071067811865475,
+      0.7071067811865475
+    ]
+  },
+  "omission_firewall_preserved": true,
+  "reserved_owner_decisions": [
+    "D-OM-1",
+    "D-OM-2",
+    "D-OM-3"
+  ],
+  "schema": "omission_math_spec_verification_v1",
+  "theorem_1_memoryless_impossibility": {
+    "aaao_memoryless": {
+      "E_A_omit": 0.5429276261421971,
+      "E_B_omit": 1.1165539266164738e-17,
+      "disp_A_min": 0.9259654323485841,
+      "max_x_norm": 1.2268299779702525
+    },
+    "delta_E_A_omit": 0.0,
+    "from_equilibrium": {
+      "E_A_omit": -0.0,
+      "E_B_omit": -0.0,
+      "disp_A_min": 0.0,
+      "max_x_norm": 0.0
+    },
+    "r3o_memoryless": {
+      "E_A_omit": 0.5429276261421971,
+      "E_B_omit": 1.1165539266164738e-17,
+      "disp_A_min": 0.9259654323485841,
+      "max_x_norm": 1.2268299779702525
+    }
+  },
+  "theorem_2_normative_predictive_control": {
+    "aaaa_exact_cancellation": {
+      "E_A_omit": 2.997257942015481,
+      "E_B_omit": -6.870102012156615e-18,
+      "disp_A_min": 0.0,
+      "max_x_norm": 0.0
+    },
+    "aaao_overshoot": {
+      "E_A_omit": 1.861270612656095,
+      "E_B_omit": 3.2742882581923293e-18,
+      "disp_A_min": -0.33331398941943796,
+      "max_x_norm": 0.5980100659634877
+    },
+    "delta_E_A_omit": 1.861270612656095,
+    "r3o_matched_history": {
+      "E_A_omit": -0.0,
+      "E_B_omit": -0.0,
+      "disp_A_min": 0.0,
+      "max_x_norm": 0.0
+    }
+  },
+  "theorem_3_minimal_recurrent_substrate": {
+    "aaaa_trained_tested_on_aaao": {
+      "E_A_omit": 1.9824767417891824,
+      "E_B_omit": 3.0054760913373326e-17,
+      "disp_A_min": 0.8765106114486125,
+      "max_x_norm": 1.1197516558668188
+    },
+    "aaab_trained_tested_on_aaao": {
+      "E_A_omit": 1.5722565522326837,
+      "E_B_omit": 0.4102201895564989,
+      "disp_A_min": 0.8800681988048875,
+      "max_x_norm": 1.1060420518549197
+    },
+    "d_mem": 4,
+    "t_isi_s": 0.6,
+    "tau_mem_s": 0.8
+  }
+}

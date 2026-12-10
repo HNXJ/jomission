@@ -343,13 +343,45 @@ To test whether projection actually amplifies differential diffusion and whether
   \end{tabular}
 \end{table}
 
-Across all $600$ pooled episodes, the dimensionless minimum boundary reserve $\mathcal{B}_n^{\min} = \min_j (c_{n,j}-|d_{n,j}|) / (\sigma_{d,n}^{\mathrm{raw}} + 10^{-6})$ strongly predicts same-episode zero clipping ($\rho = -0.8118, p = 7.98\times 10^{-142}$; $\mathcal{B}_n^{\mathrm{mean}}$ $\rho = -0.6754$): episodes with $\mathcal{B}_n^{\min} < 1$ ($n=406$) exhibit $19.4\times$ higher zero-clipping ($5.85\%$ vs.\ $0.30\%$) and $3.30\times$ higher next-probe instability $\alpha \ge 0$ ($61.3\%$ vs.\ $18.6\%$). Stratifying pre-entry ($\alpha \ge 0, n=290$) vs.\ inside-$\mathcal{S}$ ($\alpha < 0, n=310$) episodes shows a $7.7\times$ shift in $\|\Delta d^{\mathrm{raw}}\|$ ($0.6539$ vs.\ $0.0848$). Finally, evaluating $26$ controllers ($20$ terminal + $6$ intermediate \texttt{L0}/\texttt{L2} checkpoints) separates Hurwitz stability $\mathcal{S}$ ($10/26$) from task-qualified $\mathcal{F}$ ($0/26$ at $P_{\mathrm{sust}} \ge 0.50$; $4/26$ at $P_{\mathrm{sust}} \ge 0.10$), while the \texttt{L2} annealing audit reveals that \texttt{L2} achieves $\mathrm{acq}=0.40, \mathrm{sust}=0.35, J=211.7$ at episode~$100$ (its best autonomous $k_v=0.0$ controller) before $\eta_{\mathrm{eff}}/\eta_0$ relaxes back to $0.810$ and erases competence by episode~$120$—motivating a prospective (unexecuted) reserve-aware, competence-gated consolidation hypothesis.
+Across all $600$ pooled episodes, the contemporaneous dimensionless minimum boundary reserve $\mathcal{B}_n^{\min} = \min_j (c_{n,j}-|d_{n,j}|) / (\sigma_{d,n}^{\mathrm{raw}} + 10^{-6})$ strongly associates with same-episode zero clipping ($\rho = -0.8118, p = 7.98\times 10^{-142}$; $\mathcal{B}_n^{\mathrm{mean}}$ $\rho = -0.6754$; note that because $\sigma_{d,n}^{\mathrm{raw}}$ is contemporaneous, strictly pre-episode lagged and denominator-free tests are audited in Section~\ref{sec:lagged_l2_rawvar}): episodes with $\mathcal{B}_n^{\min} < 1$ ($n=406$) exhibit $19.4\times$ higher zero-clipping ($5.85\%$ vs.\ $0.30\%$) and $3.30\times$ higher next-probe instability $\alpha \ge 0$ ($61.3\%$ vs.\ $18.6\%$). Stratifying pre-entry ($\alpha \ge 0, n=290$) vs.\ inside-$\mathcal{S}$ ($\alpha < 0, n=310$) episodes shows a $7.7\times$ shift in $\|\Delta d^{\mathrm{raw}}\|$ ($0.6539$ vs.\ $0.0848$). Finally, evaluating $26$ controllers ($20$ terminal + $6$ intermediate \texttt{L0}/\texttt{L2} checkpoints) separates Hurwitz stability $\mathcal{S}$ ($10/26$) from task-qualified $\mathcal{F}$ ($0/26$ at $P_{\mathrm{sust}} \ge 0.50$; $4/26$ at $P_{\mathrm{sust}} \ge 0.10$), while the \texttt{L2} annealing audit reveals that \texttt{L2} achieves $\mathrm{acq}=0.40, \mathrm{sust}=0.35, J=211.7$ at episode~$100$ (its best autonomous $k_v=0.0$ controller) before $\eta_{\mathrm{eff}}/\eta_0$ relaxes back to $0.810$ and erases competence by episode~$120$—motivating a prospective (unexecuted) reserve-aware, competence-gated consolidation hypothesis.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_fixation_v1_projection_and_reserve.png}
   \caption{\textbf{Projection-resolved variance, boundary reserve $\mathcal{B}_n$, $\mathcal{S}$ vs.\ $\mathcal{F}$, and \texttt{L2} annealing audit (\texttt{seed 2025}, $490.86$~s GPU).} \textbf{A}, Exact variance decomposition showing projection damps raw variance ($0.11\times$--$0.97\times$) across all arms. \textbf{B}, $\mathcal{B}_n^{\min} < 1$ predicts $19.4\times$ higher clipping and $3.30\times$ higher instability ($\rho = -0.8118$). \textbf{C}, $\mathcal{S}$ ($10/26$) vs.\ $\mathcal{F}$ ($0/26$ task, $4/26$ exploratory). \textbf{D}, \texttt{L2} achieves $\mathrm{sust}=0.35$ at ep~$100$ before losing competence by ep~$120$.}
   \label{fig:proj_reserve}
+\end{figure}
+
+\subsection{Lagged Reserve Qualification, \texttt{L2@ep100} Competence Deficit, and State-Stratified Raw-Variance Feedback}
+\label{sec:lagged_l2_rawvar}
+To test whether the boundary-reserve association survives removing contemporaneous denominators and temporal dependence, we audited all $n=595$ lagged episodes ($\text{ep}=2..120$, \texttt{L0}--\texttt{L4}) using within-arm circular block permutations ($\text{block}=10, B=2{,}000$; Figure~\ref{fig:l2_rawvar}A). Strictly pre-episode lagged reserve $\mathcal{B}_{n}^{\mathrm{pred}} = h_{\min}(n)/(\sigma_{d,n-1}^{\mathrm{raw}}+10^{-6})$ predicts same-episode clipping ($\rho = -0.7989, p_{\mathrm{block}} = 0.0005$), next-probe instability ($\rho = -0.5162, p_{\mathrm{block}} = 0.0005$), and stability degradation ($\rho = -0.2320, p_{\mathrm{block}} = 0.0050$); splitting at $\mathcal{B}_{n}^{\mathrm{pred}} < 1$ ($n=407$ vs.\ $188$) yields $17.7\times$ higher clipping ($5.78\%$ vs.\ $0.33\%$) and $4.33\times$ higher next-probe instability ($62.2\%$ vs.\ $14.4\%$). Crucially, the denominator-free geometric margin $h_{\min}(n)$ alone achieves $\rho = -0.7943$ ($p_{\mathrm{block}} = 0.0005$), confirming that pre-episode boundary proximity—not contemporaneous update scaling—drives the prediction.
+
+To diagnose why \texttt{L2@ep100} ($\alpha = -0.4236$, $k_p = k_d = 0.4340$) stalls at $35\%$ sustained fixation ($7$ sustained, $1$ escaped, $12$ never entered), we evaluated it across four controlled regimes ($596.24$~s GPU replay, $0.00$ parity across \texttt{L0}--\texttt{L4}; Table~\ref{tab:l2_rawvar}, Figure~\ref{fig:l2_rawvar}B). Both the extracted linear ODE and the deterministic half-space nonlinear ODE achieve $100\%$ sustained fixation ($1.00$), and half-space symmetrization on the spiking network yields $0.40$ ($+0.05$). By contrast, $2.0\times$ gain scaling on the spiking weights doubles sustained fixation to $0.70$ ($\mathrm{acq}=0.80$), demonstrating that \texttt{L2@ep100} is noise-limited at moderate gain rather than basin- or asymmetry-limited.
+
+Finally, matched-trajectory counterfactual evaluation of the opponent-paired operator on both \texttt{L0} and \texttt{L1} trajectories ($18{,}000$ intervals/arm) shows exact single-step invariance ($\max|\Delta d^{\mathrm{raw}}_{\mathtt{L0}} - \Delta d^{\mathrm{raw}}_{\mathtt{L1}}| \le 1.67\times 10^{-16}$, $0\%$ direct operator variance change; Figure~\ref{fig:l2_rawvar}C). Instead, \texttt{L1}'s $65.44\times$ larger $\mathbb{E}[\|\Delta d^{\mathrm{raw}}\|^2]$ ($3.69\times 10^{-4}$ vs.\ $5.63\times 10^{-6}$) arises from closed-loop trajectory feedback: $\mathbb{E}[R^2]$ rises $8.50\times$, $\mathbb{E}[\|e_d\|^2]$ rises $5.87\times$, and $R$--$e_d$ dependence rises $1.31\times$. Kitagawa decomposition by stability regime ($\alpha < 0$ vs.\ $\alpha \ge 0$; Figure~\ref{fig:l2_rawvar}D) attributes $34.7\%$ to occupancy shift ($\alpha \ge 0$ rising from $20.8\%$ to $79.2\%$) and $65.3\%$ to within-regime operating-point amplification ($\mathbb{E}[\|\Delta d^{\mathrm{raw}}\|^2 \mid \alpha \ge 0] = 4.59\times 10^{-4}$ vs.\ $5.52\times 10^{-6}$ in \texttt{L0}).
+
+\begin{table}[t]
+  \centering
+  \caption{Summary of \texttt{L2@ep100} four-regime deficit diagnosis and \texttt{L0}/\texttt{L1} raw-variance feedback (\texttt{seed 2025}).}
+  \label{tab:l2_rawvar}
+  \scriptsize
+  \begin{tabular}{llrr}
+    \toprule
+    Analysis & Condition / Stratum & Metric & Observed \\
+    \midrule
+    \texttt{L2@ep100} regimes & \texttt{spiking\_actual} / \texttt{linear\_ode} / \texttt{nl\_det\_ode} & Sustained rate & $0.35$ / $1.00$ / $1.00$ \\
+    \texttt{L2@ep100} counterfactuals & \texttt{halfspace\_sym} / \texttt{gain\_1p5x} / \texttt{gain\_2p0x} & Sustained rate & $0.40$ / $0.40$ / $0.70$ \\
+    Matched-traj.\ counterfactual & \texttt{L0} traj / \texttt{L1} traj ($\Delta c = 0$ operator) & $\max|\Delta d^{\mathrm{raw}}_{\mathtt{L0}}-\Delta d^{\mathrm{raw}}_{\mathtt{L1}}|$ & $1.67\times 10^{-16}$ / $1.11\times 10^{-16}$ \\
+    \texttt{L1}/\texttt{L0} $R_n e_n$ ratio & $\mathbb{E}[R^2] \times \mathbb{E}[\|e_d\|^2] \times \text{dep}$ & Multiplicative ratio & $8.50\times$ / $5.87\times$ / $1.31\times$ ($65.44\times$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_fixation_v1_l2_deficit_and_rawvar.png}
+  \caption{\textbf{Lagged reserve $\mathcal{B}_{n}^{\mathrm{pred}}$, \texttt{L2@ep100} deficit, and \texttt{L0}/\texttt{L1} raw-variance feedback (\texttt{seed 2025}).} \textbf{A}, Lagged $\mathcal{B}_{n}^{\mathrm{pred}}$ and denominator-free $h_{\min}$ retain $\rho \approx -0.80$ ($p_{\mathrm{block}} = 0.0005$). \textbf{B}, \texttt{L2@ep100} achieves $1.00$ in deterministic linear/nonlinear ODEs and $0.70$ at $2.0\times$ spiking gain. \textbf{C}, Exact matched-trajectory invariance ($0\%$ operator diff) vs.\ $65.44\times$ $R_n e_n$ feedback. \textbf{D}, Kitagawa regime split ($34.7\%$ occupancy, $65.3\%$ within-regime).}
+  \label{fig:l2_rawvar}
 \end{figure}
 
 \begin{figure}[t]

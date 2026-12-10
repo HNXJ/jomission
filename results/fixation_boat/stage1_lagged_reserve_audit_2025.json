@@ -1,0 +1,667 @@
+{
+  "block_perm_config": {
+    "block_len": 10,
+    "n_perm": 2000,
+    "seed": 202501
+  },
+  "held_out_seed_2026_touched": false,
+  "k_v_autonomous_learning_and_eval": 0.0,
+  "n_pooled_episodes_lagged": 595,
+  "predictor_comparisons": {
+    "B_contemp_min": {
+      "per_arm": {
+        "L0_baseline_replay": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 2.77900350835437e-16,
+            "spearman_rho": -0.6611086330250088
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.2143928035982009,
+            "p_parametric": 0.037351314289579364,
+            "spearman_rho": -0.1911022791893035
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.6591704147926037,
+            "p_parametric": 0.5102049798410934,
+            "spearman_rho": 0.060953514334328864
+          }
+        },
+        "L1_opponent_paired_plasticity": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 3.859612792926643e-28,
+            "spearman_rho": -0.8036547045943562
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.01249375312343828,
+            "p_parametric": 3.912022319612646e-11,
+            "spearman_rho": -0.5590134791604914
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.16741629185407297,
+            "p_parametric": 0.003273151273054984,
+            "spearman_rho": -0.26748032124873433
+          }
+        },
+        "L2_settling_plasticity_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 1.716832161780023e-13,
+            "spearman_rho": -0.6103494083743268
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.927536231884058,
+            "p_parametric": 0.8715638685530835,
+            "spearman_rho": -0.014977745601130554
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.0399800099950025,
+            "p_parametric": 0.0008593230670853431,
+            "spearman_rho": -0.3015682397565777
+          }
+        },
+        "L3_settling_exploration_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 1.4192716689020912e-18,
+            "spearman_rho": -0.6965479483252989
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.4302848575712144,
+            "p_parametric": 0.17288715851543446,
+            "spearman_rho": -0.12577547001010653
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.3278360819590205,
+            "p_parametric": 0.1537529636613912,
+            "spearman_rho": 0.1315774791083662
+          }
+        },
+        "L4_combined_intervention": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 2.204994323349969e-39,
+            "spearman_rho": -0.8787260507155
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.017491254372813594,
+            "p_parametric": 3.726744727534187e-13,
+            "spearman_rho": -0.603551445955199
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.050474762618690654,
+            "p_parametric": 0.00014674870287279172,
+            "spearman_rho": -0.3411270051440399
+          }
+        }
+      },
+      "pooled": {
+        "clip0": {
+          "n": 595,
+          "p_block_perm": 0.0004997501249375312,
+          "p_parametric": 5.205562136019233e-149,
+          "spearman_rho": -0.8248605360181269
+        },
+        "next_instability": {
+          "n": 595,
+          "p_block_perm": 0.0004997501249375312,
+          "p_parametric": 2.0000897294860024e-40,
+          "spearman_rho": -0.508394223147529
+        },
+        "probe_degradation": {
+          "n": 595,
+          "p_block_perm": 0.00849575212393803,
+          "p_parametric": 1.9349393751998302e-08,
+          "spearman_rho": -0.22774961908913238
+        }
+      }
+    },
+    "B_pred3_min": {
+      "per_arm": {
+        "L0_baseline_replay": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 1.910116429629234e-11,
+            "spearman_rho": -0.5663269087001828
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.13943028485757122,
+            "p_parametric": 0.010855428377374288,
+            "spearman_rho": -0.2327527759356902
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.7226386806596702,
+            "p_parametric": 0.5844905627342084,
+            "spearman_rho": 0.05063074174545059
+          }
+        },
+        "L1_opponent_paired_plasticity": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 2.4451167689529e-27,
+            "spearman_rho": -0.7965931632226366
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.01199400299850075,
+            "p_parametric": 1.220866033847551e-11,
+            "spearman_rho": -0.5708040860410477
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.19140429785107446,
+            "p_parametric": 0.0034124287241241234,
+            "spearman_rho": -0.26634693005700244
+          }
+        },
+        "L2_settling_plasticity_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 7.250852489609006e-12,
+            "spearman_rho": -0.5759321775232313
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.6066966516741629,
+            "p_parametric": 0.3459977282611104,
+            "spearman_rho": -0.0871432471338505
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.04047976011994003,
+            "p_parametric": 0.0005051557373802472,
+            "spearman_rho": -0.3140378731741511
+          }
+        },
+        "L3_settling_exploration_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 3.4795122522708706e-18,
+            "spearman_rho": -0.6908670416566809
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.4217891054472764,
+            "p_parametric": 0.14278900229258099,
+            "spearman_rho": -0.13515003920340643
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.3238380809595202,
+            "p_parametric": 0.12771484239464898,
+            "spearman_rho": 0.1404186535939086
+          }
+        },
+        "L4_combined_intervention": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 8.768832157141714e-37,
+            "spearman_rho": -0.8646853111587928
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.009995002498750625,
+            "p_parametric": 3.774425370794278e-14,
+            "spearman_rho": -0.6231832277669195
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.022988505747126436,
+            "p_parametric": 1.0051674463912262e-05,
+            "spearman_rho": -0.3925878441782108
+          }
+        }
+      },
+      "pooled": {
+        "clip0": {
+          "n": 595,
+          "p_block_perm": 0.0004997501249375312,
+          "p_parametric": 5.637918654933091e-138,
+          "spearman_rho": -0.8073561962066649
+        },
+        "next_instability": {
+          "n": 595,
+          "p_block_perm": 0.0004997501249375312,
+          "p_parametric": 9.55217830993695e-44,
+          "spearman_rho": -0.5265547945293562
+        },
+        "probe_degradation": {
+          "n": 595,
+          "p_block_perm": 0.004997501249375313,
+          "p_parametric": 3.7262697620951455e-09,
+          "spearman_rho": -0.2387078689630206
+        }
+      }
+    },
+    "B_pred_mean": {
+      "per_arm": {
+        "L0_baseline_replay": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.5417291354322838,
+            "p_parametric": 0.5053712201391957,
+            "spearman_rho": -0.061650462139229985
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.8600699650174912,
+            "p_parametric": 0.8280701619599812,
+            "spearman_rho": -0.020118959330235452
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.4892553723138431,
+            "p_parametric": 0.46238761631388736,
+            "spearman_rho": 0.06800990459098136
+          }
+        },
+        "L1_opponent_paired_plasticity": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 6.065783016204511e-20,
+            "spearman_rho": -0.7155223658095486
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.019490254872563718,
+            "p_parametric": 2.167804459881931e-06,
+            "spearman_rho": -0.4185601166170789
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.4992503748125937,
+            "p_parametric": 0.18207397816812662,
+            "spearman_rho": -0.12315764791668363
+          }
+        },
+        "L2_settling_plasticity_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.17041479260369816,
+            "p_parametric": 0.13462837988780782,
+            "spearman_rho": -0.13794648960616368
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.5782108945527237,
+            "p_parametric": 0.5093322408017276,
+            "spearman_rho": -0.06107909510226411
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.010994502748625687,
+            "p_parametric": 0.003505192199416808,
+            "spearman_rho": -0.2656149006861808
+          }
+        },
+        "L3_settling_exploration_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 4.2440021629647214e-08,
+            "spearman_rho": -0.47669296169047987
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.0009995002498750624,
+            "p_parametric": 4.1163446886400955e-07,
+            "spearman_rho": -0.4444408907217044
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.3808095952023988,
+            "p_parametric": 0.19282679970873984,
+            "spearman_rho": -0.1202136403967629
+          }
+        },
+        "L4_combined_intervention": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 2.424395211512653e-28,
+            "spearman_rho": -0.8053893260041487
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.0024987506246876563,
+            "p_parametric": 8.393558806679973e-16,
+            "spearman_rho": -0.6530259190371975
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.18690654672663667,
+            "p_parametric": 0.01921219866060871,
+            "spearman_rho": -0.21439556445087926
+          }
+        }
+      },
+      "pooled": {
+        "clip0": {
+          "n": 595,
+          "p_block_perm": 0.0004997501249375312,
+          "p_parametric": 4.5945307649648293e-66,
+          "spearman_rho": -0.6260337052582647
+        },
+        "next_instability": {
+          "n": 595,
+          "p_block_perm": 0.0004997501249375312,
+          "p_parametric": 1.7498105608012808e-68,
+          "spearman_rho": -0.6349863142448066
+        },
+        "probe_degradation": {
+          "n": 595,
+          "p_block_perm": 0.01249375312343828,
+          "p_parametric": 3.2309717342955855e-06,
+          "spearman_rho": -0.18952554031650096
+        }
+      }
+    },
+    "B_pred_min": {
+      "per_arm": {
+        "L0_baseline_replay": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 9.444189963234291e-11,
+            "spearman_rho": -0.5497715756030496
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.18940529735132433,
+            "p_parametric": 0.023877263710012964,
+            "spearman_rho": -0.20702746912174547
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.6981509245377311,
+            "p_parametric": 0.5735806786259394,
+            "spearman_rho": 0.052105423543861766
+          }
+        },
+        "L1_opponent_paired_plasticity": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 1.226432472701879e-27,
+            "spearman_rho": -0.7992655450188468
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.0074962518740629685,
+            "p_parametric": 1.220866033847551e-11,
+            "spearman_rho": -0.5708040860410477
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.1854072963518241,
+            "p_parametric": 0.0029470530456466755,
+            "spearman_rho": -0.2703137992280642
+          }
+        },
+        "L2_settling_plasticity_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 3.813029023762049e-11,
+            "spearman_rho": -0.5592780489119402
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.6756621689155422,
+            "p_parametric": 0.48006660774102683,
+            "spearman_rho": -0.06535743535038788
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.03648175912043978,
+            "p_parametric": 0.0005347969833517833,
+            "spearman_rho": -0.31272528018282764
+          }
+        },
+        "L3_settling_exploration_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 1.588268049276829e-17,
+            "spearman_rho": -0.6809415187612778
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.4302848575712144,
+            "p_parametric": 0.18389390157054253,
+            "spearman_rho": -0.12265061361233993
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.3293353323338331,
+            "p_parametric": 0.15211874605571024,
+            "spearman_rho": 0.13209754819575104
+          }
+        },
+        "L4_combined_intervention": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 1.110909862291117e-35,
+            "spearman_rho": -0.8582079749915638
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.014992503748125937,
+            "p_parametric": 1.9850113767422364e-13,
+            "spearman_rho": -0.6090886151841458
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.0239880059970015,
+            "p_parametric": 2.94989551048774e-05,
+            "spearman_rho": -0.3729584519693002
+          }
+        }
+      },
+      "pooled": {
+        "clip0": {
+          "n": 595,
+          "p_block_perm": 0.0004997501249375312,
+          "p_parametric": 4.765685926876455e-133,
+          "spearman_rho": -0.7989095907130669
+        },
+        "next_instability": {
+          "n": 595,
+          "p_block_perm": 0.0004997501249375312,
+          "p_parametric": 7.757280067544673e-42,
+          "spearman_rho": -0.5162463765735184
+        },
+        "probe_degradation": {
+          "n": 595,
+          "p_block_perm": 0.004997501249375313,
+          "p_parametric": 1.0376263573741358e-08,
+          "spearman_rho": -0.2319595787277904
+        }
+      }
+    },
+    "h_min": {
+      "per_arm": {
+        "L0_baseline_replay": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 3.5100118207442565e-12,
+            "spearman_rho": -0.582927832558614
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.2413793103448276,
+            "p_parametric": 0.04055917854468821,
+            "spearman_rho": -0.18804717710833668
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.6931534232883558,
+            "p_parametric": 0.5484859038255778,
+            "spearman_rho": 0.0555485438516454
+          }
+        },
+        "L1_opponent_paired_plasticity": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 2.3993558203966485e-27,
+            "spearman_rho": -0.7966668717174865
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.011494252873563218,
+            "p_parametric": 3.1011990308226416e-10,
+            "spearman_rho": -0.53683979459447
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.1549225387306347,
+            "p_parametric": 0.0027065195838146972,
+            "spearman_rho": -0.2725909395907692
+          }
+        },
+        "L2_settling_plasticity_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 1.5109850027109317e-12,
+            "spearman_rho": -0.5908512916386804
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.7681159420289855,
+            "p_parametric": 0.5464631780985366,
+            "spearman_rho": -0.0558293436780607
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.05297351324337831,
+            "p_parametric": 0.0010244527680819653,
+            "spearman_rho": -0.2973193593802832
+          }
+        },
+        "L3_settling_exploration_anneal": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 2.7675429434568524e-17,
+            "spearman_rho": -0.6772112921031964
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.6381809095452274,
+            "p_parametric": 0.41513836369291646,
+            "spearman_rho": -0.07538972405437847
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.2613693153423288,
+            "p_parametric": 0.09403998118595938,
+            "spearman_rho": 0.15420572782907171
+          }
+        },
+        "L4_combined_intervention": {
+          "clip0": {
+            "n": 119,
+            "p_block_perm": 0.0004997501249375312,
+            "p_parametric": 3.4047540532115036e-36,
+            "spearman_rho": -0.8612655808731634
+          },
+          "next_instability": {
+            "n": 119,
+            "p_block_perm": 0.037481259370314844,
+            "p_parametric": 1.38055082028133e-10,
+            "spearman_rho": -0.5457016061462022
+          },
+          "probe_degradation": {
+            "n": 119,
+            "p_block_perm": 0.014992503748125937,
+            "p_parametric": 5.116977402762628e-06,
+            "spearman_rho": -0.40428808118712195
+          }
+        }
+      },
+      "pooled": {
+        "clip0": {
+          "n": 595,
+          "p_block_perm": 0.0004997501249375312,
+          "p_parametric": 1.940071013234606e-130,
+          "spearman_rho": -0.7942654845845581
+        },
+        "next_instability": {
+          "n": 595,
+          "p_block_perm": 0.0014992503748125937,
+          "p_parametric": 8.37542611019005e-33,
+          "spearman_rho": -0.46205763083817974
+        },
+        "probe_degradation": {
+          "n": 595,
+          "p_block_perm": 0.00849575212393803,
+          "p_parametric": 8.206830647446024e-08,
+          "spearman_rho": -0.21765858790711845
+        }
+      }
+    }
+  },
+  "protocol": "Zero-GPU Lagged Boundary Reserve Audit (B_pred, block-permutation)",
+  "seed_used": 2025,
+  "source_receipt": "results/fixation_boat/stage1_l2_deficit_and_raw_variance_2025.json",
+  "threshold_splits_lt_1": {
+    "B_contemp_min": {
+      "clip0_mean_high": 0.001966490299823633,
+      "clip0_mean_low": 0.05850472085385878,
+      "clip0_ratio_low_over_high": 29.750831142724603,
+      "n_high_ge_1": 189,
+      "n_low_lt_1": 406,
+      "next_instability_high": 0.164021164021164,
+      "next_instability_low": 0.6133004926108374,
+      "next_instability_ratio_low_over_high": 3.739154616240267
+    },
+    "B_pred3_min": {
+      "clip0_mean_high": 0.0027178030303030305,
+      "clip0_mean_low": 0.056434964200477326,
+      "clip0_ratio_low_over_high": 20.764920625680855,
+      "n_high_ge_1": 176,
+      "n_low_lt_1": 419,
+      "next_instability_high": 0.13068181818181818,
+      "next_instability_low": 0.6133651551312649,
+      "next_instability_ratio_low_over_high": 4.693576839265331
+    },
+    "B_pred_min": {
+      "clip0_mean_high": 0.0032601950354609935,
+      "clip0_mean_low": 0.05776822276822276,
+      "clip0_ratio_low_over_high": 17.719253645834197,
+      "n_high_ge_1": 188,
+      "n_low_lt_1": 407,
+      "next_instability_high": 0.14361702127659576,
+      "next_instability_low": 0.6216216216216216,
+      "next_instability_ratio_low_over_high": 4.328328328328328
+    }
+  }
+}

@@ -3004,6 +3004,11 @@
    "path": "results/anatomy/lansa_v2_6_gamma_band_sensitivity.json",
    "blob": "c2806004bdb7593076a545799fc1a92e6513eef5",
    "sealed_in": "a758c52"
+  },
+  {
+   "path": "results/anatomy/lansa_v2_7_matched_gamma_sensitivity.json",
+   "blob": "1854e04fbd28abd72ec731c3d06f6aef53d0dbf4",
+   "sealed_in": "2075062"
   }
  ]
 }

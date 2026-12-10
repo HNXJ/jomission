@@ -233,7 +233,7 @@ def build_independent_column_spec(
         "receptor_reversal_mV": receptor_rev,
         "ext_targets": ext_targets,
         "ext_weight_nS": ext_weight,
-        "ext_rate_hz_base": 450.0,  # ~450 Hz Poisson * 2.0 nS * tau_AMPA 2ms -> ~1.8 nS mean tonic g_ext (~117 pA near rheobase)
+        "ext_rate_hz_base": 1200.0,  # ~1200 Hz Poisson * 2.0 nS * tau_AMPA 2ms -> ~4.8 nS (~264 pA, suprathreshold for E/PV)
     }
 
 
@@ -561,15 +561,28 @@ def evaluate_blind_spectra_and_lfp(
     sup_gm_adv = float(sl_eval[0, b_gm40].mean() - sl_eval[2, b_gm40].mean())
     deep_ab_adv = float(sl_eval[2, b_ab].mean() - sl_eval[0, b_ab].mean())
 
-    # 3. Conservation-closed physical LFP projection of excitatory population rates via Hagen/node0c 3-layer dipole
-    # Project excitatory layer spike currents through the 21-contact quasi-static dipole kernel (unipolar, 200um, pia)
+    # 3. Local synaptic-proxy (RWS) readout: Gaussian spread sigma=0.15 mm without return currents or referencing
     exc_rates_3 = np.stack(
         [spks_2ms[:, np.asarray([(ln == l and ct == "E") for ln, ct in zip(spec["neuron_layer"], spec["neuron_ctype"])])].sum(axis=1) / 0.002 for l in LAYERS],
         axis=0,
     )
-    # 3-layer dipole proxy: each layer's E population drives a somatic sink (-1 at z_l) + apical return (+1 at z_l - 0.15 mm)
     z_contacts = proto_depths  # 21 contacts in mm
     z_layers = np.array([-0.40, 0.00, 0.30])
+    K_rws = np.exp(-((z_contacts[:, None] - z_layers[None, :]) ** 2) / (2.0 * 0.15 ** 2))
+    phi_rws = K_rws @ exc_rates_3
+    f_rws, psd_rws = signal.welch(phi_rws, fs=500.0, nperseg=min(500, phi_rws.shape[1]), scaling="spectrum", axis=1)
+    fm_rws = (f_rws >= 4.0) & (f_rws <= 150.0)
+    fe_rws = f_rws[fm_rws]
+    p_rws_norm = psd_rws[:, fm_rws] / np.maximum(psd_rws[:, fm_rws].max(axis=0, keepdims=True), 1e-30)
+    pr_rws = np.stack([np.interp(fe_rws, proto_freqs, proto_21x150[ci]) for ci in range(21)], axis=0)
+    rws_metrics = {
+        "r_ab": _pearson(p_rws_norm[:, (fe_rws >= 10.0) & (fe_rws <= 30.0)].mean(axis=1), pr_rws[:, (fe_rws >= 10.0) & (fe_rws <= 30.0)].mean(axis=1)),
+        "r_gm_40_100": _pearson(p_rws_norm[:, (fe_rws >= 40.0) & (fe_rws <= 100.0)].mean(axis=1), pr_rws[:, (fe_rws >= 40.0) & (fe_rws <= 100.0)].mean(axis=1)),
+        "r_gm_50_150": _pearson(p_rws_norm[:, (fe_rws >= 50.0) & (fe_rws <= 150.0)].mean(axis=1), pr_rws[:, (fe_rws >= 50.0) & (fe_rws <= 150.0)].mean(axis=1)),
+    }
+
+    # 4. Conservation-closed physical LFP projection of excitatory population rates via Hagen/node0c 3-layer dipole
+    # 3-layer dipole proxy: each layer's E population drives a somatic sink (-1 at z_l) + apical return (+1 at z_l - 0.15 mm)
     r0_mm = 0.10
     K_unip = np.zeros((21, 3), dtype=float)
     for li, zl in enumerate(z_layers):
@@ -611,5 +624,6 @@ def evaluate_blind_spectra_and_lfp(
             "sl_norm_3xf": sl_eval.tolist(),
             "psd_3xf": psd_3xf[:, f_mask_150].tolist(),
         },
+        "synaptic_proxy_rws": rws_metrics,
         "physical_lfp": lfp_metrics,
     }

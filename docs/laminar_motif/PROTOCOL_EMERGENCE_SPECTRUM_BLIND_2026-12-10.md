@@ -66,3 +66,9 @@ After freezing weights, evaluate on $n = 3$ seeds (unseen evaluation RNG keys) a
 4. **Herrera-style causal perturbations:** PV silencing, SST silencing, VIP silencing (`E3`/`E4`), L4 isolation (`isolate:M`), and L4 $\tau_{\mathrm{PV}} \leftrightarrow \tau_{\mathrm{SST}}$ kinetic swap.
 
 **Stop conditions:** Halt if forward surrogate parity vs. `jaxfne.emitters_adex.simulate_adex` exceeds `1e-5`, if both `E1` and `E2` fail physiological rate convergence (`mean |log(r/r*)| > 0.5`), or if NaN/divergence occurs.
+
+---
+
+## Amendment 1 (Pre-Run Smoke Calibration, 2026-12-10)
+
+The initial `--smoke` run at `ext_rate_hz_base = 450.0` Hz yielded subthreshold excitatory/PV baseline firing (`E0`: `E ~ 0.003–0.014 Hz`, `PV ~ 0.33–0.67 Hz`, `rate_err = 2.632`), below the ~150 pA rheobase of AdEx `E`/`PV` cells, preventing both `E1` (`2.598`) and `E2` (`2.440`) from reaching physiological rates. Before any full-battery run, `ext_rate_hz_base` is calibrated to `1200.0` Hz (~4.8 nS, ~264 pA suprathreshold baseline drive) with HDP `tau_r_ms = 300.0` ms, `eta = 5.0e-4` (`6 × 3.0 s` blocks) and BPTT `lr = 0.08` (`50` epochs), plus explicit `synaptic_proxy_rws` readout alongside neuronal and conservation-closed physical LFP spectra.

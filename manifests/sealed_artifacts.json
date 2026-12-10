@@ -2999,6 +2999,11 @@
    "path": "results/omission_theory/omission_theorem_repairs_and_shared_context_2026-12-10.json",
    "blob": "1045c40892aa04ddaa7bf0c76fb6ce61d74b0f89",
    "sealed_in": "fc2f3d1"
+  },
+  {
+   "path": "results/anatomy/lansa_v2_6_gamma_band_sensitivity.json",
+   "blob": "c2806004bdb7593076a545799fc1a92e6513eef5",
+   "sealed_in": "a758c52"
   }
  ]
 }

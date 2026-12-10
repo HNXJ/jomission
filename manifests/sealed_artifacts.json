@@ -2949,6 +2949,11 @@
    "path": "results/fixation_boat/stage1_learning_dynamics_forensics_2025.json",
    "blob": "fb6ef27db6676db3b0349e2661fe4c4432e94a32",
    "sealed_in": "e824bb7"
+  },
+  {
+   "path": "results/fixation_boat/stage1_learning_stability_study_2025.json",
+   "blob": "d0bf855d78522b2c9173530366fb7901ccdbb9c7",
+   "sealed_in": "f1ef47f"
   }
  ]
 }

@@ -305,20 +305,51 @@ Transforming each opponent pool pair $(W_+, W_-)$ to $(c, d) = \big(\frac{W_++W_
     \midrule
     \texttt{L0} & Baseline replay & $0.79$ & $10$ & $85$ & $93.8$ & $87.5$ & $0.072$ & $10$ & $275.2$ & $0.10 / 0.10$ \\
     \texttt{L1} & Opponent-paired ($\Delta c = 0$) & $0.21$ & $15$ & $35$ & $53.9$ & $7.7$ & $0.438$ & $63$ & $695.9$ & $0.40 / 0.00$ \\
-    \texttt{L2} & Plasticity anneal ($\eta_{\mathrm{eff}}$) & $0.96$ & $10$ & $120$ & $96.4$ & $92.9$ & $0.049$ & $9$ & $242.9$ & $0.00 / 0.00$ \\
+    \texttt{L2} & Plasticity anneal ($\eta_{\mathrm{eff}}$) & $0.96$ & $10$ & $>120$ & $96.4$ & $92.9$ & $0.049$ & $9$ & $242.9$ & $0.00 / 0.00$ \\
     \texttt{L3} & Exploration anneal ($\sigma_{\xi,\mathrm{eff}}$) & $0.12$ & $10$ & $20$ & $75.7$ & $51.4$ & $0.245$ & $43$ & $473.7$ & $0.50 / 0.00$ \\
     \texttt{L4} & Combined (\texttt{L1+L2+L3}) & $0.54$ & $15$ & $80$ & $54.8$ & $9.7$ & $0.391$ & $29$ & $1202.4$ & $0.35 / 0.00$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-The five-arm intervention cleanly dissociates the mechanisms: (1)~settling-EMA plasticity annealing (\texttt{L2}) raises stability occupancy from $0.79$ to $0.96$, eliminates premature exit ($\tau_{\mathcal{S}} = 120$, terminal margin $+0.347$), cuts late differential diffusion ($0.072 \to 0.049$), and lowers normative cost ($275.2 \to 242.9$), yet locks the network inside $\mathcal{S}$ before acquiring sufficient stiffness ($\mathrm{acq} = 0.00$); (2)~opponent-paired updates (\texttt{L1}) eliminate nearly all excess common-mode energy ($87.5\% \to 7.7\%$, $\mathrm{CM} = 53.9\%$ near the $50\%$ nonnegative bound) and quadruple acquisition ($0.10 \to 0.40$), but removing the common-mode buffer $c$ drives repeated reflections off the nonnegative $W=0$ boundary ($63$ boundary-return events vs.\ $10$ in \texttt{L0}; clip-$0$ fraction $7.17\%$ vs.\ $2.02\%$), amplifying differential diffusion ($0.438$) and collapsing stability occupancy ($0.21$, $\mathrm{sust}=0.00$); and (3)~exploration annealing (\texttt{L3}) achieves the highest acquisition ($0.50$) but destabilizes under unannealed $\eta$ ($\mathrm{Occ}(\mathcal{S}) = 0.12$). Together, these results confirm that $W=0$ is a reflecting/coupled clipping boundary rather than an absorbing state, and that retaining autonomous stabilization requires coupling plasticity annealing with explicit $c \ge |d|$ boundary-margin control.
+The five-arm intervention cleanly dissociates the mechanisms: (1)~settling-EMA plasticity annealing (\texttt{L2}) raises stability occupancy from $0.79$ to $0.96$ with no observed exit before termination (right-censored $\tau_{\mathcal{S}} > 120$, terminal margin $+0.347$), cuts late differential diffusion ($0.072 \to 0.049$), and lowers normative cost ($275.2 \to 242.9$), yet finishes at $\mathrm{acq} = 0.00$; (2)~opponent-paired updates (\texttt{L1}) eliminate nearly all excess common-mode energy ($87.5\% \to 7.7\%$, $\mathrm{CM} = 53.9\%$ near the $50\%$ nonnegative geometric bound, which is a constraint consequence rather than a proved functional optimum) and quadruple acquisition ($0.10 \to 0.40$), accompanied by $63$ zero-boundary returns (vs.\ $10$ in \texttt{L0}; clip-$0$ $7.17\%$ vs.\ $2.02\%$), higher differential diffusion ($0.438$), and low stability occupancy ($0.21$, $\mathrm{sust}=0.00$); and (3)~exploration annealing (\texttt{L3}) achieves the highest terminal acquisition ($0.50$) but destabilizes under unannealed $\eta$ ($\mathrm{Occ}(\mathcal{S}) = 0.12$). Because this five-arm design uses $20$ starts on one seed and does not resolve all pairwise interactions, these rates remain conditional descriptive estimates.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_fixation_v1_learning_stability.png}
-  \caption{\textbf{Controlled learning-stability interventions \texttt{L0}--\texttt{L4} at $k_v = 0.0$ (\texttt{seed 2025}, $435.63$~s GPU).} \textbf{A}, Spectral abscissa $\alpha(A_n)$ across $25$ probes (\texttt{L2} holds $\mathrm{Occ}(\mathcal{S})=0.96$ with no exit before ep~$120$). \textbf{B}, Common-mode and excess common-mode energy relative to the $50\%$ nonnegative $c \ge |d|$ bound. \textbf{C}, Late differential diffusion $\|\Delta d_n\|_F$ and zero-boundary return events ($63$ in \texttt{L1} vs.\ $10$ in \texttt{L0}). \textbf{D}, Autonomous $k_v=0.0$ acquisition, sustained fixation, and normative cost $J$.}
+  \caption{\textbf{Controlled learning-stability interventions \texttt{L0}--\texttt{L4} at $k_v = 0.0$ (\texttt{seed 2025}, $435.63$~s GPU).} \textbf{A}, Spectral abscissa $\alpha(A_n)$ across $25$ probes (\texttt{L2} holds $\mathrm{Occ}(\mathcal{S})=0.96$ with right-censored $\tau_{\mathcal{S}}>120$). \textbf{B}, Common-mode and excess common-mode energy relative to the $50\%$ nonnegative $c \ge |d|$ bound. \textbf{C}, Late differential diffusion $\|\Delta d_n\|_F$ and zero-boundary return events ($63$ in \texttt{L1} vs.\ $10$ in \texttt{L0}). \textbf{D}, Autonomous $k_v=0.0$ acquisition, sustained fixation, and normative cost $J$.}
   \label{fig:learning_stability}
+\end{figure}
+
+\subsection{Projection-Resolved Diffusion, Boundary Reserve $\mathcal{B}_n$, and Competence-Gated Consolidation}
+\label{sec:proj_reserve}
+To test whether projection actually amplifies differential diffusion and whether boundary reserve $\mathcal{B}_n$ predicts instability, we performed an exact bit-identical instrumented replay ($\max|\Delta W| = 0.00$, algebraic closure residual $\le 3.47\times 10^{-18}$) of \texttt{L0}--\texttt{L4} ($490.86$~s GPU; Table~\ref{tab:proj_reserve}, Figure~\ref{fig:proj_reserve}). Across all five arms, exact variance decomposition $\mathrm{Var}(\Delta d) = \mathrm{Var}(\Delta d^{\mathrm{raw}}) + \mathrm{Var}(\delta d^{\mathrm{proj}}) + 2\,\mathrm{Cov}(\Delta d^{\mathrm{raw}}, \delta d^{\mathrm{proj}})$ proves that projection (\emph{clipping + row-norm capping}) \emph{damps} rather than amplifies differential variance in every arm ($\mathrm{Var}(\Delta d)/\mathrm{Var}(\Delta d^{\mathrm{raw}}) = 0.85\times$ in \texttt{L0}, $0.12\times$ in \texttt{L1}, $0.97\times$ in \texttt{L2}, $0.15\times$ in \texttt{L3}, $0.11\times$ in \texttt{L4}); \texttt{L1}'s elevated total variance ($0.1818$ vs.\ $0.0072$ in \texttt{L0}) originates from a $178\times$ larger \emph{raw} update variance ($\mathrm{Var}(\Delta d^{\mathrm{raw}}) = 1.4941$ vs.\ $0.0084$), $88\%$ of which is damped by negative projection covariance ($2\,\mathrm{Cov} = -2.3909$).
+
+\begin{table}[t]
+  \centering
+  \caption{Exact projection-resolved episode variance decomposition across \texttt{L0}--\texttt{L4} ($\max$ identity residual $< 10^{-15}$, \texttt{seed 2025}).}
+  \label{tab:proj_reserve}
+  \scriptsize
+  \begin{tabular}{llrrrrrr}
+    \toprule
+    Arm & Replay parity & $\mathrm{Var}(\Delta d^{\mathrm{raw}})$ & $\mathrm{Var}(\delta d^{\mathrm{proj}})$ & $2\,\mathrm{Cov}(\Delta d^{\mathrm{raw}},\delta d^{\mathrm{proj}})$ & $\mathrm{Var}(\Delta d)$ & $\mathrm{Var}(\Delta d)/\mathrm{Var}(\Delta d^{\mathrm{raw}})$ \\
+    \midrule
+    \texttt{L0} & $0.00$ & $0.0084$ & $0.0042$ & $-0.0055$ & $0.0072$ & $0.85\times$ \\
+    \texttt{L1} & $0.00$ & $1.4941$ & $1.0786$ & $-2.3909$ & $0.1818$ & $0.12\times$ \\
+    \texttt{L2} & $0.00$ & $0.0034$ & $0.0008$ & $-0.0010$ & $0.0033$ & $0.97\times$ \\
+    \texttt{L3} & $0.00$ & $0.3960$ & $0.2941$ & $-0.6317$ & $0.0584$ & $0.15\times$ \\
+    \texttt{L4} & $0.00$ & $0.6998$ & $0.5335$ & $-1.1547$ & $0.0785$ & $0.11\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Across all $600$ pooled episodes, the dimensionless minimum boundary reserve $\mathcal{B}_n^{\min} = \min_j (c_{n,j}-|d_{n,j}|) / (\sigma_{d,n}^{\mathrm{raw}} + 10^{-6})$ strongly predicts same-episode zero clipping ($\rho = -0.8118, p = 7.98\times 10^{-142}$; $\mathcal{B}_n^{\mathrm{mean}}$ $\rho = -0.6754$): episodes with $\mathcal{B}_n^{\min} < 1$ ($n=406$) exhibit $19.4\times$ higher zero-clipping ($5.85\%$ vs.\ $0.30\%$) and $3.30\times$ higher next-probe instability $\alpha \ge 0$ ($61.3\%$ vs.\ $18.6\%$). Stratifying pre-entry ($\alpha \ge 0, n=290$) vs.\ inside-$\mathcal{S}$ ($\alpha < 0, n=310$) episodes shows a $7.7\times$ shift in $\|\Delta d^{\mathrm{raw}}\|$ ($0.6539$ vs.\ $0.0848$). Finally, evaluating $26$ controllers ($20$ terminal + $6$ intermediate \texttt{L0}/\texttt{L2} checkpoints) separates Hurwitz stability $\mathcal{S}$ ($10/26$) from task-qualified $\mathcal{F}$ ($0/26$ at $P_{\mathrm{sust}} \ge 0.50$; $4/26$ at $P_{\mathrm{sust}} \ge 0.10$), while the \texttt{L2} annealing audit reveals that \texttt{L2} achieves $\mathrm{acq}=0.40, \mathrm{sust}=0.35, J=211.7$ at episode~$100$ (its best autonomous $k_v=0.0$ controller) before $\eta_{\mathrm{eff}}/\eta_0$ relaxes back to $0.810$ and erases competence by episode~$120$—motivating a prospective (unexecuted) reserve-aware, competence-gated consolidation hypothesis.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_fixation_v1_projection_and_reserve.png}
+  \caption{\textbf{Projection-resolved variance, boundary reserve $\mathcal{B}_n$, $\mathcal{S}$ vs.\ $\mathcal{F}$, and \texttt{L2} annealing audit (\texttt{seed 2025}, $490.86$~s GPU).} \textbf{A}, Exact variance decomposition showing projection damps raw variance ($0.11\times$--$0.97\times$) across all arms. \textbf{B}, $\mathcal{B}_n^{\min} < 1$ predicts $19.4\times$ higher clipping and $3.30\times$ higher instability ($\rho = -0.8118$). \textbf{C}, $\mathcal{S}$ ($10/26$) vs.\ $\mathcal{F}$ ($0/26$ task, $4/26$ exploratory). \textbf{D}, \texttt{L2} achieves $\mathrm{sust}=0.35$ at ep~$100$ before losing competence by ep~$120$.}
+  \label{fig:proj_reserve}
 \end{figure}
 
 \begin{figure}[t]

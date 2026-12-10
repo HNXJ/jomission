@@ -2954,6 +2954,11 @@
    "path": "results/fixation_boat/stage1_learning_stability_study_2025.json",
    "blob": "d0bf855d78522b2c9173530366fb7901ccdbb9c7",
    "sealed_in": "f1ef47f"
+  },
+  {
+   "path": "results/fixation_boat/stage1_projection_and_reserve_audit_2025.json",
+   "blob": "a3bad29753708d86d5946d6be6d6fc4bf4c21c7a",
+   "sealed_in": "02aea2e"
   }
  ]
 }

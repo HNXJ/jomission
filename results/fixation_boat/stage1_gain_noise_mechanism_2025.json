@@ -1,0 +1,401 @@
+{
+  "calibrated_lif_slope": 2.450980392156863,
+  "conditions": {
+    "C1_frozen_L2_1p0x_native": {
+      "acquisition_rate": 0.4,
+      "actuator_clip_frac": 0.0,
+      "late_var_x": 3.415953924037523,
+      "mean_occupancy": 0.0506,
+      "motor_gt100hz_frac": 0.0,
+      "n_starts": 20,
+      "noise_stats": {
+        "Sigma_u": [
+          [
+            5.561537030961948,
+            0.047666517334629475
+          ],
+          [
+            0.047666517334629475,
+            3.7872392161621575
+          ]
+        ],
+        "empirical_halfdiff_slope": 0.7899708279444267,
+        "lag1_autocorr_rho1": -0.5080200517074918,
+        "sigma_eff_white_equiv": 0.1746415293604359,
+        "sigma_u_rms": 2.16203333081663
+      },
+      "normative_J_mean": 211.69673408158707,
+      "sustained_count": 7,
+      "sustained_fixation_rate": 0.35,
+      "sustained_flags": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "sustained_wilson_95ci": [
+        0.1811918241010821,
+        0.5671457233147637
+      ],
+      "tag": "REFERENCE"
+    },
+    "C2_det_gain_2p0x": {
+      "acquisition_rate": 1.0,
+      "actuator_clip_frac": 0.0,
+      "late_var_x": 0.30216166364771335,
+      "mean_occupancy": 0.2254,
+      "motor_gt100hz_frac": 0.0,
+      "n_starts": 20,
+      "normative_J_mean": 54.50917744058781,
+      "sustained_count": 20,
+      "sustained_fixation_rate": 1.0,
+      "sustained_flags": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "sustained_wilson_95ci": [
+        0.8388748419471806,
+        1.0
+      ],
+      "vs_C1": {
+        "n01_improved": 13,
+        "n10_worsened": 0,
+        "p_mcnemar_exact": 0.000244140625
+      }
+    },
+    "C3_reduced_noise_1p0x_0p5x_sigma": {
+      "acquisition_rate": 1.0,
+      "actuator_clip_frac": 0.0,
+      "late_var_x": 0.1734633778225743,
+      "mean_occupancy": 0.19290000000000002,
+      "motor_gt100hz_frac": 0.0,
+      "n_starts": 20,
+      "normative_J_mean": 81.61927280714049,
+      "sustained_count": 20,
+      "sustained_fixation_rate": 1.0,
+      "sustained_flags": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "sustained_wilson_95ci": [
+        0.8388748419471806,
+        1.0
+      ],
+      "vs_C1": {
+        "n01_improved": 13,
+        "n10_worsened": 0,
+        "p_mcnemar_exact": 0.000244140625
+      }
+    },
+    "C4_gain_2p0x_matched_1x_noise": {
+      "acquisition_rate": 1.0,
+      "actuator_clip_frac": 0.0137,
+      "late_var_x": 0.30498442199545167,
+      "mean_occupancy": 0.22149999999999997,
+      "motor_gt100hz_frac": 0.0,
+      "n_starts": 20,
+      "normative_J_mean": 115.2760848102611,
+      "sustained_count": 20,
+      "sustained_fixation_rate": 1.0,
+      "sustained_flags": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "sustained_wilson_95ci": [
+        0.8388748419471806,
+        1.0
+      ],
+      "vs_C1": {
+        "n01_improved": 13,
+        "n10_worsened": 0,
+        "p_mcnemar_exact": 0.000244140625
+      }
+    },
+    "C5_native_spiking_gain_2p0x": {
+      "acquisition_rate": 0.8,
+      "actuator_clip_frac": 0.0015,
+      "late_var_x": 0.5627900459627757,
+      "mean_occupancy": 0.1065,
+      "motor_gt100hz_frac": 0.00135,
+      "n_starts": 20,
+      "noise_stats": {
+        "Sigma_u": [
+          [
+            6.304292416837148,
+            -0.03266645555417361
+          ],
+          [
+            -0.03266645555417361,
+            6.410110297607477
+          ]
+        ],
+        "empirical_halfdiff_slope": 0.898794073271425,
+        "lag1_autocorr_rho1": -0.5716556969603286,
+        "sigma_eff_white_equiv": 0.18615117145169804,
+        "sigma_u_rms": 2.5213491145064206
+      },
+      "normative_J_mean": 185.13242558588712,
+      "sustained_count": 14,
+      "sustained_fixation_rate": 0.7,
+      "sustained_flags": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "sustained_wilson_95ci": [
+        0.4810271816464765,
+        0.8545227551323956
+      ],
+      "tag": "POSITIVE_CONTROL_NOT_AUTONOMOUS_LEARNING",
+      "vs_C1": {
+        "n01_improved": 7,
+        "n10_worsened": 0,
+        "p_mcnemar_exact": 0.015625
+      }
+    },
+    "C6_det_1p0x_reconstructed_colored_noise": {
+      "acquisition_rate": 1.0,
+      "actuator_clip_frac": 0.0104,
+      "late_var_x": 0.2106094372899699,
+      "mean_occupancy": 0.1799,
+      "motor_gt100hz_frac": 0.0,
+      "n_starts": 20,
+      "normative_J_mean": 133.44902280793906,
+      "sustained_count": 20,
+      "sustained_fixation_rate": 1.0,
+      "sustained_flags": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "sustained_wilson_95ci": [
+        0.8388748419471806,
+        1.0
+      ],
+      "vs_C1": {
+        "n01_improved": 13,
+        "n10_worsened": 0,
+        "p_mcnemar_exact": 0.000244140625
+      }
+    },
+    "C6b_det_1p0x_matched_white_noise": {
+      "acquisition_rate": 1.0,
+      "actuator_clip_frac": 0.0115,
+      "late_var_x": 0.2611739973425814,
+      "mean_occupancy": 0.1809,
+      "motor_gt100hz_frac": 0.0,
+      "n_starts": 20,
+      "normative_J_mean": 134.65875285814997,
+      "sustained_count": 20,
+      "sustained_fixation_rate": 1.0,
+      "sustained_flags": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "sustained_wilson_95ci": [
+        0.8388748419471806,
+        1.0
+      ],
+      "vs_C1": {
+        "n01_improved": 13,
+        "n10_worsened": 0,
+        "p_mcnemar_exact": 0.000244140625
+      }
+    }
+  },
+  "gain_noise_scaling_law": {
+    "fitted_exponent_gamma": 0.07594222486245138,
+    "points": [
+      {
+        "empirical_late_var_x": 3.415953924037523,
+        "gain_mult": 1.0,
+        "kd_iso": 0.4340277777777778,
+        "kp_iso": 0.4340277777777778,
+        "label": "1.0x",
+        "lag1_rho1": -0.5080200517074918,
+        "lyapunov_var_x_pred": 0.03761731022079826,
+        "sigma_eff": 0.1746415293604359,
+        "sigma_u_rms": 2.16203333081663
+      },
+      {
+        "empirical_late_var_x": 3.42285929803842,
+        "gain_mult": 1.5,
+        "kd_iso": 0.607638888888889,
+        "kp_iso": 0.5208333333333334,
+        "label": "1.5x",
+        "lag1_rho1": -0.5930166114036928,
+        "lyapunov_var_x_pred": 0.023335387765167324,
+        "sigma_eff": 0.1640857974759994,
+        "sigma_u_rms": 2.2955026834860845
+      },
+      {
+        "empirical_late_var_x": 0.5627900459627757,
+        "gain_mult": 2.0,
+        "kd_iso": 0.7812500000000001,
+        "kp_iso": 0.6458333333333334,
+        "label": "2.0x",
+        "lag1_rho1": -0.5716556969603286,
+        "lyapunov_var_x_pred": 0.020938579567286168,
+        "sigma_eff": 0.18615117145169804,
+        "sigma_u_rms": 2.5213491145064206
+      }
+    ]
+  },
+  "held_out_seed_2026_touched": false,
+  "jit_equivalence_check": {
+    "bit_identical": true,
+    "max_spike_diff": 0,
+    "n_intervals": 5,
+    "total_spikes_jit": 425,
+    "total_spikes_ref": 425
+  },
+  "k_v_autonomous_learning_and_eval": 0.0,
+  "schema": "fixation_stage1_gain_noise_mechanism_v1",
+  "seed_used": 2025,
+  "total_gpu_wall_s": 367.4267076739925,
+  "w_norm_headroom_audit": {
+    "all_rows_exceed_cap_at_2p0x": false,
+    "max_row_norm_1x": 1.4289607881274322,
+    "row_norms_1p5x_unclipped": [
+      0.9378413243258549,
+      1.072143173863703,
+      2.143441182191148,
+      2.0785249137377844
+    ],
+    "row_norms_1x": [
+      0.6252275495505699,
+      0.7147621159091354,
+      1.4289607881274322,
+      1.3856832758251896
+    ],
+    "row_norms_2p0x_unclipped": [
+      1.2504550991011398,
+      1.4295242318182708,
+      2.8579215762548644,
+      2.771366551650379
+    ],
+    "w_norm_target": 1.6
+  }
+}

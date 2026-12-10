@@ -1,0 +1,180 @@
+{
+  "held_out_seed_2026_touched": false,
+  "k_v_autonomous_learning_and_eval": 0.0,
+  "leave_one_arm_out_roc_auc": {
+    "B_pred3_min": {
+      "clip0_bin": {
+        "macro_loao_auc": 0.8822296555659127,
+        "per_held_out_arm_auc": {
+          "L0_baseline_replay": 0.7746438746438746,
+          "L1_opponent_paired_plasticity": 0.9899355877616747,
+          "L2_settling_plasticity_anneal": 0.8243589743589743,
+          "L3_settling_exploration_anneal": 0.8419838523644751,
+          "L4_combined_intervention": 0.980225988700565
+        },
+        "pooled_loao_auc": 0.8922983268238585
+      },
+      "next_instab_bin": {
+        "macro_loao_auc": 0.7239227712021421,
+        "per_held_out_arm_auc": {
+          "L0_baseline_replay": 0.6666666666666666,
+          "L1_opponent_paired_plasticity": 0.8502127659574468,
+          "L2_settling_plasticity_anneal": 0.6391304347826087,
+          "L3_settling_exploration_anneal": 0.610897435897436,
+          "L4_combined_intervention": 0.8527065527065527
+        },
+        "pooled_loao_auc": 0.8234353741496598
+      },
+      "probe_deg_bin": {
+        "macro_loao_auc": 0.6007132036953964,
+        "per_held_out_arm_auc": {
+          "L0_baseline_replay": 0.4709039548022599,
+          "L1_opponent_paired_plasticity": 0.6335227272727273,
+          "L2_settling_plasticity_anneal": 0.7416666666666667,
+          "L3_settling_exploration_anneal": 0.42329545454545453,
+          "L4_combined_intervention": 0.7341772151898734
+        },
+        "pooled_loao_auc": 0.6210780226325193
+      }
+    },
+    "B_pred_min": {
+      "clip0_bin": {
+        "macro_loao_auc": 0.8714218559265261,
+        "per_held_out_arm_auc": {
+          "L0_baseline_replay": 0.7621082621082621,
+          "L1_opponent_paired_plasticity": 0.9951690821256038,
+          "L2_settling_plasticity_anneal": 0.816096866096866,
+          "L3_settling_exploration_anneal": 0.8114186851211073,
+          "L4_combined_intervention": 0.9723163841807909
+        },
+        "pooled_loao_auc": 0.8684664159313371
+      },
+      "next_instab_bin": {
+        "macro_loao_auc": 0.7096353152899723,
+        "per_held_out_arm_auc": {
+          "L0_baseline_replay": 0.6482456140350877,
+          "L1_opponent_paired_plasticity": 0.8502127659574468,
+          "L2_settling_plasticity_anneal": 0.6043478260869565,
+          "L3_settling_exploration_anneal": 0.6006410256410256,
+          "L4_combined_intervention": 0.8447293447293447
+        },
+        "pooled_loao_auc": 0.791281179138322
+      },
+      "probe_deg_bin": {
+        "macro_loao_auc": 0.5993067379978718,
+        "per_held_out_arm_auc": {
+          "L0_baseline_replay": 0.47005649717514125,
+          "L1_opponent_paired_plasticity": 0.6355113636363636,
+          "L2_settling_plasticity_anneal": 0.7406565656565657,
+          "L3_settling_exploration_anneal": 0.4278409090909091,
+          "L4_combined_intervention": 0.7224683544303797
+        },
+        "pooled_loao_auc": 0.6215902322811198
+      }
+    },
+    "h_min": {
+      "clip0_bin": {
+        "macro_loao_auc": 0.8813166474011561,
+        "per_held_out_arm_auc": {
+          "L0_baseline_replay": 0.7829059829059829,
+          "L1_opponent_paired_plasticity": 0.9923510466988728,
+          "L2_settling_plasticity_anneal": 0.8324786324786325,
+          "L3_settling_exploration_anneal": 0.8183391003460208,
+          "L4_combined_intervention": 0.9805084745762712
+        },
+        "pooled_loao_auc": 0.897511934037321
+      },
+      "next_instab_bin": {
+        "macro_loao_auc": 0.6847664285816338,
+        "per_held_out_arm_auc": {
+          "L0_baseline_replay": 0.6346491228070176,
+          "L1_opponent_paired_plasticity": 0.8293617021276596,
+          "L2_settling_plasticity_anneal": 0.5891304347826087,
+          "L3_settling_exploration_anneal": 0.5618589743589744,
+          "L4_combined_intervention": 0.8088319088319088
+        },
+        "pooled_loao_auc": 0.7830668934240362
+      },
+      "probe_deg_bin": {
+        "macro_loao_auc": 0.5980841976133358,
+        "per_held_out_arm_auc": {
+          "L0_baseline_replay": 0.46807909604519776,
+          "L1_opponent_paired_plasticity": 0.6366477272727272,
+          "L2_settling_plasticity_anneal": 0.7287878787878788,
+          "L3_settling_exploration_anneal": 0.41576704545454546,
+          "L4_combined_intervention": 0.7411392405063291
+        },
+        "pooled_loao_auc": 0.61302561048243
+      }
+    }
+  },
+  "n_lagged_episodes": 595,
+  "partial_spearman_given_hmin": {
+    "B_pred3_min": {
+      "clip0_bin": {
+        "n": 595,
+        "p_block_perm": 0.06096951524237881,
+        "partial_spearman_rho_given_hmin": -0.19045883350176362
+      },
+      "next_instab_bin": {
+        "n": 595,
+        "p_block_perm": 0.0004997501249375312,
+        "partial_spearman_rho_given_hmin": -0.46402015848638156
+      },
+      "probe_deg_bin": {
+        "n": 595,
+        "p_block_perm": 0.06846576711644178,
+        "partial_spearman_rho_given_hmin": -0.14360080726331279
+      }
+    },
+    "B_pred_min": {
+      "clip0_bin": {
+        "n": 595,
+        "p_block_perm": 0.6006996501749126,
+        "partial_spearman_rho_given_hmin": -0.08103973457876566
+      },
+      "next_instab_bin": {
+        "n": 595,
+        "p_block_perm": 0.0004997501249375312,
+        "partial_spearman_rho_given_hmin": -0.35375248746209775
+      },
+      "probe_deg_bin": {
+        "n": 595,
+        "p_block_perm": 0.16541729135432284,
+        "partial_spearman_rho_given_hmin": -0.09491647687812081
+      }
+    }
+  },
+  "prospective_three_part_learning_rule": {
+    "form": "Delta W_n = eta(q_n) * N(R_n * e_n)",
+    "held_out_seed_2026_locked": true,
+    "status": "PROSPECTIVE_UNEXECUTED",
+    "three_requirements": [
+      {
+        "evidence": "2.0x gain raises sustained fixation 0.35 -> 0.70, but unclipped 2.0x row norms exceed w_norm_target=1.60 in all 4 rows (max 1x=1.429, 2x=2.858); noise scaling exponent gamma=0.076 (<1) means SNR improves with gain.",
+        "mechanism": "Decouple differential gain capacity from excess common-mode consumption of w_norm_target (or raise/adapt row cap alongside SNR).",
+        "requirement": "1. Acquire sufficient control authority (gain headroom)"
+      },
+      {
+        "evidence": "L1 raw-update second moment jumps 65.44x (E[R^2] 8.50x, E[||e_d||^2] 5.87x) via closed-loop trajectory feedback while denominator-free h_min suffices for clipping LOAO-AUC.",
+        "mechanism": "Single smooth bounded modulation N(R_n e_n) (e.g. reward/update clipping or soft-saturation) without forcing Delta c = 0.",
+        "requirement": "2. Prevent runaway learning updates"
+      },
+      {
+        "evidence": "L2@ep100 hits acq=0.40, sust=0.35, J=211.7 before fast s_ema allows eta_eff/eta_0 to rebound to 0.810 and erase competence by ep 120.",
+        "mechanism": "Slow behavior-observable consolidation state q_{n+1} = (1 - beta_q) q_n + beta_q C_n with hysteresis in eta(q_n).",
+        "requirement": "3. Retain acquired competence"
+      }
+    ],
+    "thresholds_unchanged": true
+  },
+  "schema": "fixation_stage1_hmin_vs_bpred_and_normalizers_v1",
+  "seed_used": 2025,
+  "verdict_summary": {
+    "delta_loao_auc_clip0_Bpred_minus_hmin": -0.02904551810598388,
+    "delta_loao_auc_instab_Bpred3_minus_hmin": 0.0403684807256236,
+    "delta_loao_auc_instab_Bpred_minus_hmin": 0.00821428571428573,
+    "denominator_material_gain_for_instability": true,
+    "h_min_sufficient_for_clipping": false
+  }
+}

@@ -58,6 +58,7 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         "figures/fig_fixation_v1_learning_stability.png",
         "figures/fig_fixation_v1_projection_and_reserve.png",
         "figures/fig_fixation_v1_l2_deficit_and_rawvar.png",
+        "figures/fig_fixation_v1_gain_noise_and_hmin.png",
     ]:
         if not (v1_dir / rel).exists():
             errors.append(f"Missing Fixation v1 artifact: {v1_dir / rel}")
@@ -222,6 +223,16 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
         errors.append("L2 deficit/rawvar JSON violates seed 2025 / held_out_seed_2026_touched.")
     if dr["jit_equivalence_check"]["max_spike_diff"] != 0:
         errors.append("L2 deficit/rawvar JSON failed JIT bit-equivalence.")
+
+    gn = _load_json("results/fixation_boat/stage1_gain_noise_mechanism_2025.json")
+    if gn.get("seed_used") != 2025 or gn.get("held_out_seed_2026_touched"):
+        errors.append("Gain-noise JSON violates seed 2025 / held_out_seed_2026_touched.")
+    if gn["jit_equivalence_check"]["max_spike_diff"] != 0:
+        errors.append("Gain-noise JSON failed JIT bit-equivalence.")
+
+    hb = _load_json("results/fixation_boat/stage1_hmin_vs_bpred_and_normalizers_2025.json")
+    if hb.get("seed_used") != 2025 or hb.get("held_out_seed_2026_touched"):
+        errors.append("h_min vs B_pred JSON violates seed 2025 / held_out_seed_2026_touched.")
 
     for label, token in expected_tokens:
         if token not in plain:

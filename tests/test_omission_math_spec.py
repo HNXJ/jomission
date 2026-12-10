@@ -43,3 +43,28 @@ def test_omission_spec_and_theorems_verified() -> None:
     assert t3["aaaa_trained_tested_on_aaao"]["E_A_omit"] > 0.5
     assert abs(t3["aaaa_trained_tested_on_aaao"]["E_B_omit"]) < 1e-3
     assert t3["aaab_trained_tested_on_aaao"]["E_B_omit"] > 0.3
+
+
+def test_omission_two_context_and_lansa_substrate() -> None:
+    sub_json = ROOT / "results/omission_theory/omission_two_context_and_lansa_substrate.json"
+    assert sub_json.exists()
+    sdata = json.loads(sub_json.read_text(encoding="utf-8"))
+    assert sdata["empirical_omission_data_accessed"] is False
+    assert sdata["omission_firewall_preserved"] is True
+    assert sdata["reserved_owner_decisions"] == ["D-OM-1", "D-OM-2", "D-OM-3"]
+
+    assert sdata["canonical_lansa_operator"]["tau_max_fast_s"] < 0.05
+    subs = sdata["substrates"]
+    assert subs["memoryless_null"]["delta_I_omit_norm"] == 0.0
+    assert subs["lansa_fast_only"]["delta_I_omit_norm"] == 0.0
+    slow = subs["lansa_with_adex_adaptation_and_slow_fb"]
+    assert slow["M_AA"] > 1.0 and slow["M_BB"] > 1.0
+    assert abs(slow["M_AB"]) < 1e-6 and abs(slow["M_BA"]) < 1e-2
+    assert slow["delta_I_omit_norm"] > 1.5
+    assert slow["slot4_target_R2"] > 0.2
+
+    ab = sdata["causal_ablations_fixed_readout"]
+    assert ab["ablate_slow_adaptation_and_fb"]["delta_I_omit_norm"] < ab["intact"]["delta_I_omit_norm"]
+    assert ab["shuffle_slot4_temporal_state"]["slot4_target_R2"] < 0.0
+    assert abs(ab["ablate_deep_layer_D"]["M_matrix"][1][0]) > 0.1
+    assert abs(ab["ablate_interlaminar_coupling"]["M_matrix"][1][0]) > 0.1

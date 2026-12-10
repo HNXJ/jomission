@@ -76,12 +76,16 @@ Neural population candidates are kept strictly distinct and must not be conflate
 
 ## 4. Analytical Theorems
 
-### Theorem 1 (Memoryless Impossibility)
-Let $\mathbf{u}(t) = \Phi(\mathbf{x}(t), \dot{\mathbf{x}}(t))$ be any instantaneous (memoryless) state-feedback controller with $\Phi(\mathbf{0}, \mathbf{0}) = \mathbf{0}$.
+### Theorem 1 (Expectation-Conditioned Memoryless Null)
+Let $\mathbf{u}(t) = \Phi(\mathbf{x}(t), \dot{\mathbf{x}}(t))$ be any instantaneous (memoryless) state-feedback controller with $\Phi(\mathbf{0}, \mathbf{0}) = \mathbf{0}$, operating without external cues carrying sequence phase.
 1. From fixation equilibrium $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4)) = (\mathbf{0}, \mathbf{0})$ on an omitted slot ($a_4 = 0$), $\mathbf{x}(t) = \dot{\mathbf{x}}(t) = \mathbf{0}$ for all $t \in [t_4, t_4 + T_w]$, so $E_A^{\mathrm{omit}} = E_B^{\mathrm{omit}} = 0$.
-2. Even with nonzero residual state $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4)) \neq (\mathbf{0}, \mathbf{0})$ from $s_{1:3} = AAA$, matched physical prefix history produces identical $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4))$ in `AAAO` and `R_3 O`, yielding $\Delta E_A^{\mathrm{omit}} = 0$.
+2. More generally, even when residual displacement or velocity $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4)) \neq (\mathbf{0}, \mathbf{0})$ from prefix $s_{1:3} = AAA$ produces nonzero reactive motor output during slot 4, a memoryless controller cannot distinguish two physically identical instantaneous states solely by their different learned expectations ($H_A$ vs. $H_B$). Thus the expectation-conditioned impulse difference vanishes identically:
+$$
+\Delta \mathbf{I}_{\mathrm{omit}} = \mathbb{E}[\mathbf{I} \mid H_A, O] - \mathbb{E}[\mathbf{I} \mid H_B, O] = \mathbf{0},
+$$
+under matched physical initial states, matched recent history $s_{1:3}$, and identical noise distribution.
 
-*Proof sketch:* On $[t_4, t_4 + T_w]$ with $\mathbf{w}(t) = \mathbf{0}$, the closed-loop ODE $M\ddot{\mathbf{x}} + D\dot{\mathbf{x}} = \Phi(\mathbf{x}, \dot{\mathbf{x}})$ depends only on $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4))$. Since $\Phi(\mathbf{0},\mathbf{0})=\mathbf{0}$ is an equilibrium, part (1) follows immediately; since `AAAO` and `R_3 O` share identical physical forcing on $[0, t_4)$ and identical $\Phi$, part (2) follows by uniqueness of solutions. $\square$
+*Proof sketch:* On $[t_4, t_4 + T_w]$ with $\mathbf{w}(t) = \mathbf{0}$, the closed-loop ODE $M\ddot{\mathbf{x}} + D\dot{\mathbf{x}} = \Phi(\mathbf{x}, \dot{\mathbf{x}})$ depends only on $(\mathbf{x}(t_4), \dot{\mathbf{x}}(t_4))$. Since `AAAO` under $H_A$ and `AAAO` under $H_B$ (or `R_3 O`) share identical physical forcing on $[0, t_4)$ and identical $\Phi$, part (2) follows by uniqueness of solutions. $\square$
 
 ### Theorem 2 (Normative Predictive Control & Exact Omission Overshoot)
 Consider the combined feedback–feedforward controller
@@ -96,12 +100,22 @@ M\ddot{\mathbf{x}} + (D + K_d)\dot{\mathbf{x}} + K_p \mathbf{x} = -a_0 h(t - t_4
 $$
 producing strictly negative projection $\mathbf{v}_A^\top \mathbf{x}(t) < 0$, orthogonal invariance $\mathbf{v}_B^\top \mathbf{x}(t) = 0$, $E_B^{\mathrm{omit}} = 0$, and positive omission impulse $E_A^{\mathrm{omit}} > 0$ (with $E_A^{\mathrm{omit}} \to a_0$ as $K_p, K_d \to 0$ or over $[t_4, t_4 + T_p]$ before restoring feedback opposes the overshoot).
 
-### Theorem 3 (Minimal Recurrent Temporal Substrate Combining LANSA & Fixation)
-To generate $\widehat{\mathbf{w}}(t)$ across an inter-pulse delay $T_D$ without an external clock, a recurrent temporal state $\mathbf{z}(t) \in \mathbb{R}^{d_{\mathrm{mem}}}$ must span both pulse identity ($A$ vs. $B$) and elapsed phase across $T_{\mathrm{ISI}}$:
-1. **Minimum state dimension:** Distinguishing $A$ vs. $B$ and timing across $T_{\mathrm{ISI}}$ requires at least $d_{\mathrm{mem}} \ge 2$ linearly independent recurrent modes (e.g., an orthogonal 2-channel damped/oscillatory phase bank $\tau_{\mathrm{mem}} \dot{\mathbf{z}} = A_{\mathrm{rec}}\mathbf{z} + B_{\mathrm{rec}}\mathbf{s}(t)$ with $\tau_{\mathrm{mem}} \gtrsim T_{\mathrm{ISI}}$ so memory trace amplitude $e^{-T_{\mathrm{ISI}}/\tau_{\mathrm{mem}}}$ remains non-negligible at $t_4$).
+### Theorem 3 (Constructive Recurrent Temporal Substrate Combining LANSA & Fixation)
+To generate $\widehat{\mathbf{w}}(t)$ across an inter-pulse delay $T_D$ without an external clock, a recurrent temporal state $\mathbf{z}(t) \in \mathbb{R}^{d_{\mathrm{mem}}}$ must carry pulse identity ($A$ vs. $B$) and elapsed phase across $T_{\mathrm{ISI}}$:
+1. **Constructive sufficiency (distinct from proven minimality):** A 4-dimensional damped-oscillatory phase bank ($d_{\mathrm{mem}} = 4$, two orthogonal channels with $\tau_{\mathrm{mem}} \gtrsim T_{\mathrm{ISI}}$) is **constructively sufficient** to span orthogonal directional expectations across $T_{\mathrm{ISI}}$, whereas a 0-dimensional memoryless controller fails Theorem~1. Because a lower-dimensional nonlinear oscillator could also encode four sequence phases, $d_{\mathrm{mem}} = 4$ is not claimed as a proven mathematical lower bound.
 2. **LANSA–Fixation architectural mapping:**
-   - **LANSA laminar recurrent substrate:** Middle/deep ($M/D$) slow recurrent dynamics carry the sequence-phase and identity manifold $\mathbf{z}(t)$, while superficial ($S$) fast dynamics support mismatch comparison $\mathbf{w}(t) - \widehat{\mathbf{w}}(t)$.
-   - **Fixation adaptive motor readout:** Plastic opponent readout weights $W_{\mathrm{ff}}$ map $\mathbf{z}(t)$ to $\mathbf{u}_{\mathrm{ff}}(t) = W_{\mathrm{ff}} \mathbf{z}(t)$ in parallel with the Fixation feedback loop $\mathbf{u}_{\mathrm{fb}}(t)$ ($\mathbf{u} = \mathbf{u}_{\mathrm{fb}} + \mathbf{u}_{\mathrm{ff}}$).
+   - **LANSA laminar recurrent substrate:** Middle/deep ($M/D$) slow dynamics ($\dot{\mathbf{z}} = F_{\mathrm{LANSA}}(\mathbf{z}, s; \theta)$) carry the sequence-phase and identity manifold $\mathbf{z}(t)$, while superficial ($S$) fast dynamics support mismatch comparison $\mathbf{w}(t) - \widehat{\mathbf{w}}(t)$.
+   - **Fixation adaptive motor readout:** Plastic opponent readout weights $W_{\mathrm{pred}}$ map $\psi(\mathbf{z})$ to $\mathbf{u}_{\mathrm{pred}}(t) = W_{\mathrm{pred}} \psi(\mathbf{z}(t))$ in parallel with the Fixation feedback loop ($\mathbf{u} = \mathbf{u}_{\mathrm{fixation}} + \mathbf{u}_{\mathrm{pred}}$).
+
+### 4.4 Two-Context `AAAA` ($H_A$) vs. `AAAB` ($H_B$) Protocol & Compensation Matrix $M_{ij}$
+*(Candidate protocol pending owner decisions `D-OM-1..3`.)* Train two contexts with identical physical prefixes $s_{1:3} = AAA$ and distinct 4th-event expectations: $H_A$ (`AAAA`, $45^\circ$ expected force) and $H_B$ (`AAAB`, $135^\circ$ expected force). On physically identical `AAAO` omission probes, define the $2 \times 2$ direction-specific compensation matrix:
+$$
+M_{ij} = -\mathbf{v}_j^\top \mathbb{E}\left[\int_{t_4}^{t_4+T_w} \mathbf{u}(t)\,dt \,\middle|\, H_i, O\right], \qquad i \in \{H_A, H_B\},\ j \in \{A, B\}.
+$$
+An idealized predictive controller yields a diagonal matrix $M \approx \mathrm{diag}(m_A, m_B)$ (southwest $-\mathbf{v}_A$ impulse under $H_A$, southeast $-\mathbf{v}_B$ impulse under $H_B$), separating directional expectation from nonspecific motor activation.
+
+### 4.5 Coupling Canonical LANSA Laminar Dynamics to Fixation Control
+Because canonical LANSA fast synaptic/membrane recurrence ($\tau_E = 2\text{ ms}$, $\tau_I = 8\text{ ms}$, $\tau_m \le 20\text{ ms}$) decays on tens of milliseconds ($\tau_{\max,\mathrm{fast}} \ll T_{\mathrm{ISI}} = 0.60\text{ s}$), fast LANSA dynamics alone cannot bridge inter-pulse delays. Augmenting the canonical 9-population (`S, M, D` $\times$ `E, PV, SOM`) LANSA operator with biophysical AdEx adaptation ($\tau_w = 0.35\text{ s}$) and slow deep-to-superficial feedback ($\tau_{\mathrm{fb}} = 0.60\text{ s}$) yields both slot-4 decodability and diagonal $M_{ij}$. Causal ablations (zeroing slow adaptation/feedback, silencing layer $D$, cutting interlaminar coupling, or time-shuffling slot-4 states with $W_{\mathrm{pred}}$ fixed) distinguish **functional causal use** from mere decodability.
 
 ---
 

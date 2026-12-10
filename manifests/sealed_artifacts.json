@@ -3019,6 +3019,21 @@
    "path": "results/lansa_divergence/proxy_lfp_divergence_and_raglio_summary.json",
    "blob": "e125b2cacc29c1ff996f36a4ccb6731fb5e12d96",
    "sealed_in": "021859b"
+  },
+  {
+   "path": "results/lansa_divergence/spectral_decomp_and_fir_controls_summary.json",
+   "blob": "be3e61c939dc9f52bb4bfed5013155edc8296b91",
+   "sealed_in": "fcfd0af"
+  },
+  {
+   "path": "results/lansa_emergence/emergence_e0_e4_v2_summary.json",
+   "blob": "132924e491cb44c2581191db57b6fc9980878e75",
+   "sealed_in": "be0124c"
+  },
+  {
+   "path": "results/lansa_divergence/proxy_lfp_divergence_and_raglio_v2_summary.json",
+   "blob": "eb43f1257a4a6d129b02f022115da6d8c187498c",
+   "sealed_in": "be0124c"
   }
  ]
 }

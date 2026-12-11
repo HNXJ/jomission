@@ -102,7 +102,32 @@ Paired-seed (`1, 2, 3`) GPU mechanistic dissection (`parity_max_spike_diff = 0`,
   - At `alpha = 1.0`: `dV_eph_rms = 0.724 / 1.154 / 5.542 uV`, `I_eph_rms = 0.0072 / 0.0115 / 0.0554 pA` (`0.0033% / 0.0042% / 0.0182%` of `I_syn_rms`). Paired deltas vs. `alpha = 0` show spike-timing shifts (`58,783 ± 614` diffs) but no consistent shift in `D` `rho_ab` (`+0.0026 ± 0.0087`) or V1 `r_ab` (`+0.0105 ± 0.0193`).
   - Open-loop `replay_cross_seed_open_loop` (`Delta r_ab` V1 `+0.0170 ± 0.0257`) and `replay_time_reversed_open_loop` (`-0.0164 ± 0.0215`) produce comparable seed-variable deltas within 1 SD of zero.
 
-### 2.7 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.7 Layer-Specific Recurrence, Signed 4-Component LFP Power, Generic-Noise Control & Adaptive HDP-with-EPH (`layer_recurrence_and_ephaptic_controls_v1.json`)
+Paired-seed (`1, 2, 3`) GPU mechanistic package (`max_eph_kirchhoff_err = 0.0`, `max_pop_sum_rel_err = 5.56e-15`, `max_endog_decomp_rel_err = 1.92e-16`, `max_signed_lfp_closure_err = 6.05e-16`):
+
+- **Physiological Scale & Macrocolumn Attenuation:** `Delta_V_eph [mV] = alpha * K_eph [mm] * E_axis [mV/mm]` (`K_eph_E = 0.12 mm = 0.12 mV/(V/m)`), `I_eph [pA] = g_L [nS] * Delta_V_eph [mV]`. Because finite-disc geometry at `N = 1,200` (`R_D = 42.3 um`) yields `0.001224 mV/mm/pA` vs. `0.019878 mV/mm/pA` at `N = 50,000` (`R_D = 272.8 um`), `alpha = 1` in the `N = 1,200` column is `6.16%` (`0.0616x`) of a macrocolumn, whereas `alpha = 10` probes macrocolumn-scale fields (`~0.46 mV/mm`).
+- **Layer-Specific Recurrence Dissection (`L0..L5`, V1 template & separated observables):**
+
+| Arm | `V1` `r_ab` (mean ± SD) | `V1` `r_gm40` (mean ± SD) | `lfp_ab D/S` | `lfp_gm40 S/D` | `S` `gm40` excess (dB) |
+|---|---:|---:|---:|---:|---:|
+| **`L0_baseline`** | `-0.7432 ± 0.0402` | `+0.5574 ± 0.0081` | `0.280` | `2.023` | `2.85` |
+| **`L1_S_only`** | `+0.0064 ± 0.1304` | `+0.1363 ± 0.0129` | `0.797` | `0.920` | `1.85` |
+| **`L2_M_only`** | `-0.7338 ± 0.0174` | `+0.6408 ± 0.0229` | `0.214` | `2.330` | `2.54` |
+| **`L3_D_only`** | `-0.3015 ± 0.0994` | `+0.3038 ± 0.0266` | `0.612` | `0.903` | `3.01` |
+| **`L4_interlaminar_only`** | `-0.5499 ± 0.1465` | `+0.3386 ± 0.1161` | `0.566` | `1.072` | `3.13` |
+| **`L5_global_R4`** | `+0.4352 ± 0.1099` | `-0.0006 ± 0.0924` | `1.847` | `0.654` | — |
+
+  Neither any single-layer boost nor interlaminar-only recurrence recovers both motifs; `L1_S_only` degrades superficial gamma excess (`2.85 -> 1.85 dB`), and `L3_D_only` fails to reach `D/S > 1` (`0.612`).
+- **Signed 4-Component Extracellular LFP Power Budget (`L5_global_R4`, V1):**
+  - At `D` (`z = +0.30 mm`, `10–30 Hz`): `P_LFP = 1265.2` = `within_cell_same_comp` (`+779.5`, `61.9%`) + `within_cell_cross_comp` (`-45.7`, `-3.5%` within-neuron cancellation) + `within_pop_coherence` (`+390.4`, `+30.3%`) + `cross_pop_coherence` (`+141.0`, `+11.4%`).
+  - At `S` (`z = -0.40 mm`, `10–30 Hz`): `P_LFP = 694.9` = `+632.0` (`91.5%`) `- 14.7` (`-2.2%`) `+ 751.1` (`+107.4%`) **`- 673.4` (`-96.7%` negative cross-population cancellation)**.
+  - In gamma (`40–100 Hz`), single-cell auto-power (`within_cell_same_comp`) dominates (`91.3%` at `S` and `91.3%` at `D`).
+- **Normalized Spike Divergence vs. Generic Weak Noise & Open-Loop Audit (`L5_global_R4`):**
+  - `closed_loop_alpha_1p0` (`norm_spike_diff_frac = 1.9998 ± 0.0092` of `27,278 ± 408` ref spikes) is matched by `CTRL_generic_weak_noise` (`1.9970 ± 0.0030`, `Delta r_ab = -0.0393 ± 0.0857`), showing that the raw spike-step differences reflect generic chaotic trajectory sensitivity.
+  - Open-loop `q` matching verified: `replay_cross_seed` (`q_rms_ratio = 1.0001`, `q_psd_corr = 0.9649`, `q_cov_12x12_corr = 0.9957`); `replay_time_reversed` (`1.0201`, `0.9863`, `0.9534`).
+- **Adaptive HDP-with-EPH (`alpha_train = 0, 1, 10`):** Weight divergence is `~29.4%` (`0.2941 ± 0.0044` at `a1`, `0.2936 ± 0.0062` at `a10`) while rate homeostasis holds (`mean_abs_log_rate_err = 0.1307` at `a1`, `0.1035` at `a10`). Acute removal from `trained_a10` (`test_a0_removed`) yields paired `Delta r_ab = -0.0184 ± 0.0750` and `Delta rho_ab(D) = +0.0056 ± 0.0090` (paired SD across `n=3` seeds; no equivalence or significance claimed).
+
+### 2.8 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 

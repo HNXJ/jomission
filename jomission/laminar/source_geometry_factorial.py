@@ -131,10 +131,12 @@ def draw_heterogeneous_macaque_population(
     max_kcl = 0.0
 
     sampled_stats: dict[str, dict[str, float]] = {}
+    z_somas_by_layer: dict[str, np.ndarray] = {}
     for mod in ("S", "M", "D"):
         mp = priors[mod]
         z_lo, z_hi = LAYER_DEPTH_BOUNDS_MM[mod]
         z_somas = rng.uniform(z_lo, z_hi, size=n_cells)
+        z_somas_by_layer[mod] = z_somas.copy()
         lengths = _trunc_normal(rng, mp["L_mean_mm"], 0.25 * mp["L_mean_mm"], 0.5 * mp["L_mean_mm"], 1.5 * mp["L_mean_mm"], n_cells)
         diams = _trunc_normal(rng, mp["d_mean_um"], 0.20 * mp["d_mean_um"], 1.0, 6.0, n_cells)
         x_pv = rng.uniform(0.0, 0.05, size=n_cells)
@@ -178,6 +180,7 @@ def draw_heterogeneous_macaque_population(
         "K_coherent_mean": K_pop.mean(axis=0),
         "max_kirchhoff_err": max_kcl,
         "sampled_stats": sampled_stats,
+        "z_somas_by_layer": z_somas_by_layer,
         "provenance": {
             "soma_depth_bounds": "ASSUMED_LAMINAR_BOUNDS",
             "trunk_lengths_V1_V4_dlPFC": "TRANSFERRED_AND_MEASURED_AMATRUDO2012_GILMAN2017_ELSTON2001",
@@ -267,4 +270,115 @@ def evaluate_coherent_incoherent_normalization(
         "layer_retention": layer_retention,
         "closure_err": closure_err,
         "rel_closure_err": rel_closure_err,
+    }
+
+
+def evaluate_cross_cell_coherence_vs_dispersion(
+    K_pop: np.ndarray,
+    S_mean: np.ndarray,
+    channel_order: tuple[tuple[str, str], ...],
+    z_somas_by_layer: dict[str, np.ndarray],
+    freqs_hz: np.ndarray,
+    uniform_rhos: tuple[float, ...] = (0.0, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0),
+    m_eff_list: tuple[int, ...] = (50, 500, 5000),
+    lambda_c_mm_list: tuple[float | None, ...] = (0.02, 0.05, 0.10, 0.25, 0.50, None),
+) -> dict[str, Any]:
+    """Separate morphological transfer-function dispersion from parameterized cross-cell coherence."""
+    n_cells = int(K_pop.shape[0])
+    n_freqs = int(freqs_hz.shape[0])
+    n_ch = len(channel_order)
+
+    K_coh = K_pop.mean(axis=0)
+    dK = K_pop - K_coh[None, :, :, :]
+    P_coh = np.einsum("cfi,fij,cfj->cf", K_coh, S_mean, K_coh.conj()).real
+    P_inc = np.einsum("mcfi,fij,mcfj->cf", K_pop, S_mean, K_pop.conj()).real / float(n_cells)
+    P_disp = np.einsum("mcfi,fij,mcfj->cf", dK, S_mean, dK.conj()).real / float(n_cells)
+
+    # A. Uniform pairwise coherence rho at effective column size M_eff
+    uniform_maps: dict[str, dict[str, np.ndarray]] = {}
+    for m_eff in m_eff_list:
+        m_key = str(m_eff)
+        uniform_maps[m_key] = {}
+        for rho in uniform_rhos:
+            w_coh = float(rho + (1.0 - rho) / float(m_eff))
+            w_disp = float((1.0 - rho) / float(m_eff))
+            uniform_maps[m_key][f"{rho:g}"] = w_coh * P_coh + w_disp * P_disp
+
+    # Direct eigendecomposition verification at M_eff = n_cells, rho = 0.1
+    R_ver = 0.9 * np.eye(n_cells, dtype=np.float64) + 0.1 * np.ones((n_cells, n_cells), dtype=np.float64)
+    lam_ver, U_ver = np.linalg.eigh(R_ver)
+    min_psd_eig = float(np.min(lam_ver))
+    K_ver = np.einsum("mk,mcfi->kcfi", U_ver * np.sqrt(np.maximum(lam_ver, 0.0))[None, :], K_pop)
+    P_direct = np.einsum("kcfi,fij,kcfj->cf", K_ver, S_mean, K_ver.conj()).real / float(n_cells ** 2)
+    P_formula = uniform_maps[str(n_cells)]["0.1"]
+    uniform_direct_rel_err = float(
+        np.max(np.abs(P_direct - P_formula)) / max(float(np.max(np.abs(P_direct))), 1e-30)
+    )
+
+    # B. Spatially decaying (depth-localized) cross-cell coherence R_mn(lambda_c)
+    K_sorted = np.zeros_like(K_pop)
+    for mod in ("S", "M", "D"):
+        cidx = [ci for ci, (m, _) in enumerate(channel_order) if m == mod]
+        order = np.argsort(z_somas_by_layer[mod])
+        for ci in cidx:
+            K_sorted[:, :, :, ci] = K_pop[order, :, :, ci]
+
+    u = np.linspace(0.0, 1.0, n_cells, dtype=np.float64)
+    dist_mm = np.abs(u[:, None] - u[None, :]) * 0.40
+    depth_maps: dict[str, np.ndarray] = {}
+    for lam_c in lambda_c_mm_list:
+        if lam_c is None:
+            R_lam = np.ones((n_cells, n_cells), dtype=np.float64)
+            key = "inf"
+        else:
+            R_lam = np.exp(-dist_mm / float(lam_c))
+            key = f"{lam_c:g}"
+        lam_e, U_e = np.linalg.eigh(R_lam)
+        min_psd_eig = min(min_psd_eig, float(np.min(lam_e)))
+        K_e = np.einsum("mk,mcfi->kcfi", U_e * np.sqrt(np.maximum(lam_e, 0.0))[None, :], K_sorted)
+        depth_maps[key] = np.einsum("kcfi,fij,kcfj->cf", K_e, S_mean, K_e.conj()).real / float(n_cells ** 2)
+
+    # C. Layer- and band-differential PSD factor model at M_eff = 500
+    m_eff_factor = 500.0
+    layer_profiles = {
+        "uniform_0p01": {"S": 0.01, "M": 0.01, "D": 0.01},
+        "deep_enhanced": {"S": 0.005, "M": 0.005, "D": 0.10},
+        "superficial_enhanced": {"S": 0.10, "M": 0.005, "D": 0.005},
+        "deep_only_coherent": {"S": 0.0, "M": 0.0, "D": 0.05},
+    }
+    factor_maps: dict[str, np.ndarray] = {}
+
+    def _eval_factor(rho_fc: np.ndarray) -> np.ndarray:
+        d_coh = np.sqrt(rho_fc)
+        d_rem = np.sqrt(1.0 - rho_fc)
+        S_coh = d_coh[:, :, None] * S_mean * d_coh[:, None, :]
+        S_rem = d_rem[:, :, None] * S_mean * d_rem[:, None, :]
+        P_c = np.einsum("cfi,fij,cfj->cf", K_coh, S_coh, K_coh.conj()).real
+        P_r = (
+            np.einsum("mcfi,fij,mcfj->cf", K_pop, S_rem, K_pop.conj()).real
+            / (float(n_cells) * m_eff_factor)
+        )
+        return P_c + P_r
+
+    for name, prof in layer_profiles.items():
+        rho_fc = np.zeros((n_freqs, n_ch), dtype=np.float64)
+        for ci, (mod, _) in enumerate(channel_order):
+            rho_fc[:, ci] = prof[mod]
+        factor_maps[name] = _eval_factor(rho_fc)
+
+    # Band-differential profile: alpha/beta (10-30 Hz) = 0.05, gamma (40-100 Hz) = 0.005, else 0.01
+    rho_band = np.full((n_freqs, n_ch), 0.01, dtype=np.float64)
+    rho_band[(freqs_hz >= 10.0) & (freqs_hz <= 30.0), :] = 0.05
+    rho_band[(freqs_hz >= 40.0) & (freqs_hz <= 100.0), :] = 0.005
+    factor_maps["band_differential_ab0p05_gm0p005"] = _eval_factor(rho_band)
+
+    return {
+        "P_coh": P_coh,
+        "P_inc": P_inc,
+        "P_disp": P_disp,
+        "uniform_maps": uniform_maps,
+        "depth_maps": depth_maps,
+        "factor_maps": factor_maps,
+        "uniform_direct_rel_err": uniform_direct_rel_err,
+        "min_psd_eig": min_psd_eig,
     }

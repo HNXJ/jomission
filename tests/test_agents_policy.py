@@ -30,9 +30,14 @@ RETIRED_HEADINGS = [
 
 CRITICAL_RULES = [
     "canonical Jarness",
-    "Backend",
-    "Midend",
-    "Frontend",
+    "public documentation",
+    "maintained scientific code",
+    "canonical specifications",
+    "control stacks",
+    "reusable methods",
+    "experimental execution",
+    "intermediate results",
+    "validation machinery",
     "H1 External review is hypothesis generation, not authority",
     "H2 Hard-gate claims require receipts",
     "H3 Reconcile arithmetic before Seal",
@@ -79,6 +84,11 @@ def test_midend_synthesis_and_coherent_norm_check():
     synth_text = synth.read_text(encoding="utf-8")
     assert "Three-Object & Four-Question Architecture" in synth_text
     assert "Seven Mandatory Scientific Qualifications" in synth_text
+    assert "morphological transfer-function dispersion" in synth_text
+    assert "neuronal source coherence" in synth_text
+    assert "prediction from preceding samples" in synth_text
+    assert "causal prediction" not in synth_text
+    assert "tested `I1` recurrent-excitation interventions" in synth_text
 
     norm_json = root / "results" / "lansa_divergence" / "coherent_incoherent_norm_check.json"
     assert norm_json.is_file(), f"Missing coherent/incoherent norm check: {norm_json}"

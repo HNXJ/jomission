@@ -37,9 +37,9 @@ General agent operating rules (authority hierarchy, truth classification, autono
 
 ## Frontend, Midend, and Backend Architecture
 
-- **Backend** (`jomission/`, `scripts/`, `results/`, `manifests/`): numerical producers, physical forward models, frozen sealed JSONs, and automated verification gates.
-- **Midend** (`docs/`): canonical scientific synthesis, mechanistic derivations, explicit qualification boundaries, and open decisions (e.g., `docs/laminar_motif/LANSA_SCIENTIFIC_SYNTHESIS_AND_FRONTEND_PLAN.md`, `docs/OPEN.md`).
-- **Frontend** (`paper/`, GitHub Pages dashboard): outward-facing scientific narrative and figures organized around biological questions in cortical neurophysiology vocabulary, without internal lab chronology, rung labels, or verification jargon. Frozen historical versions (`paper/jomission_lansa/` through `paper/jomission_lansa_v2_9/`) remain unmodified.
+- **Frontend** (`paper/`, GitHub Pages dashboard, public documentation): public documentation, outward-facing scientific narrative, and figures organized around biological questions in cortical neurophysiology vocabulary, without internal lab chronology, rung labels, or verification jargon. Frozen historical manuscript versions (`paper/jomission_lansa/` through `paper/jomission_lansa_v2_9/` and `paper/jomission_fixation_v1/`) remain unmodified.
+- **Midend** (`jomission/`, `docs/` canonical specifications and synthesis, `manifests/todo.json`, `manifests/current_state.json`): maintained scientific code, canonical specifications, control stacks, and reusable methods (e.g., `docs/laminar_motif/LANSA_SCIENTIFIC_SYNTHESIS_AND_FRONTEND_PLAN.md`, `docs/OPEN.md`).
+- **Backend** (`scripts/`, `results/`, `tests/`, `manifests/sealed_artifacts.json`, `manifests/test_tiers.json`): experimental execution, intermediate results, sealed receipts, and validation machinery.
 
 ## Project Evidence Rules (H1–H4)
 

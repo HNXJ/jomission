@@ -89,6 +89,8 @@ def test_midend_synthesis_and_coherent_norm_check():
     assert "prediction from preceding samples" in synth_text
     assert "causal prediction" not in synth_text
     assert "tested `I1` recurrent-excitation interventions" in synth_text
+    assert "normalized cross-covariance coefficient" in synth_text
+    assert "magnitude-squared coherence" in synth_text
 
     norm_json = root / "results" / "lansa_divergence" / "coherent_incoherent_norm_check.json"
     assert norm_json.is_file(), f"Missing coherent/incoherent norm check: {norm_json}"

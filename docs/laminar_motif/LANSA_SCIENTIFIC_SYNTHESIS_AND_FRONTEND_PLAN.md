@@ -1,6 +1,6 @@
 # LANSA Scientific Synthesis & Read-Only Frontend Blueprint
 
-Canonical midend synthesis for the LANSA programme, integrating the biophysical forward-model findings, morphological transfer-function dispersion vs. cross-cell neuronal source coherence, spectrum-blind emergence diagnosis, test-tier baseline classification, and the read-only editorial blueprint for any future manuscript beyond frozen `paper/jomission_lansa_v2_9/`.
+Canonical midend synthesis for the LANSA programme, integrating the biophysical forward-model findings, morphological transfer-function dispersion vs. cross-cell neuronal source coherence, endogenous covariance & EPH-1 ephaptic measurements, spectrum-blind emergence diagnosis, test-tier baseline classification, and the read-only editorial blueprint for any future manuscript beyond frozen `paper/jomission_lansa_v2_9/`.
 
 ---
 
@@ -50,8 +50,8 @@ $$P_{\mathrm{inc}} = P_{\mathrm{coh}} + P_{\mathrm{disp}}, \qquad P_{\mathrm{dis
 
 - **Scope & Distinction:** This experiment applies a *common* 9-channel source covariance $S(f)$ to different morphological transfer functions $K_m$; it isolates **morphological transfer-function dispersion** ($K_m - \bar{K}$) and does **not** independently estimate arbitrary cross-cell neuronal source covariance. The coherent-vs-incoherent gap is not a uniform `1/M` vs. `1/M^2` scaling artifact or a per-layer RMS norm mismatch (`r_ab` remains `-0.1815` in V4/IT and `-0.0875` in dlPFC after layer-norm matching) because $P_{\mathrm{disp}}$ is superficial-biased (`D/S = 0.235–0.320`, `r_ab = -0.215` to `-0.812`).
 
-### 2.4 Cross-Cell Neuronal Source Coherence vs. Morphological Dispersion (`coherence_vs_dispersion_analysis.json`)
-To separate morphological transfer-function dispersion from parameterized neuronal source coherence under shared $S(f)$ (`parity_rung0_err = 1.110e-16`, `max_kirchhoff_err = 1.388e-16`, `max_uniform_direct_rel_err = 1.692e-15`, `min_psd_eig = -1.110e-16`):
+### 2.4 Parameterized Cross-Cell Normalized Cross-Covariance vs. Morphological Dispersion (`coherence_vs_dispersion_analysis.json`)
+To separate morphological transfer-function dispersion from parameterized cross-cell normalized cross-covariance under shared $S(f)$ (`parity_rung0_err = 1.110e-16`, `max_kirchhoff_err = 1.388e-16`, `max_uniform_direct_rel_err = 1.692e-15`, `min_psd_eig = -1.110e-16`):
 $$P(\rho, M_{\mathrm{eff}}) = \left(\rho + \frac{1-\rho}{M_{\mathrm{eff}}}\right) P_{\mathrm{coh}} + \frac{1-\rho}{M_{\mathrm{eff}}} P_{\mathrm{disp}}$$
 
 | Macaque Area | `M_eff=500, rho=0` `r_ab` / `r_gm40` | `M_eff=500, rho=0.01` `r_ab` / `r_gm40` | Depth `lambda_c=0.10mm` `r_ab` / `r_gm40` | `deep_enhanced` `(0.005,0.005,0.10)` `r_ab` / `r_gm40` | `band_diff` `(ab=0.05, gm=0.005)` `r_ab` / `r_gm40` |
@@ -60,9 +60,26 @@ $$P(\rho, M_{\mathrm{eff}}) = \left(\rho + \frac{1-\rho}{M_{\mathrm{eff}}}\right
 | **V4/IT** | `-0.3417 / 0.6004` | `0.2361 / 0.5850` | `0.1858 / 0.4947` | `0.2683 / -0.7816` | `0.3244 / 0.6191` |
 | **dlPFC** | `-0.1789 / 0.6009` | `0.5937 / 0.6824` | `0.5551 / 0.6166` | `0.6598 / -0.5804` | `0.6762 / 0.6919` |
 
-- **Mechanistic Result:** At $M_{\mathrm{eff}} = 500$, even `1%` uniform cross-cell coherence ($\rho = 0.01$) flips `r_ab` positive in V4/IT (`-0.3417 -> +0.2361`) and dlPFC (`-0.1789 -> +0.5937`). Band-differential coherence (`rho_ab = 0.05`, `rho_gm = 0.005`) simultaneously yields positive `r_ab` and `r_gm40` across all three areas, whereas `deep_enhanced` inverts `r_gm40` (`-0.1945` to `-0.7816`). Note that cross-cell coherence is parameterized here under shared $S(f)$, not empirically estimated from single-cell traces.
+- **Terminology & Mechanistic Result:** Here $\rho$ is a **normalized cross-covariance coefficient** under shared $S(f)$, which is distinct from experimentally measured **magnitude-squared coherence** ($\mathrm{MSC}$, $|\gamma_{mn}(f)|^2$). At $M_{\mathrm{eff}} = 500$, `1%` uniform cross-cell normalized cross-covariance ($\rho = 0.01$) flips `r_ab` positive in V4/IT (`-0.3417 -> +0.2361`) and dlPFC (`-0.1789 -> +0.5937`). Band-differential $\rho$ (`rho_ab = 0.05`, `rho_gm = 0.005`) yields positive `r_ab` and `r_gm40` across all three areas, whereas `deep_enhanced` inverts `r_gm40` (`-0.1945` to `-0.7816`).
 
-### 2.5 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.5 Endogenous Source Covariance, EPH-1 Ephaptic Coupling & Multi-Cell Forward LFP (`endogenous_source_covariance_v1.json`)
+Measured directly from `M = 50` sampled excitatory neurons per layer (`S`, `M`, `D`) in GPU AdEx simulations (`3 seeds`, `parity_max_spike_diff = 0`, `max_eph_kirchhoff_err = 0.0`, `max_pop_sum_rel_err = 3.25e-15`, `max_endog_decomp_rel_err = 1.91e-16`):
+
+| Arm | Total-Current `rho_ab` (`S / M / D`) | Total-Current `rho_gm40` (`S / M / D`) | `E_axis_rms` (`S / M / D`, mV/mm) | `P_endog` `r_ab / r_gm40` (V1) | `P_endog` `r_ab / r_gm40` (V4/IT) | `P_endog` `r_ab / r_gm40` (dlPFC) |
+|---|---|---|---|---:|---:|---:|
+| **`B0_baseline`** | `0.0285 / 0.0063 / 0.0067` | `0.0306 / 0.0046 / 0.0018` | `0 / 0 / 0` | `-0.6990 / 0.4994` | `-0.6609 / 0.6790` | `-0.6412 / 0.8068` |
+| **`CTRL_shared5pct`** | `0.0515 / 0.0368 / 0.0469` | `0.0694 / 0.0535 / 0.0529` | `0 / 0 / 0` | — | — | — |
+| **`I1_recurrent`** | `0.0268 / 0.0118 / 0.0252` | `0.0112 / 0.0025 / 0.0032` | `0 / 0 / 0` | `0.4206 / 0.0104` | `0.3336 / 0.2376` | `0.2599 / 0.4834` |
+| **`EPH_I1_alpha1`** | `0.0286 / 0.0116 / 0.0278` | `0.0122 / 0.0042 / 0.0043` | `0.0067 / 0.0101 / 0.0475` | — | — | — |
+| **`EPH_I1_alpha20`** | `0.0317 / 0.0115 / 0.0282` | `0.0113 / 0.0024 / 0.0025` | `0.0067 / 0.0101 / 0.0475` | `0.4449 / 0.0608` | `0.3597 / 0.2831` | `0.3212 / 0.5294` |
+
+- **Null Control & MSC vs. $\hat{\rho}_{\mathrm{endog}}$:** Window-permutation null floors are `~0.0556` (`1/18`) for $\widehat{\mathrm{MSC}}$ vs. `~0.000–0.016` for $\hat{\rho}_{\mathrm{endog}}$.
+- **Mechanistic Interpretation:**
+  1. `CTRL_shared5pct` confirms sensitivity: 5% shared external Poisson drive raises total-current $\hat{\rho}_{\mathrm{endog}}$ across all layers and bands.
+  2. Strengthening synaptic recurrence (`I1_recurrent` vs. `B0_baseline`) raises deep alpha/beta endogenous covariance (`D` `rho_ab`: `0.0067 -> 0.0252`), turning exact multi-cell forward LFP `r_ab` positive across all three macaque areas (`0.260–0.421`, with `48.2–49.9%` of alpha/beta LFP power from cross-cell terms), while gamma endogenous covariance remains weak (`0.0025–0.0112`, `cross_power_frac_gm40 = 6.0–6.6%`).
+  3. EPH-1 ephaptic feedback (`alpha=1` and `alpha=20`) generates small extracellular fields (`0.0067–0.0475 mV/mm`) and only modest incremental shifts in $\hat{\rho}_{\mathrm{endog}}$ and forward LFP `r_ab`/`r_gm40` relative to synaptic recurrence `I1`.
+
+### 2.6 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 
@@ -72,7 +89,7 @@ $$P(\rho, M_{\mathrm{eff}}) = \left(\rho + \frac{1-\rho}{M_{\mathrm{eff}}}\right
 
 1. **Reconstruction vs. Preceding-Sample Prediction:** Contemporaneous (`k=0`) synaptic-current FIR fits (`0.9994`) represent instantaneous field reconstruction, not prediction from preceding samples (`k=1` `0.2054`), and establish no causal identification.
 2. **Joint Geometry & Covariance Dependence:** Deep-layer apical geometry alone does not determine `r_ab`; superficial/middle-layer geometry (`S x M x D`) and cross-layer source covariance (`diag` vs `full`) jointly govern the profile.
-3. **Morphological Dispersion vs. Neuronal Source Coherence:** `coherent_incoherent_norm_check.json` and `coherence_vs_dispersion_analysis.json` apply a common source covariance $S(f)$ across heterogeneous morphological transfer functions $K_m$; they isolate morphological transfer-function dispersion ($P_{\mathrm{disp}}$) and parameterize cross-cell coherence rather than independently estimating arbitrary cross-cell covariance.
+3. **Morphological Dispersion vs. Neuronal Source Coherence:** `coherent_incoherent_norm_check.json` and `coherence_vs_dispersion_analysis.json` apply a common source covariance $S(f)$ across heterogeneous morphological transfer functions $K_m$; $\rho$ is a normalized cross-covariance coefficient, distinct from magnitude-squared coherence ($\mathrm{MSC}$). Endogenous covariance in `endogenous_source_covariance_v1.json` is measured directly from simulated spikes/currents (`MSC` null floor `~0.0556` vs. $\hat{\rho}_{\mathrm{endog}}$).
 4. **Passive Cable Limits:** Anatomically constrained passive Rall cables alone fail to rescue the SL motif under incoherent ($\rho = 0$) populations.
 5. **Bounded Recurrent Excitation Trade-off:** In the tested `I1` recurrent-excitation interventions on the `B0` baseline, stronger recurrent excitation (`0.223–0.314`) improves deep alpha/beta at the expense of gamma correspondence (`r_gm40 = +0.058`); this trade-off is bounded to those tested interventions.
 6. **Inverse Non-Identifiability:** LFP inversion is fundamentally ill-posed under Kirchhoff conservation without morphological and physiological priors; CSD vs. LFP SNR depends on source correlation length.

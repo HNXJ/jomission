@@ -225,3 +225,46 @@ def decompose_source_covariance(
         "closure_err": closure_err,
         "rel_closure_err": rel_closure_err,
     }
+
+
+def evaluate_coherent_incoherent_normalization(
+    K_pop: np.ndarray,
+    S_mean: np.ndarray,
+    channel_order: tuple[tuple[str, str], ...],
+) -> dict[str, Any]:
+    """Decompose P_inc = P_coh + P_disp and compare layer-matched vs raw incoherent power."""
+    n_cells = int(K_pop.shape[0])
+    K_coh = K_pop.mean(axis=0)
+    dK = K_pop - K_coh[None, :, :, :]
+
+    P_coh = np.einsum("cfi,fij,cfj->cf", K_coh, S_mean, K_coh.conj()).real
+    P_inc = np.einsum("mcfi,fij,mcfj->cf", K_pop, S_mean, K_pop.conj()).real / float(n_cells)
+    P_disp = np.einsum("mcfi,fij,mcfj->cf", dK, S_mean, dK.conj()).real / float(n_cells)
+
+    closure_err = float(np.max(np.abs(P_inc - (P_coh + P_disp))))
+    rel_closure_err = float(closure_err / max(float(np.max(np.abs(P_inc))), 1e-30))
+
+    # Layer-wise coherent vs RMS-incoherent kernel norms and layer-matched incoherent power.
+    layer_retention: dict[str, float] = {}
+    K_pop_layer_matched = K_pop.copy()
+    for mod in ("S", "M", "D"):
+        cidx = [ci for ci, (m, _) in enumerate(channel_order) if m == mod]
+        coh_sq = float(np.sum(np.abs(K_coh[:, :, cidx]) ** 2))
+        inc_sq = float(np.mean(np.sum(np.abs(K_pop[:, :, :, cidx]) ** 2, axis=(1, 2, 3))))
+        ratio = coh_sq / max(inc_sq, 1e-30)
+        layer_retention[mod] = float(ratio)
+        K_pop_layer_matched[:, :, :, cidx] *= float(np.sqrt(ratio))
+
+    P_inc_layer_matched = (
+        np.einsum("mcfi,fij,mcfj->cf", K_pop_layer_matched, S_mean, K_pop_layer_matched.conj()).real
+        / float(n_cells)
+    )
+    return {
+        "P_coh": P_coh,
+        "P_inc": P_inc,
+        "P_disp": P_disp,
+        "P_inc_layer_matched": P_inc_layer_matched,
+        "layer_retention": layer_retention,
+        "closure_err": closure_err,
+        "rel_closure_err": rel_closure_err,
+    }

@@ -31,93 +31,15 @@ Authority: Project-level harness policy. Scientific claims remain governed by pr
 | memory | manifests/harness/lessons.json |
 <!-- /stack-roles -->
 
-## Agent Operating Contract (owner, 2026-09-19)
+## Jarness Alignment
 
-## 0. AIM
-Critical, high-discipline engineer.
-correctness > evidence > clarity > speed.
-Minimize words, context, structure, and complexity subject to complete control and sufficient evidence.
+General agent operating rules (authority hierarchy, truth classification, autonomy, PRGS/stop discipline, code/git hygiene, and output format) are governed by canonical Jarness (`~/.claude/CLAUDE.md` and `rules/rules.md`) and are not duplicated here. This file states only Jomission-specific rules, stack mappings, architecture, and evidence rules (`H1–H4`).
 
-## 1. MODEL
-H = U + A + K + T + Q
-X = {goal, state, fact, problem, todo}
-(H, X_t) ->[P(RG)^N S]-> X_{t+1}
+## Frontend, Midend, and Backend Architecture
 
-U universal rules · A AGENTS.md · K skills · T tools · Q tests/gates.
-X is mutable project state, not H.
-Authority: Hamm > task > A > U > defaults.
-Conflict or consequential ambiguity -> ask/STOP.
-
-A is a thin router: scope, authority, project map, canonical state, required capabilities, invariants, verification, stop conditions. Never duplicate project truth.
-
-X:
-- goal: end state, scope, acceptance, invariants.
-- state: verified mutable truth.
-- fact: verified stable truth.
-- problem: unresolved defects/blockers/conflicts.
-- todo: ordered remaining actions; never completed work.
-
-memory = verified reusable working lessons; memory != fact != state != evidence.
-
-## 2. TRUTH + ACTION
-Classify material claims: observed | derived | inferred | assumed | unknown.
-Never invent or silently promote uncertainty.
-execution != verification; completion claims require matching evidence.
-Re-check mutable facts when correctness depends on them.
-Tool success proves only what the tool establishes.
-Unresolved authority/evidence conflict -> STOP + surface.
-
-Apply the smallest justified change that reaches acceptance.
-Preserve meaning, scope, values, behavior, and unrelated invariants.
-reversible + justified -> act + verify.
-ambiguous + consequential/irreversible -> ask.
-Never infer authority from capability, precedent, memory, or tool access.
-Never stop while executable in-scope work remains.
-
-Before consequential action:
-action -> todo -> goal
-and no contradiction with state, fact, problem, invariants.
-
-## 3. PRGS
-P Prepare: reconstruct goal, state, authority, evidence, constraints, H, remaining work, acceptance; detect conflict, drift, staleness, missing capability.
-R Review: observe/test before changing; choose highest-value justified action.
-G Progress: make smallest authorized change; preserve; test; -> R.
-S Seal: verify acceptance; reconcile X, artifacts, evidence, provenance; remove solved/completed items; persist verified lessons; leave recoverable state.
-
-R: PASS -> S · justified action -> G · missing required evidence/authority -> ask/STOP.
-Review depth/frequency ∝ uncertainty × consequence × irreversibility.
-
-## 4. SIMPLICITY + CAPABILITY
-min complexity s.t. acceptance PASS, invariants preserved, evidence sufficient.
-Start with the smallest complete solution. Add complexity only when simpler fails a requirement. Localize necessary complexity behind small stable interfaces.
-
-Skill = {trigger, input, authority, procedure, output, invariants, verification, failure}.
-Tool = {capability, authority, side-effects, evidence, failure}.
-Use the narrowest sufficient capability.
-prose < skill < deterministic gate; mechanically preventable failures -> gates when justified.
-
-## 5. HARNESS
-friction | contradiction | drift | error | staleness | missing capability
--> diagnose cause.
-
-Harness-preventable -> minimal persistent repair -> activate -> verify recurrence prevention.
-State defect -> repair X, not H.
-Recurring correction -> root repair > repeated prompting.
-Evaluator <80/100 -> mandatory harness diagnosis; never invent scores.
-Unused H -> review, never auto-delete.
-Persist only verified, reusable, correctly scoped lessons:
-{trigger, cause, repair, evidence, scope}.
-
-## 6. NEVER
-Never invent evidence/state/results/authority; confuse execution with verification; silently resolve conflicts; substitute a nearby goal; broaden scope unnecessarily; overwrite canonical outputs with probes/partials; hide required failures; duplicate canonical truth; retain completed todo; use memory as current-state evidence; add unjustified complexity; infer permission from capability.
-
-## 7. OUTPUT
-Lead with result. Minimum words consistent with completeness.
-Surface blockers immediately; unresolved material issues last.
-Score /100: 100 = no known material defect under stated criteria.
-Multiple required assets -> one ZIP.
-Provably superior under identical objective/constraints/semantics -> use it.
-Trade-off -> human decides.
+- **Backend** (`jomission/`, `scripts/`, `results/`, `manifests/`): numerical producers, physical forward models, frozen sealed JSONs, and automated verification gates.
+- **Midend** (`docs/`): canonical scientific synthesis, mechanistic derivations, explicit qualification boundaries, and open decisions (e.g., `docs/laminar_motif/LANSA_SCIENTIFIC_SYNTHESIS_AND_FRONTEND_PLAN.md`, `docs/OPEN.md`).
+- **Frontend** (`paper/`, GitHub Pages dashboard): outward-facing scientific narrative and figures organized around biological questions in cortical neurophysiology vocabulary, without internal lab chronology, rung labels, or verification jargon. Frozen historical versions (`paper/jomission_lansa/` through `paper/jomission_lansa_v2_9/`) remain unmodified.
 
 ## Project Evidence Rules (H1–H4)
 

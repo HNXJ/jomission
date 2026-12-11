@@ -1,13 +1,9 @@
-"""Deterministic harness test for Jomission Agent Reliability Policy (AGENTS.md).
-
-AGENTS.md is a thin router: project rules plus the owner's Agent Operating
-Contract and the project evidence rules. The generic block that duplicated the
-global CLAUDE.md was retired with checkpoint closure (2026-09-19); this test
-asserts durable content, not current statuses.
+"""Deterministic harness test for Jomission Agent Reliability Policy (AGENTS.md)
+and the Frontend-Midend-Backend synthesis artifacts.
 """
 
+import json
 import pathlib
-import pytest
 
 PROJECT_RULE_KEYS = [
     "python scripts/project_check.py",
@@ -21,20 +17,22 @@ PROJECT_RULE_KEYS = [
 ]
 
 CONTRACT_HEADINGS = [
+    "## Jarness Alignment",
+    "## Frontend, Midend, and Backend Architecture",
+    "## Project Evidence Rules (H1–H4)",
+]
+
+RETIRED_HEADINGS = [
     "## 0. AIM",
-    "## 1. MODEL",
-    "## 2. TRUTH + ACTION",
     "## 3. PRGS",
-    "## 4. SIMPLICITY + CAPABILITY",
-    "## 5. HARNESS",
-    "## 6. NEVER",
     "## 7. OUTPUT",
 ]
 
 CRITICAL_RULES = [
-    "correctness > evidence > clarity > speed",
-    "Classify material claims: observed | derived | inferred | assumed | unknown",
-    "execution != verification",
+    "canonical Jarness",
+    "Backend",
+    "Midend",
+    "Frontend",
     "H1 External review is hypothesis generation, not authority",
     "H2 Hard-gate claims require receipts",
     "H3 Reconcile arithmetic before Seal",
@@ -62,10 +60,31 @@ def test_agents_policy_headings_and_rules():
     for key in PROJECT_RULE_KEYS:
         assert key in content, f"Missing project rule: {key}"
 
-    # Verify the owner operating contract sections
+    # Verify Jarness alignment, architecture, and evidence sections
     for heading in CONTRACT_HEADINGS:
         assert heading in content, f"Missing contract heading: {heading}"
+
+    for retired in RETIRED_HEADINGS:
+        assert retired not in content, f"Retired duplicated heading still present: {retired}"
 
     # Verify critical rules
     for rule in CRITICAL_RULES:
         assert rule in content, f"Missing critical rule text: {rule}"
+
+
+def test_midend_synthesis_and_coherent_norm_check():
+    root = pathlib.Path(__file__).resolve().parent.parent
+    synth = root / "docs" / "laminar_motif" / "LANSA_SCIENTIFIC_SYNTHESIS_AND_FRONTEND_PLAN.md"
+    assert synth.is_file(), f"Missing midend synthesis: {synth}"
+    synth_text = synth.read_text(encoding="utf-8")
+    assert "Three-Object & Four-Question Architecture" in synth_text
+    assert "Seven Mandatory Scientific Qualifications" in synth_text
+
+    norm_json = root / "results" / "lansa_divergence" / "coherent_incoherent_norm_check.json"
+    assert norm_json.is_file(), f"Missing coherent/incoherent norm check: {norm_json}"
+    data = json.loads(norm_json.read_text(encoding="utf-8"))
+    assert data["parity_rung0_err"] < 1e-12
+    assert data["max_kirchhoff_err"] < 1e-13
+    assert data["max_disp_rel_closure_err"] < 1e-13
+    for area in ("V1_macaque", "V4_IT_macaque", "dlPFC_macaque"):
+        assert area in data["areas"]

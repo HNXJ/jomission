@@ -140,7 +140,17 @@ Paired-seed (`1, 2, 3`) GPU mechanistic package (`max_eph_kirchhoff_err = 0.0`, 
 - **Matched-Noise Adaptive HDP Control & Observable Hierarchy (`N = 1200`, `L5_global_R4`):**
   - Edge-level weight divergence vs. `HDP_a0` is `0.2941` (`HDP_a1`), `0.2936` (`HDP_a10`), `0.2935` (`HDP_ctrl_noise_a1`), and `0.3001` (`HDP_ctrl_noise_a10`), while block-mean weight divergence is `0.0439–0.0533` (`block_mean_corr = 0.9956–0.9967`), proving the `~29.4%` edge divergence reflects generic trajectory sensitivity rather than ephaptic-specific restructuring. Across `isi_cv(D)` (`0.582–0.603`), `rho_ab(D)` (`0.0179–0.0198`), `r_ab` (`0.2939–0.4352`), and acute removal deltas (`Delta r_ab = -0.0184 ± 0.0750` for `HDP_a10` vs. `+0.0587 ± 0.0501` for `HDP_ctrl_noise_a10`), ephaptic and matched-noise training arms remain indistinguishable at `n = 3`.
 
-### 2.9 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.9 Inverse PSD Source-Covariance Reconstruction & Slow-NMDA Dissection (`inverse_cov_and_slow_nmda_dissection_v1.json`)
+Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff_err = 0.0`, `max_pop_sum_rel_err = 3.42e-15`, `max_endog_decomp_rel_err = 2.18e-16`, `max_signed_lfp_closure_err = 5.63e-16`, `max_pair_closure_err = 1.07e-15`, `max_coh_disp_closure_err = 1.79e-18`, `max_nmda_charge_err = 3.38e-11`):
+
+- **Analytical PSD-Constrained $9\times 9$ Inverse Source-Covariance Reconstruction:**
+  - `diagonal` ($\gamma_{\max} = 0$) reaches only `r_ab = 0.7738 / 0.6887 / 0.7299` (`V1 / V4 / dlPFC`) and requires unphysical source power ratios (`src_D/S(ab) = 3,756x / 22,352x / 32,097x`).
+  - With modest cross-population coherency (`full_cross_g0p3`, $\gamma_{\max} = 0.30$), `V1` achieves `r_ab = 0.9393`, `r_gm40 = 0.8103` (`ds_ab = 3.190`, `sd_gm40 = 2.488`) at `src_D/S(ab) = 5.54x`; `V4` achieves `0.9078 / 0.9151`; `dlPFC` achieves `0.9062 / 0.9700`. `within_layer` ($\gamma_{\max} = 0.80$) achieves `0.9618 / 0.9687` (`V1`), `0.9330 / 0.9914` (`V4`), `0.9331 / 0.9960` (`dlPFC`), and `freq_invariant` ($S_{\mathrm{ab}} = S_{\mathrm{gm40}}$) still reaches `0.8854 / 0.8540` (`V1`).
+- **Falsifiable 5-Arm Slow-NMDA (50 ms, Charge-Matched) vs. Fast-AMPA (2 ms) GPU Spiking Experiment:**
+  - `N0_L0_AMPA_baseline` (`r_ab = -0.7432 ± 0.0402`, `r_gm40 = +0.5574 ± 0.0081`, `cos_ab = 0.1615`), `N1_L5_AMPA_only` (`+0.4352 ± 0.1099`, `-0.0006 ± 0.0924`, `cos_ab = 0.3768`), `N2_D_FB_NMDA50_M_fast` (`-0.5827 ± 0.0419`, `+0.5044 ± 0.0617`, `cos_ab = 0.2035`), `N3_L5_D_FB_NMDA50` (`+0.2694 ± 0.1050`, `+0.0786 ± 0.0265`, `cos_ab = 0.3241`), `N4_NEG_CTRL_S_NMDA50_D_AMPA` (`+0.4774 ± 0.0123`, `-0.0079 ± 0.0373`, `cos_ab = 0.4318`).
+  - Replacing 80% of `D` and `D->S/M` AMPA with charge-matched 50 ms NMDA does **not** rescue joint `(r_ab, r_gm40)` and reduces both `r_ab` (`+0.4352 -> +0.2694`) and `cos_sim_vs_S_star_ab` (`0.3768 -> 0.3241`) relative to `N1_L5_AMPA_only`, falsifying the hypothesis that 50 ms NMDA in `D` + `D->S/M` alone unlocks $S^*$.
+
+### 2.10 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 

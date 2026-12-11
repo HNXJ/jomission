@@ -166,10 +166,25 @@ def simulate_adex_with_ephaptic_and_currents(
 
         I_rec_sample = g_rec[sample_j, :] * (rev_j[None, :] - V[sample_j, None])
         I_tot_all = g * (rev_j[None, :] - V[:, None])
-        I_tot_sample = I_tot_all[sample_j, :]
+        if R == 4:
+            I_tot_sample = jnp.stack(
+                [I_tot_all[sample_j, 0] + I_tot_all[sample_j, 3], I_tot_all[sample_j, 1], I_tot_all[sample_j, 2]],
+                axis=1,
+            )
+            I_rec_e_sample = I_rec_sample[:, 0] + I_rec_sample[:, 3]
+            I_nmda_sample = I_rec_sample[:, 3]
+            I_tot_3rec_all = jnp.stack(
+                [I_tot_all[:, 0] + I_tot_all[:, 3], I_tot_all[:, 1], I_tot_all[:, 2]],
+                axis=1,
+            )
+        else:
+            I_tot_sample = I_tot_all[sample_j, :]
+            I_rec_e_sample = I_rec_sample[:, 0]
+            I_nmda_sample = jnp.zeros((sample_j.shape[0],), dtype)
+            I_tot_3rec_all = I_tot_all
         I_ext_ampa_sample = (g[sample_j, 0] - g_rec[sample_j, 0]) * (rev_j[0] - V[sample_j])
         I_4comp_sample = jnp.stack(
-            [I_ext_ampa_sample, I_rec_sample[:, 0], I_rec_sample[:, 1], I_rec_sample[:, 2]],
+            [I_ext_ampa_sample, I_rec_e_sample, I_rec_sample[:, 1], I_rec_sample[:, 2]],
             axis=1,
         )
 
@@ -196,7 +211,7 @@ def simulate_adex_with_ephaptic_and_currents(
         (V, w, ref), spk = ea.adex_step((V, w, ref), I_step, params, dt_ms, "default")
 
         if record_field:
-            q_new = jnp.einsum("mnr,nr->m", R_eph_j, I_tot_all)
+            q_new = jnp.einsum("mnr,nr->m", R_eph_j, I_tot_3rec_all)
         else:
             q_new = q_prev
 
@@ -224,6 +239,7 @@ def simulate_adex_with_ephaptic_and_currents(
             I_rec_sample,
             I_tot_sample,
             I_4comp_sample,
+            I_nmda_sample,
             E_step ** 2,
             jnp.matmul(e_w_j, I_eph ** 2),
             jnp.matmul(e_w_j, dV_eph_all ** 2),
@@ -242,6 +258,7 @@ def simulate_adex_with_ephaptic_and_currents(
             irec,
             itot,
             i4comp,
+            inmda,
             esq,
             iephsq,
             dvsq,
@@ -257,6 +274,7 @@ def simulate_adex_with_ephaptic_and_currents(
             jnp.mean(irec, axis=0),
             jnp.mean(itot, axis=0),
             jnp.mean(i4comp, axis=0),
+            jnp.mean(inmda, axis=0),
             jnp.mean(esq, axis=0),
             jnp.mean(iephsq, axis=0),
             jnp.mean(dvsq, axis=0),
@@ -283,6 +301,7 @@ def simulate_adex_with_ephaptic_and_currents(
         irec_1ms,
         itot_1ms,
         i4comp_1ms,
+        inmda_1ms,
         esq_1ms,
         iephsq_1ms,
         dvsq_1ms,
@@ -305,6 +324,7 @@ def simulate_adex_with_ephaptic_and_currents(
         "I_rec_1ms": np.asarray(irec_1ms, dtype=np.float32),
         "I_tot_1ms": itot_np,
         "I_4comp_1ms": i4_np,
+        "I_nmda_1ms": np.asarray(inmda_1ms, dtype=np.float32),
         "E_axis_sq_1ms": esq_np,
         "I_eph_sq_1ms": np.asarray(iephsq_1ms, dtype=np.float64),
         "dV_eph_sq_1ms": np.asarray(dvsq_1ms, dtype=np.float64),
@@ -956,7 +976,15 @@ def train_hdp_with_ephaptic(
         I_step = jnp.sum(I_tot_all, axis=1) + I_const + I_eph + (eta_now if use_noise else jnp.zeros((N,), dtype))
         (V, w_adex, ref), spk = ea.adex_step((V, w_adex, ref), I_step, spec["params"], dt_ms, "default")
 
-        q_new = jnp.einsum("mnr,nr->m", R_eph_j, I_tot_all) if use_eph else q_prev
+        if use_eph:
+            I_tot_3rec = (
+                jnp.stack([I_tot_all[:, 0] + I_tot_all[:, 3], I_tot_all[:, 1], I_tot_all[:, 2]], axis=1)
+                if R == 4
+                else I_tot_all
+            )
+            q_new = jnp.einsum("mnr,nr->m", R_eph_j, I_tot_3rec)
+        else:
+            q_new = q_prev
 
         # Exact _homeostatic_ei_step update
         r_inst = spk.astype(dtype) * jnp.asarray(1000.0 / dt_ms, dtype)
@@ -1353,3 +1381,264 @@ def build_scaled_column_spec(
         "ext_weight_nS": 2.0,
         "ext_rate_hz_base": 1200.0,
     }
+
+
+def build_nmda_split_column_spec(
+    base_spec: dict[str, Any],
+    *,
+    nmda_edge_mask: np.ndarray,
+    nmda_frac: float = 0.80,
+    tau_nmda_ms: float = 50.0,
+) -> dict[str, Any]:
+    """Split selected excitatory edges into fast AMPA + charge-matched slow NMDA (receptor 3)."""
+    if len(base_spec["receptor_tau_ms"]) != 3:
+        raise ValueError("build_nmda_split_column_spec expects a 3-receptor base_spec")
+    mask = np.asarray(nmda_edge_mask, dtype=bool)
+    w_old = np.asarray(base_spec["edge_weight_nS"], dtype=np.float64)
+    rec_old = np.asarray(base_spec["edge_receptor"], dtype=np.int32)
+    pre_old = np.asarray(base_spec["edge_pre"], dtype=np.int32)
+    post_old = np.asarray(base_spec["edge_post"], dtype=np.int32)
+    blk_old = np.asarray(base_spec["edge_block"], dtype=np.int32)
+    if mask.shape != w_old.shape:
+        raise ValueError(f"nmda_edge_mask shape {mask.shape} != {w_old.shape}")
+    if np.any(mask & (rec_old != 0)):
+        raise ValueError("nmda_edge_mask may only select excitatory (receptor==0) edges")
+
+    tau_ampa = float(base_spec["receptor_tau_ms"][0])
+    tau_nmda = float(tau_nmda_ms)
+    frac = float(nmda_frac)
+    if not (0.0 <= frac <= 1.0):
+        raise ValueError(f"nmda_frac must be in [0, 1], got {frac}")
+
+    split_idx = np.flatnonzero(mask)
+    keep_idx = np.flatnonzero(~mask)
+
+    pre_parts = [pre_old[keep_idx]]
+    post_parts = [post_old[keep_idx]]
+    rec_parts = [rec_old[keep_idx]]
+    blk_parts = [blk_old[keep_idx]]
+    w_parts = [w_old[keep_idx]]
+
+    if split_idx.size > 0:
+        if frac < 1.0:
+            pre_parts.append(pre_old[split_idx])
+            post_parts.append(post_old[split_idx])
+            rec_parts.append(np.zeros(split_idx.size, dtype=np.int32))
+            blk_parts.append(blk_old[split_idx])
+            w_parts.append((1.0 - frac) * w_old[split_idx])
+        if frac > 0.0:
+            pre_parts.append(pre_old[split_idx])
+            post_parts.append(post_old[split_idx])
+            rec_parts.append(np.full(split_idx.size, 3, dtype=np.int32))
+            blk_parts.append(blk_old[split_idx])
+            w_parts.append(frac * w_old[split_idx] * (tau_ampa / tau_nmda))
+
+    new_spec = dict(base_spec)
+    new_spec["edge_pre"] = np.concatenate(pre_parts)
+    new_spec["edge_post"] = np.concatenate(post_parts)
+    new_spec["edge_receptor"] = np.concatenate(rec_parts)
+    new_spec["edge_block"] = np.concatenate(blk_parts)
+    new_spec["edge_weight_nS"] = np.concatenate(w_parts).astype(np.float32)
+    new_spec["receptor_names"] = (*base_spec["receptor_names"], "NMDA")
+    new_spec["receptor_tau_ms"] = (*base_spec["receptor_tau_ms"], tau_nmda)
+    new_spec["receptor_reversal_mV"] = (*base_spec["receptor_reversal_mV"], float(base_spec["receptor_reversal_mV"][0]))
+
+    taus_old = np.asarray(base_spec["receptor_tau_ms"], dtype=np.float64)
+    taus_new = np.asarray(new_spec["receptor_tau_ms"], dtype=np.float64)
+    q_old = float(np.sum(w_old * taus_old[rec_old]))
+    q_new = float(np.sum(np.asarray(new_spec["edge_weight_nS"], dtype=np.float64) * taus_new[new_spec["edge_receptor"]]))
+    new_spec["nmda_charge_ratio"] = float(q_new / max(q_old, 1e-30))
+    new_spec["nmda_charge_rel_err"] = float(abs(q_new - q_old) / max(q_old, 1e-30))
+    return new_spec
+
+
+def reconstruct_inverse_source_covariance(
+    K_pop: np.ndarray,
+    channel_order: tuple[tuple[str, str], ...],
+    freqs_hz: np.ndarray,
+    proto_ab: np.ndarray,
+    proto_gm40: np.ndarray,
+    channels_mm: np.ndarray,
+    *,
+    classes: tuple[str, ...] = ("freq_invariant", "diagonal", "within_layer", "full_cross"),
+    gamma_caps: tuple[float, ...] = (0.05, 0.15, 0.30, 0.50, 0.80),
+    n_restarts: int = 4,
+    seed: int = 20261211,
+) -> dict[str, Any]:
+    """PSD-constrained inverse 9x9 source cross-spectral reconstruction against empirical motifs."""
+    from scipy import optimize
+
+    K_bar = np.mean(np.asarray(K_pop, dtype=np.complex128), axis=0)  # [C, F, 9]
+    b_ab = (freqs_hz >= 10.0) & (freqs_hz <= 30.0)
+    b_gm = (freqs_hz >= 40.0) & (freqs_hz <= 100.0)
+    K_ab = K_bar[:, b_ab, :]  # [C, Fab, 9]
+    K_gm = K_bar[:, b_gm, :]  # [C, Fgm, 9]
+
+    idx_s = int(np.argmin(np.abs(channels_mm - (-0.40))))
+    idx_d = int(np.argmin(np.abs(channels_mm - 0.30)))
+    tgt_ab = np.asarray(proto_ab, dtype=np.float64)
+    tgt_gm = np.asarray(proto_gm40, dtype=np.float64)
+
+    def _pearson_v(a: np.ndarray, b: np.ndarray) -> float:
+        ac = a - np.mean(a)
+        bc = b - np.mean(b)
+        den = float(np.sqrt(np.sum(ac * ac) * np.sum(bc * bc)))
+        return 0.0 if den < 1e-30 else float(np.sum(ac * bc) / den)
+
+    def _band_corr(K_b: np.ndarray, S: np.ndarray, tgt: np.ndarray) -> tuple[float, np.ndarray]:
+        P_cf = np.einsum("cfp,pq,cfq->cf", K_b, S, K_b.conj()).real
+        P_cf = np.maximum(P_cf, 0.0)
+        mu = P_cf.mean(axis=0, keepdims=True)
+        sd = np.maximum(P_cf.std(axis=0, keepdims=True), 1e-12)
+        prof = ((P_cf - mu) / sd).mean(axis=1)
+        return _pearson_v(prof, tgt), P_cf.mean(axis=1)
+
+    def _build_R_full(vec: np.ndarray, gamma_max: float, rank: int = 5) -> np.ndarray:
+        U = (vec[: 9 * rank] + 1j * vec[9 * rank : 18 * rank]).reshape(9, rank)
+        norms = np.maximum(np.linalg.norm(U, axis=1, keepdims=True), 1e-12)
+        U = U / norms
+        G = U @ U.conj().T
+        np.fill_diagonal(G, 1.0 + 0.0j)
+        off = np.abs(G - np.diag(np.diag(G)))
+        max_off = float(np.max(off))
+        lam = min(1.0, float(gamma_max) / max(max_off, 1e-12))
+        R = (1.0 - lam) * np.eye(9, dtype=np.complex128) + lam * G
+        np.fill_diagonal(R, 1.0 + 0.0j)
+        return R
+
+    def _build_R_within_layer(vec: np.ndarray, gamma_max: float, rank: int = 3) -> np.ndarray:
+        R = np.eye(9, dtype=np.complex128)
+        stride = 2 * 3 * rank
+        for li in range(3):
+            sub = vec[li * stride : (li + 1) * stride]
+            U = (sub[: 3 * rank] + 1j * sub[3 * rank :]).reshape(3, rank)
+            U = U / np.maximum(np.linalg.norm(U, axis=1, keepdims=True), 1e-12)
+            G = U @ U.conj().T
+            np.fill_diagonal(G, 1.0 + 0.0j)
+            off = np.abs(G - np.diag(np.diag(G)))
+            lam = min(1.0, float(gamma_max) / max(float(np.max(off)), 1e-12))
+            Rl = (1.0 - lam) * np.eye(3, dtype=np.complex128) + lam * G
+            np.fill_diagonal(Rl, 1.0 + 0.0j)
+            R[li * 3 : (li + 1) * 3, li * 3 : (li + 1) * 3] = Rl
+        return R
+
+    def _assemble_S(theta: np.ndarray, R: np.ndarray) -> np.ndarray:
+        d = np.exp(np.clip(theta, -3.5, 3.5))
+        S = (d[:, None] * d[None, :]) * R
+        return 0.5 * (S + S.conj().T)
+
+    def _summarize_fit(name: str, S_ab: np.ndarray, S_gm: np.ndarray, gamma_cap: float) -> dict[str, Any]:
+        r_ab, p_ab = _band_corr(K_ab, S_ab, tgt_ab)
+        r_gm, p_gm = _band_corr(K_gm, S_gm, tgt_gm)
+        ds_ab = float(p_ab[idx_d] / max(p_ab[idx_s], 1e-30))
+        sd_gm = float(p_gm[idx_s] / max(p_gm[idx_d], 1e-30))
+
+        def _mat_stats(S: np.ndarray) -> dict[str, Any]:
+            eigs = np.linalg.eigvalsh(S)
+            diag = np.maximum(np.real(np.diag(S)), 1e-30)
+            coh_mat = np.abs(S) / np.sqrt(np.outer(diag, diag))
+            np.fill_diagonal(coh_mat, 0.0)
+            src_s = float(np.sum(diag[0:3]))
+            src_d = float(np.sum(diag[6:9]))
+            cross_pairs = []
+            for p in range(9):
+                for q in range(p + 1, 9):
+                    if channel_order[p][0] != channel_order[q][0]:
+                        cross_pairs.append({
+                            "pair": f"{channel_order[p][0]}_{channel_order[p][1]}__{channel_order[q][0]}_{channel_order[q][1]}",
+                            "coherency": float(coh_mat[p, q]),
+                            "phase_deg": float(np.degrees(np.angle(S[p, q]))),
+                        })
+            cross_pairs.sort(key=lambda r: r["coherency"], reverse=True)
+            return {
+                "min_eig": float(np.min(eigs)),
+                "max_offdiag_coherency": float(np.max(coh_mat)),
+                "src_D_over_S": float(src_d / max(src_s, 1e-30)),
+                "src_S_over_D": float(src_s / max(src_d, 1e-30)),
+                "top5_cross_layer_coherencies": cross_pairs[:5],
+            }
+
+        return {
+            "class_name": name,
+            "gamma_cap": float(gamma_cap),
+            "r_ab": float(r_ab),
+            "r_gm40": float(r_gm),
+            "ds_ab": ds_ab,
+            "sd_gm40": sd_gm,
+            "S_ab_stats": _mat_stats(S_ab),
+            "S_gm_stats": _mat_stats(S_gm),
+            "S_ab_real": S_ab.real.tolist(),
+            "S_ab_imag": S_ab.imag.tolist(),
+            "S_gm_real": S_gm.real.tolist(),
+            "S_gm_imag": S_gm.imag.tolist(),
+        }
+
+    rng = np.random.default_rng(int(seed))
+    results: dict[str, Any] = {}
+
+    def _solve_opt(dim: int, unpack_fn: Any) -> tuple[np.ndarray, np.ndarray]:
+        best_val = 1e9
+        best_x = np.zeros(dim, dtype=np.float64)
+        bounds = [(-3.5, 3.5)] * min(18, dim) + [(-3.0, 3.0)] * max(0, dim - 18)
+
+        def _obj(x: np.ndarray) -> float:
+            S_ab, S_gm = unpack_fn(x)
+            rab, _ = _band_corr(K_ab, S_ab, tgt_ab)
+            rgm, _ = _band_corr(K_gm, S_gm, tgt_gm)
+            return -(rab + rgm)
+
+        for ri in range(n_restarts):
+            x0 = np.zeros(dim, dtype=np.float64) if ri == 0 else rng.normal(0.0, 0.6, size=dim)
+            res = optimize.minimize(_obj, x0, method="L-BFGS-B", bounds=bounds, options={"maxiter": 180})
+            if float(res.fun) < best_val:
+                best_val = float(res.fun)
+                best_x = res.x.copy()
+        return unpack_fn(best_x)
+
+    if "freq_invariant" in classes:
+        gcap = 0.80
+        dim = 9 + 2 * 9 * 5
+        S_ab, S_gm = _solve_opt(
+            dim,
+            lambda x: (
+                _assemble_S(x[:9], _build_R_full(x[9:], gcap, rank=5)),
+                _assemble_S(x[:9], _build_R_full(x[9:], gcap, rank=5)),
+            ),
+        )
+        results["freq_invariant"] = _summarize_fit("freq_invariant", S_ab, S_gm, gcap)
+
+    if "diagonal" in classes:
+        S_ab, S_gm = _solve_opt(
+            18,
+            lambda x: (_assemble_S(x[:9], np.eye(9, dtype=np.complex128)), _assemble_S(x[9:18], np.eye(9, dtype=np.complex128))),
+        )
+        results["diagonal"] = _summarize_fit("diagonal", S_ab, S_gm, 0.0)
+
+    if "within_layer" in classes:
+        gcap = 0.80
+        u_dim = 3 * 2 * 3 * 3
+        dim = 18 + 2 * u_dim
+        S_ab, S_gm = _solve_opt(
+            dim,
+            lambda x: (
+                _assemble_S(x[:9], _build_R_within_layer(x[18 : 18 + u_dim], gcap, rank=3)),
+                _assemble_S(x[9:18], _build_R_within_layer(x[18 + u_dim :], gcap, rank=3)),
+            ),
+        )
+        results["within_layer"] = _summarize_fit("within_layer", S_ab, S_gm, gcap)
+
+    if "full_cross" in classes:
+        u_dim = 2 * 9 * 5
+        dim = 18 + 2 * u_dim
+        for gcap in gamma_caps:
+            key = f"full_cross_g{str(gcap).replace('.', 'p')}"
+            S_ab, S_gm = _solve_opt(
+                dim,
+                lambda x, gc=gcap: (
+                    _assemble_S(x[:9], _build_R_full(x[18 : 18 + u_dim], gc, rank=5)),
+                    _assemble_S(x[9:18], _build_R_full(x[18 + u_dim :], gc, rank=5)),
+                ),
+            )
+            results[key] = _summarize_fit(key, S_ab, S_gm, gcap)
+
+    return results

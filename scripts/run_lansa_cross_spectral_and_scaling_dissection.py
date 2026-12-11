@@ -23,6 +23,7 @@ for _p in (str(ROOT), str(JAXFNE_REPO)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from jomission.harness import gates as _harness_gates  # noqa: F401,E402
 from jomission.laminar import emergence_adex as em  # noqa: E402
 from jomission.laminar import endogenous_covariance as ec  # noqa: E402
 from jomission.laminar import eph1  # noqa: E402

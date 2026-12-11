@@ -79,7 +79,30 @@ Measured directly from `M = 50` sampled excitatory neurons per layer (`S`, `M`, 
   2. Strengthening synaptic recurrence (`I1_recurrent` vs. `B0_baseline`) raises deep alpha/beta endogenous covariance (`D` `rho_ab`: `0.0067 -> 0.0252`), turning exact multi-cell forward LFP `r_ab` positive across all three macaque areas (`0.260–0.421`, with `48.2–49.9%` of alpha/beta LFP power from cross-cell terms), while gamma endogenous covariance remains weak (`0.0025–0.0112`, `cross_power_frac_gm40 = 6.0–6.6%`).
   3. EPH-1 ephaptic feedback (`alpha=1` and `alpha=20`) generates small extracellular fields (`0.0067–0.0475 mV/mm`) and only modest incremental shifts in $\hat{\rho}_{\mathrm{endog}}$ and forward LFP `r_ab`/`r_gm40` relative to synaptic recurrence `I1`.
 
-### 2.6 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.6 Recurrence Continuation, 4-Component Dissection & Frozen-Reference Ephaptic Sweep (`recurrence_and_ephaptic_dissection_v1.json`)
+Paired-seed (`1, 2, 3`) GPU mechanistic dissection (`parity_max_spike_diff = 0`, `replay_self_max_spike_diff = 0`, `max_eph_kirchhoff_err = 0.0`, `max_comp_decomp_rel_err = 1.02e-15`, `max_endog_decomp_rel_err = 1.91e-16`):
+
+- **4-Component Auto/Cross Decomposition (`R4`, layer `D`):**
+  - **Alpha/beta (`10–30 Hz`, `cross_frac = 0.5436 ± 0.0913`):** Driven by **`AMPA_rec`** (`comp_rho = 0.0457 ± 0.0096`), **`GABA_SST`** (`0.0464 ± 0.0080`), and **`GABA_PV`** (`0.0403 ± 0.0016`), partially offset by negative E–I cross-terms, while **`AMPA_ext`** remains an uncorrelated null (`0.0034 ± 0.0017`).
+  - **Gamma (`40–100 Hz`, `cross_frac = 0.1355 ± 0.0461`):** **`AMPA_rec`** (`0.0035 ± 0.0016`) and **`AMPA_ext`** (`0.0013 ± 0.0010`) remain near zero, while inhibitory **`GABA_PV`** (`0.0312 ± 0.0034`) and **`GABA_SST`** (`0.0159 ± 0.0033`) carry modest gamma covariance.
+- **Recurrence Continuation (`R0..R4`, V1 template):**
+
+| Level | `g_rec_E/g_ext` (`S / M / D`) | `P_endog` `r_ab` (mean ± SD) | `P_endog` `r_gm40` (mean ± SD) |
+|---|---|---:|---:|
+| **`R0`** | `0.0044 / 0.0107 / 0.0132` | `-0.6990 ± 0.0533` | `+0.4994 ± 0.0127` |
+| **`R1`** | `0.0169 / 0.0379 / 0.0511` | `-0.5570 ± 0.0454` | `+0.3587 ± 0.0743` |
+| **`R2`** | `0.0767 / 0.1337 / 0.1591` | `+0.2755 ± 0.0970` | `+0.0253 ± 0.0217` |
+| **`R3`** | `0.1451 / 0.2121 / 0.2306` | `+0.4134 ± 0.0477` | `+0.0464 ± 0.0399` |
+| **`R4`** | `0.2211 / 0.3033 / 0.3117` | `+0.4206 ± 0.0334` | `+0.0104 ± 0.0279` |
+
+  Alpha/beta emergence and gamma deterioration occur together between `R1` and `R2`.
+
+- **Frozen-Reference Acute Ephaptic Sweep (`alpha = 0..1.0` on `R4`) & Replay Controls:**
+  - Passive endogenous field at `alpha = 0` is already `0.006055 / 0.009616 / 0.046138 mV/mm` (`S/M/D`), shifting by only `-2.28e-5 / -3.74e-6 / +4.19e-5 mV/mm` at `alpha = 1.0` (`0.006032 / 0.009613 / 0.046180 mV/mm`) — explaining why 4-decimal field RMS appeared nearly invariant across gains.
+  - At `alpha = 1.0`: `dV_eph_rms = 0.724 / 1.154 / 5.542 uV`, `I_eph_rms = 0.0072 / 0.0115 / 0.0554 pA` (`0.0033% / 0.0042% / 0.0182%` of `I_syn_rms`). Paired deltas vs. `alpha = 0` show spike-timing shifts (`58,783 ± 614` diffs) but no consistent shift in `D` `rho_ab` (`+0.0026 ± 0.0087`) or V1 `r_ab` (`+0.0105 ± 0.0193`).
+  - Open-loop `replay_cross_seed_open_loop` (`Delta r_ab` V1 `+0.0170 ± 0.0257`) and `replay_time_reversed_open_loop` (`-0.0164 ± 0.0215`) produce comparable seed-variable deltas within 1 SD of zero.
+
+### 2.7 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 

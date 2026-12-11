@@ -62,6 +62,9 @@ def simulate_adex_with_ephaptic_and_currents(
     C_eph: np.ndarray | None = None,
     e_op: np.ndarray | None = None,
     alpha_eph: float = 0.0,
+    q_replay: np.ndarray | None = None,
+    record_q: bool = False,
+    e_layer_masks: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """Simulate AdEx network with optional EPH-1 feedback and 1 ms binned per-cell currents."""
     import jax
@@ -102,12 +105,24 @@ def simulate_adex_with_ephaptic_and_currents(
     sample_j = jnp.asarray(sample_e_idx, jnp.int32)
 
     use_eph = (alpha_eph > 0.0) and (R_eph is not None) and (C_eph is not None) and (e_op is not None)
+    record_field = (R_eph is not None) and (e_op is not None)
     R_eph_j = jnp.asarray(R_eph, dtype) if R_eph is not None else None
     C_eph_j = jnp.asarray(C_eph, dtype) if C_eph is not None else None
     e_op_j = jnp.asarray(e_op, dtype) if e_op is not None else None
     n_eph_ch = int(R_eph.shape[0]) if R_eph is not None else 12
+    q_rep_b = (
+        jnp.asarray(q_replay, dtype).reshape(n_ms, bin_steps, n_eph_ch)
+        if q_replay is not None
+        else None
+    )
+    if e_layer_masks is not None:
+        ew = np.asarray(e_layer_masks, dtype=np.float64)
+        ew = ew / np.maximum(ew.sum(axis=1, keepdims=True), 1.0)
+        e_w_j = jnp.asarray(ew, dtype)
+    else:
+        e_w_j = jnp.full((3, N), 1.0 / float(N), dtype=dtype)
 
-    def _one_step(carry, _):
+    def _one_step(carry, q_rep_step):
         V, w, ref, g, g_rec, ring, ering, q_prev, t, rkey = carry
         rkey, ks = jax.random.split(rkey)
 
@@ -122,21 +137,35 @@ def simulate_adex_with_ephaptic_and_currents(
         I_rec_sample = g_rec[sample_j, :] * (rev_j[None, :] - V[sample_j, None])
         I_tot_all = g * (rev_j[None, :] - V[:, None])
         I_tot_sample = I_tot_all[sample_j, :]
+        I_ext_ampa_sample = (g[sample_j, 0] - g_rec[sample_j, 0]) * (rev_j[0] - V[sample_j])
+        I_4comp_sample = jnp.stack(
+            [I_ext_ampa_sample, I_rec_sample[:, 0], I_rec_sample[:, 1], I_rec_sample[:, 2]],
+            axis=1,
+        )
+
+        q_used = q_rep_step if q_rep_step is not None else q_prev
 
         if use_eph:
-            I_eph = jnp.matmul(C_eph_j, q_prev)
-            E_step = jnp.matmul(e_op_j, q_prev)
+            I_eph = jnp.matmul(C_eph_j, q_used)
         else:
             I_eph = jnp.zeros((N,), dtype)
+
+        if record_field:
+            E_step = jnp.matmul(e_op_j, q_used)
+        else:
             E_step = jnp.zeros((3,), dtype)
 
-        I_step = jnp.sum(I_tot_all, axis=1) + I_const + I_eph
+        I_syn_net_all = jnp.sum(I_tot_all, axis=1)
+        I_step = I_syn_net_all + I_const + I_eph
         (V, w, ref), spk = ea.adex_step((V, w, ref), I_step, params, dt_ms, "default")
 
-        if use_eph:
+        if record_field:
             q_new = jnp.einsum("mnr,nr->m", R_eph_j, I_tot_all)
         else:
             q_new = q_prev
+
+        dV_eph_all = I_eph / params.gL_nS
+        g_tot_all = jnp.sum(g, axis=1)
 
         ring = ring.at[t % L].set(spk)
         if shared_frac <= 0.0:
@@ -148,22 +177,50 @@ def simulate_adex_with_ephaptic_and_currents(
             extc = extc_ind + extc_sh_lay[layer_t_j]
         ering = ering.at[t % L].set(extc)
 
-        return (V, w, ref, g, g_rec, ring, ering, q_new, t + 1, rkey), (
+        outs = (
             spk,
             I_rec_sample,
             I_tot_sample,
-            E_step,
+            I_4comp_sample,
+            E_step ** 2,
+            jnp.matmul(e_w_j, I_eph ** 2),
+            jnp.matmul(e_w_j, dV_eph_all ** 2),
+            jnp.matmul(e_w_j, I_syn_net_all ** 2),
+            jnp.matmul(e_w_j, jnp.abs(I_syn_net_all)),
+            jnp.matmul(e_w_j, g_tot_all),
             jnp.max(jnp.abs(q_new)),
+            q_used if record_q else jnp.zeros((1,), dtype),
         )
+        return (V, w, ref, g, g_rec, ring, ering, q_new, t + 1, rkey), outs
 
-    def _ms_block(carry, _):
-        carry, (spks, irec, itot, estep, qmax) = jax.lax.scan(_one_step, carry, None, length=bin_steps)
+    def _ms_block(carry, q_rep_ms):
+        carry, (
+            spks,
+            irec,
+            itot,
+            i4comp,
+            esq,
+            iephsq,
+            dvsq,
+            isynsq,
+            isynabs,
+            gtot,
+            qmax,
+            qused,
+        ) = jax.lax.scan(_one_step, carry, q_rep_ms, length=bin_steps)
         return carry, (
             spks,
             jnp.mean(irec, axis=0),
             jnp.mean(itot, axis=0),
-            jnp.mean(estep ** 2, axis=0),
+            jnp.mean(i4comp, axis=0),
+            jnp.mean(esq, axis=0),
+            jnp.mean(iephsq, axis=0),
+            jnp.mean(dvsq, axis=0),
+            jnp.mean(isynsq, axis=0),
+            jnp.mean(isynabs, axis=0),
+            jnp.mean(gtot, axis=0),
             jnp.max(qmax),
+            qused,
         )
 
     V0 = jnp.asarray(params.EL_mV, dtype)
@@ -176,19 +233,45 @@ def simulate_adex_with_ephaptic_and_currents(
     q0 = jnp.zeros((n_eph_ch,), dtype)
 
     carry0 = (V0, w0, ref0, g0, g_rec0, ring0, ering0, q0, jnp.int32(0), key)
-    _, (spks_b, irec_1ms, itot_1ms, esq_1ms, qmax_1ms) = jax.lax.scan(
-        _ms_block, carry0, None, length=n_ms
-    )
+    _, (
+        spks_b,
+        irec_1ms,
+        itot_1ms,
+        i4comp_1ms,
+        esq_1ms,
+        iephsq_1ms,
+        dvsq_1ms,
+        isynsq_1ms,
+        isynabs_1ms,
+        gtot_1ms,
+        qmax_1ms,
+        qused_b,
+    ) = jax.lax.scan(_ms_block, carry0, q_rep_b, length=n_ms)
 
     spikes = np.asarray(spks_b).reshape(n_steps, N)
-    E_axis_rms = np.sqrt(np.mean(np.asarray(esq_1ms, dtype=np.float64), axis=0))
-    return {
+    itot_np = np.asarray(itot_1ms, dtype=np.float32)
+    i4_np = np.asarray(i4comp_1ms, dtype=np.float32)
+    esq_np = np.asarray(esq_1ms, dtype=np.float64)
+    E_axis_rms = np.sqrt(np.mean(esq_np, axis=0))
+    all_finite = bool(np.all(np.isfinite(itot_np)) and np.all(np.isfinite(i4_np)) and np.all(np.isfinite(esq_np)))
+    out_dict: dict[str, Any] = {
         "spikes": spikes,
         "I_rec_1ms": np.asarray(irec_1ms, dtype=np.float32),
-        "I_tot_1ms": np.asarray(itot_1ms, dtype=np.float32),
+        "I_tot_1ms": itot_np,
+        "I_4comp_1ms": i4_np,
+        "E_axis_sq_1ms": esq_np,
+        "I_eph_sq_1ms": np.asarray(iephsq_1ms, dtype=np.float64),
+        "dV_eph_sq_1ms": np.asarray(dvsq_1ms, dtype=np.float64),
+        "I_syn_sq_1ms": np.asarray(isynsq_1ms, dtype=np.float64),
+        "I_syn_abs_1ms": np.asarray(isynabs_1ms, dtype=np.float64),
+        "g_tot_1ms": np.asarray(gtot_1ms, dtype=np.float64),
         "E_axis_rms_mV_mm": E_axis_rms,
         "q_max_abs_pA": float(np.max(np.asarray(qmax_1ms, dtype=np.float64))),
+        "all_finite": all_finite,
     }
+    if record_q:
+        out_dict["q_used_trace"] = np.asarray(qused_b, dtype=np.float32).reshape(n_steps, n_eph_ch)
+    return out_dict
 
 
 def verify_adex_eph0_parity(
@@ -445,4 +528,74 @@ def evaluate_endogenous_lfp_forward(
         "max_endog_decomp_rel_err": rel_closure_err,
         "cross_power_frac_ab": cross_frac_ab,
         "cross_power_frac_gm40": cross_frac_gm40,
+    }
+
+
+COMP_NAMES = ("AMPA_ext", "AMPA_rec", "GABA_PV", "GABA_SST")
+
+
+def decompose_current_components_auto_cross(
+    I_4comp_1ms: np.ndarray,
+    n_per_layer: int,
+    freqs_hz: np.ndarray,
+    *,
+    discard_ms: int = 2000,
+) -> dict[str, Any]:
+    """Exact 4-component (AMPA_ext, AMPA_rec, GABA_PV, GABA_SST) auto/cross-power decomposition."""
+    M = int(n_per_layer)
+    X = np.asarray(I_4comp_1ms[discard_ms:], dtype=np.float64)
+    n_win = X.shape[0] // 1000
+    X_w = X[: n_win * 1000].reshape(n_win, 1000, 3, M, 4)
+    tapers = signal.windows.dpss(1000, NW=2.0, Kmax=3)
+    xw = X_w[:, None, :, :, :, :] * tapers[None, :, :, None, None, None]
+    F_comp = np.fft.rfft(xw, axis=2)[:, :, 1:151, :, :, :].reshape(n_win * 3, 150, 3, M, 4)
+    K_tap = float(F_comp.shape[0])
+
+    b_ab = (freqs_hz >= 10.0) & (freqs_hz <= 30.0)
+    b_gm = (freqs_hz >= 40.0) & (freqs_hz <= 100.0)
+
+    lay_names = ("S", "M", "D")
+    max_closure_err = 0.0
+    layers_out: dict[str, Any] = {}
+
+    for li, lay in enumerate(lay_names):
+        Xc = F_comp[:, :, li, :, :]  # [K, F, M, 4]
+        X_sum_cells = np.sum(Xc, axis=2)  # [K, F, 4]
+        T_mat = np.einsum("kfc,kfd->fcd", X_sum_cells, X_sum_cells.conj()).real / (K_tap * float(M ** 2))
+        A_mat = np.einsum("kfmc,kfmd->fcd", Xc, Xc.conj()).real / (K_tap * float(M ** 2))
+        B_mat = T_mat - A_mat
+
+        P_pop = np.mean(np.abs(np.mean(np.sum(Xc, axis=3), axis=2)) ** 2, axis=0)  # [F]
+        P_rec = np.sum(A_mat + B_mat, axis=(1, 2))
+        rel_err = float(np.max(np.abs(P_pop - P_rec)) / max(float(np.max(np.abs(P_pop))), 1e-30))
+        max_closure_err = max(max_closure_err, rel_err)
+
+        diag_A = np.diagonal(A_mat, axis1=1, axis2=2)  # [F, 4]
+        diag_B = np.diagonal(B_mat, axis1=1, axis2=2)  # [F, 4]
+        rho_comp = diag_B / np.maximum(float(M - 1) * diag_A, 1e-30)  # [F, 4]
+
+        bands_out: dict[str, Any] = {}
+        for bname, bmask in (("ab", b_ab), ("gm40", b_gm)):
+            A_b = np.mean(A_mat[bmask], axis=0)
+            B_b = np.mean(B_mat[bmask], axis=0)
+            auto_sum = float(np.sum(A_b))
+            cross_sum = float(np.sum(B_b))
+            tot = auto_sum + cross_sum
+            bands_out[bname] = {
+                "auto_sum": auto_sum,
+                "cross_sum": cross_sum,
+                "total_power": tot,
+                "cross_frac": float(cross_sum / max(tot, 1e-30)),
+                "auto_4x4": A_b.tolist(),
+                "cross_4x4": B_b.tolist(),
+                "comp_auto_diag": {cname: float(A_b[ci, ci]) for ci, cname in enumerate(COMP_NAMES)},
+                "comp_cross_diag": {cname: float(B_b[ci, ci]) for ci, cname in enumerate(COMP_NAMES)},
+                "comp_rho": {cname: float(np.mean(rho_comp[bmask, ci])) for ci, cname in enumerate(COMP_NAMES)},
+            }
+        layers_out[lay] = bands_out
+
+    return {
+        "component_names": list(COMP_NAMES),
+        "layers": layers_out,
+        "max_comp_decomp_rel_err": max_closure_err,
     }

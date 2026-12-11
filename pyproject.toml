@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "jomission"
 version = "0.1.0"
-description = "Dense laminar omission simulation: V1→V4→FEF→PFC with frozen JaxFNE engine."
+description = "JaxFNE-Research (package: jomission): mechanistic cortical neurophysiology, LANSA, Fixation, and laminar modeling built on frozen JaxFNE."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

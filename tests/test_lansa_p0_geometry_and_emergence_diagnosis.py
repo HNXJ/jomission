@@ -27,7 +27,7 @@ def test_repaired_spectral_decomp_and_fir_controls_v2() -> None:
 
     txt = v2_path.read_text(encoding="utf-8")
     v2 = json.loads(txt)
-    p2_txt = json.dumps(v2["part2_qualified_fir_controls"])
+    p2_txt = repr(v2["part2_qualified_fir_controls"])
     assert "cap_3" not in p2_txt
     assert "rates_plus_all" not in p2_txt
     assert v2["schema"] == "jomission.lansa_divergence.spectral_decomp_and_fir_controls.v2"

@@ -739,3 +739,42 @@ def test_bind_writes_once_then_leaves_identical_bytes(tmp_path):
     rc2, msgs2 = envbind.bind(REPO, Path(sys.prefix), adopt=False, binding_dir=bind_dir, pointer_dir=ptr)
     assert rc2 == 0 and msgs2 and all(m.endswith("unchanged") for m in msgs2), msgs2
     assert ((bind_dir / envbind.BINDING).read_bytes(), (ptr / envbind.POINTER).read_bytes()) == first
+
+
+def test_resolve_compat_env_and_explicit_conflict_rejection(tmp_path):
+    a = tmp_path / "repo_a"
+    b = tmp_path / "repo_b"
+    a.mkdir()
+    b.mkdir()
+    assert envbind.resolve_compat_env("NEW_X", "OLD_X", default="d", environ={}) == ("d", None)
+    assert envbind.resolve_compat_env("NEW_X", "OLD_X", environ={"NEW_X": "v1"}) == ("v1", "NEW_X")
+    assert envbind.resolve_compat_env("NEW_X", "OLD_X", environ={"OLD_X": "v0"}) == ("v0", "OLD_X")
+    assert envbind.resolve_compat_env("NEW_X", "OLD_X", environ={"NEW_X": "v1", "OLD_X": "v1"}) == ("v1", "NEW_X")
+    assert envbind.resolve_compat_env(
+        "NEW_P", "OLD_P", is_path=True, environ={"NEW_P": str(a), "OLD_P": str(a / "." )}
+    ) == (str(a), "NEW_P")
+    with pytest.raises(ValueError, match="conflicting NEW_X='v1' and OLD_X='v0'"):
+        envbind.resolve_compat_env("NEW_X", "OLD_X", environ={"NEW_X": "v1", "OLD_X": "v0"})
+    with pytest.raises(ValueError, match="conflicting NEW_P="):
+        envbind.resolve_compat_env("NEW_P", "OLD_P", is_path=True, environ={"NEW_P": str(a), "OLD_P": str(b)})
+
+
+def test_project_check_fails_explicitly_on_conflicting_compat_env(tmp_path):
+    other = tmp_path / "other_checkout"
+    other.mkdir()
+    for env_over in (
+        {"JAXFNE_RESEARCH_CHECKOUT": str(REPO), "JOMISSION_CHECKOUT": str(other)},
+        {"JAXFNE_RESEARCH_REMOTE": "git@github.com:HNXJ/jaxfne-research.git",
+         "JOMISSION_REMOTE": "git@github.com:HNXJ/jomission.git"},
+    ):
+        env = dict(os.environ, **env_over)
+        r = subprocess.run(
+            [sys.executable, str(REPO / "scripts" / "project_check.py"), "--offline", "--no-tests"],
+            cwd=REPO,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert r.returncode != 0
+        assert "conflicting" in r.stdout

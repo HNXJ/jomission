@@ -24,7 +24,7 @@ jobs:
           pip install -e ".[dev]"
       - name: Project check (includes tier-0 tests)
         env:
-          JOMISSION_REMOTE: https://github.com/HNXJ/jomission.git
+          JAXFNE_RESEARCH_REMOTE: https://github.com/HNXJ/jaxfne-research.git
         run: |
           . .venv/bin/activate
           python scripts/project_check.py

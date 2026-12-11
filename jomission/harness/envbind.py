@@ -19,7 +19,36 @@ import sys
 import tempfile
 import time
 import zipfile
+from collections.abc import Mapping
 from pathlib import Path
+
+
+def resolve_compat_env(
+    new_name: str,
+    old_name: str,
+    *,
+    default: str | None = None,
+    is_path: bool = False,
+    environ: Mapping[str, str] | None = None,
+) -> tuple[str | None, str | None]:
+    """Resolve a renamed env var with legacy fallback, failing explicitly on conflict."""
+    env = os.environ if environ is None else environ
+    new_val = (env.get(new_name) or "").strip() or None
+    old_val = (env.get(old_name) or "").strip() or None
+    if new_val is not None and old_val is not None:
+        disagree = (
+            Path(new_val).resolve() != Path(old_val).resolve()
+            if is_path
+            else new_val != old_val
+        )
+        if disagree:
+            raise ValueError(f"conflicting {new_name}={new_val!r} and {old_name}={old_val!r}")
+        return new_val, new_name
+    if new_val is not None:
+        return new_val, new_name
+    if old_val is not None:
+        return old_val, old_name
+    return default, None
 
 PACKAGES = ("jax", "jaxlib", "numpy", "scipy", "jaxfne")
 SCHEMA = "jomission-venv-binding/1"

@@ -1,6 +1,15 @@
 {
  "schema": "jomission.current_state.v1",
- "updated": "2026-12-07",
+ "updated": "2026-12-11",
+ "repository_identity": {
+  "github": "HNXJ/jaxfne-research",
+  "former_github": "HNXJ/jomission",
+  "renamed_date": "2026-12-11",
+  "python_package": "jomission",
+  "pages_url": "https://hnxj.github.io/jaxfne-research/",
+  "pre_rename_dev_sha": "86ab64728796462a8a4a1f40252c8cca221d2b00",
+  "seal_env_unchanged": "JOMISSION_ALLOW_SEAL_WRITE"
+ },
  "handoff_path": "docs/HANDOFF_CURRENT.md",
  "todo_path": "manifests/todo.json",
  "scientific_head": {

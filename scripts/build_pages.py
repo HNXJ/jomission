@@ -48,7 +48,13 @@ def load_json(path):
 
 
 def repo_commit():
-    override = os.environ.get("JOMISSION_PAGES_COMMIT")
+    new_val = (os.environ.get("JAXFNE_RESEARCH_PAGES_COMMIT") or "").strip() or None
+    old_val = (os.environ.get("JOMISSION_PAGES_COMMIT") or "").strip() or None
+    if new_val is not None and old_val is not None and new_val != old_val:
+        raise ValueError(
+            f"conflicting JAXFNE_RESEARCH_PAGES_COMMIT={new_val!r} and JOMISSION_PAGES_COMMIT={old_val!r}"
+        )
+    override = new_val or old_val
     if override:
         return override
     try:

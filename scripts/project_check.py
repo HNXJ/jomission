@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-SSH_REMOTE = os.environ.get("JOMISSION_REMOTE", "git@github.com:HNXJ/jomission.git")  # CI sets an https URL
+DEFAULT_REMOTE = "git@github.com:HNXJ/jaxfne-research.git"
 
 
 def archive_warn(root: Path) -> str | None:
@@ -66,15 +66,24 @@ def main():
     main_head = state["scientific_head"]["main"]
     check("scientific head ancestry", v.is_ancestor(main_head, "HEAD"), f"main {main_head} in HEAD history")
     heads = None  # origin branch -> SHA; None when origin is not read
-    if not args.offline:
-        rc, out, err = git("ls-remote", SSH_REMOTE, "refs/heads/main", "refs/heads/dev", f"refs/heads/{branch}")
+    remote_err = None
+    try:
+        ssh_remote, _ = envbind.resolve_compat_env(
+            "JAXFNE_RESEARCH_REMOTE", "JOMISSION_REMOTE", default=DEFAULT_REMOTE
+        )
+    except ValueError as e:
+        ssh_remote = None
+        remote_err = str(e)
+        check("remote env", False, remote_err)
+    if not args.offline and ssh_remote is not None:
+        rc, out, err = git("ls-remote", ssh_remote, "refs/heads/main", "refs/heads/dev", f"refs/heads/{branch}")
         remote = dict(reversed(line.split("\t")) for line in out.splitlines()) if rc == 0 else {}
         heads = {ref.removeprefix("refs/heads/"): sha for ref, sha in remote.items()} if rc == 0 else None
         rmain = remote.get("refs/heads/main", "")
         if rc != 0 or not rmain:
             check("remote main", False, f"ls-remote failed: {err[:120]}")
         elif not v.commit_exists(rmain):
-            check("remote main", False, f"origin main {rmain[:7]} not in local objects; git fetch {SSH_REMOTE} main")
+            check("remote main", False, f"origin main {rmain[:7]} not in local objects; git fetch {ssh_remote} main")
         else:
             check("remote main", v.is_ancestor(main_head, rmain), f"origin main {rmain[:7]} contains {main_head}")
         rbr = remote.get(f"refs/heads/{branch}")
@@ -98,11 +107,16 @@ def main():
         running = None
         check("venv binding", False, str(e))
     if running is not None:
-        for name, status, detail in envbind.binding_rows(ROOT, Path(sys.prefix), running,
-                                                         os.environ.get("JOMISSION_CHECKOUT")):
-            print(f"[{status}] {name}: {detail}")
-            if status == "FAIL":
-                failures.append(f"{name}: {detail}")
+        try:
+            env_checkout, _ = envbind.resolve_compat_env(
+                "JAXFNE_RESEARCH_CHECKOUT", "JOMISSION_CHECKOUT", is_path=True
+            )
+            for name, status, detail in envbind.binding_rows(ROOT, Path(sys.prefix), running, env_checkout):
+                print(f"[{status}] {name}: {detail}")
+                if status == "FAIL":
+                    failures.append(f"{name}: {detail}")
+        except ValueError as e:
+            check("checkout env", False, str(e))
 
     # execution identity
     want = state["jaxfne_version"]

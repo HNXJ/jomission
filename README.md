@@ -1,6 +1,13 @@
-# Jomission: dense laminar omission simulation
+# JaxFNE-Research (package: `jomission`)
 
-Mechanistic in-silico reconstruction of a multi-area, laminar, hierarchical visual omission experiment. It is built as a **separate simulation project with frozen JaxFNE as engine**. Simulation output is not evidence for the empirical manuscript or for JaxFNE itself.
+Mechanistic computational neuroscience research, biological models, theoretical developments, experimental protocols, simulations, and manuscripts built upon the frozen **JaxFNE** modeling library (`jaxfne==0.5.8` execution authority).
+
+- **Repository:** `https://github.com/HNXJ/jaxfne-research` (formerly `HNXJ/jomission`)
+- **Scientific Atlas & Dashboard:** `https://hnxj.github.io/jaxfne-research/`
+- **Internal Python package:** `jomission` (retained for scientific continuity, sealed artifact reproducibility, and pinned execution environments)
+- **Canonical separation:** `jaxfne` provides the general-purpose modeling toolbox; `jaxfne-research` houses LANSA, Fixation, plasticity, ephaptic coupling, and predictive routing investigations; `jnwb` handles synthetic and experimental neuroscience data analysis.
+
+Simulation output is not evidence for empirical manuscripts or for JaxFNE itself.
 
 ## Subprojects
 

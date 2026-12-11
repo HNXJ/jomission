@@ -58,7 +58,7 @@ def test_agents_policy_headings_and_rules():
     content = agents_file.read_text(encoding="utf-8")
 
     # Verify header
-    assert "Jomission Agent Reliability Policy" in content, "Missing title in AGENTS.md"
+    assert "JaxFNE-Research (formerly Jomission) — Agent Reliability Policy" in content, "Missing title in AGENTS.md"
     assert "Authority: Project-level harness policy" in content, "Missing authority statement"
 
     # Verify project rules

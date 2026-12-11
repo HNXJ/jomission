@@ -877,8 +877,12 @@ def train_hdp_with_ephaptic(
     block_s: float = 3.0,
     dt_ms: float = 0.2,
     train_seed: int = 1,
+    e_layer_masks: np.ndarray | None = None,
+    generic_noise_rms_pA: np.ndarray | None = None,
+    generic_noise_tau_ms: float = 15.0,
+    generic_noise_seed: int = 777,
 ) -> np.ndarray:
-    """Strictly spectrum-blind HDP training with optional per-layer drive & EPH-1 feedback."""
+    """Strictly spectrum-blind HDP training with optional per-layer drive, EPH-1, or matched OU noise."""
     import jax
     import jax.numpy as jnp
     from jaxfne import emitters_adex as ea
@@ -895,7 +899,7 @@ def train_hdp_with_ephaptic(
     d_ext = int(round(2.0 / dt_ms))
     L = int(max(int(np.max(np.asarray(lag_j))), d_ext))
 
-    tau = np.asarray(spec["receptor_tau_ms"], dtype=np.float64)
+    tau = np.asarray(receptor_tau_ms := spec["receptor_tau_ms"], dtype=np.float64)
     decay_j = jnp.asarray(np.exp(-dt_ms / tau), dtype)
     rev_j = jnp.asarray(spec["receptor_reversal_mV"], dtype)
 
@@ -917,8 +921,21 @@ def train_hdp_with_ephaptic(
     C_eph_j = jnp.asarray(C_eph, dtype)
     n_eph_ch = int(R_eph.shape[0])
 
+    use_noise = generic_noise_rms_pA is not None
+    if use_noise:
+        if e_layer_masks is None:
+            raise ValueError("e_layer_masks required when generic_noise_rms_pA is provided")
+        sigma_per_cell = np.asarray(generic_noise_rms_pA, dtype=np.float64) @ np.asarray(e_layer_masks, dtype=np.float64)
+        sigma_noise_j = jnp.asarray(sigma_per_cell, dtype)
+        ou_a = float(np.exp(-dt_ms / float(generic_noise_tau_ms)))
+        ou_b = float(np.sqrt(max(0.0, 1.0 - ou_a * ou_a)))
+    else:
+        sigma_noise_j = jnp.zeros((N,), dtype)
+        ou_a = 0.0
+        ou_b = 0.0
+
     def _block_step(carry, _):
-        V, w_adex, ref, g, ring, ering, q_prev, w_edge, r_aux, t, rkey = carry
+        V, w_adex, ref, g, ring, ering, q_prev, w_edge, r_aux, eta_prev, t, rkey, nkey = carry
         rkey, ks = jax.random.split(rkey)
 
         arrived = ring[(t - lag_j) % L, pre_j].astype(dtype)
@@ -930,7 +947,13 @@ def train_hdp_with_ephaptic(
 
         I_tot_all = g * (rev_j[None, :] - V[:, None])
         I_eph = jnp.matmul(C_eph_j, q_prev) if use_eph else jnp.zeros((N,), dtype)
-        I_step = jnp.sum(I_tot_all, axis=1) + I_const + I_eph
+        if use_noise:
+            nkey, kn = jax.random.split(nkey)
+            eta_now = ou_a * eta_prev + ou_b * sigma_noise_j * jax.random.normal(kn, shape=(N,), dtype=dtype)
+        else:
+            eta_now = eta_prev
+
+        I_step = jnp.sum(I_tot_all, axis=1) + I_const + I_eph + (eta_now if use_noise else jnp.zeros((N,), dtype))
         (V, w_adex, ref), spk = ea.adex_step((V, w_adex, ref), I_step, spec["params"], dt_ms, "default")
 
         q_new = jnp.einsum("mnr,nr->m", R_eph_j, I_tot_all) if use_eph else q_prev
@@ -945,10 +968,17 @@ def train_hdp_with_ephaptic(
         ring = ring.at[t % L].set(spk)
         extc = jax.random.poisson(ks, lam_j).astype(jnp.int32)
         ering = ering.at[t % L].set(extc)
-        return (V, w_adex, ref, g, ring, ering, q_new, w_edge_new, r_aux_new, t + 1, rkey), None
+        return (V, w_adex, ref, g, ring, ering, q_new, w_edge_new, r_aux_new, eta_now, t + 1, rkey, nkey), None
 
     w_curr = jnp.asarray(w_init, dtype)
     for bi in range(n_blocks):
+        if use_noise:
+            nk = jax.random.PRNGKey(int(generic_noise_seed) + 1000 * int(train_seed) + bi)
+            nk, kn0 = jax.random.split(nk)
+            eta0 = sigma_noise_j * jax.random.normal(kn0, shape=(N,), dtype=dtype)
+        else:
+            nk = jax.random.PRNGKey(0)
+            eta0 = jnp.zeros((N,), dtype)
         carry0 = (
             jnp.asarray(spec["params"].EL_mV, dtype),
             jnp.zeros((N,), dtype),
@@ -959,10 +989,367 @@ def train_hdp_with_ephaptic(
             jnp.zeros((n_eph_ch,), dtype),
             w_curr,
             jnp.zeros((N,), dtype),
+            eta0,
             jnp.int32(0),
             jax.random.PRNGKey(3000 * int(train_seed) + bi),
+            nk,
         )
         carry_end, _ = jax.lax.scan(_block_step, carry0, None, length=n_steps)
         w_curr = carry_end[7]
 
     return np.asarray(w_curr, dtype=np.float32)
+
+
+POP12_NAMES = tuple(f"{lay}_{comp}" for lay in ("S", "M", "D") for comp in COMP_NAMES)
+COMP_POLARITY = (1.0, 1.0, -1.0, -1.0)
+POP12_POLARITY = COMP_POLARITY * 3
+
+
+def decompose_lfp_population_pair_cross_spectra(
+    I_4comp_1ms: np.ndarray,
+    K_pop: np.ndarray,
+    channel_order: tuple[tuple[str, str], ...],
+    n_per_layer: int,
+    freqs_hz: np.ndarray,
+    channels_mm: np.ndarray,
+    *,
+    discard_ms: int = 2000,
+) -> dict[str, Any]:
+    """Exact 12x12 population-pair signed cross-spectral LFP decomposition and ablations."""
+    M = int(n_per_layer)
+    X = np.asarray(I_4comp_1ms[discard_ms:], dtype=np.float64)
+    n_win = X.shape[0] // 1000
+    X_w = X[: n_win * 1000].reshape(n_win, 1000, 3, M, 4)
+    tapers = signal.windows.dpss(1000, NW=2.0, Kmax=3)
+    xw = X_w[:, None, :, :, :, :] * tapers[None, :, :, None, None, None]
+    I_f = np.fft.rfft(xw, axis=2)[:, :, 1:151, :, :, :].reshape(n_win * 3, 150, 3, M, 4)
+    K_tap = float(I_f.shape[0])
+
+    ch_map = {}
+    for ci, (lm, rm) in enumerate(channel_order):
+        ch_map[(lm, rm.replace("GABA_", ""))] = ci
+
+    n_c, n_f = K_pop.shape[1], K_pop.shape[2]
+    K_lmc = np.zeros((3, M, n_c, n_f, 4), dtype=np.complex128)
+    src_rec = ("AMPA", "AMPA", "PV", "SST")
+    for li, lm in enumerate(("S", "M", "D")):
+        for ci, rm in enumerate(src_rec):
+            K_lmc[li, :, :, :, ci] = K_pop[:, :, :, ch_map[(lm, rm)]]
+
+    Phi_lmc = K_lmc[None, :, :, :, :, :] * np.transpose(I_f, (0, 2, 3, 1, 4))[:, :, :, None, :, :] / float(M)
+    Phi_tot = np.sum(Phi_lmc, axis=(1, 2, 5))
+    P_LFP = np.mean(np.abs(Phi_tot) ** 2, axis=0)
+
+    Phi_pop = np.sum(Phi_lmc, axis=2).transpose(0, 1, 4, 2, 3).reshape(int(K_tap), 12, n_c, n_f)
+    P_12x12 = np.einsum("kpcf,kqcf->cfpq", Phi_pop, Phi_pop.conj()).real / K_tap
+    pair_closure_err = float(
+        np.max(np.abs(P_LFP - np.sum(P_12x12, axis=(2, 3)))) / max(float(np.max(np.abs(P_LFP))), 1e-30)
+    )
+
+    K_bar = np.mean(K_lmc, axis=1).transpose(0, 3, 1, 2).reshape(12, n_c, n_f)
+    I_bar = np.mean(I_f, axis=3).transpose(0, 2, 3, 1).reshape(int(K_tap), 12, n_f)
+    H_pq = (K_bar[:, None, :, :] * K_bar[None, :, :, :].conj()).transpose(2, 3, 0, 1)  # [C, F, 12, 12]
+    S_pq = np.einsum("kpf,kqf->fpq", I_bar, I_bar.conj()) / K_tap  # [F, 12, 12]
+    T_real = H_pq.real * S_pq[None, :, :, :].real
+    T_quad = -H_pq.imag * S_pq[None, :, :, :].imag
+    P_coh = T_real + T_quad
+    P_disp = P_12x12 - P_coh
+    coh_disp_closure_err = float(
+        np.max(np.abs(P_12x12 - (P_coh + P_disp))) / max(float(np.max(np.abs(P_LFP))), 1e-30)
+    )
+
+    P_layer_3x3 = np.sum(P_12x12.reshape(n_c, n_f, 3, 4, 3, 4), axis=(3, 5))  # [C, F, 3, 3]
+    b_ab = (freqs_hz >= 10.0) & (freqs_hz <= 30.0)
+    b_gm = (freqs_hz >= 40.0) & (freqs_hz <= 100.0)
+
+    layer_pair_profiles: dict[str, Any] = {}
+    for bname, bm in (("ab", b_ab), ("gm40", b_gm)):
+        pm = np.mean(P_layer_3x3[:, bm, :, :], axis=1)  # [C, 3, 3]
+        layer_pair_profiles[bname] = {
+            "S_S": pm[:, 0, 0].tolist(),
+            "M_M": pm[:, 1, 1].tolist(),
+            "D_D": pm[:, 2, 2].tolist(),
+            "two_S_M": (2.0 * pm[:, 0, 1]).tolist(),
+            "two_S_D": (2.0 * pm[:, 0, 2]).tolist(),
+            "two_M_D": (2.0 * pm[:, 1, 2]).tolist(),
+        }
+
+    idx_s = int(np.argmin(np.abs(channels_mm - (-0.40))))
+    idx_m = int(np.argmin(np.abs(channels_mm - 0.00)))
+    idx_d = int(np.argmin(np.abs(channels_mm - 0.30)))
+
+    depths_out: dict[str, Any] = {}
+    for dname, di in (("S_z_neg0p40", idx_s), ("M_z_0p00", idx_m), ("D_z_pos0p30", idx_d)):
+        depths_out[dname] = {}
+        for bname, bm in (("ab", b_ab), ("gm40", b_gm)):
+            pm = np.mean(P_layer_3x3[di, bm, :, :], axis=0)
+            pairs_list: list[dict[str, Any]] = []
+            for p in range(12):
+                for q in range(p + 1, 12):
+                    p_tot = 2.0 * float(np.mean(P_12x12[di, bm, p, q]))
+                    p_coh = 2.0 * float(np.mean(P_coh[di, bm, p, q]))
+                    p_disp = 2.0 * float(np.mean(P_disp[di, bm, p, q]))
+                    t_r = 2.0 * float(np.mean(T_real[di, bm, p, q]))
+                    t_q = 2.0 * float(np.mean(T_quad[di, bm, p, q]))
+                    H_avg = complex(np.mean(H_pq[di, bm, p, q]))
+                    S_avg = complex(np.mean(S_pq[bm, p, q]))
+                    S_pp = float(np.mean(S_pq[bm, p, p].real))
+                    S_qq = float(np.mean(S_pq[bm, q, q].real))
+                    proj_cos = float(H_avg.real / max(abs(H_avg), 1e-30))
+                    proj_deg = float(np.degrees(np.angle(H_avg)))
+                    src_cos = float(S_avg.real / max(abs(S_avg), 1e-30))
+                    src_cond = float(POP12_POLARITY[p] * POP12_POLARITY[q] * src_cos)
+                    coherency = float(abs(S_avg) / max(np.sqrt(max(S_pp * S_qq, 0.0)), 1e-30))
+                    if p_tot >= 0.0:
+                        mech = "positive"
+                    elif abs(t_q) > abs(t_r) and t_q < 0.0:
+                        mech = "quadrature_phase_interaction"
+                    elif proj_cos < 0.0 and src_cos >= 0.0:
+                        mech = "opposite_projection_inphase_current"
+                    elif proj_cos >= 0.0 and src_cos < 0.0:
+                        mech = "same_projection_antiphase_current"
+                    else:
+                        mech = "quadrature_phase_interaction"
+                    pairs_list.append({
+                        "pair": f"{POP12_NAMES[p]}__{POP12_NAMES[q]}",
+                        "P_pair_total": p_tot,
+                        "P_pair_coh": p_coh,
+                        "P_pair_disp": p_disp,
+                        "T_real": t_r,
+                        "T_quad": t_q,
+                        "proj_cos_psi": proj_cos,
+                        "proj_phase_deg": proj_deg,
+                        "src_cos_phi_current": src_cos,
+                        "src_cos_phi_cond_aligned": src_cond,
+                        "src_coherency": coherency,
+                        "negative_mechanism": mech,
+                    })
+            pairs_list.sort(key=lambda r: abs(r["P_pair_total"]), reverse=True)
+            depths_out[dname][bname] = {
+                "P_LFP": float(np.mean(P_LFP[di, bm])),
+                "layer_pair_3x3": {
+                    "S_S": float(pm[0, 0]),
+                    "M_M": float(pm[1, 1]),
+                    "D_D": float(pm[2, 2]),
+                    "two_S_M": float(2.0 * pm[0, 1]),
+                    "two_S_D": float(2.0 * pm[0, 2]),
+                    "two_M_D": float(2.0 * pm[1, 2]),
+                },
+                "top8_offdiag_pairs": pairs_list[:8],
+            }
+
+    ablations = {
+        "P_full": P_LFP,
+        "P_diag_layers_only": P_layer_3x3[:, :, 0, 0] + P_layer_3x3[:, :, 1, 1] + P_layer_3x3[:, :, 2, 2],
+        "P_no_D_layer": np.sum(P_layer_3x3[:, :, :2, :2], axis=(2, 3)),
+        "P_no_S_layer": np.sum(P_layer_3x3[:, :, 1:, 1:], axis=(2, 3)),
+        "P_no_S_D_cross": P_LFP - (P_layer_3x3[:, :, 0, 2] + P_layer_3x3[:, :, 2, 0]),
+    }
+
+    return {
+        "pop12_names": list(POP12_NAMES),
+        "max_pair_closure_err": pair_closure_err,
+        "max_coh_disp_closure_err": coh_disp_closure_err,
+        "layer_pair_profiles": layer_pair_profiles,
+        "depths": depths_out,
+        "ablation_maps": ablations,
+    }
+
+
+def compute_isi_cv_by_layer(
+    spikes_eval: np.ndarray,
+    neuron_layer: list[str],
+    dt_ms: float,
+) -> dict[str, Any]:
+    """Compute per-layer ISI CV across neurons with at least 3 spikes."""
+    sp = np.asarray(spikes_eval)
+    out: dict[str, Any] = {}
+    for lay in ("S", "M", "D"):
+        idxs = [j for j, ln in enumerate(neuron_layer) if ln == lay]
+        cvs: list[float] = []
+        for j in idxs:
+            st = np.flatnonzero(sp[:, j])
+            if st.size >= 3:
+                isis = np.diff(st) * float(dt_ms)
+                mu = float(np.mean(isis))
+                if mu > 1e-12:
+                    cvs.append(float(np.std(isis) / mu))
+        out[lay] = {
+            "mean_cv": float(np.mean(cvs)) if cvs else 0.0,
+            "median_cv": float(np.median(cvs)) if cvs else 0.0,
+            "n_valid": int(len(cvs)),
+        }
+    return out
+
+
+def compute_block_weight_divergence(
+    w_a: np.ndarray,
+    w_b: np.ndarray,
+    edge_block: np.ndarray,
+    block_names: list[str],
+) -> dict[str, Any]:
+    """Compare two weight vectors at both edge-level and block-mean level."""
+    wa = np.asarray(w_a, dtype=np.float64)
+    wb = np.asarray(w_b, dtype=np.float64)
+    eb = np.asarray(edge_block, dtype=np.int32)
+    edge_rel = float(np.linalg.norm(wa - wb) / max(float(np.linalg.norm(wa)), 1e-12))
+
+    n_blk = len(block_names)
+    cnt = np.bincount(eb, minlength=n_blk).astype(np.float64)
+    sum_a = np.bincount(eb, weights=wa, minlength=n_blk)
+    sum_b = np.bincount(eb, weights=wb, minlength=n_blk)
+    valid = cnt > 0
+    ma = sum_a[valid] / cnt[valid]
+    mb = sum_b[valid] / cnt[valid]
+    blk_rel = float(np.linalg.norm(ma - mb) / max(float(np.linalg.norm(ma)), 1e-12))
+    ma_c = ma - np.mean(ma)
+    mb_c = mb - np.mean(mb)
+    den = float(np.sqrt(np.sum(ma_c ** 2) * np.sum(mb_c ** 2)))
+    blk_corr = 1.0 if den < 1e-30 else float(np.sum(ma_c * mb_c) / den)
+
+    valid_idx = np.flatnonzero(valid)
+    rel_changes = []
+    for k, bi in enumerate(valid_idx):
+        rc = float(abs(mb[k] - ma[k]) / max(abs(ma[k]), 1e-12))
+        rel_changes.append({
+            "block": block_names[int(bi)],
+            "mean_a_nS": float(ma[k]),
+            "mean_b_nS": float(mb[k]),
+            "rel_change": rc,
+        })
+    rel_changes.sort(key=lambda r: r["rel_change"], reverse=True)
+    return {
+        "edge_rel_l2_diff": edge_rel,
+        "block_mean_rel_l2_diff": blk_rel,
+        "block_mean_corr": blk_corr,
+        "top5_changed_blocks": rel_changes[:5],
+    }
+
+
+def build_scaled_column_spec(
+    n_total: int,
+    *,
+    scaling_mode: str,
+    seed: int = 1,
+) -> dict[str, Any]:
+    """Build an N-neuron column under fixed_K or fixed_p scaling without mutating emergence_adex."""
+    import json
+    from jaxfne import emitters_adex as ea
+    from jomission.laminar import emergence_adex as em
+
+    if scaling_mode not in ("fixed_K", "fixed_p"):
+        raise ValueError(f"Unknown scaling_mode={scaling_mode!r}")
+
+    rng = np.random.default_rng(int(seed))
+    tensor = json.loads(em.MACAQUE_TENSOR_PATH.read_text(encoding="utf-8"))
+    v1 = tensor["areas"]["V1"]["layers_6"]
+
+    ctypes = ("E", "PV", "SST")
+    layer_groups = {"S": ("L2", "L3"), "M": ("L4",), "D": ("L5", "L6")}
+    pop_weights: dict[tuple[str, str], float] = {}
+    for lay, sublays in layer_groups.items():
+        for sl in sublays:
+            sh = float(v1[sl]["derived_neuronal_share_of_area"])
+            simp = v1[sl]["derived_neuronal_simplex"]
+            for ct in ctypes:
+                pop_weights[(lay, ct)] = pop_weights.get((lay, ct), 0.0) + sh * float(simp[ct])
+
+    tot_w = sum(pop_weights.values())
+    counts = {k: max(4, int(round(n_total * (w / tot_w)))) for k, w in pop_weights.items()}
+    counts[("S", "E")] = max(4, counts[("S", "E")] + (int(n_total) - sum(counts.values())))
+
+    labels_adex: list[str] = []
+    pop_names: list[str] = []
+    pop_slices: dict[str, slice] = {}
+    neuron_layer: list[str] = []
+    neuron_ctype: list[str] = []
+    target_rates = np.zeros(n_total, dtype=np.float32)
+
+    idx = 0
+    for lay in em.LAYERS:
+        for ct in ctypes:
+            cnt = counts[(lay, ct)]
+            pname = f"{lay}_{ct}"
+            pop_names.append(pname)
+            pop_slices[pname] = slice(idx, idx + cnt)
+            labels_adex.extend([em._adex_label(ct)] * cnt)
+            neuron_layer.extend([lay] * cnt)
+            neuron_ctype.extend([ct] * cnt)
+            target_rates[idx : idx + cnt] = em.INDEPENDENT_RATE_TARGETS_HZ[(lay, ct)]
+            idx += cnt
+
+    params = ea.make_adex_params(labels_adex)
+    em_probs = em._allen_collapse_probs(include_vip=False)
+    scale_boost_1200 = 2500.0 / 1200.0
+    p_scale = (1200.0 / float(n_total)) if scaling_mode == "fixed_K" else 1.0
+    w_scale = 1.0 if scaling_mode == "fixed_K" else (1200.0 / float(n_total))
+
+    pre_list: list[np.ndarray] = []
+    post_list: list[np.ndarray] = []
+    w_list: list[np.ndarray] = []
+    rec_list: list[np.ndarray] = []
+    blk_list: list[np.ndarray] = []
+    block_names: list[str] = []
+    block_is_inh: list[bool] = []
+    block_w0: list[float] = []
+
+    for b_pre in pop_names:
+        l_pre, ct_pre = b_pre.split("_")
+        s_pre = pop_slices[b_pre]
+        idx_pre = np.arange(s_pre.start, s_pre.stop, dtype=np.int32)
+        rec = em._receptor_for_ctype(ct_pre)
+        is_inh = ct_pre != "E"
+        w0 = (0.8 if not is_inh else 2.2) * w_scale
+        for b_post in pop_names:
+            l_post, ct_post = b_post.split("_")
+            s_post = pop_slices[b_post]
+            idx_post = np.arange(s_post.start, s_post.stop, dtype=np.int32)
+            p_raw = em_probs[(l_pre, ct_pre, l_post, ct_post)]
+            p_1200 = min(0.85, max(0.0, p_raw * scale_boost_1200))
+            p_eff = min(0.85, max(0.0, p_1200 * p_scale))
+            if p_eff <= 0.0:
+                continue
+            mat = rng.random((idx_pre.size, idx_post.size)) < p_eff
+            if b_pre == b_post:
+                np.fill_diagonal(mat, False)
+            ii, jj = np.nonzero(mat)
+            if ii.size == 0:
+                continue
+            bid = len(block_names)
+            block_names.append(f"{b_pre}->{b_post}")
+            block_is_inh.append(is_inh)
+            block_w0.append(w0)
+            pre_list.append(idx_pre[ii])
+            post_list.append(idx_post[jj])
+            wj = w0 * np.exp(0.25 * rng.standard_normal(ii.size))
+            w_list.append(wj.astype(np.float32))
+            rec_list.append(np.full(ii.size, rec, dtype=np.int32))
+            blk_list.append(np.full(ii.size, bid, dtype=np.int32))
+
+    rec_names = ("AMPA", "GABA_PV", "GABA_SST")
+    return {
+        "include_vip": False,
+        "n_total": int(n_total),
+        "scaling_mode": scaling_mode,
+        "seed": int(seed),
+        "pop_names": pop_names,
+        "pop_slices": pop_slices,
+        "neuron_layer": neuron_layer,
+        "neuron_ctype": neuron_ctype,
+        "target_rates_hz": target_rates,
+        "params": params,
+        "edge_pre": np.concatenate(pre_list),
+        "edge_post": np.concatenate(post_list),
+        "edge_weight_nS": np.concatenate(w_list),
+        "edge_receptor": np.concatenate(rec_list),
+        "edge_block": np.concatenate(blk_list),
+        "block_names": block_names,
+        "block_is_inh": np.asarray(block_is_inh, dtype=bool),
+        "block_w0": np.asarray(block_w0, dtype=np.float32),
+        "receptor_names": rec_names,
+        "receptor_tau_ms": tuple(em.SYNAPTIC_TAU_MS[r] for r in rec_names),
+        "receptor_reversal_mV": tuple(em.SYNAPTIC_REV_MV[r] for r in rec_names),
+        "ext_targets": np.arange(n_total, dtype=np.int32),
+        "ext_weight_nS": 2.0,
+        "ext_rate_hz_base": 1200.0,
+    }

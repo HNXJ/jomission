@@ -34,8 +34,8 @@ from jomission.laminar import emergence_adex as em  # noqa: E402
 import run_lansa_proxy_lfp_divergence_and_raglio as laneb  # noqa: E402
 
 OUT_DIR = ROOT / "results" / "lansa_divergence"
-OUT_JSON = OUT_DIR / "spectral_decomp_and_fir_controls_summary.json"
-OUT_FIG = OUT_DIR / "fig_spectral_decomp_and_fir_controls.png"
+OUT_JSON = OUT_DIR / "spectral_decomp_and_fir_controls_v2_summary.json"
+OUT_FIG = OUT_DIR / "fig_spectral_decomp_and_fir_controls_v2.png"
 
 FREQS = sc.F.astype(np.float64)
 B_AB = (FREQS >= 10.0) & (FREQS <= 30.0)
@@ -322,17 +322,21 @@ def _fir_eval_with_ridge(
     X_list: list[np.ndarray],
     y_target: np.ndarray,
     *,
-    downsample_steps: int = 2,
-    n_lags: int = 75,
+    n_lags: int = 60,
     include_lag0: bool = True,
     train_frac: float = 0.60,
     train_max_bins: int | None = None,
     ridge_mults: tuple[float, ...] = (1e-2, 1e-1, 1.0, 10.0, 100.0, 1e3, 1e4),
     fixed_mult: float | None = None,
+    already_5ms: bool = False,
 ) -> dict:
-    """Qualified causal FIR with k=0 vs k=1 lag alignment, SVD diagnostics, and CV ridge."""
-    X = np.concatenate([x[::downsample_steps] for x in X_list], axis=1)
-    y = y_target[::downsample_steps]
+    """Qualified causal FIR (5 ms anti-aliased) with k=0 vs k=1 lag alignment, SVD diagnostics, and CV ridge."""
+    if already_5ms:
+        X = np.concatenate(X_list, axis=1)
+        y = y_target
+    else:
+        X = np.concatenate([laneb._block_avg_5ms(x) for x in X_list], axis=1)
+        y = laneb._block_avg_5ms(y_target[:, None])[:, 0]
     T = y.shape[0]
     n_feat = X.shape[1]
     t_tr_end = int(train_frac * T) if train_max_bins is None else min(n_lags + train_max_bins, int(0.75 * T))
@@ -400,7 +404,7 @@ def _fir_eval_with_ridge(
     w_lag = w.reshape(n_lags, n_feat)
     e_lag = np.sum(w_lag ** 2, axis=1)
     e_tot = max(float(np.sum(e_lag)), 1e-12)
-    k_fast = min(8, n_lags)
+    k_fast = min(6, n_lags)
     return {
         "n_tr": int(n_tr),
         "p_dim": int(p_dim),
@@ -412,19 +416,23 @@ def _fir_eval_with_ridge(
         "fast_0_30ms_share": float(np.sum(e_lag[:k_fast]) / e_tot),
         "slow_30_300ms_share": float(np.sum(e_lag[k_fast:]) / e_tot) if n_lags > k_fast else 0.0,
         "w_vec": w,
+        "x_mu": x_mu,
+        "x_sd": x_sd,
+        "y_mu": y_mu,
+        "y_sd": y_sd,
     }
 
 
 def _run_synthetic_positive_control() -> dict:
-    """Known ground-truth causal FIR system (3 AR(1) channels, fast 12ms + slow 120ms kernels)."""
+    """Known ground-truth causal FIR system (3 AR(1) channels, fast 12ms + slow 120ms kernels, 5 ms bins)."""
     rng = np.random.default_rng(20261210)
-    T_bins = 5000  # 20 s at 4 ms
-    n_lags = 75
+    T_bins = 4400  # 22 s at 5 ms
+    n_lags = 60
     X = np.zeros((T_bins, 3), dtype=np.float64)
     for t in range(1, T_bins):
         X[t] = 0.75 * X[t - 1] + rng.normal(0.0, 1.0, size=3)
     # True causal kernel: fast 12 ms + slow 120 ms exponential weights
-    lags_ms = np.arange(n_lags, dtype=np.float64) * 4.0
+    lags_ms = np.arange(n_lags, dtype=np.float64) * 5.0
     w_true = np.zeros((n_lags, 3), dtype=np.float64)
     w_true[:, 0] = 0.8 * np.exp(-lags_ms / 12.0)
     w_true[:, 1] = -0.6 * np.exp(-lags_ms / 120.0)
@@ -440,11 +448,12 @@ def _run_synthetic_positive_control() -> dict:
     for snr in (10.0, 2.0):
         noise_std = sig_std / np.sqrt(snr)
         y_obs = y_clean + rng.normal(0.0, noise_std, size=T_bins)
-        # Upsample 2x to match _fir_eval_with_ridge (downsample_steps=2)
-        X_up = np.repeat(X, 2, axis=0)
-        y_up = np.repeat(y_obs, 2, axis=0)
-        res = _fir_eval_with_ridge([X_up], y_up, downsample_steps=2, n_lags=n_lags, include_lag0=True)
+        res = _fir_eval_with_ridge([X], y_obs, n_lags=n_lags, include_lag0=True, already_5ms=True)
         w_est = res.pop("w_vec")
+        res.pop("x_mu")
+        res.pop("x_sd")
+        res.pop("y_mu")
+        res.pop("y_sd")
         cos_sim = float(np.dot(w_est, w_flat) / (np.linalg.norm(w_est) * np.linalg.norm(w_flat)))
         res["kernel_cosine_sim"] = cos_sim
         out[f"snr_{int(snr)}"] = res
@@ -452,14 +461,13 @@ def _run_synthetic_positive_control() -> dict:
 
 
 def _multitaper_band_coherence(X_2ms: np.ndarray, y_2ms: np.ndarray) -> dict[str, float]:
-    """Frequency-resolved multiple coherence (rates/syn/adapt -> LFP) in 10-30 & 40-100 Hz."""
-    # Downsample 2ms -> 4ms (fs=250 Hz)
-    X = X_2ms[::2]
-    y = y_2ms[::2]
+    """Frequency-resolved multiple coherence (rates/syn/adapt -> LFP) in 10-30 & 40-100 Hz (5 ms anti-aliased)."""
+    X = laneb._block_avg_5ms(X_2ms)
+    y = laneb._block_avg_5ms(y_2ms[:, None])[:, 0]
     X = (X - X.mean(axis=0, keepdims=True)) / np.maximum(X.std(axis=0, keepdims=True), 1e-8)
     y = (y - y.mean()) / max(float(y.std()), 1e-8)
-    fs = 250.0
-    nperseg = 250  # 1.0 s -> 1 Hz resolution
+    fs = 200.0
+    nperseg = 200  # 1.0 s -> 1 Hz resolution
     n_seg = X.shape[0] // (nperseg // 2) - 1
     win = np.hanning(nperseg)
     step = nperseg // 2
@@ -535,78 +543,105 @@ def run_part2_fir_controls() -> dict:
     sim_elev = laneb._simulate_adex_with_currents(spec, w_curr, duration_s=12.0, discard_s=2.0, seed=851, drive_scale=1.5)
 
     y_base_rws = (K_rws @ sim_base["syn_fix_3"].T)[10]
-    y_base_lfp = (K_gt200 @ (sim_base["syn_dyn_3"] + sim_base["leak_3"] + sim_base["adapt_3"] - sim_base["cap_3"]).T)[10]
-    y_elev_lfp = (K_gt200 @ (sim_elev["syn_dyn_3"] + sim_elev["leak_3"] + sim_elev["adapt_3"] - sim_elev["cap_3"]).T)[10]
+    y_base_syn_lfp = (K_gt200 @ sim_base["syn_dyn_3"].T)[10]
+    y_elev_syn_lfp = (K_gt200 @ sim_elev["syn_dyn_3"].T)[10]
 
     preds_base = {
         "rates_only": [sim_base["rates_3"]],
         "rates_plus_syn": [sim_base["rates_3"], sim_base["syn_dyn_3"]],
         "rates_plus_adapt": [sim_base["rates_3"], sim_base["adapt_3"]],
-        "rates_plus_all": [sim_base["rates_3"], sim_base["syn_dyn_3"], sim_base["adapt_3"], sim_base["leak_3"], sim_base["cap_3"]],
     }
 
-    # A. Legacy (fixed 1e-2, k=1, short 3.6s) vs Qualified (CV ridge, k=0 vs k=1, full 13.2s)
+    def _pop_internals(d: dict) -> dict:
+        for k in ("w_vec", "x_mu", "x_sd", "y_mu", "y_sd"):
+            d.pop(k, None)
+        return d
+
+    def _regime_label(pname: str, inc0: bool) -> str:
+        if pname == "rates_only":
+            return "SPIKE_ONLY_PREDICTION"
+        if pname == "rates_plus_syn":
+            return "INSTANTANEOUS_FORWARD_RECONSTRUCTION" if inc0 else "CAUSAL_CURRENT_PREDICTION"
+        return "ADAPTATION_INCREMENTAL"
+
+    # A. Legacy (fixed 1e-2, k=1, short 3.6s) vs Qualified (CV ridge, k=0 vs k=1, 5 ms anti-aliased)
     comparison = {}
-    for target_name, y_t in (("base_rws", y_base_rws), ("base_lfp", y_base_lfp)):
+    for target_name, y_t in (("base_rws", y_base_rws), ("base_syn_lfp", y_base_syn_lfp)):
         t_rows = {}
         for pname, xlist in preds_base.items():
-            legacy_k1 = _fir_eval_with_ridge(xlist, y_t, n_lags=75, include_lag0=False, train_max_bins=900, fixed_mult=1e-2)
-            legacy_k1.pop("w_vec")
-            cv_k1 = _fir_eval_with_ridge(xlist, y_t, n_lags=75, include_lag0=False, train_frac=0.65)
-            cv_k1.pop("w_vec")
-            cv_k0 = _fir_eval_with_ridge(xlist, y_t, n_lags=75, include_lag0=True, train_frac=0.65)
-            cv_k0.pop("w_vec")
+            legacy_k1 = _pop_internals(_fir_eval_with_ridge(xlist, y_t, n_lags=60, include_lag0=False, train_max_bins=720, fixed_mult=1e-2))
+            cv_k1 = _pop_internals(_fir_eval_with_ridge(xlist, y_t, n_lags=60, include_lag0=False, train_frac=0.60))
+            cv_k0 = _pop_internals(_fir_eval_with_ridge(xlist, y_t, n_lags=60, include_lag0=True, train_frac=0.60))
+            legacy_k1["regime"] = _regime_label(pname, False)
+            cv_k1["regime"] = _regime_label(pname, False)
+            cv_k0["regime"] = _regime_label(pname, True)
             t_rows[pname] = {"legacy_short_k1": legacy_k1, "cv_long_k1": cv_k1, "cv_long_k0": cv_k0}
         comparison[target_name] = t_rows
 
-    # B. Learning curve across T_train in {2, 4, 8, 12, 16} s (500..4000 bins at 4ms)
+    # B. Learning curve across T_train in {2, 4, 8, 12, 16} s (400..3200 bins at 5ms)
     learning_curve = {}
     for t_sec in (2, 4, 8, 12, 16):
-        n_b = int(t_sec * 250)
+        n_b = int(t_sec * 200)
         lc_row = {}
-        for pname in ("rates_only", "rates_plus_syn", "rates_plus_adapt", "rates_plus_all"):
-            r_lfp = _fir_eval_with_ridge(preds_base[pname], y_base_lfp, n_lags=75, include_lag0=True, train_max_bins=n_b)
-            r_lfp.pop("w_vec")
+        for pname in ("rates_only", "rates_plus_syn", "rates_plus_adapt"):
+            r_lfp = _pop_internals(_fir_eval_with_ridge(preds_base[pname], y_base_syn_lfp, n_lags=60, include_lag0=True, train_max_bins=n_b))
             lc_row[pname] = {"r2_test": r_lfp["r2_test"], "rho_test": r_lfp["rho_test"], "best_mult": r_lfp["best_ridge_mult"], "cond_num": r_lfp["cond_num"]}
         learning_curve[f"{t_sec}s"] = lc_row
 
-    # C. Lag window sweep (30 ms -> 8 lags, 100 ms -> 25 lags, 300 ms -> 75 lags)
+    # C. Lag window sweep (30 ms -> 6 lags, 100 ms -> 20 lags, 300 ms -> 60 lags at 5 ms)
     lag_windows = {}
-    for ms_win, nl in ((30, 8), (100, 25), (300, 75)):
+    for ms_win, nl in ((30, 6), (100, 20), (300, 60)):
         lw_row = {}
         for pname in ("rates_only", "rates_plus_syn", "rates_plus_adapt"):
-            rw = _fir_eval_with_ridge(preds_base[pname], y_base_lfp, n_lags=nl, include_lag0=True, train_frac=0.65)
-            rw.pop("w_vec")
+            rw = _pop_internals(_fir_eval_with_ridge(preds_base[pname], y_base_syn_lfp, n_lags=nl, include_lag0=True, train_frac=0.60))
             lw_row[pname] = {"r2_test": rw["r2_test"], "rho_test": rw["rho_test"]}
         lag_windows[f"{ms_win}ms"] = lw_row
 
-    # D. Cross-regime generalization (train on 1.0x base_lfp -> test on 1.5x elev_lfp)
+    # D. Cross-regime generalization (train 1.0x -> test 1.5x): BOTH train-1x norm and self-1.5x norm, for k0 & k1
     cross_regime = {}
     for pname, xlist_b, xlist_e in (
         ("rates_only", [sim_base["rates_3"]], [sim_elev["rates_3"]]),
         ("rates_plus_syn", [sim_base["rates_3"], sim_base["syn_dyn_3"]], [sim_elev["rates_3"], sim_elev["syn_dyn_3"]]),
         ("rates_plus_adapt", [sim_base["rates_3"], sim_base["adapt_3"]], [sim_elev["rates_3"], sim_elev["adapt_3"]]),
     ):
-        fit_b = _fir_eval_with_ridge(xlist_b, y_base_lfp, n_lags=75, include_lag0=True, train_frac=0.70)
-        w_b = fit_b.pop("w_vec")
-        # Build test design on 1.5x using 1.5x normalization vs base normalization
-        Xe = np.concatenate([x[::2] for x in xlist_e], axis=1)
-        ye = y_elev_lfp[::2]
-        Xe = (Xe - Xe.mean(axis=0, keepdims=True)) / np.maximum(Xe.std(axis=0, keepdims=True), 1e-8)
-        ye = (ye - ye.mean()) / max(float(ye.std()), 1e-8)
-        rows = [Xe[t - 74 : t + 1][::-1].reshape(-1) for t in range(75, ye.shape[0])]
-        Xe_d = np.stack(rows, axis=0)
-        ye_d = ye[75:]
-        yp_e = Xe_d @ w_b
-        ss_r = float(np.sum((ye_d - yp_e) ** 2))
-        ss_t = max(float(np.sum((ye_d - np.mean(ye_d)) ** 2)), 1e-12)
-        cross_regime[pname] = {"within_1x_r2": fit_b["r2_test"], "cross_1p5x_r2": 1.0 - ss_r / ss_t, "cross_1p5x_rho": _pearson(ye_d, yp_e)}
+        for inc0, lag_lbl in ((True, "k0"), (False, "k1")):
+            fit_b = _fir_eval_with_ridge(xlist_b, y_base_syn_lfp, n_lags=60, include_lag0=inc0, train_frac=0.70)
+            w_b = fit_b["w_vec"]
+            x_mu, x_sd, y_mu, y_sd = fit_b["x_mu"], fit_b["x_sd"], fit_b["y_mu"], fit_b["y_sd"]
+            Xe_raw = np.concatenate([laneb._block_avg_5ms(x) for x in xlist_e], axis=1)
+            ye_raw = laneb._block_avg_5ms(y_elev_syn_lfp[:, None])[:, 0]
 
-    # E. Frequency-resolved multiple coherence
+            def _eval_norm(X_in: np.ndarray, y_in: np.ndarray) -> tuple[float, float]:
+                rows, tgts = [], []
+                end_t = y_in.shape[0] if inc0 else (y_in.shape[0] - 1)
+                for t in range(60, end_t):
+                    rows.append(X_in[t - 59 : t + 1][::-1].reshape(-1))
+                    tgts.append(y_in[t] if inc0 else y_in[t + 1])
+                Xd = np.stack(rows, axis=0)
+                yd_v = np.asarray(tgts, dtype=np.float64)
+                yp = Xd @ w_b
+                ss_r = float(np.sum((yd_v - yp) ** 2))
+                ss_t = max(float(np.sum((yd_v - np.mean(yd_v)) ** 2)), 1e-12)
+                return 1.0 - ss_r / ss_t, _pearson(yd_v, yp)
+
+            r2_trnorm, rho_trnorm = _eval_norm((Xe_raw - x_mu) / x_sd, (ye_raw - y_mu) / y_sd)
+            Xe_self = (Xe_raw - Xe_raw.mean(axis=0, keepdims=True)) / np.maximum(Xe_raw.std(axis=0, keepdims=True), 1e-8)
+            ye_self = (ye_raw - ye_raw.mean()) / max(float(ye_raw.std()), 1e-8)
+            r2_self, rho_self = _eval_norm(Xe_self, ye_self)
+            cross_regime[f"{pname}_{lag_lbl}"] = {
+                "regime": _regime_label(pname, inc0),
+                "within_1x_r2": float(fit_b["r2_test"]),
+                "cross_1p5x_train1x_norm_r2": r2_trnorm,
+                "cross_1p5x_train1x_norm_rho": rho_trnorm,
+                "cross_1p5x_self_norm_r2": r2_self,
+                "cross_1p5x_self_norm_rho": rho_self,
+            }
+
+    # E. Frequency-resolved multiple coherence (against clean synaptic LFP)
     multi_coh = {
-        "rates_only": _multitaper_band_coherence(sim_base["rates_3"], y_base_lfp),
-        "rates_plus_syn": _multitaper_band_coherence(np.concatenate([sim_base["rates_3"], sim_base["syn_dyn_3"]], axis=1), y_base_lfp),
-        "rates_plus_adapt": _multitaper_band_coherence(np.concatenate([sim_base["rates_3"], sim_base["adapt_3"]], axis=1), y_base_lfp),
+        "rates_only": _multitaper_band_coherence(sim_base["rates_3"], y_base_syn_lfp),
+        "rates_plus_syn": _multitaper_band_coherence(np.concatenate([sim_base["rates_3"], sim_base["syn_dyn_3"]], axis=1), y_base_syn_lfp),
+        "rates_plus_adapt": _multitaper_band_coherence(np.concatenate([sim_base["rates_3"], sim_base["adapt_3"]], axis=1), y_base_syn_lfp),
     }
 
     return {
@@ -685,20 +720,20 @@ def make_figure(p1: dict, p2: dict) -> None:
     ax.set_title("C. Extrinsic long-range afferent sensitivity (R3b)")
     ax.legend(loc="lower right", fontsize=7.0, frameon=True)
 
-    # Panel D: Raglio FIR legacy (short, k=1, under-reg) vs Qualified (CV ridge, k=0) + Synth
+    # Panel D: Raglio FIR legacy (short, k=1, under-reg) vs Qualified (CV ridge, k=0 vs k=1) + Synth
     ax = axes[1, 0]
-    comp = p2["adex_24s_comparison"]["base_lfp"]
-    pkeys = [("rates_only", "Rates"), ("rates_plus_syn", "+Syn"), ("rates_plus_adapt", "+Adapt"), ("rates_plus_all", "+All")]
+    comp = p2["adex_24s_comparison"]["base_syn_lfp"]
+    pkeys = [("rates_only", "Rates"), ("rates_plus_syn", "+Syn"), ("rates_plus_adapt", "+Adapt")]
     xd = np.arange(len(pkeys))
     wd = 0.25
     ax.bar(xd - wd, [comp[k]["legacy_short_k1"]["r2_test"] for k, _ in pkeys], width=wd, color="#c0392b", label="Legacy (3.6s, k=1, 1e-2)")
-    ax.bar(xd, [comp[k]["cv_long_k1"]["r2_test"] for k, _ in pkeys], width=wd, color="#e67e22", label="CV ridge (14.3s, k=1)")
-    ax.bar(xd + wd, [comp[k]["cv_long_k0"]["r2_test"] for k, _ in pkeys], width=wd, color="#2980b9", label="CV ridge (14.3s, k=0)")
+    ax.bar(xd, [comp[k]["cv_long_k1"]["r2_test"] for k, _ in pkeys], width=wd, color="#e67e22", label="CV ridge (5ms, k=1)")
+    ax.bar(xd + wd, [comp[k]["cv_long_k0"]["r2_test"] for k, _ in pkeys], width=wd, color="#2980b9", label="CV ridge (5ms, k=0)")
     ax.axhline(0.0, color="#222222", lw=0.8)
     ax.set_xticks(xd)
     ax.set_xticklabels([l for _, l in pkeys])
-    ax.set_ylabel(r"Out-of-sample $R^2_{\mathrm{test}}$ (LFP)")
-    ax.set_title(f"D. Qualified FIR vs. legacy (Synth SNR10 R2={p2['synthetic_positive_control']['snr_10']['r2_test']:.3f})")
+    ax.set_ylabel(r"Out-of-sample $R^2_{\mathrm{test}}$ (Syn LFP)")
+    ax.set_title(f"D. Repaired FIR vs. legacy (Synth SNR10 R2={p2['synthetic_positive_control']['snr_10']['r2_test']:.3f})")
     ax.legend(loc="lower left", fontsize=6.8, frameon=True)
 
     # Panel E: Learning curve vs T_train (k=0, CV ridge)
@@ -709,12 +744,11 @@ def make_figure(p1: dict, p2: dict) -> None:
         ("rates_only", "Rates only", "#34495e"),
         ("rates_plus_syn", "+Syn (dynamic)", "#2980b9"),
         ("rates_plus_adapt", "+Adapt (-w)", "#16a085"),
-        ("rates_plus_all", "+All currents", "#8e44ad"),
     ):
         ax.plot(t_secs, [lc[f"{t}s"][pk]["r2_test"] for t in t_secs], marker="o", ms=4.2, color=col, label=lbl)
     ax.axhline(0.0, color="#444444", lw=0.7)
     ax.set_xlabel("Training duration (s)")
-    ax.set_ylabel(r"Out-of-sample $R^2_{\mathrm{test}}$ (LFP, k=0)")
+    ax.set_ylabel(r"Out-of-sample $R^2_{\mathrm{test}}$ (Syn LFP, k=0)")
     ax.set_title("E. FIR learning curve vs. training duration")
     ax.legend(loc="lower right", fontsize=7.0, frameon=True)
 
@@ -744,7 +778,12 @@ def main() -> int:
     p2 = run_part2_fir_controls()
     make_figure(p1, p2)
     payload = {
-        "schema": "jomission.lansa_divergence.spectral_decomp_and_fir_controls.v1",
+        "schema": "jomission.lansa_divergence.spectral_decomp_and_fir_controls.v2",
+        "supersedes_part2_of": "results/lansa_divergence/spectral_decomp_and_fir_controls_summary.json",
+        "obsolete_v1_part2_reason": (
+            "v1 part2 included withdrawn -cap_3 spike-reset Dirac impulse target (~15,646 pA), "
+            "inflating rates_only k0 R2 to 0.941."
+        ),
         "part1_spectral_decomposition": p1,
         "part2_qualified_fir_controls": p2,
         "wall_s": time.perf_counter() - t0,

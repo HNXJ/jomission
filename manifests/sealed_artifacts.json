@@ -3034,6 +3034,26 @@
    "path": "results/lansa_divergence/proxy_lfp_divergence_and_raglio_v2_summary.json",
    "blob": "eb43f1257a4a6d129b02f022115da6d8c187498c",
    "sealed_in": "be0124c"
+  },
+  {
+   "path": "results/lansa_divergence/apical_cable_plausibility_and_fir_audit.json",
+   "blob": "a0bebee0d199d753447348504b77adae85d063dd",
+   "sealed_in": "b50daf5"
+  },
+  {
+   "path": "results/lansa_divergence/spectral_decomp_and_fir_controls_v2_summary.json",
+   "blob": "7e60a87b5278853fda554510a4603c9510840575",
+   "sealed_in": "2026-12-10_p0_repair"
+  },
+  {
+   "path": "results/lansa_divergence/source_geometry_factorial_and_heterogeneity.json",
+   "blob": "d61fff80eac8d984cef4d50567d144fcdc862fb5",
+   "sealed_in": "2026-12-10_p0_geometry"
+  },
+  {
+   "path": "results/lansa_emergence/emergence_failure_diagnosis_v1.json",
+   "blob": "1c4e575d59bd7a271adea3aeb814dd06658b9356",
+   "sealed_in": "2026-12-10_p0_emergence"
   }
  ]
 }

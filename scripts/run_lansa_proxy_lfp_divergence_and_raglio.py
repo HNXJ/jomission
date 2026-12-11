@@ -104,7 +104,6 @@ def run_part_b1_7rung_ladder() -> dict:
 
     # Rung 2: Unconserved 1/r monopole kernel (r0=0.10 mm = 100 um)
     z_contacts_um = ra.Z_CONTACTS_UM
-    z_soma_um = np.array([-400.0, 0.0, 300.0])  # Note: pia-positive -> S=+700, M=0, D=-525 in M_star
     z_soma_mstar = np.array([ra.MORPHOLOGIES["M_star_pyramidal"][u][1] for u in ra.MODULES], dtype=np.float64)
     K_mono_9 = np.zeros((21, FREQS.size, 9), dtype=np.complex128)
     for ci, (u, _) in enumerate(ra.CHANNEL_ORDER):
@@ -628,7 +627,10 @@ def run_part_b2_currents_and_raglio() -> dict:
             "per_seed_kcl_err_pA": kcl_errs,
             "mean_spike_reset_impulse_pA": float(np.mean(reset_imps)),
             "all_transmembrane_withdrawn": True,
-            "reason": "1-compartment AdEx satisfies I_m === 0 on non-spiking steps; V_thr->V_reset creates ~25,000 pA reset impulses (a firing-rate Dirac proxy).",
+            "reason": (
+                f"1-compartment AdEx satisfies I_m === 0 on non-spiking steps; "
+                f"V_thr->V_reset creates ~{float(np.mean(reset_imps)):.0f} pA reset impulses (a firing-rate Dirac proxy)."
+            ),
         },
         "frozen_current_replay_gt200": {
             ck: {

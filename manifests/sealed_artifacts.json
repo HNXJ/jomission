@@ -3094,6 +3094,16 @@
    "path": "results/fixation_boat/stage1_spiking_realization_and_t4_forensics_2025.json",
    "blob": "591bc0b2b52ef0c4288a05729416600e001fad92",
    "sealed_in": "728d1f9"
+  },
+  {
+   "path": "results/lansa_divergence/feasible_cov_and_linear_circuit_v1.json",
+   "blob": "e1648b174527d02d9fa2c7980256e266b1463428",
+   "sealed_in": "166ffb5"
+  },
+  {
+   "path": "results/fixation_boat/stage1_gain_compensation_and_credit_oracle_2025.json",
+   "blob": "8593858d9c027ea5a8589a5980dde4dea08e10a0",
+   "sealed_in": "166ffb5"
   }
  ]
 }

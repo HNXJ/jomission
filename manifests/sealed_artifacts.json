@@ -3104,6 +3104,16 @@
    "path": "results/fixation_boat/stage1_gain_compensation_and_credit_oracle_2025.json",
    "blob": "8593858d9c027ea5a8589a5980dde4dea08e10a0",
    "sealed_in": "166ffb5"
+  },
+  {
+   "path": "results/lansa_divergence/realizability_audit_and_spiking_transfer_v1.json",
+   "blob": "eb195111c099322cd068fd64721b0744228a0138",
+   "sealed_in": "6d204e2"
+  },
+  {
+   "path": "results/fixation_boat/stage1_oracle_convergence_and_bio_plasticity_2025.json",
+   "blob": "2fd6f3e189ad49fed906d9d29b3c85239f17432b",
+   "sealed_in": "6d204e2"
   }
  ]
 }

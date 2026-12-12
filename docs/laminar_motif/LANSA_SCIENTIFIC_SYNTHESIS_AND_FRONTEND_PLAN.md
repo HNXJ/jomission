@@ -159,7 +159,22 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
   - `M0_full_dale_allen` (`hurwitz_stable = true`, `max_real_eig = -5.038 s^-1`, `dale_sign_violations = 0`, `mask_violations = 0`, `min_eig_S_I >= 0`, `osc_hz = [19.38 Hz]`) achieves `V1` **`r_ab = 0.9633`, `r_gm40 = 0.8206`** (`ds_ab = 7.504`, `sd_gm40 = 5.323`, `src_D_over_S(ab) = 2.18x`) and generalizes out-of-sample to `V4` `(0.8061, 0.7314)` and `dlPFC` `(0.6978, 0.7301)`. Strongest pathways: `S_E->D_PV (+1115.0)`, `S_E->D_E (+201.7)`, `M_E->S_E (+103.0)`, `D_E->S_E (+102.2)`, `S_SST->D_PV (-42.2)`.
   - Ablations: `M1_no_interlaminar` (`V1` `0.9393 / 0.8188`, `V4` `0.7167 / 0.7201`, `src_D/S = 5.14x`), `M2_no_SST` (`V1` `0.9593 / 0.8155`, `src_D/S = 12.40x`), `M3_uniform_timescales` (`V1` `0.9455 / 0.8600`).
 
-### 2.11 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.11 Realizability Audits & Spectrum-Blind Spiking Transfer (`realizability_audit_and_spiking_transfer_v1.json`)
+- **PSD Preservation & Hard-Exclusion Necessity:**
+  - All top-$K$ coherent pair truncations (`top_1`, `top_2`, `top_4`, `top_8`; `top_4` reaches `r_ab = 0.8978`, `r_gm40 = 0.8720`) and single/joint pair removals of `(6, 7)` (`D_AMPA__D_PV`) and `(5, 7)` (`M_SST__D_PV`) preserve positive semidefiniteness before projection (`is_psd_before_proj = true`). Removing `D_AMPA__D_PV` from the fitted rank-3 matrix reduces `r_ab` by `-0.0932` (`0.9498 -> 0.8566`), and removing both reduces `r_ab` by `-0.1393` (`0.8105`).
+  - However, **hard-exclusion reoptimization** (`max_excluded_abs_entry = 0.0`, `min_eig >= 0.42`) still achieves `r_ab = 0.9050`, `r_gm40 = 0.9352` (`r_sum = 1.8403`) by recruiting alternative cross-layer pairs (`D_PV__D_SST`, `M_PV__D_PV`, `S_E__D_E`, `S_SST__D_PV`), demonstrating that `(6, 7)` and `(5, 7)` belong to a **sufficient equivalence class** rather than being uniquely necessary.
+- **Dimensionless Physiological Gain Bounds ($G_{ij} = \tau_i W_{ij} \le G_{\max}$), Nonnormality, Ablations & LOAO Holdout:**
+  - Under strict physiological gain bounds, `G_max = 0.5` (`max_W = 100.0 s^-1`, `spectral_abscissa = -29.08 s^-1`) achieves `V1` `r_ab = 0.9601`, `r_gm40 = 0.8083` (`ds_ab = 6.77`, `sd_gm40 = 5.17`), and `G_max = 1.0` achieves `0.9468 / 0.7986`. Every tested `G_max in {0.5, 1.0, 2.0, 4.0}` exhibits positive numerical abscissa ($\omega(\mathbf{A}) = +48.13$ to $+305.19\text{ s}^{-1}$, $\kappa(\mathbf{V}) = 4.86\text{–}24.55$), indicating nonnormal transient amplification despite Hurwitz stability.
+  - Separating **acute fixed-parameter ablations** from **independently reoptimized ablations** at `G_max = 2.0`: acute `no_interlaminar` collapses `r_ab` (`0.4226 -> -0.1624`, `ds_ab = 0.408`), whereas independent reoptimization recovers `r_ab = 0.9226`, `r_gm40 = 0.8094` (`reopt_M1_no_interlaminar`), `0.8238 / 0.6317` (`reopt_M2_no_SST`), and `0.8393 / 0.5064` (`reopt_M3_uniform_timescales`).
+  - **3-fold Leave-One-Area-Out (LOAO) holdout** at `G_max = 2.0`: `holdout_V1_macaque` (`r_ab = 0.7117`, `r_gm40 = 0.1914`, `ds_ab = 5.21`, `peak_ab = 10 Hz`, `peak_gm40 = 40 Hz`), `holdout_dlPFC_macaque` (`0.8351 / 0.5174`, `ds_ab = 2.71`, `sd_gm40 = 12.43`, `peak_ab = 20 Hz`), and `holdout_V4_IT_macaque` (`0.2324 / 0.3760`, `ds_ab = 0.43`, `peak_ab = 13 Hz`).
+- **Spectrum-Blind GPU AdEx Spiking Transfer (`N = 1200`, `n = 3` seeds):**
+  - `S0_baseline_L0`: `V1` `r_ab = +0.331 ± 0.094`, `r_gm40 = +0.013 ± 0.021`, `log_rate_err = 0.310`.
+  - `S1_L5_global_R4`: `r_ab = -0.405 ± 0.175`, `r_gm40 = +0.027 ± 0.157`, `log_rate_err = 0.866`.
+  - `S2_M0_pathway_transfer`: `r_ab = +0.221 ± 0.075`, `r_gm40 = +0.160 ± 0.135`, `log_rate_err = 0.315`.
+  - `S3_M0_pathway_plus_M_local`: `r_ab = +0.290 ± 0.070`, `r_gm40 = +0.217 ± 0.058`, `log_rate_err = 0.391`.
+  - Pathway-targeted transfer preserves physiological firing rates and improves `r_gm40` (`0.013 -> 0.217`) relative to `S0`, while realized `(6, 7)` and `(5, 7)` coherencies remain low (`0.052–0.145`), establishing that linear gain-bounded pathway scaling alone does not yet induce the full SL motif in nonlinear AdEx spiking networks.
+
+### 2.12 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 

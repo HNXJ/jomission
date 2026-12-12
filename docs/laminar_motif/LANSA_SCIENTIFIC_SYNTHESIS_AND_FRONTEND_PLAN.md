@@ -150,7 +150,16 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
   - `N0_L0_AMPA_baseline` (`r_ab = -0.7432 ± 0.0402`, `r_gm40 = +0.5574 ± 0.0081`, `cos_ab = 0.1615`), `N1_L5_AMPA_only` (`+0.4352 ± 0.1099`, `-0.0006 ± 0.0924`, `cos_ab = 0.3768`), `N2_D_FB_NMDA50_M_fast` (`-0.5827 ± 0.0419`, `+0.5044 ± 0.0617`, `cos_ab = 0.2035`), `N3_L5_D_FB_NMDA50` (`+0.2694 ± 0.1050`, `+0.0786 ± 0.0265`, `cos_ab = 0.3241`), `N4_NEG_CTRL_S_NMDA50_D_AMPA` (`+0.4774 ± 0.0123`, `-0.0079 ± 0.0373`, `cos_ab = 0.4318`).
   - Replacing 80% of `D` and `D->S/M` AMPA with charge-matched 50 ms NMDA does **not** rescue joint `(r_ab, r_gm40)` and reduces both `r_ab` (`+0.4352 -> +0.2694`) and `cos_sim_vs_S_star_ab` (`0.3768 -> 0.3241`) relative to `N1_L5_AMPA_only`, falsifying the hypothesis that 50 ms NMDA in `D` + `D->S/M` alone unlocks $S^*$.
 
-### 2.10 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.10 Feasible Source-Covariance Family & Dale/Allen Linearized Circuit Realizability (`feasible_cov_and_linear_circuit_v1.json`)
+- **Feasible Covariance Family (`gamma_cap = 0.30`):**
+  - A rank-1 correlation structure (`rank_1`) in `V1` already achieves `r_ab = 0.9416`, `r_gm40 = 0.9428` (`ds_ab = 2.999`, `sd_gm40 = 13.651`, `effective_rank = 1.66 / 1.46`).
+  - Across an 8-seed regularized `V1` ensemble (`r_ab = 0.9336 ± 0.0136`, `r_gm40 = 0.8522 ± 0.0892`), leave-one-pair-out ablation identifies only **2 necessary pairs** (`drop >= 0.03`): `D_AMPA__D_PV` (`+0.1067`, phase consistency `0.997`) and `M_SST__D_PV` (`+0.0458`, `0.970`). Restricting to `k = 2` off-diagonal pairs (`k_2`) already reaches `(r_ab, r_gm40) = (0.9305, 0.9225)` vs. `(0.7738, 0.8707)` at `k = 0`.
+  - A single shared cross-area template simultaneously achieves `(0.9378, 0.9067)` in `V1`, `(0.8905, 0.9324)` in `V4`, and `(0.8944, 0.9510)` in `dlPFC`.
+- **Dale/Allen-Constrained Linearized Stochastic Circuits ($\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \boldsymbol{\xi}$, Uncorrelated Diagonal $\mathbf{Q}$):**
+  - `M0_full_dale_allen` (`hurwitz_stable = true`, `max_real_eig = -5.038 s^-1`, `dale_sign_violations = 0`, `mask_violations = 0`, `min_eig_S_I >= 0`, `osc_hz = [19.38 Hz]`) achieves `V1` **`r_ab = 0.9633`, `r_gm40 = 0.8206`** (`ds_ab = 7.504`, `sd_gm40 = 5.323`, `src_D_over_S(ab) = 2.18x`) and generalizes out-of-sample to `V4` `(0.8061, 0.7314)` and `dlPFC` `(0.6978, 0.7301)`. Strongest pathways: `S_E->D_PV (+1115.0)`, `S_E->D_E (+201.7)`, `M_E->S_E (+103.0)`, `D_E->S_E (+102.2)`, `S_SST->D_PV (-42.2)`.
+  - Ablations: `M1_no_interlaminar` (`V1` `0.9393 / 0.8188`, `V4` `0.7167 / 0.7201`, `src_D/S = 5.14x`), `M2_no_SST` (`V1` `0.9593 / 0.8155`, `src_D/S = 12.40x`), `M3_uniform_timescales` (`V1` `0.9455 / 0.8600`).
+
+### 2.11 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 
